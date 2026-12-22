@@ -1,0 +1,28 @@
+From: Festival of Blood port
+Subject: [PATCH] (fob) GPU SSAO: log the pass table's buffers once
+
+Where the SSAO job reads and writes in this title (its AO output is what PS3RECOMP_ENG_GPU_SSAO names).
+---
+--- a/gpu_ssao.c
++++ b/gpu_ssao.c
+@@ -40,7 +40,19 @@
+     const uint8_t* pass[8];
+     for (int k = 0; k < npass; k++) pass[k] = vm_base + tab + 128u * k;
+     SsaoGpuConsts c; SsaoJobInfo info;
+-    if (ssao_consts_from_passes(pass, npass, 0, ssao_guest, 0, &c, &info) == 0)
++    const int rc = ssao_consts_from_passes(pass, npass, 0, ssao_guest, 0, &c, &info);
++    {   /* (fob) the pass table's buffers, once: another title's heap puts them elsewhere (the AO output is what
++         * the composite samples, PS3RECOMP_ENG_GPU_SSAO's offset) */
++        static int said;
++        if (!said) {
++            said = 1;
++            fprintf(stderr, "[gpu ssao] pass table (rc %d, found 0x%X): depth 0x%08X/0x%X normals 0x%08X/0x%X half depth 0x%08X "
++                            "half AO 0x%08X out 0x%08X/0x%X, %ux%u -> %ux%u\n", rc, info.found, info.depth_ea, info.depth_pitch,
++                    info.normals_ea, info.normals_pitch, info.half_depth_ea, info.half_ao_ea, info.out_ea, info.out_pitch,
++                    c.dims[0], c.dims[1], c.dims[2], c.dims[3]);
++        }
++    }
++    if (rc == 0)
+         rsx_draw_engine_gpu_ssao_data(&c, (uint32_t)sizeof c, c.dims[0], c.dims[1], c.dims[2], c.dims[3]);
+ }
+ 

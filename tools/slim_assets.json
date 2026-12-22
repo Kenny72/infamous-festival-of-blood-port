@@ -1,0 +1,80 @@
+{
+ "format": 1,
+ "made": "2026-12-20 21:16:13",
+ "release": "v0.1.0-draft",
+ "engine_kit": "5d5757eb9490+",
+ "module": {
+  "abi": 3,
+  "layout": [
+   1104,
+   1100,
+   280064,
+   265840,
+   24,
+   1125912414,
+   2424568390,
+   3
+  ],
+  "file": {
+   "windows": "FestivalOfBloodGame.dll",
+   "linux": "libFestivalOfBloodGame.so"
+  },
+  "entry": "ps3_game_module",
+  "env_override": "PS3_GAME_MODULE",
+  "next_to": "FestivalOfBlood.exe (the engine finds the module beside itself)",
+  "built_by": "tools/rebuild_win.py with PORT_ENGINE_EXE=<engine exe> PORT_LLVM=<toolchain> (steps inputs..compile; compile = tools/build_module.py)",
+  "sample_build": "clang 22.1.8 (https://github.com/llvm/llvm-project ca7933e47d3a3451d81e72ac174dcb5aa28b59d1), no PGO"
+ },
+ "total_download_bytes": 51071693,
+ "assets": [
+  {
+   "role": "engine",
+   "name": "FestivalOfBlood-engine-win-x64.zip",
+   "unpack": "zip",
+   "into": "tools-cache\\slim\\engine",
+   "contents": [
+    "FestivalOfBlood.exe",
+    "SDL3.dll"
+   ],
+   "files_sha256": {
+    "FestivalOfBlood.exe": "80E70BC374E683BA64B15FF28E83164CE07FD0142927C4A28B0CF9C89B4BA8EF",
+    "SDL3.dll": "6CFFCF8ABEA2D0368AC7685E1E9BDF02A4F8D02BC33F623801F5898DE70C9AA1"
+   },
+   "release": "v0.1.0-draft",
+   "size": 5916682,
+   "sha256": "B9E78073B65698631855B316005C41EE9D5F95FFC0243462A662AB1DA33DC68C"
+  },
+  {
+   "role": "toolchain",
+   "name": "llvm-22.1.8-slim-win-x64.tar.xz",
+   "unpack": "tar.xz (the port's own Python: tarfile; tools/slim_tools.ps1)",
+   "into": "tools-cache\\slim\\llvm",
+   "version": "22.1.8",
+   "unpacked_bytes": 190208938,
+   "contents": [
+    "bin/clang.exe",
+    "bin/lld.exe",
+    "bin/llvm-profdata.exe",
+    "lib/clang/22/include/ (176 x86 headers)",
+    "lib/clang/22/lib/windows/clang_rt.profile-x86_64.lib",
+    "LICENSE.TXT"
+   ],
+   "use": "PORT_LLVM=<that folder> (tools/build_module.py: clang.exe --driver-mode=cl, lld.exe -flavor link)",
+   "release": "v0.1.0-draft",
+   "size": 33713744,
+   "sha256": "A854012E26B41D7CC76175A96B0DF8D98E5B14E58D901CE5155534C0E3BD8D69"
+  },
+  {
+   "role": "python",
+   "name": "python-3.13.17-embed-amd64.zip",
+   "unpack": "zip",
+   "into": "tools-cache\\slim\\python",
+   "version": "3.13.17",
+   "after_unpack": "delete python3XX._pth (with it the lifter scripts cannot import their sibling modules: no script folder on sys.path); then run tools with -E -s or -I",
+   "upstream": "https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip",
+   "release": "v0.1.0-draft",
+   "size": 11441267,
+   "sha256": "9E35319BFFEDAB8B36AD44D8F377CB4F1733BCEC257A0B6D04D94F01486DDB38"
+  }
+ ]
+}

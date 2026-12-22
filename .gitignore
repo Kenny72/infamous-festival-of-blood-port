@@ -1,0 +1,50 @@
+# Never commit game data, firmware, keys, lifted game code or builds.
+/eboot/
+# the Recomp Achievements list tools/make_rl_achievements.py makes from the player's TROPHY.TRP (the game's texts)
+recomp_achievements*.json
+# the engine and the port base before v0.5.0 (now engine/ and base/, in git): old installs, old checkouts
+/community/
+/toolkit/
+/game/
+/oracle/recordings/
+/build/
+/work/
+*.elf
+*.BIN
+*.self
+*.sprx
+*.prx
+*.psarc*
+*.pkg
+*.rap
+*.log
+__pycache__/
+/native/recordings/
+/deps/
+/toolkit-gpulight/
+/native/probes/
+/play/
+/toolkit-shadercache/
+/wt/
+/play/
+/input.toml
+/saves-backup/
+/config.local.json
+/tools-cache/
+/Setup.exe
+/mods/
+# portable.txt (tools\play.ps1): the menu's files in the project folder
+/portable.txt
+/settings.ini
+/mods.ini
+/spots.ini
+/dlc/
+/settings-fob.ini
+# tools/make_portable.ps1: the build and the game files in one folder for test PCs (game data: never in git)
+/portable/
+# (fob, 2026-12-21) inFAMOUS 2's screenshots (its README's images) and its shader cache: made from inFAMOUS 2's game
+# content and not used by this port; kept on disk, never in this repository
+/docs/*.jpg
+/docs/*.png
+/base/docs/screenshots/
+/assets/pipelines/

@@ -1,0 +1,22 @@
+# inFAMOUS: Festival of Blood (NPUA80657, PPU-4f5ef92b0175310104dc0c1dd7f9d0f387c818ea): function entries that
+# get a run-time hook slot (PPU_HOOK_FILE). tools/rebuild_win.py passes this file to the lift when PORT_CHEATS is
+# off (cheats/hooks.txt names inFAMOUS 2 v1.04 addresses). Wwise in FoB sits 0x34310 above inFAMOUS 2's.
+005F0864   # [music] Wwise loads the full bus definition (inFAMOUS 2: 005BC554)
+005F15EC   # [music] Wwise destroys the bus under the index mutex (inFAMOUS 2: 005BD2DC; bus vtable 0x9E5718 slot 0)
+005AE0A4   # [music] Wwise EventManager tick: locks 0xBDA5E8 first (inFAMOUS 2: 00579D94)
+0007F954   # [mouse] free camera input step, r3 = driver D (inFAMOUS 2: 0007E0A4; +0x18B0 throughout this function)
+00084214   # [mouse] free camera driver frame: step, solver, view (inFAMOUS 2: 00082964)
+0009A374   # [mouse] aim camera step, r3 = aim camera A (inFAMOUS 2: 00098A00)
+0008F2E8   # [mouse] stick -> target turn rates, called by the cameras' manual paths (inFAMOUS 2: 0008D7C8)
+001A6008   # [mouse] the pad's camera stick, vtable +0x38 (inFAMOUS 2: 0019609C)
+004ADB9C   # [fov] SetFovNow(C, f1): C+0x2CC = f1, then SetFov (inFAMOUS 2: 0047D8D8; the camera code +0x302C4)
+004AD2DC   # [fov] SetFovTarget(C, f1 fov, f2 rate) (inFAMOUS 2: 0047D018)
+0009B4DC   # [fov] the aim camera's start: A+0x25C = C+0x29C (inFAMOUS 2: 00099B68)
+# [cheats] fob/cheats/cheats.cpp (found 2026-12-20 by the inFAMOUS 2 notes' shapes; inFAMOUS 2 v1.04 in brackets)
+0015FBE8   # [cheats] Cole's per-frame character update, r3 = character (thunk 0x006A54CC, this -= 0x314) (001578F8)
+0037D400   # [cheats] SetHealth(r3 character, f1 new health) (00363904)
+0037DBD0   # [cheats] TakeDamage(r3 character, r4 damage: +0x7C amount, +0x64 source) (00364044)
+004ADBB0   # [lod] the camera's LOD factor C+0x2B0 (r3 = camera C; its only caller the camera's update 0x004B0584): Detail distance (0047D8EC)
+002FAA84   # [crowd] pedestrian spawn update (li r0,384 then its frame; r3 manager; list +0x180 / +0x184 of 48-byte entries, +0x20 walker, +0x10 skip): Crowd density (002E3D98)
+001A6474   # [fix] the pad ring's max within a window: an endless loop when all 30 samples are newer than the cut (00196508)
+001A6514   # [fix] the pad ring's push (001965A8)

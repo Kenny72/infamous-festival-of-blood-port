@@ -1,0 +1,116 @@
+From: Festival of Blood port
+Subject: [PATCH] (fob) GPU light pass: Festival of Blood light job addresses
+
+Festival of Blood's SPU light job (jobmod_faff3c1dc9a7_e5400, lifted image 226) is inFAMOUS 2's
+c6e7383dc013 with its code at LS 0x5600-0x68FF 8 bytes lower: the routines the GPU light pass calls
+and the call links of the skipped tile walk move with it. Same header (00005400 00005c80 00000300),
+same data (0x9C80 frame block, 0x9CB0 lights, 0x9884 line mask, 0x9E00.. config).
+---
+--- a/gpu_light.c
++++ b/gpu_light.c
+@@ -82,11 +82,13 @@
+ u128 spu_rdch(spu_context* ctx, uint32_t channel);
+ void spu_wrch(spu_context* ctx, uint32_t channel, u128 value);
+ 
+-#define LJ(a) s_lj_##a          /* jobmod_c6e7383dc013_e5400_spu_func_<a> */
+-static spu_fn LJ(00005610);   /* copy config sp+0x20/0x30 -> LS 0x9E00/0x9E10 */
+-static spu_fn LJ(00005640);   /* iterator header EA -> LS 0x9F00, 0x9E20 = EA */
+-static spu_fn LJ(00005AC8);   /* grab next tile (atomic h1++) */
+-static spu_fn LJ(00005748);   /* tile finished (atomic h2++, label on last) */
++#define LJ(a) s_lj_##a          /* (fob) jobmod_faff3c1dc9a7_e5400_spu_func_<a>: Festival of Blood's light job,
++                                 * inFAMOUS 2's c6e7383dc013 with the code at LS 0x5600-0x68FF 8 bytes lower
++                                 * (0x5610 -> 0x5608, 0x62D0 -> 0x62C8, links 0x6394 -> 0x638C ...); data unchanged */
++static spu_fn LJ(00005608);   /* copy config sp+0x20/0x30 -> LS 0x9E00/0x9E10 */
++static spu_fn LJ(00005638);   /* iterator header EA -> LS 0x9F00, 0x9E20 = EA */
++static spu_fn LJ(00005AC0);   /* grab next tile (atomic h1++) */
++static spu_fn LJ(00005740);   /* tile finished (atomic h2++, label on last) */
+ static spu_fn LJ(00009548);   /* atomic_add32(r3 = EA, r4 = value) */
+ static spu_fn LJ(000045E0);   /* main(): free the DMA tags, return to the WWS kernel */
+ 
+@@ -120,7 +122,7 @@
+     ctx->host_depth--;
+     spu_img_restore(ctx, si);
+ }
+-/* A bisl to an LS address (registry dispatch), as 0x62D0 calls 0x9E10.w0. */
++/* A bisl to an LS address (registry dispatch), as 0x62C8 calls 0x9E10.w0. */
+ static void lcall_ls(spu_context* ctx, uint32_t target, uint32_t ret)
+ {
+     ctx->gpr[0] = spu_link(ret);
+@@ -133,9 +135,9 @@
+     spu_img_restore(ctx, si);
+ }
+ 
+-/* 0x62D0 calls the config's time check (0x4388: frame block +8 = budget in
+- * decrementer ticks, 0 = none) at entry (link 0x639C) and after each tile
+- * (link 0x68E8); nonzero = budget spent, the job yields. */
++/* 0x62C8 calls the config's time check (0x4388: frame block +8 = budget in
++ * decrementer ticks, 0 = none) at entry (link 0x6394) and after each tile
++ * (link 0x68E0); nonzero = budget spent, the job yields. */
+ static int time_up(spu_context* ctx, uint32_t ret)
+ {
+     lcall_ls(ctx, ls32(ctx, 0x9E10), ret);
+@@ -169,7 +171,7 @@
+ #define MFC_PUTLLC  0xB4u
+ 
+ /* Hand out every tile left in the current pass in one reservation: h1 = h3.
+- * Returns how many were taken. Only called right after 0x5AC8 gave this job a
++ * Returns how many were taken. Only called right after 0x5AC0 gave this job a
+  * tile, so the pass cannot change underneath (that needs h2 == h3, and our
+  * tile is not finished). */
+ static uint32_t grab_rest(spu_context* ctx)
+@@ -206,16 +208,16 @@
+ /* Counters the harness / a perf log can read (SPU threads share them). */
+ uint64_t g_lightskip_steps, g_lightskip_tiles, g_lightskip_yields;
+ 
+-/* 0x62D0's contract: 0 = iterator finished, 1 = time budget spent (yield),
++/* 0x62C8's contract: 0 = iterator finished, 1 = time budget spent (yield),
+  * 2 = this pass is handed out but other jobs still hold tiles (call again). */
+ static uint32_t light_skip_step(spu_context* ctx, uint32_t state_ea)
+ {
+     __atomic_add_fetch(&g_lightskip_steps, 1, __ATOMIC_RELAXED);
+     ctx->gpr[3] = spu_splat_u32(state_ea);
+-    lcall(ctx, LJ(00005640), 0x6394);
+-    if (time_up(ctx, 0x639C)) return 1;
++    lcall(ctx, LJ(00005638), 0x638C);
++    if (time_up(ctx, 0x6394)) return 1;
+     for (;;) {
+-        lcall(ctx, LJ(00005AC8), 0x63A4);
++        lcall(ctx, LJ(00005AC0), 0x639C);
+         const uint32_t t = ctx->gpr[3]._u32[0] & 0xFFFFu;
+         if (t == 0xFFFEu) return 2;
+         if (t == 0xFFFFu) return 0;
+@@ -230,9 +232,9 @@
+                          const char* c = e ? strchr(e, ':') : 0; every = c && atoi(c + 1) > 0 ? atoi(c + 1) : 1; }
+           if (dly > 0 && __atomic_add_fetch(&cnt, 1, __ATOMIC_RELAXED) % (unsigned)every == 0)
+               usleep((useconds_t)dly); }
+-        lcall(ctx, LJ(00005748), 0x67C0);                /* last one: label 135, next pass */
++        lcall(ctx, LJ(00005740), 0x67B8);                /* last one: label 135, next pass */
+         __atomic_add_fetch(&g_lightskip_tiles, n, __ATOMIC_RELAXED);
+-        if (time_up(ctx, 0x68E8)) return 1;
++        if (time_up(ctx, 0x68E0)) return 1;
+     }
+ }
+ 
+@@ -257,9 +259,9 @@
+     ctx->gpr[4] = spu_shufb(ctx->gpr[6], ctx->gpr[7], ctx->gpr[10]);
+     ctx->gpr[2] = spu_shufb(ctx->gpr[5], ctx->gpr[4], ctx->gpr[9]);
+     spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x30, ctx->gpr[2]);
+-    lcall(ctx, LJ(00005610), 0x45C4);
++    lcall(ctx, LJ(00005608), 0x45C4);
+ 
+-    /* 0x45C4 loop / 0x466C yield, with 0x62D0 replaced. r84 = frame block LS
++    /* 0x45C4 loop / 0x466C yield, with 0x62C8 replaced. r84 = frame block LS
+      * (callee-saved in main, preserved by every lifted callee used here). */
+     for (;;) {
+         const uint32_t fb = ctx->gpr[84]._u32[0];
+@@ -284,8 +286,8 @@
+     if (!e || !*e) return;
+     {   /* the job's own routines, all of them (an image that lacks one is not the light job) */
+         static const struct { spu_fn* f; uint32_t at; } want[] = {
+-            { &s_lj_00004AC8, 0x4AC8 }, { &s_lj_00004578, 0x4578 }, { &s_lj_00005610, 0x5610 },
+-            { &s_lj_00005640, 0x5640 }, { &s_lj_00005AC8, 0x5AC8 }, { &s_lj_00005748, 0x5748 },
++            { &s_lj_00004AC8, 0x4AC8 }, { &s_lj_00004578, 0x4578 }, { &s_lj_00005608, 0x5608 },
++            { &s_lj_00005638, 0x5638 }, { &s_lj_00005AC0, 0x5AC0 }, { &s_lj_00005740, 0x5740 },
+             { &s_lj_00009548, 0x9548 }, { &s_lj_000045E0, 0x45E0 } };
+         for (unsigned i = 0; i < sizeof want / sizeof want[0]; i++)
+             if (!(*want[i].f = spu_find_function(LIGHT_JOB_IMAGE, want[i].at))) {

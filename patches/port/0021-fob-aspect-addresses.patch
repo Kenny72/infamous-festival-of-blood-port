@@ -1,0 +1,33 @@
+From: Festival of Blood port
+Subject: [PATCH] (fob) aspect: Festival of Blood's camera width entry
+
+The camera constructor 0x004AF864 reads width / height through 0x009F98BC / 0x009F98C0 (inFAMOUS 2: 0x009AF3EC /
+0x009AF3F0); the spare word is 0x0096FFF0. Checked against the EBOOT's hash and bytes as before.
+---
+--- a/game_patches.cpp
++++ b/game_patches.cpp
+@@ -246,10 +246,21 @@ extern "C" void infamous2_apply_aspect(const char* elf_path)
+                                 return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; };
+     auto wr = [](uint32_t ea, uint32_t v) { uint8_t* p = vm_base + ea;
+                                             p[0] = (uint8_t)(v >> 24); p[1] = (uint8_t)(v >> 16); p[2] = (uint8_t)(v >> 8); p[3] = (uint8_t)v; };
+-    const uint32_t kWidthEntry = 0x009AF3ECu, kHeightEntry = 0x009AF3F0u;
+-    const uint32_t kWidth = 0x009D7218u, kHeight = 0x009D7214u, kSpare = 0x0092FFF0u;
++    /* inFAMOUS 2 v1.04, and Festival of Blood 1.00 (NPUA80657, found 2026-12-19: the camera constructor
++     * func_004AF864 stores width / height into cam+0x2A4 at 0x004AFABC, read through its table r30 = 0x00A017C0
++     * at -0x7F04 / -0x7F00 as in inFAMOUS 2; no other load of that width entry; the spare word sits in the gap
++     * after the first segment, 0x0096FF68..0x0096FFFF) */
++    static const struct { const char* hash; uint32_t we, he, w, h, sp; } kBuilds[] = {
++        { "41a7d047c573c78c0307506c9d1b52d15a66e4f5", 0x009AF3ECu, 0x009AF3F0u, 0x009D7218u, 0x009D7214u, 0x0092FFF0u },
++        { "4f5ef92b0175310104dc0c1dd7f9d0f387c818ea", 0x009F98BCu, 0x009F98C0u, 0x00A22F68u, 0x00A22F64u, 0x0096FFF0u },
++    };
+     char hash[41] = {0};
+-    if (!ppu_hash(elf_path, hash) || strcmp(hash, "41a7d047c573c78c0307506c9d1b52d15a66e4f5") ||
++    int bi = -1;
++    if (ppu_hash(elf_path, hash))
++        for (int i = 0; i < (int)(sizeof kBuilds / sizeof kBuilds[0]); i++) if (!strcmp(hash, kBuilds[i].hash)) bi = i;
++    const uint32_t kWidthEntry = bi >= 0 ? kBuilds[bi].we : 0u, kHeightEntry = bi >= 0 ? kBuilds[bi].he : 0u;
++    const uint32_t kWidth = bi >= 0 ? kBuilds[bi].w : 0u, kHeight = bi >= 0 ? kBuilds[bi].h : 0u, kSpare = bi >= 0 ? kBuilds[bi].sp : 0u;
++    if (bi < 0 ||
+         rd(kWidthEntry) != kWidth || rd(kHeightEntry) != kHeight || rd(kSpare) != 0 ||
+         rd(kWidth) != 1280u || rd(kHeight) != 720u) {
+         fprintf(stderr, "[patch] aspect %u:%u: not the EBOOT this was made for (PPU-%s); the game keeps 16:9 "

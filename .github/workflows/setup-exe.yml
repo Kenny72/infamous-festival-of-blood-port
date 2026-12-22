@@ -1,0 +1,77 @@
+# Setup.exe, built on GitHub's own Windows machine exactly as on a PC: this runs tools\setup_exe\build.cmd
+# (the C# compiler that ships with Windows, the same flags, the same Setup.exe). No caches, no other inputs.
+# A change to Setup's files, a pull request, or "Run workflow": the exe is the run's artifact "Setup.exe"
+# (Actions > the run > Artifacts). Setup.exe is not code-signed, and nothing is attached to a release here.
+name: Setup.exe
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/setup_exe/**
+      - tools/setup.ico
+      - .github/workflows/setup-exe.yml
+  pull_request:
+    paths:
+      - tools/setup_exe/**
+      - tools/setup.ico
+      - .github/workflows/setup-exe.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  build:
+    name: Build Setup.exe
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      # Setup.exe needs only tools\setup_exe\ and tools\setup.ico (nothing from engine\ or base\)
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build with tools\setup_exe\build.cmd
+        shell: cmd
+        run: call tools\setup_exe\build.cmd
+
+      - name: Check its version information
+        id: check
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          $exe = Get-Item -LiteralPath Setup.exe
+          $vi = $exe.VersionInfo
+          $version = $vi.ProductVersion
+          # "0.6.4" or "0.6.4 refresh 14" (a release refreshed in place keeps its tag)
+          if ($version -notmatch '^(\d+\.\d+\.\d+)( refresh \d+)?$') {
+            "::error::Setup.exe's product version is '$version': set AssemblyInformationalVersion at the top of tools/setup_exe/SetupWizard.cs (X.Y.Z or 'X.Y.Z refresh N')"
+            exit 1
+          }
+          $base = $Matches[1]
+          if ($env:TAG -and $env:TAG.TrimStart('v') -ne $base) {
+            "::warning::Setup.exe says version $version, the release is $($env:TAG): set the version at the top of tools/setup_exe/SetupWizard.cs and in setup.manifest"
+          }
+          $sha = (Get-FileHash -LiteralPath $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "version=$version"
+          Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value @(
+            "### Setup.exe $version (not code-signed)", "",
+            "- product: $($vi.ProductName), file version $($vi.FileVersion)",
+            "- $($exe.Length) bytes, sha256 ``$sha``",
+            "- built by tools\setup_exe\build.cmd from $($env:GITHUB_SHA)")
+          "Setup.exe $version, $($exe.Length) bytes, sha256 $sha"
+
+      - name: Keep it as the run's artifact
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Setup.exe
+          path: Setup.exe
+          if-no-files-found: error
+          retention-days: 30

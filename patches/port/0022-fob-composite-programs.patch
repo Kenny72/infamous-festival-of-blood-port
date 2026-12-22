@@ -1,0 +1,43 @@
+From: Festival of Blood port
+Subject: [PATCH] (fob) aspect: Festival of Blood's composite programs
+
+Festival of Blood draws four full-screen passes into the display buffer after the composite inFAMOUS 2 ends
+with (136d0d1989147bd8): 556a3ac362967762, 1fee50e6424f17f9, 49e3754ee5f98516, 5645f413bc50e132. They are
+composites too for this EBOOT, so a wide picture fills with them; only the draws after them keep 16:9.
+---
+--- a/game_patches.cpp
++++ b/game_patches.cpp
+@@ -220,11 +220,19 @@
+     /* [up] this game's final composite (fp 136d0d1989147bd8) at any aspect: the
+      * toolkit's PS3RECOMP_UPSCALE_MODE draws the HUD after it at the window's size
+      * (vk_upscale.inc); the wide HUD pin reads it only when the picture is wide. */
++    /* (fob) Festival of Blood's frame goes on after that composite: four full-screen passes into the display
++     * buffer (two triangles, two quads; found 2026-12-20 with PS3RECOMP_WIDE_LOG) that must fill the wide
++     * picture like it, so they are composites too and only the draws after them keep 16:9. Not 5f740845528b0e62
++     * (a multiply pass earlier in the frame: the hair and glass after it were pinned). */
++    char hud_hash[41] = {0};
++    const char* kHud = (ppu_hash(elf_path, hud_hash) && !strcmp(hud_hash, "4f5ef92b0175310104dc0c1dd7f9d0f387c818ea"))
++        ? "136d0d1989147bd8,556a3ac362967762,1fee50e6424f17f9,49e3754ee5f98516,5645f413bc50e132"
++        : "136d0d1989147bd8";
+     if (!getenv("PS3_ASPECT_HUD_AFTER")) {
+ #if defined(_WIN32)
+-        _putenv_s("PS3_ASPECT_HUD_AFTER", "136d0d1989147bd8");
++        _putenv_s("PS3_ASPECT_HUD_AFTER", kHud);
+ #else
+-        setenv("PS3_ASPECT_HUD_AFTER", "136d0d1989147bd8", 0);
++        setenv("PS3_ASPECT_HUD_AFTER", kHud, 0);
+ #endif
+     }
+     /* [up] the renderer's camera (sub_355290's two slots, upscale.md section 3): the
+@@ -273,9 +281,9 @@
+     wr(kWidthEntry, kSpare);
+     if (!getenv("PS3_ASPECT_HUD_AFTER")) {
+ #if defined(_WIN32)
+-        _putenv_s("PS3_ASPECT_HUD_AFTER", "136d0d1989147bd8");
++        _putenv_s("PS3_ASPECT_HUD_AFTER", kHud);
+ #else
+-        setenv("PS3_ASPECT_HUD_AFTER", "136d0d1989147bd8", 0);
++        setenv("PS3_ASPECT_HUD_AFTER", kHud, 0);
+ #endif
+     }
+     ps3_aspect_game_set(width, height);
