@@ -70,8 +70,8 @@ the build, your saves and settings. You can move the folder to another drive or 
 
 - **Native resolution:** 720p up to 4K, with SMAA, temporal SMAA, FXAA or MSAA anti-aliasing and sharpening.
 - **Widescreen:** 21:9, 32:9 and 16:10 without stretching, and a field of view slider.
-- **Any controller, with proper button glyphs:** Xbox, DualShock 4, Switch Pro, etc
-  [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB). Every button and key can be remapped in
+- **Any controller, with proper button glyphs:** Xbox, DualShock 4, Switch Pro and more (every pad in the community
+  [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB)). Every button and key can be remapped in
   F2 → Controls.
 - **Mouse aiming:** the mouse turns the camera directly, as in a PC game, with its own sensitivity for aiming.
 - **World detail:** a Detail distance slider (25% to 250% of the game's), Crowd density, Mesh trimming, and Depth of
