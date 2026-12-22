@@ -14,9 +14,8 @@ No emulator. Native resolution up to 4K, Ultrawide support, any controller, mous
 Version 1.0. Based on the [inFAMOUS 2 PC port](https://github.com/SamiEnazi/infamous2-port) by Sami Enazi (MIT
 License).
 
-> **AI disclosure:** this entire port was created with [Claude](https://claude.ai), Anthropic's AI model: the code,
-> the tools and this README. RedKenny directed the work and played and tested every build. The projects it is built
-> on are their authors' work (see [Thanks and credits](#thanks-and-credits)).
+> **AI disclosure:** this entire port was created with Claude: I've personally tested every setting in the menu and have played a full playthrough of the game.
+> The projects it is built on are their authors' work (see [Thanks and credits](#thanks-and-credits)).
 
 ## What you need
 
@@ -68,15 +67,13 @@ the build, your saves and settings. You can move the folder to another drive or 
 
 ## What you get
 
-- **Native resolution:** 720p up to 4K, with SMAA, temporal SMAA, FXAA or MSAA anti-aliasing and sharpening.
-- **Widescreen:** 21:9, 32:9 and 16:10 without stretching, and a field of view slider.
+- **Higher Resolutions:** 720p up to 4K, with SMAA, temporal SMAA, FXAA or MSAA anti-aliasing and sharpening.
+- **Widescreen Support:** 21:9, 32:9 and 16:10 without stretching, and a field of view slider.
 - **Any controller, with proper button glyphs:** Xbox, DualShock 4, Switch Pro and more (every pad in the community
   [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB)). Every button and key can be remapped in
   F2 → Controls.
-- **Mouse aiming:** the mouse turns the camera directly, as in a PC game, with its own sensitivity for aiming.
-- **World detail:** a Detail distance slider (25% to 250% of the game's), Crowd density, Mesh trimming, and Depth of
-  field (on, in cutscenes only, or off).
-- **A frame rate cap and an fps counter (F1).**
+- **Mouse Aiming:** the mouse turns the camera directly.
+- **A frame rate cap and an fps counter (F1 Menu).**
 
 ## Playing
 
@@ -85,7 +82,7 @@ the build, your saves and settings. You can move the folder to another drive or 
 | **F1** | fps counter |
 | **F2** (or hold L3+R3) | the port's settings menu |
 | **Esc** | pause: the game's own menu (START) |
-| **F9** | mark a moment in the session log (a stutter, a glitch) |
+| **F9** | mark a moment in the session's log (a stutter, a glitch) |
 | **Alt+Enter** | fullscreen |
 
 Keyboard and mouse: WASD to move, mouse for the camera, right button to aim, left button to shoot, Space = ✕,
@@ -94,7 +91,7 @@ F2 → Controls → *Buttons and keys*.
 
 For Steam, Playnite and other launchers, add `work\port\build\FestivalOfBlood.exe` from the port's folder.
 
-**Rewards from user-made missions:** on the PS3, the Sticky Rocket and Cluster Grenade powers and the Full Vampire
+**Rewards from user-made missions:** on the PS3, Sticky Rockets, Cluster Grenades, and the Full Vampire
 costume were rewards for playing user-generated (UGC) missions. Those servers are gone, so the port lets you unlock
 them as cheats instead: **F2 → Cheats → Unlock UGC Powers** and **Unlock the Full Vampire skin**. Both are saved with
 your game.
