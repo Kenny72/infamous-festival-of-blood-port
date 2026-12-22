@@ -14,6 +14,10 @@ No emulator. Native resolution up to 4K, Ultrawide support, any controller, mous
 Version 1.0. Based on the [inFAMOUS 2 PC port](https://github.com/SamiEnazi/infamous2-port) by Sami Enazi (MIT
 License).
 
+> **AI disclosure:** this entire port was created with [Claude](https://claude.ai), Anthropic's AI model: the code,
+> the tools and this README. RedKenny directed the work and played and tested every build. The projects it is built
+> on are their authors' work (see [Thanks and credits](#thanks-and-credits)).
+
 ## What you need
 
 The port is built from **your own PSN copy** of the game, so disc images (`.iso`) are not used. You need:
@@ -32,6 +36,9 @@ The port is built from **your own PSN copy** of the game, so disc images (`.iso`
 
 Other regions and versions of the game are not supported yet. RPCS3 is **not** needed.
 
+<!-- (hidden until RecompLauncher's developers have approved the port for their catalog: remove these comment
+marks, and the one around the RecompLauncher line under "Updates", to show it)
+
 ## Install with RecompLauncher (recommended)
 
 1. Get [RecompLauncher](https://recomplauncher.com) and open it.
@@ -43,7 +50,9 @@ Other regions and versions of the game are not supported yet. RPCS3 is **not** n
 
 RecompLauncher also keeps the port up to date.
 
-## Install from the release downloads
+-->
+
+## Install
 
 1. Download **`Setup.exe`** from the [latest release](../../releases/latest) and put it in a new, empty folder of its
    own, for example `C:\Games\FestivalOfBlood`. Don't use Program Files or a network drive.
@@ -68,23 +77,6 @@ the build, your saves and settings. You can move the folder to another drive or 
 - **World detail:** a Detail distance slider (25% to 250% of the game's), Crowd density, Mesh trimming, and Depth of
   field (on, in cutscenes only, or off).
 - **A frame rate cap and an fps counter (F1).**
-- **Cheats (F2 → Cheats):**
-  - Invincibility and Infinite blood.
-  - Unlock UGC Powers: the Sticky Rocket and Cluster Grenade, which the game gave for playing user-made missions
-    (those servers are gone).
-  - Unlock the Full Vampire skin, also once a reward for user-made missions.
-  - Power swaps: Festival of Blood has no powers menu, and an upgrade replaces the power for good once you earn it.
-    The Bolt, Blast, Grenade and Rocket rows let you pick any version of each power your save has earned.
-  - Super jump.
-
-## The F2 menu
-
-Press **F2** (or hold L3+R3) while you play. The game stays visible behind the menu.
-
-- **Pages:** Display, Quality, World, Lighting and effects, Controls, Audio and language, Interface, Cheats, Trophies,
-  Updates and About. Change page with L1 / R1, Q / E, or a click.
-- **One line of help per setting:** what it does, what it costs, and whether it applies at once or after a restart.
-- **Updates and About:** the version, this repository's page, and the original inFAMOUS 2 port's page.
 
 ## Playing
 
@@ -102,10 +94,15 @@ F2 → Controls → *Buttons and keys*.
 
 For Steam, Playnite and other launchers, add `work\port\build\FestivalOfBlood.exe` from the port's folder.
 
+**Rewards from user-made missions:** on the PS3, the Sticky Rocket and Cluster Grenade powers and the Full Vampire
+costume were rewards for playing user-generated (UGC) missions. Those servers are gone, so the port lets you unlock
+them as cheats instead: **F2 → Cheats → Unlock UGC Powers** and **Unlock the Full Vampire skin**. Both are saved with
+your game.
+
 ## Updates
 
-- A copy installed by RecompLauncher is updated by RecompLauncher.
-- Otherwise, install the newer release into a new folder the same way, then copy the `game\gamedata` folder (your
+<!-- - A copy installed by RecompLauncher is updated by RecompLauncher. -->
+- Install the newer release into a new folder the same way, then copy the `game\gamedata` folder (your
   saves) and `settings.ini` from the old port folder into the new one.
 
 ## FAQ
@@ -142,35 +139,18 @@ controls in `input.toml`.
 Delete the port's folder and the desktop shortcut (copy your saves out first). Nothing was installed into Windows,
 and your original game is never touched.
 
-**The game looks or runs wrong.**
-Please [open an issue](../../issues) and attach the newest folder in the port's `play\` folder: it holds the frame
-times, your F9 marks and every long frame with what the game was doing.
+## Bug Reports
 
-## Contributing
+Found a bug, a freeze, a visual glitch or a stutter? Please [open an issue](../../issues) and include:
 
-- **Bug reports** with the session's `play\<date-time>` folder are the most useful thing.
-- **Pull requests** are welcome and are reviewed before they are merged.
-- Never post game files, keys, licenses or builds of the game.
+- **The session's log folder:** the newest folder in the port's `play\` folder. It holds the frame times and every
+  long frame with what the game was doing. Press **F9** in the game the moment something goes wrong: the mark shows
+  up in that log.
+- **What happened and where:** the mission or the place in the city, and what you were doing.
+- **Your PC:** Windows version, CPU and graphics card.
+- **If the install failed:** Setup's log (in Setup: *Details* → *Copy log*).
 
-## How it works
-
-- [ps3recomp](https://github.com/sp00nznet/ps3recomp) translates the game's PowerPC (PPU) and SPU code, and three
-  PS3 firmware modules from **your** download of the PS3 system software, into C/C++. The small clang + lld compiler
-  Setup brings then compiles it on your PC.
-- The engine is prebuilt: it is a release asset with no game code in it.
-- The engine's runtime stands in for the PS3 system (files, threads, audio, input, saves, system dialogs), draws the
-  PS3 graphics chip's commands with Vulkan at any internal resolution, and runs the game's heaviest PS3 helper jobs
-  as plain PC code on all cores.
-
-| Folder | What it is |
-|---|---|
-| [`engine/`](engine/) | The engine: the recompiler (`engine/tools/`) and the runtime (`engine/runtime/`, `engine/libs/`). It started as [sp00nznet's ps3recomp](https://github.com/sp00nznet/ps3recomp). MIT, [`engine/LICENSE`](engine/LICENSE). |
-| [`base/`](base/) | The port base: [Erik Martins' infamous2-recomp](https://github.com/erikomis/infamous2-recomp) as he published it (commit 8077cda). MIT, [`base/LICENSE`](base/LICENSE). |
-| `patches/port/` | Changes to the port base's files, applied to its copy at build time. |
-| `port_src/` | Files added to the port. |
-| `fob/` | Festival of Blood's side: the cheats, and the game functions the port hooks. |
-| [`natives/`](natives/) | Native versions of the game's heaviest SPU jobs. |
-| `tools/` | The build, Setup, and the tools used to test it. |
+Never post game files, keys, licenses (`.rap`) or builds of the game in an issue.
 
 ## Thanks and credits
 
