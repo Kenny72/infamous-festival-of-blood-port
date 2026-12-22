@@ -41,8 +41,18 @@ function Read-Sfo([string]$Path) {
     $out
 }
 
-if (-not ("PortSetup.Cpu" -as [type])) {
-    Add-Type -Namespace PortSetup -Name Cpu -MemberDefinition '[DllImport("kernel32.dll")] public static extern bool IsProcessorFeaturePresent(uint f);'
+# kernel32's IsProcessorFeaturePresent, made in memory. Not Add-Type: it compiles a DLL into %TEMP% and opens it at once,
+# and a virus scanner reading that new DLL stopped Setup ("...xxxx.dll because it is being used by another process").
+function Test-CpuFeature([uint32]$Feature) {
+    if (-not $script:CpuApi) {
+        $asm = [AppDomain]::CurrentDomain.DefineDynamicAssembly((New-Object Reflection.AssemblyName "PortSetupCpu"), [Reflection.Emit.AssemblyBuilderAccess]::Run)
+        $type = $asm.DefineDynamicModule("PortSetupCpu").DefineType("PortSetup.Cpu", "Public,Class")
+        $m = $type.DefinePInvokeMethod("IsProcessorFeaturePresent", "kernel32.dll", "Public,Static,PinvokeImpl", [Reflection.CallingConventions]::Standard,
+                                       [bool], [Type[]]@([uint32]), [Runtime.InteropServices.CallingConvention]::Winapi, [Runtime.InteropServices.CharSet]::Auto)
+        $m.SetImplementationFlags("PreserveSig")
+        $script:CpuApi = $type.CreateType()
+    }
+    $script:CpuApi::IsProcessorFeaturePresent($Feature)
 }
 
 # (fob) The game's title IDs whose 01.00 code is the one this port translates (same PPU hash): Festival of Blood's
@@ -526,8 +536,8 @@ function Get-SetupChecks([string]$Disc, [string]$Rpcs3, [string]$DiscKey = "", [
     Add ([Environment]::Is64BitOperatingSystem) "64-bit Windows" ([Environment]::OSVersion.VersionString)
     # (cpu-compat) AVX2 = the default game module; SSE4.2 without AVX2 = Setup builds FestivalOfBloodGame_v2.dll (tools\build_module.py
     # --isa auto), slower but it plays: a note, not a stop. Below SSE4.2 (x86-64-v2) nothing runs. 40 = PF_AVX2, 38 = PF_SSE4_2.
-    $avx2 = [PortSetup.Cpu]::IsProcessorFeaturePresent(40)
-    $sse42 = [PortSetup.Cpu]::IsProcessorFeaturePresent(38)
+    $avx2 = Test-CpuFeature 40
+    $sse42 = Test-CpuFeature 38
     Add $(if ($avx2) { $true } else { $null }) "Processor" $(if ($avx2) { "AVX2: yes" } elseif ($sse42) { "no AVX2: Setup builds the version for older processors (slower, but it plays)" } else { "Windows does not report SSE4.2 or AVX2 here: the game checks the processor itself when it starts (it needs SSE4.2: Intel Core from 2009 / AMD from 2011 or newer)" })
     $ram = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB)
     Add $(if ($ram -ge 16) { $true } else { $null }) "Memory" "$ram GB$(if ($ram -lt 16) { ' (16 GB or more recommended: the build is large)' })"

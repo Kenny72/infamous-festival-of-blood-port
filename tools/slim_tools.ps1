@@ -147,8 +147,22 @@ function Get-SlimAsset($A, [string]$Out) {
 
 function Expand-Zip([string]$Zip, [string]$Dir) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
-    Invoke-Patient { $fs = [IO.File]::OpenRead($Zip); $fs.Close() }   # (held for a moment by a virus scanner)
-    [IO.Compression.ZipFile]::ExtractToDirectory($Zip, $Dir)
+    # Not ZipFile.ExtractToDirectory: it closes each new file and then opens it again to set its time, and a virus scanner
+    # reading a new .exe at that moment stops it ("...python.exe because it is being used by another process", each time)
+    $z = Invoke-Patient { [IO.Compression.ZipFile]::OpenRead($Zip) }
+    try {
+        $top = [IO.Path]::GetFullPath($Dir).TrimEnd('\') + '\'
+        foreach ($e in $z.Entries) {
+            $out = [IO.Path]::GetFullPath([IO.Path]::Combine($top, $e.FullName.Replace('/', '\')))
+            if (-not $out.StartsWith($top, [StringComparison]::OrdinalIgnoreCase)) { throw "a bad path in $(Split-Path -Leaf $Zip): $($e.FullName)" }
+            if ($out.EndsWith('\')) { [void][IO.Directory]::CreateDirectory($out); continue }
+            [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($out))
+            $to = Invoke-Patient { [IO.File]::Create($out) }
+            try { $from = $e.Open(); try { $from.CopyTo($to) } finally { $from.Close() } } finally { $to.Close() }
+            # its time, if it can be had at once: nothing needs it, so a scanner is not waited for
+            try { [IO.File]::SetLastWriteTime($out, $e.LastWriteTime.DateTime) } catch { }
+        }
+    } finally { $z.Dispose() }
 }
 
 function Install-SlimTools {

@@ -682,6 +682,41 @@ namespace Inf2Setup
             }
         }
 
+        // One file out of a ZIP. Not ExtractToFile: it closes the new file and then opens it again to set its time, and a
+        // virus scanner reading a new .exe at that moment stops it, on every try.
+        public static void Unpack(ZipArchiveEntry e, string path)
+        {
+            FileStream to = null;
+            Patient(delegate { to = File.Create(path); });
+            using (to)
+            using (Stream from = e.Open()) from.CopyTo(to);
+            SetTime(path, e.LastWriteTime.UtcDateTime);
+        }
+
+        // A new file's time, once a scanner is done with it; a file without it is fine too.
+        public static void SetTime(string path, DateTime utc)
+        {
+            try { Patient(delegate { File.SetLastWriteTimeUtc(path, utc); }); } catch (Exception) { }
+        }
+
+        // A log line without the player's Windows user name (and PC name: "C:\Users\name.PCNAME"): logs go into public
+        // bug reports.
+        static readonly string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile).TrimEnd('\\');
+        public static string NoName(string line)
+        {
+            if (string.IsNullOrEmpty(line) || home.Length < 4) return line;
+            foreach (string h in new string[] { home, home.Replace('\\', '/') })
+                for (int at = 0; (at = line.IndexOf(h, at, StringComparison.OrdinalIgnoreCase)) >= 0; )
+                {
+                    int end = at + h.Length;
+                    // the whole folder name only: not C:\Users\Ann in C:\Users\Anna
+                    if (end < line.Length && (char.IsLetterOrDigit(line[end]) || line[end] == '.' || line[end] == '-' || line[end] == '_')) { at = end; continue; }
+                    line = line.Substring(0, at) + "%USERPROFILE%" + line.Substring(end);
+                    at += 13;
+                }
+            return line;
+        }
+
         // Directory.Move, tried again for up to 30 s: a virus scanner (or Windows Search) still reading a file that
         // was just unpacked makes the move fail with "Access to the path is denied" for a moment.
         public static void MoveDir(string src, string dst)
@@ -1444,9 +1479,9 @@ namespace Inf2Setup
                             if (!(fi.Exists && fi.Length == e.Length))
                             {
                                 string part = outPath + ".part";
-                                e.ExtractToFile(part, true);
-                                if (File.Exists(outPath)) File.Delete(outPath);
-                                File.Move(part, outPath);
+                                Util.Unpack(e, part);
+                                Util.Patient(delegate { if (File.Exists(outPath)) File.Delete(outPath); });
+                                Util.Patient(delegate { File.Move(part, outPath); });
                             }
                             got += e.Length;
                             int pct = bytes > 0 ? (int)(got * 100 / bytes) : 100;
@@ -1938,9 +1973,8 @@ namespace Inf2Setup
             Util.Patient(delegate { opened = ZipFile.OpenRead(zip); });
             using (ZipArchive za = opened)
             {
-                foreach (ZipArchiveEntry entry in za.Entries)
+                foreach (ZipArchiveEntry e in za.Entries)
                 {
-                    ZipArchiveEntry e = entry;
                     if (cancel) throw new OperationCanceledException();
                     string name = e.FullName.Replace('/', '\\');
                     int cut = name.IndexOf('\\');
@@ -1951,7 +1985,7 @@ namespace Inf2Setup
                     if (!outPath.StartsWith(tmpFull, StringComparison.OrdinalIgnoreCase)) throw new IOException("a bad path in the ZIP file: " + e.FullName);
                     if (name.EndsWith("\\")) { Directory.CreateDirectory(outPath); continue; }
                     Directory.CreateDirectory(Path.GetDirectoryName(outPath));
-                    Util.Patient(delegate { e.ExtractToFile(outPath, true); });
+                    Util.Unpack(e, outPath);
                 }
             }
             Util.Patient(delegate { File.WriteAllText(Path.Combine(tmp, ".zip-source"), repo + " " + sha); });
@@ -2021,7 +2055,8 @@ namespace Inf2Setup
                 }
                 string from = f;
                 // newer than anything built from the old file (the ZIP's time is the commit's, maybe older)
-                Util.Patient(delegate { File.Copy(from, dst, true); File.SetLastWriteTimeUtc(dst, now); });
+                Util.Patient(delegate { File.Copy(from, dst, true); });
+                Util.SetTime(dst, now);
                 n++;
             }
             Util.Patient(delegate { File.Copy(Path.Combine(top, ".zip-source"), Path.Combine(dest, ".zip-source"), true); });
@@ -2083,8 +2118,8 @@ namespace Inf2Setup
                 string o = Path.Combine(old, f.Substring(top.Length + 1));
                 try
                 {
-                    if (Util.SameFile(f, o)) { File.SetLastWriteTimeUtc(f, File.GetLastWriteTimeUtc(o)); same++; }
-                    else { File.SetLastWriteTimeUtc(f, now); changed++; }
+                    if (Util.SameFile(f, o)) { Util.SetTime(f, File.GetLastWriteTimeUtc(o)); same++; }
+                    else { Util.SetTime(f, now); changed++; }
                 }
                 catch (Exception) { }
             }
@@ -2402,7 +2437,7 @@ namespace Inf2Setup
 
         static void Log(string line)
         {
-            if (log != null) { try { log.WriteLine(line); } catch (Exception) { } }
+            if (log != null) { try { log.WriteLine(Util.NoName(line)); } catch (Exception) { } }
         }
 
         // The reason in the log, as the step's last line and on stderr; the code for the launcher.
@@ -3148,7 +3183,6 @@ namespace Inf2Setup
         static readonly bool InPlaceUpdates = false;
         // the frame (design px): the sidebar on the left (the name, the notes, the main button), the page on the right
         public const int BaseW = 840, BaseH = 640, LogH = 200, SideW = 340;
-        static string IssuesUrl { get { return Util.Repo.Length > 0 ? "https://github.com/" + Util.Repo + "/issues/new" : null; } }
         const string Intro = "Builds the game from your copy in about 15 minutes. Nothing is installed on Windows.";
 
         enum State { Start, Working, Failed, Done }
@@ -4315,6 +4349,7 @@ namespace Inf2Setup
 
         void AddLog(string line)
         {
+            line = Util.NoName(line);
             log.Add(line);
             if (log.Count > 30000) log.RemoveRange(0, 10000);
             logDirty = true;
@@ -4350,7 +4385,6 @@ namespace Inf2Setup
                 copyLog.Text = "Copied: paste it into a bug report";
                 copyLog.LinkArea = new LinkArea(0, copyLog.Text.Length);
                 After(3000, delegate { copyLog.Text = "Copy log"; copyLog.LinkArea = new LinkArea(0, 8); });
-                Util.OpenUrl(IssuesUrl);
             }
             catch (Exception ex)
             {
@@ -4366,7 +4400,6 @@ namespace Inf2Setup
             MessageBox.Show(this, "Setup could not copy the log: " + why + ".\n\nIt opens the log as a file instead. Drag that file into the bug report, or copy its text.\n\n" + f,
                             Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
             using (Process.Start(new ProcessStartInfo("notepad.exe", "\"" + f + "\"") { UseShellExecute = false })) { }
-            Util.OpenUrl(IssuesUrl);
         }
 
         // ---------------------------------------------------------- play
