@@ -3043,6 +3043,10 @@ namespace Inf2Setup
     sealed class MainForm : Form
     {
         public const string Title = "Festival of Blood PC port - Setup";
+        // (fob 1.0) no "Update to the latest version" on the Ready page: an in-place update is untested for Festival of
+        // Blood, and the README says to install a newer release into a new folder (as the in-game updater is off:
+        // vk_overlay_update.inc FOB_INGAME_UPDATES). true offers it again.
+        static readonly bool InPlaceUpdates = false;
         // the frame (design px): the sidebar on the left (the name, the notes, the main button), the page on the right
         public const int BaseW = 840, BaseH = 640, LogH = 200, SideW = 340;
         static string IssuesUrl { get { return Util.Repo.Length > 0 ? "https://github.com/" + Util.Repo + "/issues/new" : null; } }
@@ -3413,7 +3417,7 @@ namespace Inf2Setup
             optHead.Top = S(306) - up; hdBox.Top = S(390) - up - S(32); hdNote.Top = S(416) - up - S(32); hdPack.Top = S(440) - up - S(32);
             if (s != State.Done) { hdBox.Top = S(390); hdNote.Top = S(416); hdPack.Top = S(440); }
             copyLog.Visible = s == State.Failed;
-            again.Visible = s == State.Done && !opt.TestBuild && Util.Repo.Length > 0;   // (fob) no online repository yet: nothing to update from
+            again.Visible = InPlaceUpdates && s == State.Done && !opt.TestBuild && Util.Repo.Length > 0;
             Text = Title;
             PlaceCaptions();
             Invalidate();
