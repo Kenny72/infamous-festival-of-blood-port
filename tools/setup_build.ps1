@@ -627,6 +627,8 @@ function Assert-GameFiles {
 Assert-GameFiles
 
 Step ($nSteps - 1) "desktop shortcut"
+# the port folder's own "Festival of Blood" shortcut, to the game exe (always: it is inside the folder)
+try { "  $(New-PortFolderShortcut $realRoot)" } catch { "  the port folder's shortcut was not made: $($_.Exception.Message)" }
 if (-not $NoShortcut) {
     # tools\play_fob.ps1 makes it again at each start when the port's folder was moved or copied (work\shortcut.txt)
     $lnkPath = New-PortShortcut $realRoot
@@ -641,5 +643,5 @@ else { "  kept the build tools and files (no -Cleanup): tools\setup_cleanup.ps1 
 Start-Sleep -Seconds 5
 Assert-GameFiles
 "  the game: work\port\build\FestivalOfBlood.exe and its game module are there"
-"== done in $([int]$sw.Elapsed.TotalMinutes) min: play with the desktop shortcut or 'Play Festival of Blood.cmd'. Everything the game needs is in this folder (copy or move it anywhere)."
+"== done in $([int]$sw.Elapsed.TotalMinutes) min: play with the desktop shortcut or 'Festival of Blood' in this folder. Everything the game needs is in this folder (copy or move it anywhere)."
 exit 0

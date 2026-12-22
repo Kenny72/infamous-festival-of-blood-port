@@ -1,0 +1,103 @@
+From: Festival of Blood port
+Subject: [PATCH] (fob) start without arguments through tools\play_fob.ps1
+
+The exe started with no arguments (a double-click, a shortcut to it, Steam, Playnite) looked for inFAMOUS 2's
+tools\play.ps1, which this port does not have, and quit. It now runs tools\play_fob.ps1 -Attach (the same setup as a
+start through the script), says Festival of Blood in its messages, and closes a console window of its own.
+---
+--- a/main.cpp
++++ b/main.cpp
+@@ -499,8 +499,8 @@
+ #ifdef _WIN32
+ /* ---------------------------------------------------------------------------
+  * Started with no arguments (GitHub #29): Steam's "Add a Non-Steam Game",
+- * Playnite, or a shortcut pointed at Infamous2Recomp.exe itself. tools\play.ps1
+- * -Attach <this pid> sets the session up exactly as "Play inFAMOUS 2.cmd" does
++ * Playnite, or a shortcut pointed at the exe itself. (fob) tools\play_fob.ps1
++ * -Attach <this pid> sets the session up exactly as a start through it does
+  * (the game-folder link and file checks, the save backup, the settings, the
+  * session folder play\<date-time>) and writes the game's variables to a file.
+  * This process takes them, writes its own stdout.log / stderr.log there and
+@@ -508,8 +508,10 @@
+  * started: Steam Input and the Steam overlay find the game. play.ps1 stays
+  * beside it as it does for a game it starts itself (the thread record, the
+  * update check, summary.txt when the game ends).
+- * Returns 1 with argc/argv set to the ELF, 0 when there is no tools\play.ps1
++ * Returns 1 with argc/argv set to the ELF, 0 when there is no tools\play_fob.ps1
+  * above the exe (the usage line as before), -1 when it failed (already shown).
++ * (fob) A console of its own (a double-click: the exe is a console program) is
++ * closed once the script is found: the game's output goes to the session's logs.
+  * -----------------------------------------------------------------------*/
+ #include <string>
+ 
+@@ -537,7 +539,7 @@
+     std::wstring msg = what;
+     std::wstring tail = log ? bare_tail(log, 1500) : std::wstring();
+     if (!tail.empty()) msg += L"\n\nLast lines of the launcher's output:\n\n" + tail;
+-    MessageBoxW(NULL, msg.c_str(), L"inFAMOUS 2", MB_OK | MB_ICONWARNING);
++    MessageBoxW(NULL, msg.c_str(), L"inFAMOUS: Festival of Blood", MB_OK | MB_ICONWARNING);
+     return -1;
+ }
+ 
+@@ -548,21 +550,25 @@
+     if (!n || n >= 2048) return 0;
+     wcscpy(root, exe);
+     int found = 0;
+-    for (int up = 0; up < 6 && !found; up++) {          /* <port>\work\port\build\Infamous2Recomp.exe */
++    for (int up = 0; up < 6 && !found; up++) {          /* <port>\work\port\build\FestivalOfBlood.exe, <portable>\bin\ */
+         wchar_t* s = wcsrchr(root, L'\\');
+         if (!s) break;
+         *s = 0;
+-        _snwprintf(ps1, 2099, L"%ls\\tools\\play.ps1", root);
++        _snwprintf(ps1, 2099, L"%ls\\tools\\play_fob.ps1", root);
+         ps1[2099] = 0;
+         found = GetFileAttributesW(ps1) != INVALID_FILE_ATTRIBUTES;
+     }
+     if (!found) return 0;
++    { /* (fob) a double-click gave this exe a console window of its own: close it (not one it shares, a terminal's) */
++        DWORD procs[2];
++        if (GetConsoleWindow() && GetConsoleProcessList(procs, 2) == 1) FreeConsole();
++    }
+ 
+     wchar_t tmp[MAX_PATH + 1], envf[MAX_PATH + 64], logf[MAX_PATH + 64];
+     if (!GetTempPathW(MAX_PATH + 1, tmp)) return bare_fail(L"Windows has no temporary folder for the game.", NULL);
+     const DWORD pid = GetCurrentProcessId();
+-    _snwprintf(envf, MAX_PATH + 63, L"%lsinf2-start-%lu.env", tmp, (unsigned long)pid);
+-    _snwprintf(logf, MAX_PATH + 63, L"%lsinf2-start-%lu.log", tmp, (unsigned long)pid);
++    _snwprintf(envf, MAX_PATH + 63, L"%lsfob-start-%lu.env", tmp, (unsigned long)pid);
++    _snwprintf(logf, MAX_PATH + 63, L"%lsfob-start-%lu.log", tmp, (unsigned long)pid);
+     envf[MAX_PATH + 63] = logf[MAX_PATH + 63] = 0;
+     DeleteFileW(envf);
+ 
+@@ -584,11 +590,11 @@
+     if (!CreateProcessW(NULL, cmd, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, root, &si, &pi)) {
+         if (hlog != INVALID_HANDLE_VALUE) CloseHandle(hlog);
+         return bare_fail(L"The game could not start Windows PowerShell to set itself up.\n"
+-                         L"Start it with \"Play inFAMOUS 2.cmd\" in the port's folder instead.", NULL);
++                         L"Start it with the desktop shortcut (the launcher's Play) instead.", NULL);
+     }
+     if (hlog != INVALID_HANDLE_VALUE) CloseHandle(hlog);
+ 
+-    /* play.ps1 writes <file>.part and renames it, so the file is whole once it exists. It may wait first:
++    /* play_fob.ps1 writes <file>.part and renames it, so the file is whole once it exists. It may wait first:
+      * the game lock (a test run), the save backup. Ten minutes, then give up. */
+     const ULONGLONG t0 = GetTickCount64();
+     int ok = 0;
+@@ -603,7 +609,7 @@
+     CloseHandle(pi.hThread);
+     CloseHandle(pi.hProcess);   /* play.ps1 goes on beside the game */
+     if (!ok)
+-        return bare_fail(L"The game could not set itself up (tools\\play.ps1 stopped).", logf);
++        return bare_fail(L"The game could not set itself up (tools\\play_fob.ps1 stopped).", logf);
+ 
+     FILE* f = _wfopen(envf, L"rb");
+     if (!f) return bare_fail(L"The game could not read its settings from the launcher.", logf);
+@@ -662,7 +668,7 @@
+     nargv[2] = NULL;
+     *argc = 2;
+     *argv = nargv;
+-    printf("[start] no arguments: set up by tools\\play.ps1 -Attach (session %ls)\n", dir.c_str());
++    fprintf(stderr, "[start] no arguments: set up by tools\\play_fob.ps1 -Attach\n");
+     return 1;
+ }
+ #endif

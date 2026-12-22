@@ -60,14 +60,16 @@ RecompLauncher also keeps the port up to date.
 3. Pick **your game** (the `.pkg` or the `NPUA80657` folder) and, if Setup asks, your **`.rap`**. Press **Install**.
 4. Setup downloads the port and its tools, gets the PS3 system software from Sony, copies your game into the port's
    folder and builds it once. That takes about 15 minutes.
-5. Press **Play**. Later, start the desktop shortcut or **Play Festival of Blood.cmd** in the port's folder.
+5. Press **Play**. Later, start the desktop shortcut or the **Festival of Blood** shortcut in the port's folder. If you
+   move the folder, start `work\port\build\FestivalOfBlood.exe` once: it fixes both shortcuts. You can also add that
+   exe to Steam or Playnite as it is.
 
 Your game is only read, never changed, and the port's folder holds everything afterwards: your copy of the game,
 the build, your saves and settings. You can move the folder to another drive or PC.
 
 ## What you get
 
-- **Higher Resolutions:** 720p up to 4K, with SMAA, temporal SMAA, FXAA or MSAA anti-aliasing and sharpening.
+- **Higher Resolutions:** 720p up to 4K, with SMAA, FXAA or MSAA anti-aliasing and sharpening.
 - **Widescreen Support:** 21:9, 32:9 and 16:10 without stretching, and a field of view slider.
 - **Any controller, with proper button glyphs:** Xbox, DualShock 4, Switch Pro and more (every pad in the community
   [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB)). Every button and key can be remapped in

@@ -1,6 +1,6 @@
 # make_portable.ps1 - one folder with everything a launch needs, to copy to another PC for testing:
 #   portable\
-#     Play Festival of Blood.cmd     double-click to play (tools\play_fob.ps1)
+#     bin\FestivalOfBlood.exe        double-click to play (it sets itself up through tools\play_fob.ps1)
 #     settings-fob.ini               the settings menu's file (copied from the project, if there is one)
 #     bin\                           the build: FestivalOfBlood.exe, FestivalOfBloodGame.dll, SDL3.dll, EBOOT.elf
 #     game\                          the game's files (disc, dev_hdd0, dev_flash) and the saves (gamedata)
@@ -75,23 +75,20 @@ if ((Test-Path -LiteralPath $ini) -and -not (Test-Path -LiteralPath (Join-Path $
 }
 $toml = Join-Path $root "input.toml"
 if ((Test-Path -LiteralPath $toml) -and -not (Test-Path -LiteralPath (Join-Path $bin "input.toml"))) { Copy-Item -LiteralPath $toml -Destination $bin }
-@'
-@echo off
-rem Double-click to play inFAMOUS: Festival of Blood (a test build). Each session's logs: logs\<time>\
-rem Options: -Seconds 90 (a test run), -ShotAt "10,30" (screenshots), -Verbose, -VulkanPresent
-"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\play_fob.ps1" %*
-pause
-'@ | Set-Content -LiteralPath (Join-Path $Out "Play Festival of Blood.cmd") -Encoding ascii
+# no .cmd any more (2026-12-22): bin\FestivalOfBlood.exe starts by itself; an older folder's .cmd is taken away
+$oldCmd = Join-Path $Out "Play Festival of Blood.cmd"
+if (Test-Path -LiteralPath $oldCmd) { Remove-Item -LiteralPath $oldCmd -Force }
 @'
 inFAMOUS: Festival of Blood - test build (not for sharing: it holds the game's files)
 
-Play: double-click "Play Festival of Blood.cmd". Settings: F2 in game (saved in settings-fob.ini).
+Play: double-click bin\FestivalOfBlood.exe. Settings: F2 in game (saved in settings-fob.ini).
 Logs: each session writes logs\<date-time>\ (system.txt, stderr.log, summary.txt, ...). Copy that folder back
 for a report; it holds no user or computer names.
 Saves: game\gamedata.
 Needs: Windows 10/11 x64 and a Vulkan graphics driver. The window uses a Vulkan swapchain, except on AMD cards
-(GDI there, for a driver's black-window problem). If the window stays black: run "Play Festival of Blood.cmd" -GdiPresent
-from a terminal; to force the swapchain on an AMD card: -VulkanPresent.
+(GDI there, for a driver's black-window problem). If the window stays black, run this in the folder (PowerShell):
+  powershell -ExecutionPolicy Bypass -File tools\play_fob.ps1 -GdiPresent
+and to force the swapchain on an AMD card: -VulkanPresent instead.
 '@ | Set-Content -LiteralPath (Join-Path $Out "README.txt") -Encoding ascii
 $size = (Get-ChildItem -LiteralPath $Out -Recurse -File -Attributes !ReparsePoint | Measure-Object Length -Sum).Sum
 "Done: {0:N1} GB in {1}" -f ($size / 1GB), $Out

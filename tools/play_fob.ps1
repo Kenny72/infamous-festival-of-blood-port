@@ -1,7 +1,11 @@
 ﻿# play_fob.ps1 - start the Festival of Blood build (work\port\build\FestivalOfBlood.exe, or bin\ in the portable folder).
 #
 # Festival of Blood's own start script (inFAMOUS 2's tools\play.ps1, with its disc layout, psarc checks and default
-# hooks, is gone): Play Festival of Blood.cmd, Setup.exe --play / --launcher and the desktop shortcut start it. It passes the engine's generic settings plus the two SPU jobs moved to the GPU, retargeted
+# hooks, is gone): Setup.exe --play / --launcher (the desktop shortcut) start it, and FestivalOfBlood.exe started with no
+# arguments (a double-click, the port folder's "Festival of Blood" shortcut, Steam, Playnite) runs it hidden as
+# -Attach <its pid> -EnvFile <file> (patches/port 0024, main.cpp bare_start): everything below runs the same, but the
+# game is not started here: its variables, the ELF and its log files go to the file, it takes them, and this script
+# watches it as it watches a game it starts (threads.tsv, memory.tsv, summary.txt). It passes the engine's generic settings plus the two SPU jobs moved to the GPU, retargeted
 # to Festival of Blood: the light pass and SSAO, ~13 -> ~33 fps in the bar scene.
 # -SpuLighting keeps both on the SPUs (slower; the reference look).
 #
@@ -37,10 +41,14 @@ param(
     [switch]$VulkanPresent, # a Vulkan swapchain for the window on any card (default: GDI on AMD cards only, see below)
     [switch]$GdiPresent,    # the window through GDI on any card
     [switch]$ShotReq,       # serve the game's own image on request without -ShotAt (tools\fob_wincheck.ps1)
-    [switch]$Fullscreen     # start in fullscreen (Setup.exe --play adds it in RecompLauncher's Big Picture mode)
+    [switch]$Fullscreen,    # start in fullscreen (Setup.exe --play adds it in RecompLauncher's Big Picture mode)
+    [int]$Attach = 0,       # the game's process id: it started itself with no arguments (see above)
+    [string]$EnvFile = ""   # with -Attach: where the game's variables go
 )
 $ErrorActionPreference = "Stop"
+if ($Attach -and -not $EnvFile) { throw "-Attach needs -EnvFile" }
 $root = Split-Path -Parent $PSScriptRoot
+if ($Attach -and -not $Exe) { $Exe = (Get-Process -Id $Attach).Path }   # the exe that started: the build it is in
 $game = Join-Path $root "game"
 # the portable folder (tools\make_portable.ps1): the build in bin\, logs in logs\; the project: work\
 $portable = Test-Path -LiteralPath (Join-Path $root "bin\FestivalOfBlood.exe")
@@ -65,6 +73,8 @@ foreach ($p in $Exe, $elf, (Join-Path $game "dev_hdd0\game\NPUA80657\USRDIR\EBOO
 }
 # a folder Setup made: the desktop shortcut again when the folder was moved (tools\shortcut.ps1, work\shortcut.txt)
 if (Test-Path -LiteralPath (Join-Path $root "work\shortcut.txt")) { try { . (Join-Path $PSScriptRoot "shortcut.ps1"); Update-PortShortcut $root } catch {} }
+# the port folder's "Festival of Blood" shortcut (to the exe) again when the folder was moved
+if (Test-Path -LiteralPath (Join-Path $root "Festival of Blood.lnk")) { try { . (Join-Path $PSScriptRoot "shortcut.ps1"); Update-PortFolderShortcut $root } catch {} }
 $out = Join-Path $root ($(if ($portable) { "logs\" } else { "work\boot\" }) + (Get-Date -Format "yyyyMMdd-HHmmss"))
 New-Item -ItemType Directory -Force $out | Out-Null
 
@@ -136,9 +146,21 @@ Get-ChildItem Env: | Where-Object { $_.Name -like "PS3*" -or $_.Name -like "SDL_
 
 "Starting $Exe"
 "Logs: $out"
-$p = Start-Process -FilePath $Exe -ArgumentList "`"$elf`"" -WorkingDirectory (Split-Path -Parent $Exe) -PassThru `
-        -RedirectStandardOutput (Join-Path $out "stdout.log") -RedirectStandardError (Join-Path $out "stderr.log")
-$null = $p.Handle   # keeps the exit code readable after the process ends
+if ($Attach) {
+    # The game waits for this file (main.cpp bare_start): written whole, then renamed into place. It sets these
+    # variables, opens its own stdout.log / stderr.log here and goes on in its folder, as a start below would.
+    $p = [System.Diagnostics.Process]::GetProcessById($Attach)
+    $null = $p.Handle   # held from now on, so its exit code can be read after it ends
+    $lines = @(foreach ($k in $vars.Keys) { $v = [Environment]::GetEnvironmentVariable($k); if ($v) { "$k=$v" } })
+    $lines += "PS3_START_ELF=$elf", "PS3_START_DIR=$(Split-Path -Parent $Exe)",
+              "PS3_START_STDOUT=$(Join-Path $out 'stdout.log')", "PS3_START_STDERR=$(Join-Path $out 'stderr.log')", "END"
+    [System.IO.File]::WriteAllLines("$EnvFile.part", [string[]]$lines, (New-Object System.Text.UTF8Encoding $false))
+    Move-Item -Force -LiteralPath "$EnvFile.part" -Destination $EnvFile
+} else {
+    $p = Start-Process -FilePath $Exe -ArgumentList "`"$elf`"" -WorkingDirectory (Split-Path -Parent $Exe) -PassThru `
+            -RedirectStandardOutput (Join-Path $out "stdout.log") -RedirectStandardError (Join-Path $out "stderr.log")
+    $null = $p.Handle   # keeps the exit code readable after the process ends
+}
 $t0 = Get-Date
 $shots = @($ShotAt -split "[,; ]+" | Where-Object { $_ } | ForEach-Object { [int]$_ } | Sort-Object)
 foreach ($s in $shots) {

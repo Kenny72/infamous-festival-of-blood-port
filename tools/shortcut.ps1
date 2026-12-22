@@ -43,6 +43,35 @@ function New-PortShortcut([string]$Root) {
     $lnkPath
 }
 
+# The port folder's own shortcut "Festival of Blood": the game exe itself, which sets itself up through tools\play_fob.ps1
+# (patches/port 0024, main.cpp bare_start). Setup makes it; a start makes it again when the folder was moved (its target
+# is then another folder's). Only where one is there: the project and the portable folder have none.
+$script:FolderLnk = "Festival of Blood.lnk"
+function New-PortFolderShortcut([string]$Root) {
+    $exe = Join-Path $Root "work\port\build\FestivalOfBlood.exe"
+    $lnkPath = Join-Path $Root $script:FolderLnk
+    $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($lnkPath)
+    $lnk.TargetPath = $exe
+    $lnk.Arguments = ""
+    $lnk.WorkingDirectory = Split-Path -Parent $exe
+    $ico = Join-Path $Root "work\icon\app.ico"
+    $lnk.IconLocation = if (Test-Path -LiteralPath $ico) { "$ico,0" } else { "$exe,0" }
+    $lnk.WindowStyle = 1
+    $lnk.Description = "inFAMOUS: Festival of Blood, natively on Windows (your own copy, recompiled)"
+    $lnk.Save()
+    $lnkPath
+}
+function Update-PortFolderShortcut([string]$Root) {
+    $lnkPath = Join-Path $Root $script:FolderLnk
+    if (-not (Test-Path -LiteralPath $lnkPath)) { return }
+    try {
+        $t = (New-Object -ComObject WScript.Shell).CreateShortcut($lnkPath).TargetPath
+        if ($t -ieq (Join-Path $Root "work\port\build\FestivalOfBlood.exe")) { return }
+        $null = New-PortFolderShortcut $Root
+        "The port folder's shortcut points to this folder now."
+    } catch { "The port folder's shortcut could not be made again ($($_.Exception.Message)); the game starts the same." }
+}
+
 # At a start: the shortcut again when it points nowhere (the folder was moved). A shortcut that is gone stays gone.
 function Update-PortShortcut([string]$Root) {
     $mark = Join-Path $Root "work\shortcut.txt"
