@@ -3,7 +3,7 @@
 # inFAMOUS: Festival of Blood: native PC port
 
 **Your own PS3 copy of inFAMOUS: Festival of Blood, rebuilt as a real Windows PC game.**<br>
-No emulator. Native resolution up to 4K, any controller, mouse aiming and cheats.
+No emulator. Native resolution up to 4K, Ultrawide support, any controller, mouse aiming and cheats.
 
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)](#what-you-need)
 [![Version 1.0](https://img.shields.io/badge/version-1.0-8b0000)](../../releases/latest)
@@ -61,7 +61,7 @@ the build, your saves and settings. You can move the folder to another drive or 
 
 - **Native resolution:** 720p up to 4K, with SMAA, temporal SMAA, FXAA or MSAA anti-aliasing and sharpening.
 - **Widescreen:** 21:9, 32:9 and 16:10 without stretching, and a field of view slider.
-- **Any controller, plug and play:** Xbox, DualShock 4, DualSense, Switch Pro, 8BitDo and every pad in the community
+- **Any controller, with proper button glyphs:** Xbox, DualShock 4, Switch Pro, etc
   [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB). Every button and key can be remapped in
   F2 → Controls.
 - **Mouse aiming:** the mouse turns the camera directly, as in a PC game, with its own sensitivity for aiming.
