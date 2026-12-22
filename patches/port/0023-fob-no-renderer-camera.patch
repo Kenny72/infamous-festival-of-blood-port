@@ -1,0 +1,28 @@
+From: Festival of Blood port
+Subject: [PATCH] (fob) upscale: no renderer camera address
+
+The port base sets PS3_UP_CAMERA to inFAMOUS 2's renderer camera (0x00A94600). In Festival of Blood that
+memory is no camera, so the temporal upscalers (FSR 2.2, FSR 3.1, DLSS) and temporal SMAA never got one and
+fell back to FSR 1 with the jitter still on. Leave it unset: the engine then offers FSR 1 only.
+---
+--- a/game_patches.cpp
++++ b/game_patches.cpp
+@@ -235,15 +235,9 @@
+         setenv("PS3_ASPECT_HUD_AFTER", kHud, 0);
+ #endif
+     }
+-    /* [up] the renderer's camera (sub_355290's two slots, upscale.md section 3): the
+-     * toolkit's camera motion vectors read it when asked (PS3RECOMP_UP_MV) */
+-    if (!getenv("PS3_UP_CAMERA")) {
+-#if defined(_WIN32)
+-        _putenv_s("PS3_UP_CAMERA", "0x00A94600");
+-#else
+-        setenv("PS3_UP_CAMERA", "0x00A94600", 0);
+-#endif
+-    }
++    /* [up] (fob) no renderer camera: inFAMOUS 2's 0x00A94600 is not one in this game, and
++     * FoB's own is not found yet (FOB_PORT.md, 2026-12-22). Without PS3_UP_CAMERA the engine
++     * runs FSR 1 only: no FSR 2.2 / FSR 3.1 / DLSS, no temporal SMAA, no jitter. */
+     unsigned n = 16u, d = 9u;
+     if (!vm_base || !ps3_aspect_wanted(&n, &d) || !n || !d) return;
+     const double a = (double)n / (double)d;

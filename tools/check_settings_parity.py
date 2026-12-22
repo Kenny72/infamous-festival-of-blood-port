@@ -536,6 +536,28 @@ def compare(menu, launcher):
     return diffs
 
 
+# (fob) Festival of Blood names no renderer camera (patches/port/0023, FOB_PORT.md 2026-12-22): the engine runs FSR 1
+# only, and F2 hides what cannot run (vk_postfx_temporal_ok): the Upscaler row, Upscaler quality's "DLAA / native
+# (100%)" and Temporal SMAA. The launchers' table leaves out the same. True again once FoB's camera is found.
+TEMPORAL_UPSCALERS = False
+
+
+def fob_trim(table):
+    if TEMPORAL_UPSCALERS:
+        return table
+    table["rows"] = [r for r in table["rows"] if r.get("key") != "uptech"]
+    table.get("preset", {}).get("rows", {}).pop("uptech", None)
+    for p in table["pages"]:
+        for sec in p["sections"]:
+            sec["rows"] = [k for k in sec["rows"] if k != "uptech"]
+    drop = {"upmode": ("PS3RECOMP_UPSCALE_MODE", "100"), "aa": ("PS3RECOMP_AA", "smaat")}
+    for r in table["rows"]:
+        if r.get("key") in drop and r.get("choices"):
+            k, v = drop[r["key"]]
+            r["choices"] = [c for c in r["choices"] if c.get("writes", {}).get(k) != v]
+    return table
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=OUT)
@@ -543,6 +565,7 @@ def main():
     ap.add_argument("--quiet", action="store_true")
     a = ap.parse_args()
     table, problems = build()
+    table = fob_trim(table)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(table, f, indent=1, ensure_ascii=False)

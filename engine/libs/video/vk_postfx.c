@@ -321,8 +321,17 @@ int vk_postfx_upscaler_setting(void)
     }
     return u;
 }
+/* [up] the temporal upscalers (FSR 2.2, FSR 3.1, DLSS) and temporal SMAA need the title's renderer camera
+ * (PS3_UP_CAMERA, set by its game patch; rsx_draw_engine.c eng_camera_send). A title that names none gets
+ * FSR 1 only: no jitter, no mip bias, no history, and the menu offers no more than runs. */
+int vk_postfx_temporal_ok(void)
+{
+    const char* e = getenv("PS3_UP_CAMERA");
+    return e && *e && strtoul(e, NULL, 0) != 0ul;
+}
 int vk_postfx_upscaler(void)
 {
+    if (!vk_postfx_temporal_ok()) return 0;
     const int u = vk_postfx_upscaler_setting();
     return u == 3 ? (vk_dlss_ready() ? 2 : 1) : u;
 }

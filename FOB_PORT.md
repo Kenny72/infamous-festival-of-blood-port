@@ -740,6 +740,53 @@ self-driven runs on the test save copy, work\boot\20261221-1813.. -1845):
   text into the same counts (52,541 functions, same total), and a module compiled with it matched every function.
   Not yet checked: a whole Setup install with these assets (the separate-PC test).
 
+## DLSS / FSR 3.1: the SDKs in, but the temporal upscalers never run in FoB (2026-12-22)
+
+- **The SDKs** (the player's OK): NVIDIA DLSS SDK v310.9.16 and AMD FidelityFX (FSR) SDK v2.4.0, only the files the
+  build needs, fetched by size from github.com/NVIDIA/DLSS and GPUOpen-LibrariesAndSDKs/FidelityFX-SDK at those tags
+  into C:\ClaudeCode\IFoB\work\sdk-dl, then laid out in deps\dlss and deps\fidelityfx-sdk-2.4.0 (git-ignored;
+  SOURCE.txt in each). nvngx_dlss.dll (NVIDIA Corporation) and the two amd_fidelityfx_*_vk.dll (Advanced Micro
+  Devices): valid Authenticode signatures. The dev engine (work\port\build) rebuilt with both: vk_dlss.cpp and
+  vk_ffxup.cpp compiled for real, the DLLs and their licenses beside the exe. Not in the setup-files (not remade).
+- **Found on the way: FSR 2.2, FSR 3.1 and DLSS never engage in FoB**, and never did: the F2 "FSR" / "DLSS" /
+  "Auto" Upscaler choices silently give FSR 1. All three temporal upscalers need the game's camera each frame
+  (rsx_draw_engine.c eng_camera_send -> set_camera -> s_cam, vk_upscale.inc). Its address is PS3_UP_CAMERA, set by
+  the port base's game_patches.cpp (patch 0016) to inFAMOUS 2's 0x00A94600; in FoB that memory is no camera, the
+  validity check fails and nothing is sent. Run 20261222-002540 (FSR 3.1 chosen, 67% upscale): "AMD FSR API
+  loaded; upscalers here: 3.1.6, 2.3.4", but no "[fsr3] context" or "first frame" line, and FSR 1's EASU / RCAS
+  pipelines built.
+- **Looking for FoB's camera** (inFAMOUS 2's layout, upscale.md section 3: +0x290 slot word, two 96-byte slots at
+  +0x2B0 of near, far, tanx, tany, 4 floats, an orthonormal camera->world pose): not at 0x00AE3260 (+0x4EC60, the
+  usual data shift; PS3RECOMP_UP_CAMLOG gave no line); no lis/addi or TOC reference near it; a read-only scan of the
+  running game's guest memory (scratchpad camscan.py / memmap.py: guest base 0x100000000; heap 0x40000000-0x48000000,
+  ~175 MB, RSX 0xC0000000-) found no slot of that layout in 0x00010000-0x10000000 or the heap, twice 3 s apart, Cole
+  turning. So FoB's renderer camera has another layout (or another form): real reverse engineering, not a shift.
+- **Worse than a fallback**: with Upscaler quality on and the Upscaler at Auto (the default) the engine still
+  jittered the frame (Halton, 18 phases) and biased texture mips by -1.59 for a temporal upscaler that never ran, so
+  FSR 1 got a shimmering, over-sharp picture.
+- **1.0: hidden (the player's call, "Hide them for 1.0")**:
+  - patches/port/0023-fob-no-renderer-camera.patch: FoB sets no PS3_UP_CAMERA.
+  - engine vk_postfx.c vk_postfx_temporal_ok(): no camera named -> vk_postfx_upscaler() is FSR 1 whatever is saved
+    (no jitter, no mip bias); temporal SMAA already needed it (plain SMAA instead).
+  - F2 (vk_overlay_menu.inc, vk_overlay_aa.inc): no Upscaler row; Upscaler quality without "DLAA / native (100%)"
+    (the shown index skips it); Temporal SMAA moved to the end of the anti-aliasing list (Off, FXAA, SMAA, SMAA +
+    MSAA 2x, SMAA + MSAA 4x, Temporal) and cut off, a saved smaat shown as SMAA; kPreset aa Ultra 4 -> 3; a row the
+    title hides has no say in the preset match. About: the DLSS / FSR credit lines only where they can run. All
+    still built in census mode, so check_settings_parity.py sees every row.
+  - check_settings_parity.py fob_trim (TEMPORAL_UPSCALERS = False) leaves the same out of the launchers' table;
+    tools/setup_exe/settings_table.json trimmed by it (not regenerated: the committed table predates other menu
+    changes, e.g. defaults, Mods and Discord rows; regenerating is its own job), recomplauncher.json by hand (the
+    Upscaler row and its preset keys, the 100% and Temporal SMAA choices, both helps).
+  - The SDKs moved to work\sdk-off (git-ignored; back to deps\ to build them in again). The engine builds without
+    them (vk_dlss.cpp / vk_ffxup.cpp as stubs; no NGX or ffx symbol in the exe); no DLLs beside it.
+  - Checked in game (run 20261222-011305, FSR 3.1 + quality + temporal SMAA saved): no jitter or mip bias line,
+    no [fsr3] / [dlss] line, "[smaat] not with an upscaler"; F2 Quality as above. Run 20261222-011454: the Ultra
+    preset applies (SMAA + MSAA 2x) and shows as Ultra.
+  - Release engine rebuilt (work\port\build-pgo, PORT_ENGINE_PGO fob-rel-20261221-eng; 5 changed functions
+    compiled without the profile). The setup-files not remade yet: make_slim_assets stamps the engine kit with "+"
+    while engine/patches are uncommitted, so after the commit.
+- **Later**: find FoB's camera, set it in 0023, TEMPORAL_UPSCALERS = True, the SDKs back in deps\.
+
 ## Before 1.0 (kept up to date)
 
 (2026-12-21: the player confirmed Vampire Vision, staking brightness and the lights through walls fixed for a while,
@@ -752,12 +799,15 @@ and all the cheats and F2 rows good: those items are off the list. The portable 
    - (done 2026-12-21, see "PGO for Festival of Blood") FoB PGO profiles, in the setup-files of
      C:\ClaudeCode\IFoB\work\setup-files-fob-1.0 (release tag "v1.0"; tools\slim_assets.json rewritten). Train again
      only if the game module or engine changes a lot: functions changed since the profile compile without it;
-   - DLSS / FSR 3.1 DLLs beside the engine if they are to ship;
+   - DLSS / FSR 3.1: hidden for 1.0, no DLLs shipped (section above, 2026-12-22). Left: remake the setup-files
+     after the commit (make_slim_assets.py --engine-dir work\port\build-pgo, as for 1.0) and copy the manifest to
+     tools\slim_assets.json;
    - the setup-files remade after ANY engine change (engine\: the renderer, libs\game hooks, ...): the engine is
      prebuilt in them, so slim_assets.json's SHA-256 changes. Lift / module-side changes and tools\ scripts need no
      new assets; Setup.exe itself is rebuilt (build.cmd, seconds) only when tools\setup_exe\ changes;
-   - the player tests Install in the wizard's own window on a separate PC, shortly before 1.0;
-   - README setup guide.
+   - the player tests Install in the wizard's own window on a separate PC, shortly before 1.0 (also the first whole
+     install with the PGO assets of setup-files-fob-1.0);
+   - (done 2026-12-21) README setup guide.
 2. inFAMOUS 2 leftovers: removed (above), except README.md and the Linux / full-zip / updater paths listed there.
 3. GitHub: github.com/Kenny72/infamous-festival-of-blood-port, created 2026-12-21, PRIVATE until the README is ready
    (empty; git remote "origin"; inFAMOUS 2's stays as "infamous2-upstream"). The first push is one fresh commit on
@@ -767,17 +817,20 @@ and all the cheats and F2 rows good: those items are off the list. The portable 
    1.0" pushed 2026-12-21 (main, the repo's default branch; inFAMOUS 2's local main renamed infamous2-main, the old
    work branch fob/phase2-retarget kept locally; neither pushed). Left out (.gitignore, kept on disk): inFAMOUS 2's
    screenshots (docs/*.jpg|png, base/docs/screenshots) and shader cache (assets/pipelines). GitHub warned of one
-   file over 50 MB (engine/tests/conformance/ppu/golden/ppu_conform.*.txt, 59 MB; the limit is 100 MB). Left: the
-   README: the player edited it on GitHub (cce5a61, pulled), then it was rewritten for Festival of Blood
-   (2026-12-21, uncommitted): version 1.0; no Linux / Steam Deck, mods, RPCS3 performance or images; DLSS / FSR in
-   the credits only; install with RecompLauncher first, then the release's Setup.exe; what is needed (the USA PSN
-   copy as .pkg or NPUA80657 folder, and the .rap). For the player to read; then public.
+   file over 50 MB (engine/tests/conformance/ppu/golden/ppu_conform.*.txt, 59 MB; the limit is 100 MB). README
+   done (2026-12-21/22, pushed; the player's own edits on GitHub too): version 1.0; no Linux / Steam Deck, mods,
+   RPCS3 performance, How it works or images; an AI disclosure; DLSS / FSR in the credits only; the RecompLauncher
+   install hidden in an HTML comment until RecompLauncher approves the port; the release's Setup.exe install; what
+   is needed (the USA PSN copy as .pkg or NPUA80657 folder, and the .rap); Bug Reports; credits led by Sami Enazi
+   (repo, PayPal) with a note that they are inherited from his port. Left: the v1.0 release (Setup.exe and the
+   setup-files-fob-1.0 assets attached, tag exactly "v1.0"), then public.
    Found on the way: an in-place update by a newer Setup.exe still calls inFAMOUS 2's removed updater (setup.ps1
    -Update / run_steps.ps1 -Do update); the README tells release players to install a new release into a new folder
    and copy game\gamedata and settings.ini. A working update path: before or after 1.0, the player's call.
 4. Updates & About page: done 2026-12-21: a "GitHub repository" button (above "Original project"); the lines
    "inFAMOUS: Festival of Blood PC port by RedKenny", "Based on the inFAMOUS 2 PC port by Sami Enazi (MIT License)".
-5. Credits for 1.0: the inFAMOUS 2 port, ps3recomp, DLSS / FSR / SDL / Vulkan / font notices, testers.
+5. Credits for 1.0: done in the README (2026-12-21): the inFAMOUS 2 port and its contributors, ps3recomp, the
+   port base, the SPU natives, SIMDe, the library, LLVM, Python and font notices. Testers: none named yet.
 6. The user's play-through logs: freezes, hitches, visual bugs.
 7. Once public: the player's fresh-folder test, Setup to launch (and on the separate PC); then the port into
    RecompLauncher's catalog (recomplauncher.json is ready: its "repo" set).

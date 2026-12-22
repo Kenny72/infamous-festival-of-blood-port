@@ -21,23 +21,21 @@
     }
   ],
   "prepare": {
-    "program": ["Setup.exe", "setup.sh"],
+    "program": ["Setup.exe"],
     "args": ["--prepare", "--game={input:game}", "--rap={input:rap}"],
     "label": "Building the game from your copy: about 15 minutes, with the PS3 firmware files from Sony's servers. Nothing is installed",
     "done": ["{install}/work/launcher-built-with.txt"],
     "keeps_copy": true
   },
-  "start": {"program": ["Setup.exe", "setup.sh"], "args": ["--play"]},
+  "start": {"program": ["Setup.exe"], "args": ["--play"]},
   "system": {
-    "windows": {"version": "10", "graphics": {"vulkan": "1.0"}},
-    "linux": {"glibc": "2.35", "graphics": {"vulkan": "1.0"}}
+    "windows": {"version": "10", "graphics": {"vulkan": "1.0"}}
   },
   "config": [{"id": "main", "format": "ini", "file": [{"path": "{install}/settings.ini"}]}],
   "saves": [
     "{install}/game/gamedata/dev_hdd0/home/00000001/savedata",
     "{install}/input.toml",
-    "{install}/settings.ini",
-    "{install}/spots.ini"
+    "{install}/settings.ini"
   ],
   "folders": {
     "game": [{"path": "{install}/game/disc"}],
@@ -68,7 +66,7 @@
     {
       "id": "trophies",
       "label": "Trophies",
-      "help": "The game's trophies in RPCS3's layout (one folder per trophy set, made at the first start), for Playnite's achievement plugins. The README says how to set them up.",
+      "help": "The game's trophies, also written in RPCS3's layout (one folder per trophy set, made at the first start), so trophy trackers made for RPCS3 can read them.",
       "open": "trophies"
     }
   ],
@@ -78,7 +76,7 @@
     "5": "The game couldn't start Vulkan on this PC's graphics card. Update the graphics driver; on a PC with two graphics chips, play on the graphics card. Open Logs and attach launcher.log to a report on the port's page if it keeps happening.",
     "69": "Setup is already running for this game (in its own window, or another setup). Let it finish, then try again.",
     "70": "The port's files are missing from the game's folder. Install it again from the launcher.",
-    "71": "That folder isn't a PS3 game folder. Pick the folder that holds PS3_GAME.",
+    "71": "That folder isn't the game's folder. Pick the NPUA80657 folder (the one that holds PARAM.SFO and USRDIR), or the game's .pkg.",
     "72": "That copy isn't one this port supports: inFAMOUS: Festival of Blood, the USA PSN version (NPUA80657) 01.00, is the only one so far.",
     "73": "The digital version's license could not be found. Put your <CONTENT_ID>.rap file next to the game's folder, then pick your copy again.",
     "74": "The PS3 firmware files could not be downloaded from Sony's servers. Check the internet connection, then pick your copy again.",
@@ -90,12 +88,11 @@
     "80": "The game isn't built yet. Pick your copy on the game's page to set it up.",
     "82": "The game couldn't be started. Open Logs and attach launcher.log to a report on the port's page.",
     "83": "Windows marked the port's files as downloaded from the internet, so its setup scripts won't run. Please open Logs and attach setup.log to a report on the port's page.",
-    "84": "The disc image is encrypted and needs its disc key: choose its .dkey or .ird file in the disc key row (or put it next to the .iso with the same name), or pick the game's decrypted folder, then set up again.",
     "85": "The digital (PSN) version needs your license: choose your <CONTENT_ID>.rap file in the license row (or put it next to the game folder), then set up again."
   },
   "looks": {
     "allowed": false,
-    "reason": "The port has its own picture options (F2 > Graphics and Lighting: anti-aliasing, sharpening, tone and clarity), and ReShade hasn't been tried with its Vulkan renderer."
+    "reason": "The port has its own picture options (F2 > Quality: anti-aliasing and sharpening; F2 > Lighting and effects: shadows, midtones, highlights and clarity), and ReShade hasn't been tried with its Vulkan renderer."
   },
   "groups": [
     {"id": "Display"},
@@ -191,7 +188,6 @@
           "label": "Low",
           "set": {
             "PS3RECOMP_RENDER_SCALE": "1",
-            "PS3RECOMP_UPSCALER": "auto",
             "PS3RECOMP_UPSCALE_MODE": "off",
             "PS3RECOMP_AA": "fxaa",
             "PS3RECOMP_MSAA": "off",
@@ -209,7 +205,6 @@
           "label": "Medium",
           "set": {
             "PS3RECOMP_RENDER_SCALE": "1.5",
-            "PS3RECOMP_UPSCALER": "auto",
             "PS3RECOMP_UPSCALE_MODE": "off",
             "PS3RECOMP_AA": "smaa",
             "PS3RECOMP_MSAA": "off",
@@ -227,7 +222,6 @@
           "label": "High",
           "set": {
             "PS3RECOMP_RENDER_SCALE": "1.5",
-            "PS3RECOMP_UPSCALER": "auto",
             "PS3RECOMP_UPSCALE_MODE": "off",
             "PS3RECOMP_AA": "smaa",
             "PS3RECOMP_MSAA": "off",
@@ -245,7 +239,6 @@
           "label": "Ultra",
           "set": {
             "PS3RECOMP_RENDER_SCALE": "2",
-            "PS3RECOMP_UPSCALER": "auto",
             "PS3RECOMP_UPSCALE_MODE": "off",
             "PS3RECOMP_AA": "smaa",
             "PS3RECOMP_MSAA": "2",
@@ -263,7 +256,6 @@
       ],
       "defaults": {
         "PS3RECOMP_RENDER_SCALE": "1.5",
-        "PS3RECOMP_UPSCALER": "auto",
         "PS3RECOMP_UPSCALE_MODE": "off",
         "PS3RECOMP_AA": "smaa",
         "PS3RECOMP_MSAA": "off",
@@ -291,26 +283,12 @@
       "defaults": {"PS3RECOMP_RENDER_SCALE": "1.5"}
     },
     {
-      "id": "uptech",
-      "label": "Upscaler",
-      "group": "Quality",
-      "help": "How the smaller picture is enlarged. Auto (default): DLSS on NVIDIA RTX cards, else FSR. FSR 1: steady, any GPU. FSR and DLSS (DLSS on NVIDIA RTX): sharper when the view is still, but the game has no motion data for people and effects, so those can look rougher or trail a little while they move. None of them adds fps when the CPU is the limit. At DLAA / native (100%), FSR and DLSS (then DLAA) only smooth jagged edges; FSR 1 does nothing there.",
-      "choices": [
-        {"label": "Auto", "set": {"PS3RECOMP_UPSCALER": "auto"}},
-        {"label": "FSR 1", "set": {"PS3RECOMP_UPSCALER": "fsr1"}},
-        {"label": "FSR", "set": {"PS3RECOMP_UPSCALER": "fsr3"}},
-        {"label": "DLSS", "set": {"PS3RECOMP_UPSCALER": "dlss"}}
-      ],
-      "defaults": {"PS3RECOMP_UPSCALER": "auto"}
-    },
-    {
       "id": "upmode",
       "label": "Upscaler quality",
       "group": "Quality",
-      "help": "Draws the game smaller than the window and upscales it. The HUD stays sharp. Saves graphics card work only. Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. DLAA / native (100%) draws it at the window's size and uses the Upscaler below only to smooth jagged edges (DLSS: DLAA); that costs some graphics card time instead. Off = Internal resolution.",
+      "help": "Draws the game smaller than the window and enlarges it (AMD FSR 1). The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. Off = Internal resolution.",
       "choices": [
         {"label": "Off", "set": {"PS3RECOMP_UPSCALE_MODE": "off"}},
-        {"label": "DLAA / native (100%)", "set": {"PS3RECOMP_UPSCALE_MODE": "100"}},
         {"label": "Ultra Quality", "set": {"PS3RECOMP_UPSCALE_MODE": "ultra"}},
         {"label": "Quality", "set": {"PS3RECOMP_UPSCALE_MODE": "quality"}},
         {"label": "Balanced", "set": {"PS3RECOMP_UPSCALE_MODE": "balanced"}},
@@ -322,12 +300,11 @@
       "id": "aa",
       "label": "Anti-aliasing",
       "group": "Quality",
-      "help": "Temporal SMAA: thin lines and edges close to MSAA 4x at a small cost, a little softer in motion. MSAA costs much more GPU time and needs a restart.",
+      "help": "SMAA: sharper edges than FXAA for a little more GPU time. MSAA costs much more GPU time and needs a restart.",
       "choices": [
         {"label": "Off", "set": {"PS3RECOMP_AA": "off", "PS3RECOMP_MSAA": "off"}},
         {"label": "FXAA (fast)", "set": {"PS3RECOMP_AA": "fxaa", "PS3RECOMP_MSAA": "off"}},
         {"label": "SMAA (sharper)", "set": {"PS3RECOMP_AA": "smaa", "PS3RECOMP_MSAA": "off"}},
-        {"label": "Temporal SMAA (like MSAA)", "set": {"PS3RECOMP_AA": "smaat", "PS3RECOMP_MSAA": "off"}},
         {"label": "SMAA + MSAA 2x", "set": {"PS3RECOMP_AA": "smaa", "PS3RECOMP_MSAA": "2"}},
         {"label": "SMAA + MSAA 4x", "set": {"PS3RECOMP_AA": "smaa", "PS3RECOMP_MSAA": "4"}}
       ],
@@ -653,43 +630,6 @@
       "when": {"PS3_MOUSE_MODE": "direct"}
     },
     {
-      "id": "mapspd",
-      "label": "Map speed (controller)",
-      "group": "Controls",
-      "advanced": true,
-      "help": "How fast the World Map pans with a controller's stick. 100% is the game's.",
-      "slider": {"key": "PS3_MAP_SPEED", "min": 0.05, "max": 4, "step": 0.05, "format": "%.2f"},
-      "defaults": {"PS3_MAP_SPEED": "1.00"}
-    },
-    {
-      "id": "mapkey",
-      "label": "Map speed (WASD)",
-      "group": "Controls",
-      "advanced": true,
-      "help": "How fast the World Map pans with the movement keys. Hold Shift for double speed.",
-      "slider": {"key": "PS3_MAP_KEY_SPEED", "min": 0.05, "max": 4, "step": 0.05, "format": "%.2f"},
-      "defaults": {"PS3_MAP_KEY_SPEED": "1.00"}
-    },
-    {
-      "id": "mapalt",
-      "label": "Alternate Mouse & Keyboard Map Panning",
-      "group": "Controls",
-      "advanced": true,
-      "help": "On the World Map: the mouse and WASD pan, the scroll wheel zooms.",
-      "choices": [{"label": "On", "set": {"PS3_MAP_ALT_MK": "1"}}, {"label": "Off", "set": {"PS3_MAP_ALT_MK": "0"}}],
-      "defaults": {"PS3_MAP_ALT_MK": "0"}
-    },
-    {
-      "id": "mapmouse",
-      "label": "Map speed (mouse)",
-      "group": "Controls",
-      "advanced": true,
-      "help": "How fast the World Map pans with the mouse (alternate panning).",
-      "slider": {"key": "PS3_MAP_MOUSE_SPEED", "min": 0.05, "max": 4, "step": 0.05, "format": "%.2f"},
-      "defaults": {"PS3_MAP_MOUSE_SPEED": "1.00", "PS3_MAP_ALT_MK": "0"},
-      "when": {"PS3_MAP_ALT_MK": "1"}
-    },
-    {
       "id": "background_input",
       "label": "Controller in the background",
       "group": "Controls",
@@ -725,26 +665,9 @@
       "choices": [
         {"label": "Automatic", "set": {"PS3_LANG": "auto"}},
         {"label": "English", "set": {"PS3_LANG": "en"}},
-        {"label": "UK English", "set": {"PS3_LANG": "en-gb"}},
         {"label": "French", "set": {"PS3_LANG": "fr"}},
-        {"label": "German", "set": {"PS3_LANG": "de"}},
-        {"label": "Italian", "set": {"PS3_LANG": "it"}},
-        {"label": "Spanish (Spain)", "set": {"PS3_LANG": "es-es"}},
         {"label": "Latin-American Spanish", "set": {"PS3_LANG": "es-419"}},
-        {"label": "Portuguese (Portugal)", "set": {"PS3_LANG": "pt-pt"}},
-        {"label": "Brazilian Portuguese", "set": {"PS3_LANG": "pt-br"}},
-        {"label": "Dutch", "set": {"PS3_LANG": "nl"}},
-        {"label": "Polish", "set": {"PS3_LANG": "pl"}},
-        {"label": "Russian", "set": {"PS3_LANG": "ru"}},
-        {"label": "Turkish", "set": {"PS3_LANG": "tr"}},
-        {"label": "Finnish", "set": {"PS3_LANG": "fi"}},
-        {"label": "Swedish", "set": {"PS3_LANG": "sv"}},
-        {"label": "Danish", "set": {"PS3_LANG": "da"}},
-        {"label": "Norwegian", "set": {"PS3_LANG": "no"}},
-        {"label": "Japanese", "set": {"PS3_LANG": "ja"}},
-        {"label": "Korean", "set": {"PS3_LANG": "ko"}},
-        {"label": "Chinese (traditional)", "set": {"PS3_LANG": "zh-t"}},
-        {"label": "Chinese (simplified)", "set": {"PS3_LANG": "zh-s"}}
+        {"label": "Brazilian Portuguese", "set": {"PS3_LANG": "pt-br"}}
       ],
       "defaults": {"PS3_LANG": "auto"}
     },
@@ -752,30 +675,13 @@
       "id": "voice",
       "label": "Voice",
       "group": "Audio and language",
-      "help": "Dialogue and movie voices. Only dubs on your disc. A dub your copy doesn't have is ignored.",
+      "help": "Dialogue and movie voices: English, French, Latin-American Spanish or Brazilian Portuguese (the USA version's dubs).",
       "choices": [
         {"label": "Same as the game language", "set": {"PS3_VOICE_LANG": "same"}},
         {"label": "English", "set": {"PS3_VOICE_LANG": "english"}},
-        {"label": "UK English", "set": {"PS3_VOICE_LANG": "british"}},
         {"label": "French", "set": {"PS3_VOICE_LANG": "french"}},
-        {"label": "German", "set": {"PS3_VOICE_LANG": "german"}},
-        {"label": "Italian", "set": {"PS3_VOICE_LANG": "italian"}},
-        {"label": "Spanish (Spain)", "set": {"PS3_VOICE_LANG": "spanish"}},
         {"label": "Latin-American Spanish", "set": {"PS3_VOICE_LANG": "latino"}},
-        {"label": "Portuguese (Portugal)", "set": {"PS3_VOICE_LANG": "portuguese"}},
-        {"label": "Brazilian Portuguese", "set": {"PS3_VOICE_LANG": "brazilian"}},
-        {"label": "Dutch", "set": {"PS3_VOICE_LANG": "dutch"}},
-        {"label": "Polish", "set": {"PS3_VOICE_LANG": "polish"}},
-        {"label": "Russian", "set": {"PS3_VOICE_LANG": "russian"}},
-        {"label": "Turkish", "set": {"PS3_VOICE_LANG": "turkish"}},
-        {"label": "Finnish", "set": {"PS3_VOICE_LANG": "finnish"}},
-        {"label": "Swedish", "set": {"PS3_VOICE_LANG": "swedish"}},
-        {"label": "Danish", "set": {"PS3_VOICE_LANG": "danish"}},
-        {"label": "Norwegian", "set": {"PS3_VOICE_LANG": "norwegian"}},
-        {"label": "Japanese", "set": {"PS3_VOICE_LANG": "japanese"}},
-        {"label": "Korean", "set": {"PS3_VOICE_LANG": "korean"}},
-        {"label": "Chinese (traditional)", "set": {"PS3_VOICE_LANG": "chinese"}},
-        {"label": "Chinese (simplified)", "set": {"PS3_VOICE_LANG": "chinese_s"}}
+        {"label": "Brazilian Portuguese", "set": {"PS3_VOICE_LANG": "brazilian"}}
       ],
       "defaults": {"PS3_VOICE_LANG": "same"}
     },
@@ -787,26 +693,9 @@
       "choices": [
         {"label": "Same as the game language", "set": {"PS3_TEXT_LANG": "same"}},
         {"label": "English", "set": {"PS3_TEXT_LANG": "english"}},
-        {"label": "UK English", "set": {"PS3_TEXT_LANG": "british"}},
         {"label": "French", "set": {"PS3_TEXT_LANG": "french"}},
-        {"label": "German", "set": {"PS3_TEXT_LANG": "german"}},
-        {"label": "Italian", "set": {"PS3_TEXT_LANG": "italian"}},
-        {"label": "Spanish (Spain)", "set": {"PS3_TEXT_LANG": "spanish"}},
         {"label": "Latin-American Spanish", "set": {"PS3_TEXT_LANG": "latino"}},
-        {"label": "Portuguese (Portugal)", "set": {"PS3_TEXT_LANG": "portuguese"}},
-        {"label": "Brazilian Portuguese", "set": {"PS3_TEXT_LANG": "brazilian"}},
-        {"label": "Dutch", "set": {"PS3_TEXT_LANG": "dutch"}},
-        {"label": "Polish", "set": {"PS3_TEXT_LANG": "polish"}},
-        {"label": "Russian", "set": {"PS3_TEXT_LANG": "russian"}},
-        {"label": "Turkish", "set": {"PS3_TEXT_LANG": "turkish"}},
-        {"label": "Finnish", "set": {"PS3_TEXT_LANG": "finnish"}},
-        {"label": "Swedish", "set": {"PS3_TEXT_LANG": "swedish"}},
-        {"label": "Danish", "set": {"PS3_TEXT_LANG": "danish"}},
-        {"label": "Norwegian", "set": {"PS3_TEXT_LANG": "norwegian"}},
-        {"label": "Japanese", "set": {"PS3_TEXT_LANG": "japanese"}},
-        {"label": "Korean", "set": {"PS3_TEXT_LANG": "korean"}},
-        {"label": "Chinese (traditional)", "set": {"PS3_TEXT_LANG": "chinese"}},
-        {"label": "Chinese (simplified)", "set": {"PS3_TEXT_LANG": "chinese_s"}}
+        {"label": "Brazilian Portuguese", "set": {"PS3_TEXT_LANG": "brazilian"}}
       ],
       "defaults": {"PS3_TEXT_LANG": "same"}
     },

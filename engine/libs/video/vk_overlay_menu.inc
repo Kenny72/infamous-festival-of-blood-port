@@ -510,7 +510,7 @@ static const struct { int page; const char* id; float v[QP_LEVELS]; } kPreset[] 
     { 1, "res",       {   0,    1,    1,    2 } },   /* 720p, 1080p, 1080p, 1440p */
     { 1, "uptech",    {   0,    0,    0,    0 } },   /* Auto */
     { 1, "upmode",    {   0,    0,    0,    0 } },   /* Off: drawn at the internal resolution (upscalers add no fps when the CPU is the limit) */
-    { 1, "aa",        {   1,    2,    2,    4 } },   /* FXAA, SMAA, SMAA, SMAA + MSAA 2x */
+    { 1, "aa",        {   1,    2,    2,    3 } },   /* FXAA, SMAA, SMAA, SMAA + MSAA 2x (kAaChoiceName) */
     { 1, "aniso",     {   2,    3,    4,    4 } },   /* 4x, 8x, 16x, 16x */
     { 1, "detail",    {  70,  100,  100,  150 } },   /* Detail distance, percent */
     { 1, "shlod",     {   1,    0,    0,    0 } },   /* Far shadow detail: Reduced, Full, Full, Full */
@@ -555,7 +555,7 @@ static int qp_match(QpRows& q)
 {
     for (int l = 0; l < QP_LEVELS; l++) {
         bool all = true;
-        for (const auto& p : kPreset) { const MRow* r = qp_find(q, p.page, p.id); all = all && r && qp_is(*r, p.v[l]); }
+        for (const auto& p : kPreset) { const MRow* r = qp_find(q, p.page, p.id); all = all && (!r || qp_is(*r, p.v[l])); }   /* a row the title hides: no say */
         if (all) return l;
     }
     return -1;
@@ -645,14 +645,18 @@ static void page_graphics(Rows& R)
        .st(sfmt(ps3_setting_applier(kVar[V_RENDER_SCALE]) ? "Instant (a short reload). Now %u x %u." : "Now %u x %u. A restart is needed to see a change.",
                 (unsigned)(1280.0f * rs * vk_postfx_aspect_k() + 0.5f), (unsigned)(720.0f * rs + 0.5f))); }
     /* [up] PS3RECOMP_UPSCALE_MODE (vk_upscale.inc) */
-    { MRow& r = mrow_choice(R, "upmode", "Upscaler quality", vs({ "Off", "DLAA / native (100%)", "Ultra Quality", "Quality", "Balanced", "Performance" }), s_ui.upmode,
-                            [](int i) { s_ui.upmode = i; apply_setting(V_UPSCALE_MODE, kUpMode[i]); });
+    /* Where no temporal upscaler can run (vk_postfx_temporal_ok) FSR 1 has nothing to do at 100%: that choice (kUpMode[1])
+     * is left out and the shown index skips it (Off stays 0, the quality preset's value). */
+    { const bool tmp = s_census || vk_postfx_temporal_ok();
+      const int shown = tmp ? s_ui.upmode : s_ui.upmode <= 1 ? 0 : s_ui.upmode - 1;
+      MRow& r = mrow_choice(R, "upmode", "Upscaler quality", vs({ "Off", "DLAA / native (100%)", "Ultra Quality", "Quality", "Balanced", "Performance" }), shown,
+                            [tmp](int i) { if (!tmp && i > 0) i++; s_ui.upmode = i; apply_setting(V_UPSCALE_MODE, kUpMode[i]); });
+      if (!tmp) r.opts.erase(r.opts.begin() + 1);
       const float rs = vk_postfx_render_scale();
       const bool full = vk_postfx_upscale_mode() >= 100;   /* [dlaa] GitHub #147 */
-      r.d("Draws the game smaller than the window and upscales it. The HUD stays sharp. Saves graphics card work only. "
-          "Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. DLAA / native (100%) draws it at the "
-          "window's size and uses the Upscaler below only to smooth jagged edges (DLSS: DLAA); that costs some graphics card "
-          "time instead. Off = Internal resolution.").c(3).live(V_UPSCALE_MODE)
+      r.d("Draws the game smaller than the window and enlarges it (AMD FSR 1). The HUD stays sharp. Saves graphics card "
+          "work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, "
+          "Performance 50%. Off = Internal resolution.").c(3).live(V_UPSCALE_MODE)
        .st(std::string(ps3_setting_applier(kVar[V_UPSCALE_MODE]) ? "Instant (a short reload). " : "")
            + (vk_postfx_split() ? sfmt(full ? "On: the game and the HUD at %u x %u, anti-aliased by the Upscaler below."
                                             : "On: the game at %u x %u, the HUD at the window's size.",
@@ -660,8 +664,9 @@ static void page_graphics(Rows& R)
                                 : std::string("Off now."))
            + (vk_postfx_split() && !full ? up_fps_note() : std::string())
            + (ps3_setting_applier(kVar[V_UPSCALE_MODE]) ? "" : " A restart is needed to see a change.")); }
-    /* [up] PS3RECOMP_UPSCALER: Auto (default) / FSR 1 / FSR 3.1 / DLSS (vk_upscale.inc, vk_ffxup.cpp + vk_fsr2.inc, vk_dlss.cpp) */
-    { MRow& r = mrow_choice(R, "uptech", "Upscaler", vs({ "Auto", "FSR 1", "FSR", "DLSS" }), s_ui.uptech,
+    /* [up] PS3RECOMP_UPSCALER: Auto (default) / FSR 1 / FSR 3.1 / DLSS (vk_upscale.inc, vk_ffxup.cpp + vk_fsr2.inc, vk_dlss.cpp).
+     * Not shown where the title names no renderer camera (vk_postfx_temporal_ok): FSR 1 is then the only one that runs. */
+    if (s_census || vk_postfx_temporal_ok()) { MRow& r = mrow_choice(R, "uptech", "Upscaler", vs({ "Auto", "FSR 1", "FSR", "DLSS" }), s_ui.uptech,
                             [](int i) { s_ui.uptech = i; apply_setting(V_UPSCALER, kUpTech[i]); });
       const int ds = vk_dlss_state();
       const int now = vk_postfx_upscaler();
@@ -691,7 +696,8 @@ static void page_graphics(Rows& R)
     /* [aa] feat/aa: one choice for post AA + MSAA, and the thin-lines switch (vk_overlay_aa.inc) */
     { const int a = aa_choice_get();
       MRow& r = mrow_choice(R, "aa", "Anti-aliasing", vs(kAaChoiceName, AA_CHOICES), a, [](int i) { aa_choice_set(i); });
-      r.d(kAaChoiceHint).c(a > AA_TEMPORAL ? 2 : 1).cm(a < AA_TEMPORAL ? CMP_SPLIT : CMP_NONE).var(V_MSAA);
+      if (!s_census) r.opts.resize((size_t)aa_choices_shown());   /* Temporal SMAA (last) only where it can run */
+      r.d(kAaChoiceHint).c(a == 3 || a == 4 ? 2 : 1).cm(a <= 2 ? CMP_SPLIT : CMP_NONE).var(V_MSAA);   /* 3, 4: MSAA */
       if (a == AA_TEMPORAL && !s_census && !vk_smaat_running()) r.st("Not in use now (upscaling, MSAA or this PC): plain SMAA instead.");
       if (aa_msaa_changed()) r.var(V_AA).wh(WH_PENDING); else r.live(V_AA); }
     mrow_toggle(R, "thin", "Thin lines", thin_lines_get(), [](bool on) { thin_lines_set(on); }).d(kThinLinesHint).c(1).live(V_ALPHA_AA);
@@ -1342,8 +1348,10 @@ static void page_about(Rows& R)
     mrow_info(R, "port", "inFAMOUS: Festival of Blood PC port by RedKenny", ver);
     mrow_info(R, "by", "Based on the inFAMOUS 2 PC port by Sami Enazi (MIT License)");
     /* NVIDIA's DLSS SDK license (7.1 b): attribute the DLSS SDK in the application's about box */
-    mrow_info(R, "dlss", "Uses NVIDIA DLSS", "DLSS and DLAA on NVIDIA RTX cards");
-    mrow_info(R, "fsr", "Uses AMD FidelityFX FSR", "FSR 3.1 / 4 upscaling on any graphics card");
+    if (s_census || (vk_postfx_temporal_ok() && vk_dlss_state() != 0))   /* only where DLSS is built in and can run */
+        mrow_info(R, "dlss", "Uses NVIDIA DLSS", "DLSS and DLAA on NVIDIA RTX cards");
+    if (s_census || (vk_postfx_temporal_ok() && vk_ffxup_ready()))
+        mrow_info(R, "fsr", "Uses AMD FidelityFX FSR", "FSR 3.1 / 4 upscaling on any graphics card");
     mrow_action(R, "repo", "GitHub repository", "Open", [] { about_open_url(ABOUT_REPO_URL); })
         .d("This port's page: downloads, updates and issue reports. Opens in your browser.").st(std::string(ABOUT_REPO_URL).substr(8));
     mrow_action(R, "page", "Original project (inFAMOUS 2 port)", "Open", [] { about_open_url(ABOUT_PROJECT_URL); })

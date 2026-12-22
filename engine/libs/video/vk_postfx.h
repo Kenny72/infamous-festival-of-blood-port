@@ -151,7 +151,8 @@ int   vk_postfx_motion(VkCommandBuffer cmd, VkImageView depth, VkImage color, Vk
  * dw x dh. cam = (near, far, tan half-angle x, tan half-angle y, jitter x, jitter y in
  * render pixels). 1 with *out (RGBA8, GENERAL) on success, 0 when it cannot run. */
 int   vk_postfx_upscaler(void);   /* [up] the upscaler in use: 0 FSR 1, 1 FSR 2, 2 DLSS (Auto resolved) */
-int   vk_postfx_upscaler_setting(void);   /* [up] PS3RECOMP_UPSCALER as chosen: 0 FSR 1, 1 FSR 2, 2 DLSS, 3 Auto */
+int   vk_postfx_upscaler_setting(void);
+int   vk_postfx_temporal_ok(void);   /* [up] a renderer camera named (PS3_UP_CAMERA): FSR 2 / DLSS / temporal SMAA can run */   /* [up] PS3RECOMP_UPSCALER as chosen: 0 FSR 1, 1 FSR 2, 2 DLSS, 3 Auto */
 void  vk_postfx_set_upscaler(int u);   /* [live] the setting (0..3), while the game runs */
 int   vk_postfx_set_named(const char* name, const char* value);   /* [live] parse + store one setting; 0 = taken */
 VkImage vk_postfx_motion_image(void);   /* [up] vk_motion.inc: the RG16F vectors image */
