@@ -152,7 +152,7 @@ Found a bug, a freeze, a visual glitch or a stutter? Please [open an issue](../.
 **inFAMOUS: Festival of Blood PC port** by RedKenny.
 
 **[Sami Enazi](https://github.com/SamiEnazi)** and **[the inFAMOUS 2 PC port](https://github.com/SamiEnazi/infamous2-port)**
-(MIT License): this port is built from his work: its engine, Setup, F2 menu and tools all come from his project. If
+(MIT License): this port is built from his work: its engine, Setup, F2 menu and tools all come from that project. If
 you'd like to support him: [paypal.me/samiEnazi](https://paypal.me/samiEnazi).
 
 > **About this section:** because this port is based on Sami Enazi's inFAMOUS 2 port and the work that went into it,
