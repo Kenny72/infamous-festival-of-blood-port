@@ -204,10 +204,9 @@ This port stands on other people's work:
     MIT; it bundles rcheevos and cJSON, both MIT)
   - [LLVM](https://llvm.org) (clang and lld, the compiler Setup brings; Apache-2.0 with LLVM Exceptions) and the
     [Python](https://www.python.org) embeddable package (PSF License), downloaded by Setup.
-- Fonts, each under the [SIL Open Font License 1.1](https://openfontlicense.org) (`assets/fonts/`, with their license
-  files and sources in `assets/fonts/README.md`): [Comic Neue](https://github.com/crozynski/comicneue),
-  [Anton](https://github.com/googlefonts/AntonFont) and [Barlow Condensed](https://github.com/jpt/barlow) in Setup, and
-  [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) in the F2 menu.
+- Font: [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) in Setup, the launcher and the F2 menu, under
+  the [SIL Open Font License 1.1](https://openfontlicense.org) (`assets/fonts/`, with its license file and source in
+  `assets/fonts/README.md`).
 
 ## Legal
 

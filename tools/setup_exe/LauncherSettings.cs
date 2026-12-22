@@ -170,7 +170,7 @@ namespace Inf2Setup
 
     // ------------------------------------------------------------------ the rows, from the table
 
-    sealed partial class ComicView
+    sealed partial class LauncherView
     {
         STable table;
 
@@ -543,7 +543,7 @@ namespace Inf2Setup
             List<string> text = new List<string>(), voice = new List<string>();
             try
             {
-                string dir = Path.Combine(LauncherArt.GameDir(root), "USRDIR\\cache\\psarc");
+                string dir = Path.Combine(GameFolder.Dir(root), "USRDIR\\cache\\psarc");
                 if (Directory.Exists(dir))
                     foreach (string f in Directory.GetFiles(dir, "*_text.psarc"))
                     {

@@ -1,26 +1,19 @@
-// Launcher.cs -- the game launcher of the Festival of Blood Windows port (from the inFAMOUS 2 port's "Living comic"): Setup.exe --launcher [--folder <port>].
+﻿// Launcher.cs -- the game launcher of the Festival of Blood Windows port: Setup.exe --launcher [--folder <port>].
 //
-// The desktop shortcut starts it (tools\shortcut.ps1). It shows comic art taken from the player's own game at run time
-// (none is shipped: class LauncherArt extracts it once into work\launcher_art with BinkReader.cs), lets the player change
-// the main settings of the in-game F2 menu before playing, and starts the game the way the shortcut did before:
-// powershell -File tools\play_fob.ps1, minimized. The launcher closes once the game's process is there.
+// The desktop shortcut starts it (tools\shortcut.ps1). It lets the player change the main settings of the in-game F2
+// menu before playing, and starts the game the way the shortcut did before: powershell -File tools\play_fob.ps1,
+// minimized. The launcher closes once the game's process is there.
 //   - The settings are lines of <port>\settings.ini (class SettingsIni), the same KEY=value lines the F2 menu writes
 //     (engine\libs\video\vk_overlay.cpp kVar, vk_overlay_menu.inc for the names and values); the player's other lines
 //     are kept. The game reads the file at its start.
 //   - "Repair / update" opens the Setup wizard (SetupWizard.cs) for the same folder. A folder whose game is not built
 //     yet opens the wizard at once (Program.Main).
-//   - The art (class LauncherArt; fob: Festival of Blood's movies): the logo from fob_logo.bik, a 42 s loop of
-//     v_101_resurrection.bik (the opening's painted comic, from 12 s) as
-//     12 fps JPEGs and four stills, in <port>\work\launcher_art with a stamp file (art.txt). Until that is done, and for
-//     every piece that failed, the game's PIC1.PNG is the left side's picture and the page has no panels.
 // The settings' pages come from the F2 menu's own table (LauncherSettings.cs, settings_table.json).
-// One double-buffered control (ComicView) paints everything with GDI+ in the design's 1100 x 640 space
-// (work\launcher_design\b_comic.html), scaled for the screen's DPI: the video loop (decoded and scaled on a thread of its
-// own, class LoopPlayer: 12 fps, 6 when the window is not in front, paused when it is minimized), the left side's
-// foreground (the halftone dots and the vignette, logo, captions, the PLAY burst) and the right side's page,
-// each cached as a bitmap and drawn again only when it changes.
-// The drawing pieces it shares with the Setup wizard (palette, burst, captions, panels, halftone) are in Comic.cs.
-// C# 5 (build.cmd), as SetupWizard.cs. Fonts: the open fonts Setup.exe carries (class Fonts, Comic.cs).
+// One double-buffered control (LauncherView) paints everything with GDI+ in an 880 x 640 design space, scaled for the
+// screen's DPI: the sidebar (the game's name, Repair / update, the notes, PLAY) and the page (tabs, settings, Reset),
+// each cached as a bitmap and drawn again only when it changes. The look (palette, fonts, buttons, the bar) is
+// Look.cs's, shared with the Setup wizard. No pictures: nothing is taken from the game.
+// C# 5 (build.cmd), as SetupWizard.cs.
 
 using System;
 using System.Collections.Generic;
@@ -147,458 +140,22 @@ namespace Inf2Setup
         public LPage(string name) { Name = name; }
     }
 
-    // ------------------------------------------------------------------ the art, from the player's own game
+    // ------------------------------------------------------------------ the game's folder in the port
 
-    static class LauncherArt
+    static class GameFolder
     {
-        // the first line of art.txt; a new value makes every install extract again (a change to what is extracted)
-        public const string Stamp = "launcher-art fob-1";
-        const double LoopSec = 42, LoopStart = 12, LoopFps = 12;
-        const int LoopW = 640;
-        public static readonly string[] Stills = { "eyes", "beast", "zeke", "team" };
-        // the stills (fob), all from the opening's comic (v_101_resurrection): 36 s (the red-haired vampire's eyes), 24 s
-        // (the old Bloody Mary's face), 42 s (the vampires' crowd) and 48 s (Bloody Mary, young). The slots keep
-        // inFAMOUS 2's names: eyes, beast, team, zeke.
-
-        public static string Dir(string root) { return Path.Combine(root, "work\\launcher_art"); }
-        public static string LoopDir(string root) { return Path.Combine(Dir(root), "loop"); }
-        public static string LogoPath(string root) { return Path.Combine(Dir(root), "logo.png"); }
-        public static string StillPath(string root, string name) { return Path.Combine(Dir(root), name + ".jpg"); }
-
         // game\disc (a junction to the player's game, or its copy): a disc's PS3_GAME, or a PSN copy's title folder
-        public static string GameDir(string root)
+        public static string Dir(string root)
         {
             string d = Path.Combine(root, "game\\disc");
             string ps3 = Path.Combine(d, "PS3_GAME");
             return Directory.Exists(ps3) ? ps3 : d;
         }
-        // a game folder the player picked (Setup, before the port is there): its PS3_GAME, or a PSN copy's title folder;
-        // null for a disc image or a package (nothing to read before the build unpacks it)
-        public static string GameDirOf(string pick)
-        {
-            try
-            {
-                if (string.IsNullOrEmpty(pick) || !Directory.Exists(pick)) return null;
-                string ps3 = Path.Combine(pick, "PS3_GAME");
-                return Directory.Exists(ps3) ? ps3 : pick;
-            }
-            catch (Exception) { return null; }
-        }
-        const string Opening = "v_101_resurrection", LogoMovie = "fob_logo";
-        static readonly double[] StillSec = { 36, 24, 42, 48 };
-        static readonly string[] StillName = { "eyes", "beast", "team", "zeke" };
-        public static string Movie(string root, string name) { return MovieIn(GameDir(root), name); }
-        public static string MovieIn(string gameDir, string name) { return Path.Combine(gameDir, "USRDIR\\movies\\cutscene\\" + name + ".bik"); }
-        public static string Pic1(string root) { return Pic1In(GameDir(root)); }
-        public static string Pic1In(string gameDir)
-        {
-            try { string p = Path.Combine(gameDir, "PIC1.PNG"); return File.Exists(p) ? p : null; }
-            catch (Exception) { return null; }
-        }
-
-        // art.txt: the stamp line, then "ok" or "failed: <why>"; null = not made yet (or by an older Setup)
-        public static string State(string root)
-        {
-            try
-            {
-                string f = Path.Combine(Dir(root), "art.txt");
-                if (!File.Exists(f)) return null;
-                string[] l = File.ReadAllLines(f);
-                if (l.Length >= 2 && l[0] == Stamp) return l[1];
-            }
-            catch (Exception) { }
-            return null;
-        }
-
-        public static bool CanMake(string root) { return CanMakeIn(GameDir(root)); }
-        public static bool CanMakeIn(string gameDir)
-        {
-            try { return gameDir != null && File.Exists(MovieIn(gameDir, Opening)); } catch (Exception) { return false; }
-        }
-
-        public static string[] LoopFrames(string root)
-        {
-            try
-            {
-                string d = LoopDir(root);
-                if (!Directory.Exists(d)) return new string[0];
-                string[] f = Directory.GetFiles(d, "*.jpg");
-                Array.Sort(f, StringComparer.OrdinalIgnoreCase);
-                return f;
-            }
-            catch (Exception) { return new string[0]; }
-        }
-
-        // Everything: the logo, then ONE forward pass through each video (its only keyframe is frame 0, so a still at
-        // 102 s costs a decode from the start): the montage gives the loop and two stills, the empire video two more.
-        // progress(0..100). Returns art.txt's state, or null when cancelled (no stamp: made again next time). A piece
-        // that fails is left out; the others are kept.
-        public static string Make(string root, Action<int> progress, Func<bool> cancelled) { return Make(root, GameDir(root), progress, cancelled); }
-
-        // The same from a game folder that is not the port's game\disc yet (Setup: the player's pick, read in place).
-        public static string Make(string root, string gameDir, Action<int> progress, Func<bool> cancelled)
-        {
-            string dir = Dir(root);
-            try
-            {
-                if (Directory.Exists(dir)) Directory.Delete(dir, true);
-                Directory.CreateDirectory(LoopDir(root));
-            }
-            catch (Exception ex) { return Finish(root, "failed: " + ex.Message); }
-            List<string> errs = new List<string>();
-            progress(1);
-            try { using (Bitmap lg = LogoFrom(gameDir)) lg.Save(LogoPath(root), ImageFormat.Png); } catch (Exception ex) { errs.Add("logo: " + ex.Message); }
-            progress(3);
-            if (cancelled()) return null;
-            string loopDir = LoopDir(root);
-            int loopN = 0;
-            try
-            {
-                Bitmap small = null;
-                try
-                {
-                    bool done = Pass(MovieIn(gameDir, Opening), StillSec, StillName, SaveStill(root), LoopSec,
-                        delegate(int k, Bitmap full)
-                        {
-                            if (small == null) small = new Bitmap(LoopW, Math.Max(1, (int)Math.Round((double)LoopW * full.Height / full.Width)), PixelFormat.Format24bppRgb);
-                            using (Graphics g = Graphics.FromImage(small))
-                            using (ImageAttributes ia = Gfx.Clamp())
-                            {
-                                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                                g.CompositingMode = CompositingMode.SourceCopy;
-                                g.DrawImage(full, new Rectangle(0, 0, small.Width, small.Height), 0, 0, full.Width, full.Height, GraphicsUnit.Pixel, ia);
-                            }
-                            SaveJpeg(small, Path.Combine(loopDir, k.ToString("0000", CultureInfo.InvariantCulture) + ".jpg"), 82);
-                            loopN++;
-                        },
-                        delegate(double f) { progress(3 + (int)(f * 96)); }, cancelled, errs);
-                    if (!done) return null;
-                }
-                finally { if (small != null) small.Dispose(); }
-            }
-            catch (Exception ex) { errs.Add("opening: " + ex.Message); }
-            if (loopN < 12) errs.Add("loop: only " + loopN + " frames");
-            if (cancelled()) return null;
-            progress(100);
-            return Finish(root, errs.Count == 0 ? "ok" : "failed: " + string.Join("; ", errs.ToArray()));
-        }
-
-        // One pass from frame 0: ReadFrame at the frames wanted (the stills, saved as <name>.jpg, and the loop's frames
-        // at LoopFps for loopSec, handed to loopGot), SkipFrame for the rest. False when cancelled.
-        static Action<string, Bitmap> SaveStill(string root)
-        {
-            return delegate(string name, Bitmap full) { SaveJpeg(full, StillPath(root, name), 88); };
-        }
-
-        // The stills alone, in memory: the logo and the four pictures, for Setup before the port's folder is there (no
-        // file is written: game art is kept only in a port's work\launcher_art). Null when cancelled; a piece that
-        // failed is missing. About 20 s, as Make.
-        public static Dictionary<string, Bitmap> StillsInMemory(string gameDir, Func<bool> cancelled)
-        {
-            Dictionary<string, Bitmap> got = new Dictionary<string, Bitmap>();
-            List<string> errs = new List<string>();
-            Action<string, Bitmap> keep = delegate(string name, Bitmap full)
-            {
-                int w = Math.Min(960, full.Width), h = Math.Max(1, (int)Math.Round((double)w * full.Height / full.Width));
-                Bitmap b = new Bitmap(w, h, PixelFormat.Format24bppRgb);
-                using (Graphics g = Graphics.FromImage(b))
-                {
-                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                    g.DrawImage(full, new Rectangle(0, 0, w, h), 0, 0, full.Width, full.Height, GraphicsUnit.Pixel);
-                }
-                got[name] = b;
-            };
-            try { got["logo"] = LogoFrom(gameDir); } catch (Exception) { }
-            if (cancelled()) return null;
-            try
-            {
-                if (!Pass(MovieIn(gameDir, Opening), StillSec, StillName, keep, 0, null,
-                          delegate(double f) { }, cancelled, errs)) return null;
-            }
-            catch (Exception) { }
-            return got;
-        }
-
-        static bool Pass(string bik, double[] stillSec, string[] stillName, Action<string, Bitmap> still, double loopSec, Action<int, Bitmap> loopGot,
-                         Action<double> prog, Func<bool> cancelled, List<string> errs)
-        {
-            using (BinkReader r = BinkReader.Open(bik))
-            {
-                double fps = r.Fps;
-                int n = r.FrameCount, last = -1;
-                Dictionary<int, List<int>> loopAt = new Dictionary<int, List<int>>();
-                if (loopGot != null)
-                    for (int k = 0; ; k++)
-                    {
-                        double t = k / LoopFps;
-                        if (t >= loopSec - 1e-9) break;
-                        int fi = (int)Math.Floor((LoopStart + t) * fps + 1e-6);
-                        if (fi >= n) break;
-                        List<int> l;
-                        if (!loopAt.TryGetValue(fi, out l)) loopAt[fi] = l = new List<int>();
-                        l.Add(k);
-                        last = Math.Max(last, fi);
-                    }
-                int[] stillFi = new int[stillSec.Length];
-                bool[] done = new bool[stillSec.Length];
-                for (int i = 0; i < stillSec.Length; i++)
-                {
-                    stillFi[i] = Math.Max(0, Math.Min(n - 1, (int)Math.Floor(stillSec[i] * fps + 1e-6)));
-                    last = Math.Max(last, stillFi[i]);
-                }
-                using (Bitmap full = new Bitmap(r.Width, r.Height, PixelFormat.Format24bppRgb))
-                    for (int f = 0; f <= last; f++)
-                    {
-                        if ((f & 7) == 0)
-                        {
-                            if (cancelled()) return false;
-                            prog(f / (double)(last + 1));
-                        }
-                        bool want = loopAt.ContainsKey(f) || Array.IndexOf(stillFi, f) >= 0;
-                        if (!want) { if (!r.SkipFrame()) break; continue; }
-                        if (!r.ReadFrame(full)) break;
-                        List<int> ks;
-                        if (loopAt.TryGetValue(f, out ks)) foreach (int k in ks) loopGot(k, full);
-                        for (int i = 0; i < stillFi.Length; i++)
-                            if (stillFi[i] == f)
-                                try { still(stillName[i], full); done[i] = true; }
-                                catch (Exception ex) { errs.Add(stillName[i] + ": " + ex.Message); }
-                    }
-                for (int i = 0; i < stillName.Length; i++)
-                    if (!done[i] && !errs.Exists(delegate(string e) { return e.StartsWith(stillName[i] + ":"); }))
-                        errs.Add(stillName[i] + ": the video ended first");
-                return true;
-            }
-        }
-
-        static string Finish(string root, string state)
-        {
-            try
-            {
-                Directory.CreateDirectory(Dir(root));
-                File.WriteAllLines(Path.Combine(Dir(root), "art.txt"), new string[] { Stamp, state.Replace('\r', ' ').Replace('\n', ' ') });
-            }
-            catch (Exception) { }
-            return state;
-        }
-
-        // (fob) The title's logo at 6.5 s of fob_logo.bik (the logo on black), cut out; its black made see-through:
-        // alpha from the brightest channel, the colour brought back up (drawn over the video it looks like the
-        // design's screen blend).
-        static Bitmap LogoFrom(string gameDir)
-        {
-            using (Bitmap f = BinkReader.FrameAt(MovieIn(gameDir, LogoMovie), 6.5))
-            {
-                if (f == null) throw new Exception("no frame");
-                float kx = f.Width / 1280f, ky = f.Height / 720f;
-                Rectangle src = new Rectangle((int)(300 * kx), (int)(220 * ky), (int)(680 * kx), (int)(300 * ky));
-                Bitmap c = new Bitmap(src.Width, src.Height, PixelFormat.Format32bppArgb);
-                using (Graphics g = Graphics.FromImage(c))
-                {
-                    g.CompositingMode = CompositingMode.SourceCopy;
-                    g.DrawImage(f, new Rectangle(0, 0, src.Width, src.Height), src, GraphicsUnit.Pixel);
-                }
-                KeyBlack(c);
-                return c;
-            }
-        }
-
-        static void KeyBlack(Bitmap b)
-        {
-            int w = b.Width, h = b.Height;
-            BitmapData d = b.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
-            try
-            {
-                int[] px = new int[w];
-                for (int y = 0; y < h; y++)
-                {
-                    IntPtr row = new IntPtr(d.Scan0.ToInt64() + (long)y * d.Stride);
-                    Marshal.Copy(row, px, 0, w);
-                    for (int x = 0; x < w; x++)
-                    {
-                        int p = px[x], r = (p >> 16) & 255, g = (p >> 8) & 255, bl = p & 255;
-                        int m = Math.Max(r, Math.Max(g, bl));
-                        int a = m <= 14 ? 0 : Math.Min(255, (m - 14) * 255 / 200);   // the video's near-black noise goes clear
-                        if (a == 0) { px[x] = 0; continue; }
-                        r = Math.Min(255, r * 255 / m); g = Math.Min(255, g * 255 / m); bl = Math.Min(255, bl * 255 / m);
-                        px[x] = (a << 24) | (r << 16) | (g << 8) | bl;
-                    }
-                    Marshal.Copy(px, 0, row, w);
-                }
-            }
-            finally { b.UnlockBits(d); }
-        }
-
-        static void SaveJpeg(Bitmap b, string path, int quality)
-        {
-            ImageCodecInfo jpg = null;
-            foreach (ImageCodecInfo c in ImageCodecInfo.GetImageEncoders()) if (c.FormatID == ImageFormat.Jpeg.Guid) jpg = c;
-            if (jpg == null) { b.Save(path, ImageFormat.Jpeg); return; }
-            using (EncoderParameters ps = new EncoderParameters(1))
-            {
-                ps.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, (long)quality);
-                b.Save(path, jpg, ps);
-            }
-        }
-
-        // A picture read whole into memory (the file is not kept open), or null.
-        public static Bitmap Load(string path)
-        {
-            try
-            {
-                if (string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
-                using (MemoryStream ms = new MemoryStream(File.ReadAllBytes(path)))
-                using (Image i = Image.FromStream(ms))
-                {
-                    Bitmap b = new Bitmap(i.Width, i.Height, PixelFormat.Format32bppPArgb);
-                    using (Graphics g = Graphics.FromImage(b)) { g.CompositingMode = CompositingMode.SourceCopy; g.DrawImage(i, 0, 0, i.Width, i.Height); }
-                    return b;
-                }
-            }
-            catch (Exception) { return null; }
-        }
     }
-
-    static class Gfx
-    {
-        // img over dst, cropped to dst's shape (CSS object-fit: cover); edges clamped, no seam
-        public static void Cover(Graphics g, Image img, Rectangle dst, ImageAttributes ia)
-        {
-            float ra = img.Width / (float)img.Height, da = dst.Width / (float)dst.Height;
-            float sx = 0, sy = 0, sw = img.Width, sh = img.Height;
-            if (ra > da) { sw = img.Height * da; sx = (img.Width - sw) / 2; }
-            else { sh = img.Width / da; sy = (img.Height - sh) / 2; }
-            g.DrawImage(img, dst, sx, sy, sw, sh, GraphicsUnit.Pixel, ia);
-        }
-
-        public static ImageAttributes Clamp()
-        {
-            ImageAttributes ia = new ImageAttributes();
-            ia.SetWrapMode(WrapMode.TileFlipXY);
-            return ia;
-        }
-    }
-
-    // ------------------------------------------------------------------ the video loop's thread
-
-    // The left side's picture: the loop's JPEGs (or one picture), scaled to the side's size on this thread into a back
-    // buffer that is swapped with the one the window paints.
-    sealed class LoopPlayer
-    {
-        readonly Control owner;
-        readonly Size size;          // device pixels
-        readonly object gate = new object();
-        readonly AutoResetEvent wake = new AutoResetEvent(false);
-        Bitmap front, back;
-        string[] frames;             // under gate
-        string backdrop;             // a picture's file to show (under gate); used while there is no loop
-        volatile int mode;           // 0 playing, 1 slow (not in front), 2 paused (minimized, the game starting)
-        volatile bool stop;
-
-        public LoopPlayer(Control owner, Size size)
-        {
-            this.owner = owner; this.size = size;
-            Thread t = new Thread(Loop);
-            t.IsBackground = true;
-            t.Priority = ThreadPriority.BelowNormal;
-            t.Name = "launcher loop";
-            t.Start();
-        }
-
-        public void SetFrames(string[] f) { lock (gate) frames = f; wake.Set(); }
-        public void SetBackdrop(string file) { lock (gate) backdrop = file; wake.Set(); }
-        public void SetMode(int m) { mode = m; wake.Set(); }
-        public void Stop() { stop = true; wake.Set(); }
-
-        // false: nothing to show yet
-        public bool Paint(Graphics g, Rectangle dst)
-        {
-            lock (gate)
-            {
-                if (front == null) return false;
-                g.DrawImage(front, dst);
-                return true;
-            }
-        }
-
-        void Loop()
-        {
-            ImageAttributes ia = Gfx.Clamp();
-            Stopwatch sw = Stopwatch.StartNew();
-            long next = 0;
-            int idx = 0;
-            string shown = null;     // the backdrop now on screen
-            while (!stop)
-            {
-                string[] f; string bd;
-                lock (gate) { f = frames; bd = backdrop; }
-                if (f == null || f.Length == 0)
-                {
-                    if (bd != null && bd != shown)
-                    {
-                        shown = bd;
-                        using (Bitmap b = LauncherArt.Load(bd)) if (b != null) { Compose(b, ia); Publish(); }
-                        continue;
-                    }
-                    wake.WaitOne(1000);
-                    continue;
-                }
-                if (mode == 2) { wake.WaitOne(1000); continue; }
-                long now = sw.ElapsedMilliseconds;
-                if (now < next) { wake.WaitOne((int)Math.Min(1000, next - now)); continue; }
-                int period = mode == 1 ? 167 : 83;
-                next = now - next > period ? now + period : next + period;
-                if (idx >= f.Length) idx = 0;
-                try
-                {
-                    byte[] data = File.ReadAllBytes(f[idx]);
-                    using (MemoryStream ms = new MemoryStream(data))
-                    using (Bitmap src = new Bitmap(ms))
-                        Compose(src, ia);
-                    Publish();
-                }
-                catch (Exception) { }
-                idx++;
-            }
-            lock (gate)
-            {
-                if (front != null) front.Dispose();
-                if (back != null) back.Dispose();
-                front = back = null;
-            }
-        }
-
-        void Compose(Image src, ImageAttributes ia)
-        {
-            if (back == null) back = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppPArgb);
-            using (Graphics g = Graphics.FromImage(back))
-            {
-                g.CompositingMode = CompositingMode.SourceCopy;
-                g.CompositingQuality = CompositingQuality.HighSpeed;
-                g.InterpolationMode = InterpolationMode.Bilinear;
-                g.PixelOffsetMode = PixelOffsetMode.HighSpeed;
-                Gfx.Cover(g, src, new Rectangle(0, 0, size.Width, size.Height), ia);
-            }
-        }
-
-        void Publish()
-        {
-            lock (gate) { Bitmap t = front; front = back; back = t; }
-            try
-            {
-                if (owner.IsHandleCreated && !owner.IsDisposed)
-                    owner.BeginInvoke((MethodInvoker)delegate { if (!owner.IsDisposed) owner.Invalidate(new Rectangle(Point.Empty, size)); });
-            }
-            catch (Exception) { }
-        }
-    }
-
-    // ------------------------------------------------------------------ the window
 
     sealed class LauncherForm : Form
     {
-        readonly ComicView view;
+        readonly LauncherView view;
 
         public LauncherForm(string root, string exeDir)
         {
@@ -608,10 +165,10 @@ namespace Inf2Setup
             FormBorderStyle = FormBorderStyle.None;
             AutoScaleMode = AutoScaleMode.None;
             StartPosition = FormStartPosition.CenterScreen;
-            BackColor = Color.Black;
+            BackColor = Look.Side;
             KeyPreview = true;
-            ClientSize = new Size((int)Math.Round(ComicView.W * s), (int)Math.Round(ComicView.H * s));
-            view = new ComicView(this, root, s);
+            ClientSize = new Size((int)Math.Round(LauncherView.W * s), (int)Math.Round(LauncherView.H * s));
+            view = new LauncherView(this, root, s);
             view.Dock = DockStyle.Fill;
             Controls.Add(view);
         }
@@ -636,7 +193,7 @@ namespace Inf2Setup
             try
             {
                 Rectangle wa = Screen.PrimaryScreen.WorkingArea;
-                s = Math.Min(s, Math.Min((wa.Width - 24) / (float)ComicView.W, (wa.Height - 24) / (float)ComicView.H));
+                s = Math.Min(s, Math.Min((wa.Width - 24) / (float)LauncherView.W, (wa.Height - 24) / (float)LauncherView.H));
             }
             catch (Exception) { }
             return Math.Max(0.5f, s);
@@ -669,21 +226,19 @@ namespace Inf2Setup
         }
     }
 
-    sealed partial class ComicView : Control
+    sealed partial class LauncherView : Control
     {
-        // the design's size (work\launcher_design\b_comic.html, its page made wider for the settings' pages), in its
-        // pixels; everything is drawn in it, scaled by s
-        public const int W = 1100, H = 640, LW = 560;
-        static readonly Color Ink = Comic.Ink, Yellow = Comic.Yellow, Paper = Comic.Paper, Red = Comic.Red;
-        const string IntroText = "Meanwhile, on your PC... New Marais, built from your own game, is ready.";
-        const string IdleText = "Ready when you are. Point at a setting to see what it does; right click goes back.";
+        // the design's size, in its pixels; everything is drawn in it, scaled by s. LW: the sidebar's width
+        public const int W = 880, H = 640, LW = 340;
+        const string IntroText = "Built from your own game and ready to play.";
+        const string IdleText = "Point at a setting to see what it does. Click changes it; right click goes back.";
 
         // the page (design pixels): tabs (in rows), the settings' rows, the footer
-        const float TabTop = 110, TabH = 22, TabGap = 5, RowH = 23, RX0 = 586, RX1 = 1078, FootY = 610;
+        const float TabTop = 96, TabH = 28, TabGap = 4, RowH = 24, RX0 = 368, RX1 = 852, FootY = 606;
         const int MaxRows = 18;
         float RowTop = 180;             // under the tabs (MakeTabs)
-        static readonly RectangleF CloseR = new RectangleF(1076, 4, 20, 20), MinR = new RectangleF(1052, 4, 20, 20);
-        static readonly RectangleF BurstR = new RectangleF(352, 444, 200, 164);
+        static readonly RectangleF CloseR = new RectangleF(846, 6, 28, 24), MinR = new RectangleF(816, 6, 28, 24);
+        static readonly RectangleF BurstR = new RectangleF(30, 558, 280, 52);   // PLAY
 
         readonly LauncherForm form;
         readonly string root;
@@ -692,13 +247,11 @@ namespace Inf2Setup
         readonly List<LPage> pages = new List<LPage>();
         int pageNo;
         readonly Rectangle leftDev, pageDev;
-        readonly LoopPlayer player;
-        readonly Font fRow, fCap, fPill, fHead, fLink, fTab, fFoot;
+        readonly Font fRow, fCap, fPill, fHead, fLink, fTab, fFoot, fPlay, fTitle, fSub;
         readonly StringFormat typo;
         readonly System.Windows.Forms.Timer tick;
-        Bitmap fg, page, overlay;
+        Bitmap fg, page;
         bool fgDirty = true, pageDirty = true;
-        Bitmap logo, pEyes, pBeast, pZeke, pTeam;
 
         // hit areas, set when the page is drawn
         readonly RectangleF[] prevR = new RectangleF[MaxRows];
@@ -713,8 +266,6 @@ namespace Inf2Setup
 
         string status;                  // caption 2; null = IdleText
         DateTime statusUntil;           // a short message's end
-        int artPct = -1;                // the art being extracted
-        volatile bool closing;
         bool starting;
         Process playProc;
         DateTime startAt;
@@ -724,7 +275,7 @@ namespace Inf2Setup
 
         List<LRow> Rows { get { return pages[pageNo].Rows; } }
 
-        public ComicView(LauncherForm form, string root, float scale)
+        public LauncherView(LauncherForm form, string root, float scale)
         {
             this.form = form; this.root = root; s = scale;
             SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
@@ -733,13 +284,16 @@ namespace Inf2Setup
             ini = new SettingsIni(root);
             leftDev = new Rectangle(0, 0, Dv(LW), Dv(H));
             pageDev = new Rectangle(Dv(LW), 0, Dv(W) - Dv(LW), Dv(H));
-            fRow = Fonts.Px(Fonts.Body, 13f, FontStyle.Regular);
-            fCap = Fonts.Px(Fonts.Body, 14.5f, FontStyle.Regular);
-            fPill = Fonts.Px(Fonts.Head, 15f, FontStyle.Regular);
-            fHead = Fonts.Px(Fonts.Head, 34f, FontStyle.Regular);
-            fLink = Fonts.Px(Fonts.Ui, 13f, FontStyle.Regular);
-            fTab = Fonts.Px(Fonts.Head, 14f, FontStyle.Regular);
+            fRow = Fonts.Px(Fonts.Body, 13.5f, FontStyle.Regular);
+            fCap = Fonts.Px(Fonts.Body, 14f, FontStyle.Regular);
+            fPill = Fonts.Px(Fonts.Head, 13f, FontStyle.Regular);
+            fHead = Fonts.Px(Fonts.Head, 26f, FontStyle.Regular);
+            fLink = Fonts.Px(Fonts.Ui, 13.5f, FontStyle.Regular);
+            fTab = Fonts.Px(Fonts.Head, 13f, FontStyle.Regular);
             fFoot = Fonts.Px(Fonts.Ui, 12f, FontStyle.Regular);
+            fPlay = Fonts.Px(Fonts.Head, 18f, FontStyle.Regular);
+            fTitle = Fonts.Px(Fonts.Head, 28f, FontStyle.Regular);
+            fSub = Fonts.Px(Fonts.Body, 15f, FontStyle.Regular);
             typo = new StringFormat(StringFormat.GenericTypographic);
             typo.FormatFlags |= StringFormatFlags.MeasureTrailingSpaces | StringFormatFlags.NoWrap;
             try { HdCheck.Verdict(root, out hdWhy); } catch (Exception) { hdWhy = ""; }
@@ -749,10 +303,6 @@ namespace Inf2Setup
             MakeTabs();
             // PORT_LAUNCHER_PAGE=<n>: open on that page (tests: screenshots of every page)
             { int pn; if (int.TryParse(Environment.GetEnvironmentVariable("PORT_LAUNCHER_PAGE"), out pn) && pn >= 0 && pn < pages.Count) pageNo = pn; }
-            try { overlay = Comic.Halftone(leftDev.Width, leftDev.Height, s); } catch (Exception) { overlay = null; }
-            player = new LoopPlayer(this, leftDev.Size);
-            if (LauncherArt.State(root) != null) LoadArt();
-            else player.SetBackdrop(LauncherArt.Pic1(root));
             tick = new System.Windows.Forms.Timer();
             tick.Interval = 500;
             tick.Tick += delegate { Tick(); };
@@ -817,65 +367,26 @@ namespace Inf2Setup
             catch (Exception ex) { Say("Could not open the mods folder: " + ex.Message); }
         }
 
-        // ---------------------------------------------------------- the art
-
+        // an older launcher's art (work\launcher_art: stills and a video loop it took from the game's movies) is not
+        // used any more: deleted once, in the background
         public void Started()
         {
-            if (LauncherArt.State(root) != null || !LauncherArt.CanMake(root)) return;
-            artPct = 0;
-            FgChanged();
-            Thread t = new Thread(delegate()
-            {
-                string st = null;
-                try
-                {
-                    st = LauncherArt.Make(root, delegate(int p) { Post(delegate { if (artPct >= 0 && p != artPct) { artPct = p; FgChanged(); } }); },
-                                          delegate { return closing; });
-                }
-                catch (Exception) { }
-                Post(delegate { artPct = -1; if (st != null) LoadArt(); FgChanged(); });
-            });
+            string old = Path.Combine(root, "work\\launcher_art");
+            if (!Directory.Exists(old)) return;
+            Thread t = new Thread(delegate() { try { Directory.Delete(old, true); } catch (Exception) { } });
             t.IsBackground = true;
-            t.Priority = ThreadPriority.BelowNormal;
-            t.Name = "launcher art";
             t.Start();
-        }
-
-        // what work\launcher_art has: each missing piece falls back (PIC1.PNG, no panel, the logo as text)
-        void LoadArt()
-        {
-            Swap(ref logo, LauncherArt.Load(LauncherArt.LogoPath(root)));
-            Swap(ref pEyes, LauncherArt.Load(LauncherArt.StillPath(root, "eyes")));
-            Swap(ref pBeast, LauncherArt.Load(LauncherArt.StillPath(root, "beast")));
-            Swap(ref pZeke, LauncherArt.Load(LauncherArt.StillPath(root, "zeke")));
-            Swap(ref pTeam, LauncherArt.Load(LauncherArt.StillPath(root, "team")));
-            string[] f = LauncherArt.LoopFrames(root);
-            if (f.Length >= 12) player.SetFrames(f);
-            else
-            {
-                string team = LauncherArt.StillPath(root, "team");
-                player.SetBackdrop(File.Exists(team) ? team : LauncherArt.Pic1(root));
-            }
-            pageDirty = fgDirty = true;
-            Invalidate();
         }
 
         static void Swap(ref Bitmap field, Bitmap b) { if (field != null) field.Dispose(); field = b; }
 
         // ---------------------------------------------------------- pacing, closing
 
-        public void Pace()
-        {
-            if (player == null) return;
-            if (starting || form.WindowState == FormWindowState.Minimized) player.SetMode(2);
-            else player.SetMode(form.Active ? 0 : 1);
-        }
+        public void Pace() { }
 
         public void Closing()
         {
-            closing = true;
             tick.Stop();
-            player.Stop();
         }
 
         void Post(MethodInvoker m)
@@ -1062,7 +573,7 @@ namespace Inf2Setup
         {
             PointF p = L(at);
             bool burst = false;
-            if (p.X < LW) using (GraphicsPath gp = Comic.BurstPath(BurstR, 1f, 0, 0)) burst = gp.IsVisible(p);
+            if (p.X < LW) burst = BurstR.Contains(p);
             bool link = linkR.Contains(p), cl = CloseR.Contains(p), mn = MinR.Contains(p), rs = resetR.Contains(p);
             int tab = -1;
             for (int i = 0; i < tabR.Length; i++) if (tabR[i].Contains(p)) tab = i;
@@ -1145,7 +656,6 @@ namespace Inf2Setup
             Rectangle c = e.ClipRectangle;
             if (c.IntersectsWith(leftDev))
             {
-                if (!player.Paint(g, leftDev)) using (SolidBrush b = new SolidBrush(Comic.Night)) g.FillRectangle(b, leftDev);
                 if (fgDirty || fg == null) BuildFg();
                 g.DrawImage(fg, leftDev);
             }
@@ -1168,80 +678,66 @@ namespace Inf2Setup
             return g;
         }
 
-        // the left side over the video: the logo, the link, the captions, PLAY
+        // the sidebar: the name, Repair / update, the notes, PLAY
         void BuildFg()
         {
             using (Graphics g = Layer(ref fg, leftDev.Size))
             {
-                g.Clear(Color.Transparent);
-                if (overlay != null)   // the halftone and the vignette
-                {
-                    g.CompositingMode = CompositingMode.SourceCopy;
-                    g.DrawImage(overlay, new Rectangle(0, 0, overlay.Width, overlay.Height));
-                    g.CompositingMode = CompositingMode.SourceOver;
-                }
+                g.Clear(Look.Side);
+                g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
                 g.ScaleTransform(s, s);
-                // the logo (the game's own, cut out at the first start), else its name
-                if (logo != null) g.DrawImage(logo, new RectangleF(28, 24, 320, 320f * logo.Height / logo.Width));
-                else Comic.TitleText(g, new PointF(30, 28), 64f);
+                Look.Title(g, 30, 34, "PC port", fTitle, fSub);
                 // Repair / update
                 const string lt = "Repair / update";
                 SizeF ls = g.MeasureString(lt, fLink, PointF.Empty, typo);
-                linkR = new RectangleF(LW - 16 - ls.Width - 4, 10, ls.Width + 8, ls.Height + 8);
-                using (SolidBrush lb = new SolidBrush(hoverLink ? Yellow : Color.FromArgb(200, 255, 255, 255)))
+                linkR = new RectangleF(26, 110, ls.Width + 8, ls.Height + 8);
+                using (SolidBrush lb = new SolidBrush(hoverLink ? Look.LinkHi : Look.Link))
                     g.DrawString(lt, fLink, lb, linkR.X + 4, linkR.Y + 4, typo);
-                if (hoverLink) using (Pen up = new Pen(Yellow, 1.5f)) g.DrawLine(up, linkR.X + 4, linkR.Bottom - 3, linkR.Right - 4, linkR.Bottom - 3);
-                // the captions, from the bottom up
+                if (hoverLink) using (Pen up = new Pen(Look.LinkHi, 1f)) g.DrawLine(up, linkR.X + 4, linkR.Bottom - 3, linkR.Right - 4, linkR.Bottom - 3);
+                // the notes, from PLAY up: the status (with a bar while the game starts), then the setting's help
                 int hi = hoverRow >= 0 ? hoverRow : keyRow;
                 string t1 = hi >= 0 && hi < Rows.Count ? (Rows[hi].HelpNow != null ? Rows[hi].HelpNow() : Rows[hi].Help) : IntroText;
-                string t2; int pct = -1;
-                if (status != null) { t2 = status; if (starting) pct = 100; }
-                else if (artPct >= 0) { t2 = "Inking the comic from your own game: " + artPct + "%"; pct = artPct; }
-                else t2 = IdleText;
-                const float cw = 318;
-                float h2 = Comic.CaptionHeight(g, t2, fCap, cw, pct >= 0), h1 = Comic.CaptionHeight(g, t1, fCap, cw, false);
-                float y2 = 620 - h2, y1 = y2 - 6 - h1;
-                Comic.Caption(g, 26, y1, cw, h1, -1.5f, Yellow, Ink, t1, fCap, -1, 0);
-                Comic.Caption(g, 26, y2, cw, h2, 1f, Color.White, Ink, t2, fCap, pct >= 0 ? pct / 100.0 : -1, 0);
-                Comic.Burst(g, BurstR, "PLAY!", hoverBurst, pressBurst || starting, true, false);
+                string t2 = status ?? IdleText;
+                const float cw = 280;
+                using (StringFormat wrap = new StringFormat(StringFormat.GenericTypographic))
+                {
+                    float h2 = g.MeasureString(t2, fCap, (int)cw, wrap).Height, h1 = g.MeasureString(t1, fCap, (int)cw, wrap).Height;
+                    float y2 = BurstR.Y - 24 - (starting ? 18 : 0) - h2, y1 = y2 - 16 - h1;
+                    using (SolidBrush b = new SolidBrush(Look.Text)) g.DrawString(t1, fCap, b, new RectangleF(30, y1, cw, h1 + 4), wrap);
+                    using (SolidBrush b = new SolidBrush(Look.Dim)) g.DrawString(t2, fCap, b, new RectangleF(30, y2, cw, h2 + 4), wrap);
+                    if (starting) Look.Bar(g, new RectangleF(30, y2 + h2 + 10, cw, 8), 1);
+                }
+                Look.Action(g, BurstR, starting ? "Starting..." : "Play", fPlay, hoverBurst, pressBurst, !starting, false);
+                using (SolidBrush lb = new SolidBrush(Look.Line)) g.FillRectangle(lb, LW - 1, 0, 1, H);
             }
             fgDirty = false;
         }
 
-        // the right side: the paper page, its panels, the tabs, the settings, Reset, the window's two buttons
+        // the right side: the page, the tabs, the settings, Reset, the window's two buttons
         void BuildPage()
         {
             using (Graphics g = Layer(ref page, pageDev.Size))
             {
                 g.ScaleTransform(s, s);
                 g.TranslateTransform(-LW, 0);
-                using (SolidBrush pb = new SolidBrush(Paper)) g.FillRectangle(pb, LW, 0, W - LW + 1, H);
-                using (SolidBrush ib = new SolidBrush(Ink)) g.FillRectangle(ib, LW, 0, 6, H);
-                if (pEyes != null || pBeast != null)
-                {
-                    Comic.Panel(g, pEyes, new Rectangle(588, 12, 236, 90), -2f);
-                    Comic.Panel(g, pBeast, new Rectangle(838, 20, 234, 82), 1.5f);
-                }
-                else using (SolidBrush ib = new SolidBrush(Ink)) g.DrawString("Your settings", fHead, ib, RX0 - 1, 48, typo);
+                g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+                using (SolidBrush pb = new SolidBrush(Look.Bg)) g.FillRectangle(pb, LW, 0, W - LW + 1, H);
+                using (SolidBrush ib = new SolidBrush(Look.Text)) g.DrawString("Your settings", fHead, ib, RX0 - 1, 40, typo);
                 DrawTabs(g);
                 int hi = hoverRow >= 0 ? hoverRow : keyRow;
                 for (int i = 0; i < MaxRows; i++) prevR[i] = RectangleF.Empty;
                 int shown = Math.Min(Rows.Count, MaxRows);
                 for (int i = 0; i < shown; i++) DrawRow(g, i, i == hi);
                 DrawFooter(g);
-                // a page with few rows gets a panel under them
-                float end = RowTop + shown * RowH + 14;
-                Bitmap low = pZeke ?? pTeam;
-                if (low != null && FootY - 12 - end >= 90)
-                    Comic.Panel(g, low, new Rectangle(590, (int)end, 482, (int)Math.Min(170, FootY - 14 - end)), -0.8f);
                 // minimize and close
-                using (SolidBrush b = new SolidBrush(hoverMin ? Color.FromArgb(70, 70, 70) : Ink)) g.FillRectangle(b, MinR);
-                using (Pen wp = new Pen(Color.White, 2f)) g.DrawLine(wp, MinR.X + 5, MinR.Bottom - 6, MinR.Right - 5, MinR.Bottom - 6);
-                using (SolidBrush b = new SolidBrush(hoverClose ? Red : Ink)) g.FillRectangle(b, CloseR);
-                using (Pen wp = new Pen(Color.White, 2f))
+                if (hoverMin) Look.Fill(g, MinR, 4, Look.CardHi);
+                using (Pen wp = new Pen(hoverMin ? Look.Text : Look.Dim, 1.5f)) g.DrawLine(wp, MinR.X + 9, MinR.Y + 12, MinR.Right - 9, MinR.Y + 12);
+                if (hoverClose) Look.Fill(g, CloseR, 4, Look.Red);
+                using (Pen wp = new Pen(hoverClose ? Color.White : Look.Dim, 1.5f))
                 {
-                    g.DrawLine(wp, CloseR.X + 6, CloseR.Y + 6, CloseR.Right - 6, CloseR.Bottom - 6);
-                    g.DrawLine(wp, CloseR.Right - 6, CloseR.Y + 6, CloseR.X + 6, CloseR.Bottom - 6);
+                    float cx = CloseR.X + CloseR.Width / 2, cy = CloseR.Y + CloseR.Height / 2;
+                    g.DrawLine(wp, cx - 5, cy - 5, cx + 5, cy + 5);
+                    g.DrawLine(wp, cx + 5, cy - 5, cx - 5, cy + 5);
                 }
             }
             pageDirty = false;
@@ -1263,7 +759,7 @@ namespace Inf2Setup
                     List<float> w = new List<float>();
                     while (end < pages.Count)
                     {
-                        float tw = g.MeasureString(pages[end].Name.ToUpperInvariant(), fTab, PointF.Empty, typo).Width + 14;
+                        float tw = g.MeasureString(pages[end].Name, fTab, PointF.Empty, typo).Width + 20;
                         if (end > start && sum + TabGap + tw > avail) break;
                         sum += (end > start ? TabGap : 0) + tw;
                         w.Add(tw);
@@ -1278,7 +774,7 @@ namespace Inf2Setup
                     start = end;
                     y += TabH + TabGap;
                 }
-                RowTop = y + 6;
+                RowTop = y + 10;
             }
         }
 
@@ -1287,24 +783,26 @@ namespace Inf2Setup
             for (int i = 0; i < pages.Count; i++)
             {
                 RectangleF r = tabR[i];
-                if (i == pageNo) r.Offset(0, -1);
-                Comic.Tab(g, r, pages[i].Name, fTab, i == pageNo, i == hoverTab && i != pageNo);
+                bool on = i == pageNo, hov = i == hoverTab && !on;
+                if (on || hov) Look.Fill(g, r, 6, on ? Look.CardHi : Look.Card);
+                using (StringFormat sf = Look.Centred())
+                using (SolidBrush tb = new SolidBrush(on || hov ? Look.Text : Look.Dim))
+                    g.DrawString(pages[i].Name, fTab, tb, r, sf);
             }
         }
 
         void DrawFooter(Graphics g)
         {
             bool armed = resetArmed != DateTime.MinValue && DateTime.Now <= resetArmed;
-            string rt = armed ? "CLICK AGAIN TO RESET" : "RESET PAGE TO DEFAULTS";
+            string rt = armed ? "Click again to reset" : "Reset page to defaults";
             if (pages[pageNo].GameOnly) { resetR = RectangleF.Empty; return; }
             SizeF rs = g.MeasureString(rt, fFoot, PointF.Empty, typo);
-            resetR = new RectangleF(RX1 - rs.Width - 14, FootY, rs.Width + 14, rs.Height + 8);
-            Color bg = armed ? Red : hoverReset ? Ink : Comic.PaperDeep;
-            using (SolidBrush b = new SolidBrush(bg)) g.FillRectangle(b, resetR);
-            using (Pen pen = new Pen(Ink, 1.5f)) g.DrawRectangle(pen, resetR.X + 0.75f, resetR.Y + 0.75f, resetR.Width - 1.5f, resetR.Height - 1.5f);
-            using (SolidBrush tb = new SolidBrush(armed ? Color.White : hoverReset ? Yellow : Ink))
-                g.DrawString(rt, fFoot, tb, resetR.X + 7, resetR.Y + 4, typo);
-            using (SolidBrush mb = new SolidBrush(Comic.Muted))
+            resetR = new RectangleF(RX1 - rs.Width - 20, FootY - 2, rs.Width + 20, rs.Height + 12);
+            Look.Fill(g, resetR, 6, armed ? Look.Red : hoverReset ? Look.CardHi : Look.Card);
+            if (!armed) Look.Border(g, resetR, 6, Look.Line, 1f);
+            using (SolidBrush tb = new SolidBrush(armed ? Color.White : hoverReset ? Look.Text : Look.Dim))
+                g.DrawString(rt, fFoot, tb, resetR.X + 10, resetR.Y + 6, typo);
+            using (SolidBrush mb = new SolidBrush(Look.Dim))
                 g.DrawString("Click: next value   Right click: back   Wheel: both", fFoot, mb, RX0, FootY + 4, typo);
         }
 
@@ -1317,51 +815,44 @@ namespace Inf2Setup
             {
                 string ht = r.Label.ToUpperInvariant();
                 SizeF hs = g.MeasureString(ht, fTab, PointF.Empty, typo);
-                using (SolidBrush rb = new SolidBrush(Comic.RedInk)) g.DrawString(ht, fTab, rb, RX0, rr.Bottom - hs.Height - 3, typo);
-                using (Pen rp = new Pen(Comic.RedInk, 2f)) g.DrawLine(rp, RX0 + hs.Width + 8, rr.Bottom - 9, RX1, rr.Bottom - 9);
+                using (SolidBrush rb = new SolidBrush(Look.Dim)) g.DrawString(ht, fTab, rb, RX0, rr.Bottom - hs.Height - 4, typo);
+                using (SolidBrush lb = new SolidBrush(Look.Line)) g.FillRectangle(lb, RX0 + hs.Width + 10, rr.Bottom - 4 - hs.Height / 2, RX1 - RX0 - hs.Width - 10, 1);
                 return;
             }
             bool dim = r.GameOnly || (r.Dim != null && r.Dim());
-            if (hi) using (SolidBrush hb = new SolidBrush(Color.FromArgb(150, Yellow))) g.FillRectangle(hb, rr.X, rr.Y + 1, rr.Width, rr.Height - 3);
-            using (SolidBrush ib = new SolidBrush(dim ? Comic.Muted : Ink))
+            if (hi) Look.Fill(g, new RectangleF(rr.X, rr.Y + 1, rr.Width, rr.Height - 2), 5, Look.Card);
+            using (SolidBrush ib = new SolidBrush(dim ? Look.Dim : Look.Text))
             {
-                string lab = r.Label.ToUpperInvariant();
+                string lab = r.Label;
                 SizeF ls = g.MeasureString(lab, fRow, PointF.Empty, typo);
                 g.DrawString(lab, fRow, ib, RX0, mid - ls.Height / 2, typo);
             }
-            string val = r.Value().ToUpperInvariant();
+            string val = r.Value();
             SizeF ts = g.MeasureString(val, fPill, PointF.Empty, typo);
-            float pw = ts.Width + 18, ph = 21, px = RX1 - 12 - pw, py = mid - ph / 2;
-            if (pressRow == i) { px += 1; py += 1; }
-            Color pbg = dim ? Color.FromArgb(120, 120, 120) : hi && !r.Info ? Red : Ink;
-            Color pfg = hi && !dim ? Color.White : dim ? Color.FromArgb(235, 235, 235) : Yellow;
-            using (SolidBrush b = new SolidBrush(pbg)) g.FillRectangle(b, px, py, pw, ph);
-            using (SolidBrush b = new SolidBrush(pfg)) g.DrawString(val, fPill, b, px + 9, mid - ts.Height / 2 + (pressRow == i ? 1 : 0), typo);
+            float pw = ts.Width + 18, ph = 20, px = RX1 - 14 - pw, py = mid - ph / 2 + 1;
+            bool live = hi && !r.Info && !dim;
+            Color pbg = pressRow == i ? Look.RedDown : live ? Look.Red : hi ? Look.CardHi : Look.Card;
+            Color pfg = live ? Color.White : dim ? Look.Dim : Look.Text;
+            Look.Fill(g, new RectangleF(px, py, pw, ph), 5, pbg);
+            using (SolidBrush b = new SolidBrush(pfg)) g.DrawString(val, fPill, b, px + 9, py + (ph - ts.Height) / 2, typo);
             float left = px;
             if (hi && r.Step != null && Live(i))
             {
-                using (SolidBrush ab = new SolidBrush(hoverPrev ? Red : Ink))
-                    g.FillPolygon(ab, new PointF[] { new PointF(left - 6, mid - 6), new PointF(left - 6, mid + 6), new PointF(left - 13, mid) });
-                using (SolidBrush ab = new SolidBrush(!hoverPrev && hoverRow == i ? Red : Ink))
-                    g.FillPolygon(ab, new PointF[] { new PointF(RX1 - 7, mid - 6), new PointF(RX1 - 7, mid + 6), new PointF(RX1, mid) });
+                using (SolidBrush ab = new SolidBrush(hoverPrev ? Look.Text : Look.Dim))
+                    g.FillPolygon(ab, new PointF[] { new PointF(left - 6, mid - 4), new PointF(left - 6, mid + 6), new PointF(left - 12, mid + 1) });
+                using (SolidBrush ab = new SolidBrush(!hoverPrev && hoverRow == i ? Look.Text : Look.Dim))
+                    g.FillPolygon(ab, new PointF[] { new PointF(RX1 - 8, mid - 4), new PointF(RX1 - 8, mid + 6), new PointF(RX1 - 2, mid + 1) });
                 prevR[i] = new RectangleF(left - 18, rr.Y, 16, RowH);
             }
-            using (Pen dash = new Pen(Color.FromArgb(64, 0, 0, 0), 2f))
-            {
-                dash.DashPattern = new float[] { 3f, 3f };
-                g.DrawLine(dash, RX0, rr.Bottom - 1, RX1, rr.Bottom - 1);
-            }
+            if (!hi) using (SolidBrush lb = new SolidBrush(Color.FromArgb(110, Look.Line))) g.FillRectangle(lb, RX0, rr.Bottom - 1, RX1 - RX0, 1);
         }
 
         protected override void Dispose(bool disposing)
         {
             if (disposing)
             {
-                closing = true;
                 tick.Dispose();
-                player.Stop();
-                Swap(ref fg, null); Swap(ref page, null); Swap(ref overlay, null);
-                Swap(ref logo, null); Swap(ref pEyes, null); Swap(ref pBeast, null); Swap(ref pZeke, null); Swap(ref pTeam, null);
+                Swap(ref fg, null); Swap(ref page, null);
                 if (playProc != null) playProc.Dispose();
             }
             base.Dispose(disposing);

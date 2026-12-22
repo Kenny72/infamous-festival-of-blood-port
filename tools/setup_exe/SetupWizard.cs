@@ -231,28 +231,26 @@ namespace Inf2Setup
 
     // ------------------------------------------------------------------ look
 
-    // The "Living comic" look of the launcher (Comic.cs): ink on cream paper, red for the main action, blue ink links.
+    // The plain look (Look.cs): light text on a dark page, red for the main action, blue links.
     // Every colour pair here reads at 4.5:1 or better.
     static class Theme
     {
-        public static readonly Color Bg = Comic.Paper;
-        public static readonly Color Card = Comic.PaperDeep;
-        public static readonly Color CardHi = Color.FromArgb(250, 240, 200);
-        public static readonly Color Line = Color.FromArgb(150, 140, 120);
-        public static readonly Color Text = Comic.Ink;
-        public static readonly Color Dim = Comic.Muted;
-        public static readonly Color Accent = Comic.BlueInk;
-        public static readonly Color AccentHover = Comic.RedHot;
-        public static readonly Color AccentDown = Color.FromArgb(160, 24, 16);
-        public static readonly Color AccentHi = Comic.RedInk;
-        public static readonly Color SelBg = Comic.Yellow;
-        public static readonly Color Good = Comic.GreenInk;
-        public static readonly Color Bad = Comic.RedInk;
-        public static readonly Color Ink = Comic.Ink;
-        public static readonly Color LogBg = Color.FromArgb(22, 20, 18);
+        public static readonly Color Bg = Look.Bg;
+        public static readonly Color Card = Look.Card;
+        public static readonly Color CardHi = Look.CardHi;
+        public static readonly Color Line = Look.Line;
+        public static readonly Color Text = Look.Text;
+        public static readonly Color Dim = Look.Dim;
+        public static readonly Color Accent = Look.Link;
+        public static readonly Color AccentHover = Look.RedHot;
+        public static readonly Color AccentDown = Look.RedDown;
+        public static readonly Color AccentHi = Look.LinkHi;
+        public static readonly Color Good = Look.Good;
+        public static readonly Color Bad = Look.Bad;
+        public static readonly Color LogBg = Look.Log;
 
         public static float Scale = 1f;
-        public static Font Body, Small, Bold, H1, H2, Btn, BtnHuge, Mono;
+        public static Font Body, Small, Bold, H1, H2, Btn, BtnHuge, Mono, Label;
 
         // Fonts in pixels times Scale, so text and layout always scale together.
         public static void Init(float scale)
@@ -261,10 +259,11 @@ namespace Inf2Setup
             Body = Px(Fonts.Body, 14f, FontStyle.Regular);
             Small = Px(Fonts.Body, 12.5f, FontStyle.Regular);
             Bold = Px(Fonts.Body, 15f, FontStyle.Bold);
-            H1 = Px(Fonts.Head, 34f, FontStyle.Regular);
-            H2 = Px(Fonts.Head, 20f, FontStyle.Regular);
-            Btn = Px(Fonts.Head, 16f, FontStyle.Regular);
-            BtnHuge = Px(Fonts.Head, 30f, FontStyle.Regular);
+            H1 = Px(Fonts.Head, 26f, FontStyle.Regular);
+            H2 = Px(Fonts.Head, 18f, FontStyle.Regular);
+            Btn = Px(Fonts.Head, 14f, FontStyle.Regular);
+            BtnHuge = Px(Fonts.Head, 24f, FontStyle.Regular);
+            Label = Px(Fonts.Head, 12.5f, FontStyle.Regular);
             Mono = Px(Fonts.Mono, 12f, FontStyle.Regular);
         }
 
@@ -272,18 +271,7 @@ namespace Inf2Setup
 
         public static int S(double v) { return (int)Math.Round(v * Scale); }
 
-        public static GraphicsPath Round(RectangleF r, float radius)
-        {
-            GraphicsPath p = new GraphicsPath();
-            float d = Math.Min(radius * 2, Math.Min(r.Width, r.Height));
-            if (d <= 1) { p.AddRectangle(r); return p; }
-            p.AddArc(r.X, r.Y, d, d, 180, 90);
-            p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
-            p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
-            p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
-            p.CloseFigure();
-            return p;
-        }
+        public static GraphicsPath Round(RectangleF r, float radius) { return Look.Round(r, radius); }
 
         public static LinkLabel Link(string text, Font f)
         {
@@ -2853,26 +2841,23 @@ namespace Inf2Setup
             g.Clear(Parent != null ? Parent.BackColor : Theme.Bg);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             bool cue = Focused && ShowFocusCues && Enabled;
-            float k = Theme.Scale, sh = kind == Kind.Primary ? 4 * k : 3 * k, off = down ? sh * 0.6f : 0;
-            RectangleF r = new RectangleF(1 + off, 1 + off, Width - 2 - sh, Height - 2 - sh);
+            float k = Theme.Scale;
+            RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1, Height - 1);
             Color fill, fore;
             if (kind == Kind.Primary)
             {
-                fill = !Enabled ? Color.FromArgb(170, 160, 150) : down ? Theme.AccentDown : hover ? Comic.RedHot : Comic.Red;
-                fore = Color.White;
+                fill = !Enabled ? Look.Off : down ? Look.RedDown : hover ? Look.RedHot : Look.Red;
+                fore = Enabled ? Color.White : Look.Dim;
             }
             else
             {
-                fill = !Enabled ? Color.FromArgb(120, 120, 120) : down ? Theme.AccentDown : hover ? Comic.Red : Comic.Ink;
-                fore = hover && Enabled ? Color.White : Comic.Yellow;
+                fill = !Enabled ? Look.Card : down ? Look.Line : hover ? Look.CardHi : Look.Card;
+                fore = Enabled ? Look.Text : Look.Dim;
             }
-            using (SolidBrush ib = new SolidBrush(Comic.Ink)) g.FillRectangle(ib, 1 + sh, 1 + sh, r.Width, r.Height);
-            using (SolidBrush b = new SolidBrush(fill)) g.FillRectangle(b, r);
-            using (Pen pen = new Pen(Comic.Ink, Math.Max(1.5f, 2.5f * k))) g.DrawRectangle(pen, r.X + 1.25f * k, r.Y + 1.25f * k, r.Width - 2.5f * k, r.Height - 2.5f * k);
-            if (cue)
-                using (Pen pen = new Pen(Comic.Yellow, Math.Max(1f, 1.5f * k)) { DashStyle = DashStyle.Dash })
-                    g.DrawRectangle(pen, r.X + 5 * k, r.Y + 5 * k, r.Width - 10 * k, r.Height - 10 * k);
-            TextRenderer.DrawText(g, Text.ToUpperInvariant(), Font, Rectangle.Round(r), fore,
+            Look.Fill(g, r, 6 * k, fill);
+            if (kind != Kind.Primary) Look.Border(g, r, 6 * k, Look.Line, Math.Max(1f, k));
+            if (cue) Look.Border(g, RectangleF.Inflate(r, -3 * k, -3 * k), 4 * k, Look.Dim, 1f);
+            TextRenderer.DrawText(g, Text, Font, Rectangle.Round(r), fore,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
     }
@@ -2906,19 +2891,18 @@ namespace Inf2Setup
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
-            g.Clear(Color.White);
+            g.Clear(Parent != null ? Parent.BackColor : Theme.Bg);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float k = Theme.Scale;
             g.ScaleTransform(k, k);
-            RectangleF r = new RectangleF(1.5f, 1.5f, Width / k - 3, Height / k - 3);
-            float phase = running ? Anim.Frame * 0.8f : 0;
-            Comic.Bar(g, r, frac, phase);
+            RectangleF r = new RectangleF(0, 0, Width / k, Height / k);
+            Look.Bar(g, r, frac);
             if (running && frac < 0.01)
             {
                 // nothing done yet: a short block gliding along the track
                 float bw = r.Width / 5, x = (Anim.Frame * 6f) % (r.Width + bw) - bw;
-                RectangleF br = RectangleF.Intersect(new RectangleF(r.X + x, r.Y + 1.5f, bw, r.Height - 3), r);
-                if (br.Width > 1) using (SolidBrush b = new SolidBrush(Comic.Blue)) g.FillRectangle(b, br);
+                RectangleF br = RectangleF.Intersect(new RectangleF(r.X + x, r.Y, bw, r.Height), r);
+                if (br.Width > 1) Look.Fill(g, br, r.Height / 2, Look.Red);
             }
         }
     }
@@ -2988,7 +2972,7 @@ namespace Inf2Setup
             return l;
         }
 
-        protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Native.DarkTitle(Handle, Comic.Ink); }
+        protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Native.DarkTitle(Handle, Look.Bg); }
 
         void Browse()
         {
@@ -3026,8 +3010,8 @@ namespace Inf2Setup
     sealed class MainForm : Form
     {
         public const string Title = "Festival of Blood PC port - Setup";
-        // the launcher's frame (Comic.cs, Launcher.cs): the art on the left, the paper page on the right (design px)
-        public const int BaseW = 1100, BaseH = 640, LogH = 200, SideW = 600;
+        // the frame (design px): the sidebar on the left (the name, the notes, the main button), the page on the right
+        public const int BaseW = 840, BaseH = 640, LogH = 200, SideW = 340;
         static string IssuesUrl { get { return Util.Repo.Length > 0 ? "https://github.com/" + Util.Repo + "/issues/new" : null; } }
         const string Intro = "Builds the game from your copy in about 15 minutes. Nothing is installed on Windows.";
 
@@ -3047,19 +3031,13 @@ namespace Inf2Setup
         volatile bool searching;
         public int ExitCode;
 
-        readonly BurstBtn big;
+        readonly ActionBtn big;
         readonly Bar bar;
-        readonly CaptionBox status, line;   // on the art: the work's step (with the bar), the narration / the trouble
-        readonly ComicSide side;
+        readonly NoteBox status, line;   // in the sidebar: the work's step (with the bar), the narration / the trouble
+        readonly SidePanel side;
         readonly Label pickLine;
-        readonly ComicTag pickHead, optHead;
+        readonly Label pickHead, optHead;
         readonly FlatBtn pickFolder, pickFile;
-        // the player's own art (LauncherArt): the left side's picture, the logo, the page's panels; never shipped
-        Bitmap artBack, artLogo, artEyes, artBeast, artZeke;
-        string artFrom;                  // the game folder the art came (or is coming) from
-        string artDisk;                  // the install whose work\launcher_art is shown
-        bool artBusy;
-        volatile bool artStop;
         readonly LinkLabel license, details, copyLog, again;
         readonly CheckBox pgoBox;        // "Optimise for this PC": setup_build.ps1 -Pgo
         readonly Label pgoNote;
@@ -3115,23 +3093,23 @@ namespace Inf2Setup
             int cw = ClientSize.Width;
 
             float k = Theme.Scale;
-            // the left side: the art, the captions, the burst
-            side = new ComicSide(k);
+            // the sidebar: the name, the notes, the main button
+            side = new SidePanel(k);
             side.Bounds = new Rectangle(0, 0, S(SideW), S(BaseH));
-            line = new CaptionBox(k, Comic.Yellow, -1.5f);
-            line.Width = S(350);
+            line = new NoteBox(k, false);
+            line.Width = S(SideW - 60);
             line.Text = Intro;
-            status = new CaptionBox(k, Color.White, 1f);
-            status.Width = S(350);
+            status = new NoteBox(k, true);
+            status.Width = S(SideW - 60);
             bar = new Bar();
             status.Hold(bar);
             line.Resized += delegate { PlaceCaptions(); };
             status.Resized += delegate { PlaceCaptions(); };
             line.VisibleChanged += delegate { PlaceCaptions(); };
             status.VisibleChanged += delegate { PlaceCaptions(); };
-            big = new BurstBtn(k);
+            big = new ActionBtn(k);
             big.Text = "Install";
-            big.Bounds = new Rectangle(S(366), S(420), S(228), S(206));
+            big.Bounds = new Rectangle(S(30), S(BaseH - 30 - 52), S(SideW - 60), S(52));
             big.Name = "install";
             big.Click += delegate { OnBig(); };
             side.Controls.AddRange(new Control[] { line, status, big });
@@ -3139,7 +3117,7 @@ namespace Inf2Setup
             // the page: the one pick (the game's folder, a disc image or a PSN package; a button each, or dropped on the
             // window), then the options
             const int px0 = SideW + 30, pw0 = BaseW - SideW - 66;
-            pickHead = SectionTag("Your game", px0 + 4, 132);
+            pickHead = SectionTag("Your game", px0 + 16, 132);
             pickLine = new Label();
             pickLine.AutoSize = false; pickLine.UseMnemonic = false; pickLine.Font = Theme.Body; pickLine.ForeColor = Theme.Text;
             pickLine.Text = "Drop its folder, its .iso or its .pkg file on this window, or choose it:";
@@ -3150,7 +3128,7 @@ namespace Inf2Setup
             pickFile.Bounds = new Rectangle(S(px0 + 204), S(238), S(220), S(38));
             pickFolder.Click += delegate { ChooseFolder(); };
             pickFile.Click += delegate { ChooseFile(); };
-            optHead = SectionTag("Options", px0 + 4, 306);
+            optHead = SectionTag("Options", px0 + 16, 306);
             // (no license to accept any more: nothing of Microsoft's is downloaded)
             license = Theme.Link("Downloads about 110 MB of the port's tools from GitHub, and your game's update from Sony", Theme.Small);
             license.LinkArea = new LinkArea(0, 0);
@@ -3160,7 +3138,7 @@ namespace Inf2Setup
 
             // "Optimise for this PC" (profile-guided optimisation trained here): on unless it was turned
             // off for this folder before (work\setup-no-pgo) or --no-pgo
-            pgoBox = new ComicCheck();
+            pgoBox = new CheckRow();
             pgoBox.Text = "Optimise for this PC";
             pgoBox.Font = Theme.Body; pgoBox.ForeColor = Theme.Text; pgoBox.BackColor = Theme.Bg;
             pgoBox.FlatStyle = FlatStyle.Flat;
@@ -3179,7 +3157,7 @@ namespace Inf2Setup
             pgoNote.Location = new Point(S(px0 + 14), S(340));
 
             // (hdtex) "HD texture pack": use the pack in <port>\hdtex (a separate download); the sign says what this PC can do
-            hdBox = new ComicCheck();
+            hdBox = new CheckRow();
             hdBox.Text = "Use the HD texture pack";
             hdBox.Font = Theme.Body; hdBox.ForeColor = Theme.Text; hdBox.BackColor = Theme.Bg;
             hdBox.FlatStyle = FlatStyle.Flat;
@@ -3193,7 +3171,7 @@ namespace Inf2Setup
             int hdV = HdCheck.Verdict(repo ?? dir, out hdWhy);
             hdNote = new Label();
             hdNote.AutoSize = true; hdNote.UseMnemonic = false; hdNote.Font = Theme.Small;
-            hdNote.ForeColor = hdV == 2 ? Comic.GreenInk : hdV == 1 ? Comic.AmberInk : Comic.RedInk;
+            hdNote.ForeColor = hdV == 2 ? Look.Good : hdV == 1 ? Look.Amber : Look.Bad;
             hdNote.Text = (hdV == 2 ? "\u2713 " : hdV == 1 ? "\u26A0 " : "\u2717 ") + hdWhy;
             hdBox.Location = new Point(S(px0 + 14), S(390));
             hdNote.AutoSize = false;
@@ -3261,11 +3239,11 @@ namespace Inf2Setup
             anim.Start();
         }
 
-        // a section's yellow tag on the page (design px)
-        ComicTag SectionTag(string text, int x, int y)
+        // a section's name on the page: small quiet capitals beside a rule (OnPaint) (design px)
+        Label SectionTag(string text, int x, int y)
         {
-            ComicTag l = new ComicTag();
-            l.Dpi = Theme.Scale; l.Font = Theme.H2; l.ForeColor = Comic.Ink; l.BackColor = Comic.Yellow;
+            Label l = new Label();
+            l.AutoSize = true; l.UseMnemonic = false; l.Font = Theme.Label; l.ForeColor = Theme.Dim; l.BackColor = Theme.Bg;
             l.Text = text.ToUpperInvariant();
             l.Location = new Point(S(x), S(y));
             return l;
@@ -3281,64 +3259,49 @@ namespace Inf2Setup
             }
         }
 
-        // the captions from the bottom of the art up: the work's (white, with the bar), then the narration's
+        // the notes from the main button up: the work's (with the bar), then the narration's
         void PlaceCaptions()
         {
-            if (side == null || line == null || status == null) return;
-            int bottom = S(BaseH - 8);
-            if (status.Visible && status.Height > 0) { status.Location = new Point(S(22), bottom - status.Height); bottom = status.Top + S(6); }
-            line.Location = new Point(S(22), bottom - line.Height);
+            if (side == null || line == null || status == null || big == null) return;
+            int bottom = big.Visible ? big.Top - S(24) : S(BaseH - 30);
+            if (status.Visible && status.Height > 0) { status.Location = new Point(S(30), bottom - status.Height); bottom = status.Top - S(16); }
+            line.Location = new Point(S(30), bottom - line.Height);
             side.Invalidate(true);
         }
 
-        // The page's comic panels: an ink frame with a hard shadow around each group of controls that shows, and the
-        // art's stills when there are some (none before the player's game is known).
+        // The page: its heading, and a thin rule beside each section's name.
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
             if (showLog) using (SolidBrush lb = new SolidBrush(Theme.LogBg)) g.FillRectangle(lb, 0, S(BaseH), ClientSize.Width, ClientSize.Height - S(BaseH));
-            using (SolidBrush ib = new SolidBrush(Comic.Ink)) g.FillRectangle(ib, S(SideW), 0, S(6), S(BaseH));
-            Frame(g, pickHead, pickLine, pickFolder, pickFile);
-            Frame(g, optHead, pgoBox, pgoNote, hdBox, hdNote, hdPack, dcBox, upBox);
-            GraphicsState st = g.Save();
-            g.ScaleTransform(Theme.Scale, Theme.Scale);
-            if (artEyes != null || artBeast != null)
-            {
-                Comic.Panel(g, artEyes, new Rectangle(SideW + 26, 14, 214, 100), -2f);
-                Comic.Panel(g, artBeast, new Rectangle(SideW + 256, 24, 214, 90), 1.5f);
-            }
-            else
-            {
-                using (Font f = Fonts.Px(Fonts.Head, 30f, FontStyle.Regular))
-                using (SolidBrush ib = new SolidBrush(Comic.Ink))
-                    g.DrawString(state == State.Done ? "Ready to play" : state == State.Working ? "Building your game" : "Built from your own game",
-                                 f, ib, SideW + 30, 44, StringFormat.GenericTypographic);
-            }
-            if (state == State.Working && artZeke != null) Comic.Panel(g, artZeke, new Rectangle(SideW + 30, 316, 436, 200), -1f);
-            if (state == State.Done && artZeke != null) Comic.Panel(g, artZeke, new Rectangle(SideW + 30, 352, 436, 196), -1f);
-            g.Restore(st);
+            Rule(g, pickHead, pickLine, pickFolder, pickFile);
+            Rule(g, optHead, pgoBox, pgoNote, hdBox, hdNote, hdPack, dcBox, upBox);
+            using (SolidBrush tb = new SolidBrush(Theme.Text))
+                g.DrawString(state == State.Done ? "Ready to play" : state == State.Working ? "Building your game" : "Built from your own game",
+                             Theme.H1, tb, S(SideW + 30), S(48), StringFormat.GenericTypographic);
+            if (state == State.Done)
+                using (SolidBrush db = new SolidBrush(Theme.Dim))
+                    g.DrawString("Later, start it with the desktop shortcut (it opens the game's settings and Play) or with the " +
+                                 "\"Festival of Blood\" shortcut in the port's folder.",
+                                 Theme.Body, db, new RectangleF(S(SideW + 46), S(110), S(BaseW - SideW - 92), S(80)));
         }
 
-        void Frame(Graphics g, Control head, params Control[] cs)
+        void Rule(Graphics g, Control head, params Control[] cs)
         {
-            Rectangle u = Rectangle.Empty;
-            foreach (Control c in cs) if (c.Visible) u = u.IsEmpty ? c.Bounds : Rectangle.Union(u, c.Bounds);
-            if (u.IsEmpty) return;
-            int x0 = S(SideW + 30), x1 = ClientSize.Width - S(30);
-            Rectangle r = new Rectangle(x0, (head.Visible ? head.Top + head.Height / 2 : u.Top - S(16)), x1 - x0, 0);
-            r.Height = u.Bottom + S(14) - r.Y;
-            float k = Theme.Scale;
-            using (SolidBrush ib = new SolidBrush(Comic.Ink)) g.FillRectangle(ib, r.X + 5 * k, r.Y + 5 * k, r.Width, r.Height);
-            using (SolidBrush pb = new SolidBrush(Theme.Bg)) g.FillRectangle(pb, r);
-            using (Pen pen = new Pen(Comic.Ink, 3 * k)) g.DrawRectangle(pen, r.X + 1.5f * k, r.Y + 1.5f * k, r.Width - 3 * k, r.Height - 3 * k);
+            bool any = false;
+            foreach (Control c in cs) if (c.Visible) any = true;
+            if (!any || !head.Visible) return;
+            int y = head.Top + head.Height / 2, x1 = ClientSize.Width - S(30);
+            using (SolidBrush lb = new SolidBrush(Theme.Line)) g.FillRectangle(lb, head.Right + S(10), y, x1 - head.Right - S(10), Math.Max(1, S(1)));
         }
 
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            Native.DarkTitle(Handle, Comic.Ink);
+            Native.DarkTitle(Handle, Look.Side);
         }
 
         protected override void OnShown(EventArgs e)
@@ -3356,16 +3319,14 @@ namespace Inf2Setup
                 bar.Value = 0.42;
                 line.Text = "compile: 1,204 of 2,980 files · about 9 min left";
                 line.Visible = true;
-                UpdateArt();
                 return;
             }
-            if (opt.Page == "failed") { Fail("The download stopped. Check the internet connection, then press Try again."); UpdateArt(); return; }
+            if (opt.Page == "failed") { Fail("The download stopped. Check the internet connection, then press Try again."); return; }
             if (opt.Page == "ask") { Ask(false, "Show Setup your Festival of Blood game folder: the NPUA80657 folder (PARAM.SFO and USRDIR)."); return; }
             // the pick: given (--disc), an install's own game (game\\disc), else RPCS3's game list when it finds one
             string pre = opt.Disc;
             if (pre == null && repo != null && Util.IsDisc(Path.Combine(repo, "game\\disc"))) pre = Path.Combine(repo, "game\\disc");
             if (pre != null) SetPick(pre);
-            UpdateArt();
             // look for RPCS3 now (optional: its game list finds the game, and its files save a download)
             if (opt.Rpcs3 == null && !opt.NoRpcs3)
             {
@@ -3421,7 +3382,6 @@ namespace Inf2Setup
             copyLog.Visible = s == State.Failed;
             again.Visible = s == State.Done && !opt.TestBuild && Util.Repo.Length > 0;   // (fob) no online repository yet: nothing to update from
             Text = Title;
-            if (s == State.Done) UpdateArt();
             PlaceCaptions();
             Invalidate();
             if (!work && big.Visible) big.Focus();
@@ -3441,97 +3401,6 @@ namespace Inf2Setup
             pickLine.ForeColor = p.Ok ? Theme.Text : Theme.Bad;
             disc = p.Ok ? p.Path : null;
             if (p.Ok && state == State.Failed && failReason == null) SetState(State.Start);
-            UpdateArt();
-        }
-
-        // ---------------------------------------------------------- the art, from the player's own game (LauncherArt)
-
-        // The best art there is now, and its making in the background when it can be made: an install's
-        // work\launcher_art (made once, the launcher's too), else the picked game folder read in place: PIC1.PNG at
-        // once, the cutscene stills and the logo in about 20 s (into the install's work\launcher_art when the port is
-        // there, else kept in memory only). A disc image or a package has none until it is built.
-        void UpdateArt()
-        {
-            if (artBusy || IsDisposed) return;
-            bool port = repo != null && Util.HasPort(repo);
-            if (port && LauncherArt.State(repo) != null)
-            {
-                if (!Util.SamePath(artDisk ?? "", repo)) LoadDiskArt();
-                return;
-            }
-            string src = pick != null && pick.Ok ? LauncherArt.GameDirOf(pick.Path) : null;
-            // an install's own game, but not while the build may be copying it in
-            if (src == null && port && state != State.Working && Util.IsDisc(Path.Combine(repo, "game\\disc"))) src = LauncherArt.GameDir(repo);
-            if (src == null) return;
-            bool fresh = !Util.SamePath(src, artFrom ?? "");
-            if (fresh && artEyes == null)
-            {
-                Bitmap pic = LauncherArt.Load(LauncherArt.Pic1In(src));
-                if (pic != null) { Keep(ref artBack, pic); side.SetArt(artBack, artLogo); }
-            }
-            bool toDisk = port;
-            if (!LauncherArt.CanMakeIn(src)) { artFrom = src; return; }
-            if (!fresh && !toDisk) return;   // made in memory already; no port folder to keep it in yet
-            artFrom = src;
-            artBusy = true;
-            string root = toDisk ? repo : null;
-            Thread t = new Thread(delegate()
-            {
-                Dictionary<string, Bitmap> mem = null;
-                string st = null;
-                try
-                {
-                    if (root != null) st = LauncherArt.Make(root, src, delegate(int p) { }, delegate { return artStop; });
-                    else mem = LauncherArt.StillsInMemory(src, delegate { return artStop; });
-                }
-                catch (Exception) { }
-                Post(delegate
-                {
-                    artBusy = false;
-                    if (root != null && st != null) LoadDiskArt();
-                    else if (mem != null) UseArt(Got(mem, "team"), Got(mem, "logo"), Got(mem, "eyes"), Got(mem, "beast"), Got(mem, "zeke"));
-                    if (!artStop) UpdateArt();   // the port may have come meanwhile: the art into its work\launcher_art
-                });
-            });
-            t.IsBackground = true;
-            t.Priority = ThreadPriority.BelowNormal;
-            t.Name = "setup art";
-            t.Start();
-        }
-
-        static Bitmap Got(Dictionary<string, Bitmap> d, string k) { Bitmap b; return d.TryGetValue(k, out b) ? b : null; }
-
-        void LoadDiskArt()
-        {
-            string team = LauncherArt.StillPath(repo, "team");
-            Bitmap back = LauncherArt.Load(File.Exists(team) ? team : LauncherArt.Pic1(repo));
-            UseArt(back, LauncherArt.Load(LauncherArt.LogoPath(repo)), LauncherArt.Load(LauncherArt.StillPath(repo, "eyes")),
-                   LauncherArt.Load(LauncherArt.StillPath(repo, "beast")), LauncherArt.Load(LauncherArt.StillPath(repo, "zeke")));
-            artFrom = LauncherArt.GameDir(repo);
-            artDisk = repo;
-        }
-
-        // each missing piece keeps what was there (the picture: PIC1.PNG)
-        void UseArt(Bitmap back, Bitmap logo, Bitmap eyes, Bitmap beast, Bitmap zeke)
-        {
-            if (back != null) Keep(ref artBack, back);
-            if (logo != null) Keep(ref artLogo, logo);
-            if (eyes != null) Keep(ref artEyes, eyes);
-            if (beast != null) Keep(ref artBeast, beast);
-            if (zeke != null) Keep(ref artZeke, zeke);
-            side.SetArt(artBack, artLogo);
-            Invalidate();
-        }
-
-        void Keep(ref Bitmap field, Bitmap b)
-        {
-            Bitmap old = field;
-            field = b;
-            if (old != null && old != b)
-            {
-                side.SetArt(artBack, artLogo);   // the side lets go of it first
-                old.Dispose();
-            }
         }
 
         void ChooseFolder()
@@ -4202,7 +4071,7 @@ namespace Inf2Setup
 
         CheckBox PrivacyBox(string text, bool on)
         {
-            var b = new ComicCheck();
+            var b = new CheckRow();
             b.Text = text;
             b.Font = Theme.Body; b.ForeColor = Theme.Text; b.BackColor = Theme.Bg;
             b.FlatStyle = FlatStyle.Flat;
@@ -4382,7 +4251,6 @@ namespace Inf2Setup
                 return;
             }
             if (job != null && !job.Exited) job.Kill();
-            artStop = true;
             FinishUpdate(false);      // stopped half-way: the old game and the saves back
             Native.KeepAwake(false);
             CloseLogFile();

@@ -189,7 +189,7 @@ about a new, unsigned file: the README's FAQ says what to click and links the re
 | `--page working` / `--page failed` | show the build screen (step, bar, time left) / the failed screen, with made-up text; nothing runs (for screenshots) |
 | `PORT_SETUP_SCALE=1.25` (environment) | draw Setup and the launcher as at that Windows display scaling (still fitted to the screen), to check the 125% / 150% layouts |
 | `PORT_LAUNCHER_PAGE=3` (environment) | the launcher opens on that settings page (0 = the first), for screenshots |
-| `--launcher [--folder <port folder>]` | the game launcher (`Launcher.cs`, the desktop shortcut's target) for that folder or Setup.exe's own; the wizard when the game is not built there. Its art is extracted once from the player's videos into `work\launcher_art` (delete the folder to make it again) |
+| `--launcher [--folder <port folder>]` | the game launcher (`Launcher.cs`, the desktop shortcut's target) for that folder or Setup.exe's own; the wizard when the game is not built there. It shows no pictures; an older version's `work\launcher_art` (art it took from the game's videos) is deleted at its start |
 | `--test-fail-build` | make the build fail on purpose at step 2 (no license flag), to check that the old game and the saves come back |
 | `PORT_SETUP_API`, `PORT_SETUP_CODELOAD` (environment) | a stand-in for `https://api.github.com` and `https://codeload.github.com` (e.g. `http://127.0.0.1:8765`), to test the download and the update with a local copy of a commit |
 | `PORT_SETUP_TEST_THROW=update` / `api` (environment) | a NullReferenceException in the update's download (`update`) or in the question to GitHub (`api`), to check how Setup reports a bug of its own |
