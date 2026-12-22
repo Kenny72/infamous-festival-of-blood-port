@@ -147,8 +147,6 @@ Found a bug, a freeze, a visual glitch or a stutter? Please [open an issue](../.
 - **Your PC:** Windows version, CPU and graphics card.
 - **If the install failed:** Setup's log (in Setup: *Details* → *Copy log*).
 
-Never post game files, keys, licenses (`.rap`) or builds of the game in an issue.
-
 ## Thanks and credits
 
 **inFAMOUS: Festival of Blood PC port** by RedKenny.
