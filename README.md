@@ -7,136 +7,16 @@
 **Your own PS3 copy of inFAMOUS 2, rebuilt as a real PC game for Windows and Linux.**<br>
 No emulator. Native resolution up to 4K, DLSS, FSR, mods, cheats and any controller.
 
-[![Latest release](https://img.shields.io/github/v/release/SamiEnazi/infamous2-port?label=latest&color=f2b200)](../../releases/latest)
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)](#what-you-need)
 [![Linux and Steam Deck](https://img.shields.io/badge/Linux-Steam%20Deck-FCC624?logo=linux&logoColor=black)](#install-on-linux-and-steam-deck)
-[![DLSS + DLAA](https://img.shields.io/badge/NVIDIA-DLSS%20%2B%20DLAA-76B900?logo=nvidia&logoColor=white)](#new-in-v064)
-[![AMD FSR](https://img.shields.io/badge/AMD-FSR-ED1C24?logo=amd&logoColor=white)](#new-in-v064)
-[![Older CPUs welcome](https://img.shields.io/badge/CPU-no%20AVX2%20needed-6250d6)](#new-in-v064)
 [![Any controller](https://img.shields.io/badge/controllers-plug%20%26%20play-1baf7a?logo=steamdeck&logoColor=white)](#what-you-get)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1baf7a)](LICENSE)
-[![Visitors](https://komarev.com/ghpvc/?username=SamiEnazi-infamous2-port&label=visitors&color=3fa9ff&style=flat)](https://github.com/SamiEnazi/infamous2-port)
 
 <a href="../../releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows%20zip-f2b200?style=for-the-badge&logo=windows&logoColor=black" height="48"></a>
 <a href="https://recomplauncher.com/game/infamous2-port"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 <a href="https://paypal.me/samiEnazi"><img alt="Support the port on PayPal" src="https://img.shields.io/badge/Support%20the%20port-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white" height="48"></a>
 
 </div>
-
-## New: the December update
-
-**Smoother, faster on everyday PCs, and a whole new look.** Already playing? Press **F2 → Updates and About →
-Update**. Your saves and settings stay.
-
-<p align="center">
-  <img alt="The new Setup: pick your game, tick your options, press INSTALL" src="docs/setup-r7.jpg" width="49%">
-  <img alt="The new launcher: comic art from your own game, every setting, and a big PLAY button" src="docs/launcher-r7.jpg" width="49%">
-</p>
-
-### Smooth as lightning
-The long hitches are gone. Fly over New Marais or fight through a crowded street, and the frames keep coming: the
-worst frame while flying dropped from **120 ms to 25 ms** on our test PC.
-
-### Faster on everyday PCs
-**Up to 30% more fps on 4- and 6-core processors.** The game spreads its work over your cores much better, and on
-smaller CPUs far-away pedestrians cost less. Flying is faster on every PC too: the city now lives in your graphics
-card's memory.
-
-### Every light, every time
-Busy night scenes and big fights used to drop lights. Now every object picks its own 48 nearest lights, so nothing
-blinks out.
-
-### One click to look great
-A new **Quality** preset (Low, Medium, High, Ultra) sets everything at once for your PC. Every setting now sits on
-one of 11 clear pages, the same in the launcher and in the game's F2 menu. At **Ultra**, the streets fill with more
-traffic, and cars appear farther away.
-
-### A brand-new Setup and launcher
-A comic-book look, the game's own art, and one big button. The launcher has **every setting** before you even start,
-and a PLAY button that means it.
-
-### Better on Linux and Steam Deck
-Now built on **SDL3** for the window, sound and controllers. That's aimed at the start-up and first-sound crashes on
-SteamOS, Bazzite, Fedora and Arch. The silent hang at start on Ubuntu-style PulseAudio + PipeWire PCs is fixed.
-
-### Fixed
-4:3 screens and characters on 16:10, 21:9 and 32:9 screens; dark or broken pictures on Intel graphics; the HUD with
-upscalers on AMD; the HD texture pack is easier to install; the on-screen keyboard in the mission creator; mods on
-unlocked PSN copies; and High and Ultra detail distance no longer slow the game down.
-
-## New in v0.6.4
-
-### NVIDIA DLSS and DLAA
-NVIDIA's AI upscaling for a sharp, clean picture, or **DLAA** for the smoothest edges at full resolution. On every
-NVIDIA RTX card.
-
-### AMD FSR
-Sharp upscaling and anti-aliasing on **any** graphics card: FSR 3.1, and FSR 4 on AMD cards that support it.
-Pick **Auto** and the game chooses the best one for your card.
-
-### HD Texture Pack support
-Turn on the HD texture pack for sharper, more detailed surfaces everywhere. The pack is a separate download
-([HD texture pack, 894 MB](https://drive.google.com/file/d/19hss_ldQopYeGIXAQNuyZIBQpf29qCXW/view?usp=sharing)). The easy way: run
-`Setup.exe`, click *add its zip* under *Use the HD texture pack* (or drop the zip on Setup's window), and it puts the
-pack where the game reads it and turns it on. By hand: unzip it into the port's folder (the one with
-`Play inFAMOUS 2.cmd`), then turn on F2 → Quality → *HD texture pack* (also in F2 → Mods). The grey text under
-it names the folder the game reads. (*Texture mod pack* in Mods is for texture mods, not this pack.)
-
-### Older CPUs are welcome
-**No AVX2 needed any more.** Sandy Bridge, Ivy Bridge, AMD FX and other older processors now run the game: Setup
-sees your CPU and builds the right version for it.
-
-### Up to 14% faster
-**Up to 14% more frames per second and up to 16% smoother** than v0.6.3 on the same PC, plus less input lag and steadier frame pacing.
-
-### And much more
-- **Detail distance:** buildings and streets stay detailed much farther away.
-- **Change resolution and upscaler while you play,** no restart.
-- **Trophy popups** in the game, and a trophy page in the menu.
-- **Lightning colours:** paint Cole's lightning in any colour, even black.
-- **New cheats:** all karmic boosts at once, and unlocked powers that stay unlocked.
-- **Skip cutscene movies:** hold START or ✕.
-- **Less input lag,** smoother frame pacing and no more shader stutter when the cache saves.
-- **Discord status:** your friends see your karma rank and time played.
-- **Big fixes:** the freeze after the karma movies, wrong colours in Japanese, Korean and Chinese, "Save failed"
-  on autosaves, the ultrawide HUD blink, black floors after long sessions, and more.
-
-[Every change in v0.6.4](#every-change-in-v064)
-
-## See the difference
-
-**Upscalers:** native 1080p, FSR, DLSS and DLAA, close up on the same frame.
-
-![Native 1080p, FSR, DLSS and DLAA on the same frame](docs/v064-upscalers.jpg)
-
-**HD textures:** the original textures (left) and the HD pack (right).
-
-![Original textures (left) and the HD texture pack (right)](docs/v064-hd.jpg)
-
-**Detail distance:** Low (left) and Ultra (right): the far buildings keep their full detail.
-
-![Detail distance Low (left) and Ultra (right)](docs/v064-detail.jpg)
-
-**Resolution:** the PS3's 720p (left) and native 4K (right).
-
-![720p (left) and native 4K (right)](docs/v064-resolution.jpg)
-
-## Faster than ever
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/perf064-dark.svg">
-  <img alt="Frames per second: v0.6.3 against v0.6.4" src="docs/perf064-light.svg" width="760">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/perf064-lows-dark.svg">
-  <img alt="The slowest 1% of frames: v0.6.3 against v0.6.4" src="docs/perf064-lows-light.svg" width="760">
-</picture>
-
-Measured on the test PC (i5-13600K, RTX 2070 Super) with the same save and the same route through the opening, the build Setup makes for you, alternating runs. At 1080p this PC's graphics card sets the pace, so the gain there is smaller.
-
-> **No game content is included, and none is downloaded.** You need your own copy of the game: Setup builds the PC
-> version from it, on your PC. Builds of the game are never shared.
 
 ## Install in 3 steps
 
