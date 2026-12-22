@@ -2,8 +2,8 @@
 
 # inFAMOUS: Festival of Blood: native PC port
 
-**Your own PS3 copy of inFAMOUS: Festival of Blood, rebuilt as a real Windows PC game.**<br>
-No emulator. Native resolution up to 4K, Ultrawide support, any controller, mouse aiming and cheats.
+**Your own PS3 copy of inFAMOUS: Festival of Blood, rebuilt as a Windows application.**<br>
+No emulator needed, native resolutions up to 4K, Ultrawide support, controller support, mouse aiming and optional cheats.
 
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)](#what-you-need)
 [![Version 1.0](https://img.shields.io/badge/version-1.0-8b0000)](../../releases/latest)
@@ -15,7 +15,7 @@ Version 1.0. Based on the [inFAMOUS 2 PC port](https://github.com/SamiEnazi/infa
 License).
 
 > **AI disclosure:** this entire port was created with Claude: I've personally tested every setting in the menu and have played a full playthrough of the game.
-> The projects it is built on are their authors' work (see [Thanks and credits](#thanks-and-credits)).
+> The projects it is built on are their authors' own work (see [Thanks and credits](#thanks-and-credits)).
 
 ## What you need
 
@@ -206,12 +206,6 @@ This port stands on other people's work:
   files and sources in `assets/fonts/README.md`): [Comic Neue](https://github.com/crozynski/comicneue),
   [Anton](https://github.com/googlefonts/AntonFont) and [Barlow Condensed](https://github.com/jpt/barlow) in Setup, and
   [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) in the F2 menu.
-
-## Privacy
-
-The port sends nothing about you or your PC anywhere. Setup downloads the port's tools from this repository's GitHub
-releases and the PS3 system software from Sony's own servers. Setup's launcher can also ask GitHub whether a newer
-release is out: that check is off unless you tick *Check GitHub for updates*.
 
 ## Legal
 
