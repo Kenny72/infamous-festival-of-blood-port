@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <!-- Setup.exe's application manifest (build.cmd: /win32manifest). It runs as the player, never as admin. -->
 <assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
-  <assemblyIdentity version="1.0.0.0" name="FestivalOfBloodPCPort.Setup"/>
+  <assemblyIdentity version="1.1.0.0" name="FestivalOfBloodPCPort.Setup"/>
   <description>inFAMOUS: Festival of Blood PC Port Setup</description>
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
     <security>

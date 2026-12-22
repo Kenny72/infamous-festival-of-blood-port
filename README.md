@@ -6,12 +6,12 @@
 No emulator needed, native resolutions up to 4K, Ultrawide support, controller support, mouse aiming and optional cheats.
 
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)](#what-you-need)
-[![Version 1.0](https://img.shields.io/badge/version-1.0-8b0000)](../../releases/latest)
+[![Version 1.1](https://img.shields.io/badge/version-1.1-8b0000)](../../releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1baf7a)](LICENSE)
 
 </div>
 
-Version 1.0. Based on the [inFAMOUS 2 PC port](https://github.com/SamiEnazi/infamous2-port) by Sami Enazi (MIT
+Version 1.1. Based on the [inFAMOUS 2 PC port](https://github.com/SamiEnazi/infamous2-port) by Sami Enazi (MIT
 License).
 
 > **AI disclosure:** this entire port was created with Claude: I've personally tested every setting in the menu and have played a full playthrough of the game.
