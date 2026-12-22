@@ -783,8 +783,9 @@ self-driven runs on the test save copy, work\boot\20261221-1813.. -1845):
     no [fsr3] / [dlss] line, "[smaat] not with an upscaler"; F2 Quality as above. Run 20261222-011454: the Ultra
     preset applies (SMAA + MSAA 2x) and shows as Ultra.
   - Release engine rebuilt (work\port\build-pgo, PORT_ENGINE_PGO fob-rel-20261221-eng; 5 changed functions
-    compiled without the profile). The setup-files not remade yet: make_slim_assets stamps the engine kit with "+"
-    while engine/patches are uncommitted, so after the commit.
+    compiled without the profile). Committed 8413a05; the setup-files remade from it (setup-files-fob-1.0-r2, log
+    work\logs\slim-assets-1.0-r2.log). make_slim_assets still warns that no DLSS / FSR 3.1 DLLs are beside the
+    engine: expected for 1.0.
 - **Later**: find FoB's camera, set it in 0023, TEMPORAL_UPSCALERS = True, the SDKs back in deps\.
 
 ## Before 1.0 (kept up to date)
@@ -799,9 +800,10 @@ and all the cheats and F2 rows good: those items are off the list. The portable 
    - (done 2026-12-21, see "PGO for Festival of Blood") FoB PGO profiles, in the setup-files of
      C:\ClaudeCode\IFoB\work\setup-files-fob-1.0 (release tag "v1.0"; tools\slim_assets.json rewritten). Train again
      only if the game module or engine changes a lot: functions changed since the profile compile without it;
-   - DLSS / FSR 3.1: hidden for 1.0, no DLLs shipped (section above, 2026-12-22). Left: remake the setup-files
-     after the commit (make_slim_assets.py --engine-dir work\port\build-pgo, as for 1.0) and copy the manifest to
-     tools\slim_assets.json;
+   - DLSS / FSR 3.1: hidden for 1.0, no DLLs shipped (section above, 2026-12-22). The setup-files remade from
+     8413a05: C:\ClaudeCode\IFoB\work\setup-files-fob-1.0-r2 (engine kit 8413a05fa6ba; engine zip 7,027,248
+     bytes, F6DDD9F1...; LLVM, Python, module profile and module layout as before), manifest in
+     tools\slim_assets.json. These are the files to attach to the v1.0 release; setup-files-fob-1.0 is outdated;
    - the setup-files remade after ANY engine change (engine\: the renderer, libs\game hooks, ...): the engine is
      prebuilt in them, so slim_assets.json's SHA-256 changes. Lift / module-side changes and tools\ scripts need no
      new assets; Setup.exe itself is rebuilt (build.cmd, seconds) only when tools\setup_exe\ changes;

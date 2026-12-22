@@ -1,8 +1,8 @@
 {
  "format": 1,
- "made": "2026-12-21 23:53:05",
+ "made": "2026-12-22 01:23:11",
  "release": "v1.0",
- "engine_kit": "d72e35db8982",
+ "engine_kit": "8413a05fa6ba",
  "module": {
   "abi": 3,
   "layout": [
@@ -25,7 +25,7 @@
   "built_by": "tools/rebuild_win.py with PORT_ENGINE_EXE=<engine exe> PORT_LLVM=<toolchain> (steps inputs..compile; compile = tools/build_module.py)",
   "sample_build": "clang 22.1.8 (https://github.com/llvm/llvm-project ca7933e47d3a3451d81e72ac174dcb5aa28b59d1), PGO-optimised"
  },
- "total_download_bytes": 52169931,
+ "total_download_bytes": 52182259,
  "assets": [
   {
    "role": "engine",
@@ -38,13 +38,13 @@
     "FestivalOfBloodGame.proftext"
    ],
    "files_sha256": {
-    "FestivalOfBlood.exe": "4E3394FC02A5D82F10A681B95440F6C03686662080D6A0CA3EB65744767938BB",
+    "FestivalOfBlood.exe": "93A54CB885C17B1B4E824BB4A6807D34A3D9A31607203C49F0315B3799541A21",
     "SDL3.dll": "6CFFCF8ABEA2D0368AC7685E1E9BDF02A4F8D02BC33F623801F5898DE70C9AA1",
     "FestivalOfBloodGame.proftext": "C31DF34CC32A370ED2295BB9EE2B4946CC55E6995EBAB2634689184A50ACF62D"
    },
    "release": "v1.0",
-   "size": 7014920,
-   "sha256": "F29B5444F2E6FE933E691CE0C53FF6C8AE3A69578263D2097D192D11C86CC8A9"
+   "size": 7027248,
+   "sha256": "F6DDD9F1B2AE0CB79FF705D77F718597EFD937D4C4F9B4C1B06F5E32BAA578B8"
   },
   {
    "role": "toolchain",
