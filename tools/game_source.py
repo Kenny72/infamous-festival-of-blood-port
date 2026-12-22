@@ -245,6 +245,18 @@ def npd_content_id(eboot):
 
 # ------------------------------------------------------------------------------------------------ info
 
+def replace(src, dst):
+    """os.replace of what was just written or unpacked, tried again for up to 30 s while a virus scanner (or Windows
+    Search) still reads it: "Access is denied" (5) or "in use by another process" (32). As sony_files.retry_os."""
+    for i in range(61):
+        try:
+            return os.replace(src, dst)
+        except OSError as e:
+            if i == 60 or getattr(e, "winerror", None) not in (5, 32):
+                raise
+            time.sleep(0.5)
+
+
 def tree_bytes(top):
     n = 0
     for dp, _dn, fn in os.walk(top):
@@ -426,7 +438,7 @@ def write_mark(disc, src):
     m["at"] = time.strftime("%Y-%m-%d %H:%M:%S")
     with open(os.path.join(disc, MARK + ".part"), "w", encoding="utf-8") as f:
         json.dump(m, f, indent=1)
-    os.replace(os.path.join(disc, MARK + ".part"), os.path.join(disc, MARK))
+    replace(os.path.join(disc, MARK + ".part"), os.path.join(disc, MARK))
 
 
 def same_file(a, b):
@@ -449,7 +461,7 @@ def copy_file(src, dst, prog):
             fo.write(b)
             prog.add(len(b))
     shutil.copystat(src, tmp)
-    os.replace(tmp, dst)
+    replace(tmp, dst)
 
 
 def copy_tree(src, dst, prog):
@@ -513,7 +525,7 @@ def extract_iso(iso_path, dst, prog):
                         fo.write(b)
                         left -= len(b)
                         prog.add(len(b))
-            os.replace(tmp, out)
+            replace(tmp, out)
     finally:
         iso.close()
 
@@ -596,7 +608,7 @@ def merge_up(src, dst):
     for name in os.listdir(src):
         s, d = os.path.join(src, name), os.path.join(dst, name)
         if not os.path.exists(d):
-            os.replace(s, d)
+            replace(s, d)
         elif os.path.isdir(s) and os.path.isdir(d):
             merge_up(s, d)
 
@@ -704,7 +716,7 @@ def do_import(a):
             try:
                 if os.path.isdir(disc) and not os.listdir(disc):
                     os.rmdir(disc)
-                os.replace(out, disc)
+                replace(out, disc)
             except OSError:
                 os.makedirs(disc, exist_ok=True)
                 copy_tree(out, disc, Progress(tree_bytes(out), "copying your game"))
@@ -737,7 +749,7 @@ def do_import(a):
         if os.path.isdir(dst):
             shutil.rmtree(dst)
         os.makedirs(disc, exist_ok=True)
-        os.replace(root, dst)
+        replace(root, dst)
         shutil.rmtree(out, ignore_errors=True)
         src["bytes"] = tree_bytes(dst)
     else:

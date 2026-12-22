@@ -127,14 +127,14 @@ function Expand-SlimArchive([string]$File, [string]$Dir, [string]$Python = "") {
 function Get-SlimAsset($A, [string]$Out) {
     $sha = ([string]$A.sha256).ToUpperInvariant()
     if ((Test-Path -LiteralPath $Out) -and (Get-Item -LiteralPath $Out).Length -eq [long]$A.size -and
-        (Get-FileHash -LiteralPath $Out -Algorithm SHA256).Hash -eq $sha) { return }
+        (Invoke-Patient { (Get-FileHash -LiteralPath $Out -Algorithm SHA256 -ErrorAction Stop).Hash }) -eq $sha) { return }
     foreach ($d in @(Get-SlimLocalDirs)) {
         $local = Join-Path $d $A.name
         if (-not (Test-Path -LiteralPath $local)) { continue }
         "  $($A.name): from $d"
-        Copy-Item -LiteralPath $local -Destination $Out -Force
-        if ((Get-FileHash -LiteralPath $Out -Algorithm SHA256).Hash -eq $sha) { return }
-        Remove-Item -LiteralPath $Out -Force
+        Invoke-Patient { Copy-Item -LiteralPath $local -Destination $Out -Force -ErrorAction Stop }
+        if ((Invoke-Patient { (Get-FileHash -LiteralPath $Out -Algorithm SHA256 -ErrorAction Stop).Hash }) -eq $sha) { return }
+        Invoke-Patient { Remove-Item -LiteralPath $Out -Force -ErrorAction Stop }
         "  $($A.name) in $d has the wrong SHA-256 (a damaged or older file): not used"
     }
     $rel = if ($A.release) { [string]$A.release } else { [string](Get-SlimManifest).release }
@@ -147,6 +147,7 @@ function Get-SlimAsset($A, [string]$Out) {
 
 function Expand-Zip([string]$Zip, [string]$Dir) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
+    Invoke-Patient { $fs = [IO.File]::OpenRead($Zip); $fs.Close() }   # (held for a moment by a virus scanner)
     [IO.Compression.ZipFile]::ExtractToDirectory($Zip, $Dir)
 }
 
@@ -197,14 +198,14 @@ function Install-SlimTools {
                 Expand-SlimArchive $file $new (Join-Path (Get-SlimDir python) "python.exe")
                 if ($role -eq "python") {
                     # with python3XX._pth the lifter's scripts can't import their sibling modules (no script folder on sys.path)
-                    Get-ChildItem -LiteralPath $new -Filter "python*._pth" -File | Remove-Item -Force
+                    Get-ChildItem -LiteralPath $new -Filter "python*._pth" -File | ForEach-Object { $pth = $_.FullName; Invoke-Patient { Remove-Item -LiteralPath $pth -Force -ErrorAction Stop } }
                 }
                 if (Test-Path -LiteralPath $dir) { Remove-Tree $dir }
                 for ($i = 0; ; $i++) {   # a virus scanner reading a just-unpacked file holds the folder for a moment
                     try { [IO.Directory]::Move($new, $dir); break } catch { if ($i -ge 60) { throw }; Start-Sleep -Milliseconds 500 }
                 }
             }
-            Set-Content -LiteralPath (Join-Path $dir ".slim-$role") -Value $sha -Encoding ascii
+            Invoke-Patient { Set-Content -LiteralPath (Join-Path $dir ".slim-$role") -Value $sha -Encoding ascii -ErrorAction Stop }
             Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
         }
     }

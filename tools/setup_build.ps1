@@ -61,7 +61,7 @@ param(
 $ErrorActionPreference = "Stop"
 # Setup.exe reads these lines through a pipe, in UTF-8 (a console keeps its own code page)
 if ([Console]::IsOutputRedirected) { [Console]::OutputEncoding = [Text.Encoding]::UTF8 }
-trap { "== FAILED: $_"; exit 1 }   # the reason lands in the log Setup shows
+trap { if ((Get-Command Test-InUse -ErrorAction SilentlyContinue) -and (Test-InUse $_)) { "file in use" }; "== FAILED: $_"; exit 1 }   # the reason lands in the log Setup shows
 $root = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot "setup_common.ps1")
 . (Join-Path $PSScriptRoot "slim_tools.ps1")
@@ -346,7 +346,7 @@ elseif ($Rpcs3 -and (Test-Firmware (Get-Rpcs3Dir $Rpcs3 "dev_flash")) -and ((Get
     # only the three modules the build translates, as from Sony (the game itself opens nothing else in dev_flash)
     $rf = Get-Rpcs3Dir $Rpcs3 "dev_flash"
     New-Item -ItemType Directory -Force (Join-Path $flashDst "sys\external") | Out-Null
-    foreach ($m in "liblv2", "libsysmodule", "libsre") { Copy-Item -LiteralPath (Join-Path $rf "sys\external\$m.sprx") -Destination (Join-Path $flashDst "sys\external\$m.sprx") -Force }
+    foreach ($m in "liblv2", "libsysmodule", "libsre") { Invoke-Patient { Copy-Item -LiteralPath (Join-Path $rf "sys\external\$m.sprx") -Destination (Join-Path $flashDst "sys\external\$m.sprx") -Force -ErrorAction Stop } }
     "  the PS3 firmware modules: copied from RPCS3 ($rf)"
 }
 else { $sony += "firmware" }
@@ -404,7 +404,7 @@ if (-not (Test-Path -LiteralPath $elf)) {
     . (Join-Path $PSScriptRoot "decrypt.ps1")
     $script:DecryptorTemplate = Get-DecryptorTemplate
     $bin = Join-Path $eb "EBOOT_fob100.BIN"
-    Copy-Item -LiteralPath (Join-Path $updDst "USRDIR\EBOOT.BIN") -Destination $bin -Force
+    Invoke-Patient { Copy-Item -LiteralPath (Join-Path $updDst "USRDIR\EBOOT.BIN") -Destination $bin -Force -ErrorAction Stop }
     # the content ID the EBOOT's license is named after: the EBOOT's own (its NPD header), else PARAM.SFO's. (GitHub
     # #173 #175: the PSN copy's PARAM.SFO had no CONTENT_ID, the license was copied as ".rap" and ps3tool never saw it)
     $cid = if ($isPsn) { Get-NpdContentId $bin } else { "" }
@@ -416,7 +416,7 @@ if (-not (Test-Path -LiteralPath $elf)) {
         New-Item -ItemType Directory -Force $ex | Out-Null
         $keep = Join-Path $ex (Split-Path -Leaf $Rap)
         if (-not (Test-Path -LiteralPath $keep) -or -not (Get-Item -LiteralPath $keep).FullName.Equals((Get-Item -LiteralPath $Rap).FullName, [StringComparison]::OrdinalIgnoreCase)) {
-            Copy-Item -LiteralPath $Rap -Destination $keep -Force
+            Invoke-Patient { Copy-Item -LiteralPath $Rap -Destination $keep -Force -ErrorAction Stop }
         }
         $script:Ps3ToolRap = $keep
     } elseif ($isPsn -and $cid) {

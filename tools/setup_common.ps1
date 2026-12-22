@@ -86,7 +86,7 @@ function Save-Url([string]$Url, [string]$Out, [string]$What, [string]$Sha256 = "
             $req.UserAgent = "FestivalOfBlood-port-setup"; $req.Timeout = 60000; $req.ReadWriteTimeout = 120000
             $resp = $req.GetResponse()
             $total = if ($resp.ContentLength -gt 0) { $resp.ContentLength } else { $Size }
-            $in = $resp.GetResponseStream(); $fs = [IO.File]::Create("$Out.part")
+            $in = $resp.GetResponseStream(); $fs = Invoke-Patient { [IO.File]::Create("$Out.part") }
             try {
                 $buf = New-Object byte[] 1048576; $done = 0L; $last = Get-Date
                 while (($n = $in.Read($buf, 0, $buf.Length)) -gt 0) {
@@ -99,10 +99,10 @@ function Save-Url([string]$Url, [string]$Out, [string]$What, [string]$Sha256 = "
                 }
             } finally { $fs.Close(); $in.Close(); $resp.Close() }
             if ($Sha256) {
-                $h = (Get-FileHash -LiteralPath "$Out.part" -Algorithm SHA256).Hash
+                $h = Invoke-Patient { (Get-FileHash -LiteralPath "$Out.part" -Algorithm SHA256 -ErrorAction Stop).Hash }
                 if ($h -ne $Sha256) { Remove-Item -LiteralPath "$Out.part"; throw "$What has the wrong SHA-256 ($h)" }
             }
-            Move-Item -Force -LiteralPath "$Out.part" -Destination $Out
+            Invoke-Patient { Move-Item -Force -LiteralPath "$Out.part" -Destination $Out -ErrorAction Stop }
             return
         } catch {
             if ($try -eq 2) { throw "downloading $What failed: $($_.Exception.Message). Check the internet connection and try again." }

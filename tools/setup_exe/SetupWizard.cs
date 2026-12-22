@@ -314,6 +314,58 @@ namespace Inf2Setup
         [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
         [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
         [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint flags);
+        [DllImport("user32.dll", SetLastError = true)] static extern bool OpenClipboard(IntPtr owner);
+        [DllImport("user32.dll", SetLastError = true)] static extern bool EmptyClipboard();
+        [DllImport("user32.dll", SetLastError = true)] static extern IntPtr SetClipboardData(uint format, IntPtr mem);
+        [DllImport("user32.dll")] static extern bool CloseClipboard();
+        [DllImport("user32.dll")] static extern IntPtr GetOpenClipboardWindow();
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+        [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr GlobalAlloc(uint flags, UIntPtr bytes);
+        [DllImport("kernel32.dll")] static extern IntPtr GlobalLock(IntPtr mem);
+        [DllImport("kernel32.dll")] static extern bool GlobalUnlock(IntPtr mem);
+        [DllImport("kernel32.dll")] static extern IntPtr GlobalFree(IntPtr mem);
+
+        // Text on the clipboard, or why not (null = done). Not Clipboard.SetText: that goes through OLE, which gives up
+        // after a second ("Requested Clipboard operation did not succeed") while a clipboard manager, a remote desktop or
+        // a virtual machine holds the clipboard, and can say so after the text is there. Tried for up to 3 s.
+        public static string CopyText(IntPtr owner, string text)
+        {
+            string who = null;
+            for (int i = 0; i < 30; i++)
+            {
+                if (i > 0) Thread.Sleep(100);
+                if (!OpenClipboard(owner)) { who = ClipboardHolder() ?? who; continue; }
+                IntPtr mem = IntPtr.Zero;
+                try
+                {
+                    byte[] b = Encoding.Unicode.GetBytes(text.Replace("\0", "") + "\0");
+                    mem = GlobalAlloc(0x0002, new UIntPtr((uint)b.Length));      // GMEM_MOVEABLE
+                    IntPtr p = mem == IntPtr.Zero ? IntPtr.Zero : GlobalLock(mem);
+                    if (p == IntPtr.Zero) return "not enough memory";
+                    Marshal.Copy(b, 0, p, b.Length);
+                    GlobalUnlock(mem);
+                    if (EmptyClipboard() && SetClipboardData(13, mem) != IntPtr.Zero) { mem = IntPtr.Zero; return null; }   // CF_UNICODETEXT; Windows owns it now
+                }
+                finally
+                {
+                    CloseClipboard();
+                    if (mem != IntPtr.Zero) GlobalFree(mem);
+                }
+            }
+            return who != null ? "the clipboard is in use by " + who : "the clipboard is in use by another program";
+        }
+
+        static string ClipboardHolder()
+        {
+            try
+            {
+                uint pid = 0;
+                IntPtr w = GetOpenClipboardWindow();
+                if (w == IntPtr.Zero || GetWindowThreadProcessId(w, out pid) == 0 || pid == 0) return null;
+                using (Process p = Process.GetProcessById((int)pid)) return p.ProcessName + ".exe";
+            }
+            catch (Exception) { return null; }
+        }
 
         // Keep the PC from going to sleep during a long build.
         public static void KeepAwake(bool on)
@@ -607,6 +659,29 @@ namespace Inf2Setup
 
         // The port with its engine and port base, folders of the one repository since v0.5.0 (a finished
         // download or a git clone).
+        // "...because it is being used by another process" (a sharing or lock violation), also as an inner exception.
+        public static bool InUse(Exception ex)
+        {
+            for (; ex != null; ex = ex.InnerException)
+                if (ex is IOException && (ex.HResult == unchecked((int)0x80070020) || ex.HResult == unchecked((int)0x80070021))) return true;
+            return false;
+        }
+
+        // One file operation, tried again while another program has the file open: a virus scanner (or Windows Search)
+        // reading what was just downloaded or unpacked. Up to 30 s; "access is denied" (a scanner's too, at times) 5 s.
+        public static void Patient(Action a)
+        {
+            for (int i = 0; ; i++)
+            {
+                try { a(); return; }
+                catch (Exception ex)
+                {
+                    if (!(InUse(ex) && i < 60) && !(ex is UnauthorizedAccessException && i < 10)) throw;
+                    Thread.Sleep(500);
+                }
+            }
+        }
+
         // Directory.Move, tried again for up to 30 s: a virus scanner (or Windows Search) still reading a file that
         // was just unpacked makes the move fail with "Access to the path is denied" for a moment.
         public static void MoveDir(string src, string dst)
@@ -785,7 +860,7 @@ namespace Inf2Setup
                 FileAttributes a = File.GetAttributes(f);
                 if ((a & FileAttributes.ReadOnly) != 0) File.SetAttributes(f, a & ~FileAttributes.ReadOnly);
             }
-            Directory.Delete(dir, true);
+            Patient(delegate { if (Directory.Exists(dir)) Directory.Delete(dir, true); });
         }
 
         // Copy a folder's files (links are skipped, never followed); returns how many.
@@ -799,7 +874,7 @@ namespace Inf2Setup
             {
                 if (IsLink(e)) continue;
                 if (e is DirectoryInfo) n += CopyTree(e.FullName, Path.Combine(dst, e.Name));
-                else { File.Copy(e.FullName, Path.Combine(dst, e.Name), true); n++; }
+                else { FileSystemInfo from = e; Patient(delegate { File.Copy(from.FullName, Path.Combine(dst, from.Name), true); }); n++; }
             }
             return n;
         }
@@ -1825,8 +1900,11 @@ namespace Inf2Setup
                     string temp = Path.Combine(Path.GetTempPath(), "FestivalOfBlood-setup-download");
                     Directory.CreateDirectory(temp);
                     Part(2, "the port", Repo, commit, target, temp);
-                    File.WriteAllText(Path.Combine(target, "port-version.txt"),
-                        "Downloaded by Setup.exe " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "\r\n" + Repo + " " + commit + "\r\n");
+                    Util.Patient(delegate
+                    {
+                        File.WriteAllText(Path.Combine(target, "port-version.txt"),
+                            "Downloaded by Setup.exe " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "\r\n" + Repo + " " + commit + "\r\n");
+                    });
                     DropOldLayout(pinned);
                     try { Util.DeleteTree(temp); } catch (Exception) { }
                     Say("progress: 100% downloaded");
@@ -1837,6 +1915,7 @@ namespace Inf2Setup
             {
                 // (GitHub #169) the whole exception in the log first ("Copy log"), then its short form as the reason
                 if (!cancel) foreach (string l in Util.TraceLines(ex)) Say(l);
+                if (!cancel && Util.InUse(ex)) Say("file in use");             // (the window tries again by itself)
                 Say("error: " + (cancel ? "stopped" : Util.Describe(ex)));
                 exitCode = 1;
             }
@@ -1855,10 +1934,13 @@ namespace Inf2Setup
             string tmp = dest.TrimEnd('\\') + ".unzip";
             Util.DeleteTree(tmp);
             string tmpFull = Path.GetFullPath(tmp).TrimEnd('\\') + "\\";
-            using (ZipArchive za = ZipFile.OpenRead(zip))
+            ZipArchive opened = null;
+            Util.Patient(delegate { opened = ZipFile.OpenRead(zip); });
+            using (ZipArchive za = opened)
             {
-                foreach (ZipArchiveEntry e in za.Entries)
+                foreach (ZipArchiveEntry entry in za.Entries)
                 {
+                    ZipArchiveEntry e = entry;
                     if (cancel) throw new OperationCanceledException();
                     string name = e.FullName.Replace('/', '\\');
                     int cut = name.IndexOf('\\');
@@ -1869,10 +1951,10 @@ namespace Inf2Setup
                     if (!outPath.StartsWith(tmpFull, StringComparison.OrdinalIgnoreCase)) throw new IOException("a bad path in the ZIP file: " + e.FullName);
                     if (name.EndsWith("\\")) { Directory.CreateDirectory(outPath); continue; }
                     Directory.CreateDirectory(Path.GetDirectoryName(outPath));
-                    e.ExtractToFile(outPath, true);
+                    Util.Patient(delegate { e.ExtractToFile(outPath, true); });
                 }
             }
-            File.WriteAllText(Path.Combine(tmp, ".zip-source"), repo + " " + sha);
+            Util.Patient(delegate { File.WriteAllText(Path.Combine(tmp, ".zip-source"), repo + " " + sha); });
             if (Directory.Exists(dest) && !Util.EmptyDir(dest))
             {
                 if (!update) throw new IOException(dest + " is not empty");
@@ -1894,15 +1976,22 @@ namespace Inf2Setup
                     MergeInto(tmp, dest);
                 }
                 else Swap(tmp, dest);
-                File.Delete(zip);
+                DropZip(zip);
                 Say("  " + what + ": " + repo + " " + sha.Substring(0, 7));
                 return;
             }
             if (Directory.Exists(dest)) Directory.Delete(dest);             // empty
             Directory.CreateDirectory(Path.GetDirectoryName(dest.TrimEnd('\\')));
             Util.MoveDir(tmp, dest);
-            File.Delete(zip);
+            DropZip(zip);
             Say("  " + what + ": " + repo + " " + sha.Substring(0, 7));
+        }
+
+        // The download, unpacked: only a left-over in %TEMP%, so one still held by a scanner stops nothing (the next
+        // download writes over it).
+        void DropZip(string zip)
+        {
+            try { File.Delete(zip); } catch (Exception ex) { Say("  could not delete " + Path.GetFileName(zip) + " yet: " + ex.Message); }
         }
 
         // The new port files over the old install, in place: each overwritten or added, nothing deleted,
@@ -1930,13 +2019,13 @@ namespace Inf2Setup
                     if (Util.SameFile(f, dst)) { same++; continue; }   // unchanged: keeps its time
                     if ((a & FileAttributes.ReadOnly) != 0) File.SetAttributes(dst, a & ~FileAttributes.ReadOnly);
                 }
-                File.Copy(f, dst, true);
+                string from = f;
                 // newer than anything built from the old file (the ZIP's time is the commit's, maybe older)
-                File.SetLastWriteTimeUtc(dst, now);
+                Util.Patient(delegate { File.Copy(from, dst, true); File.SetLastWriteTimeUtc(dst, now); });
                 n++;
             }
-            File.Copy(Path.Combine(top, ".zip-source"), Path.Combine(dest, ".zip-source"), true);
-            Util.DeleteTree(top);
+            Util.Patient(delegate { File.Copy(Path.Combine(top, ".zip-source"), Path.Combine(dest, ".zip-source"), true); });
+            try { Util.DeleteTree(top); } catch (Exception ex) { Say("  could not delete " + top + " yet: " + ex.Message); }
             Say("  " + n + " files updated in place, " + same + " unchanged, nothing deleted" + (skipped > 1 ? " (" + (skipped - 1) + " left alone)" : ""));
         }
 
@@ -2070,6 +2159,13 @@ namespace Inf2Setup
             return (string)v;
         }
 
+        static FileStream CreatePatient(string path)
+        {
+            FileStream f = null;
+            Util.Patient(delegate { f = File.Create(path); });
+            return f;
+        }
+
         void Download(string url, string path, string what)
         {
             long start = doneBytes;
@@ -2082,7 +2178,7 @@ namespace Inf2Setup
                     HttpWebRequest r = Request(url, direct);
                     using (WebResponse resp = r.GetResponse())
                     using (Stream s = resp.GetResponseStream())
-                    using (FileStream f = File.Create(path))
+                    using (FileStream f = CreatePatient(path))
                     {
                         byte[] buf = new byte[1 << 16];
                         int n;
@@ -2147,14 +2243,16 @@ namespace Inf2Setup
             foreach (string f in new string[] { "input.toml", "config.local.json", "settings.ini", "mods.ini", "spots.ini" })
             {
                 string p = Path.Combine(repo, f);
-                if (File.Exists(p)) { File.Copy(p, Path.Combine(Dir, f), true); Files++; }
+                string to = Path.Combine(Dir, f);
+                if (File.Exists(p)) { Util.Patient(delegate { File.Copy(p, to, true); }); Files++; }
             }
             foreach (string f in GameFiles)
             {
                 string p = Path.Combine(BuildDir(repo), f);
                 if (!File.Exists(p)) continue;
                 Directory.CreateDirectory(Path.Combine(Dir, "game"));
-                File.Copy(p, Path.Combine(Dir, "game\\" + f), true);
+                string to = Path.Combine(Dir, "game\\" + f);
+                Util.Patient(delegate { File.Copy(p, to, true); });
             }
             // the newest 3 of Setup's backups stay (play.ps1's own, saves-backup\<time>, are its business)
             List<string> all = new List<string>(Directory.GetDirectories(root, "setup-*"));
@@ -2173,7 +2271,7 @@ namespace Inf2Setup
                 FileInfo bi = new FileInfo(b), li = new FileInfo(live);
                 if (li.Exists && li.Length == bi.Length && li.LastWriteTimeUtc == bi.LastWriteTimeUtc) continue;
                 Directory.CreateDirectory(BuildDir(repo));
-                File.Copy(b, live, true);
+                Util.Patient(delegate { File.Copy(b, live, true); });
                 n++;
             }
             return n > 0 ? "the previous game is back (" + n + " file(s) from " + Path.Combine(Dir, "game") + ")" : "the previous game was not touched";
@@ -2200,7 +2298,8 @@ namespace Inf2Setup
                     if (ti.Exists && ti.LastWriteTimeUtc > takenUtc) { newer++; continue; }
                     Directory.CreateDirectory(Path.GetDirectoryName(to));
                     if (ti.Exists && (ti.Attributes & FileAttributes.ReadOnly) != 0) File.SetAttributes(to, ti.Attributes & ~FileAttributes.ReadOnly);
-                    File.Copy(f, to, true);
+                    string from = f;
+                    Util.Patient(delegate { File.Copy(from, to, true); });
                     if (ti.Exists) back++; else added++;
                 }
             }
@@ -3647,6 +3746,7 @@ namespace Inf2Setup
                 return;
             }
             failReason = null;
+            inUseTries = 0;
             SetState(State.Working);
             bar.Value = 0;
             Native.KeepAwake(true);
@@ -3736,8 +3836,28 @@ namespace Inf2Setup
             }
         }
 
+        // A step that stopped only because another program had a file open (a virus scanner on new files): what the
+        // player's "Try again" does, by itself, twice at most. False: not that, or it did not help.
+        const int InUseRetries = 2;
+        bool fileInUse;                  // the job said so ("file in use", or Python's [WinError 32])
+        int inUseTries;
+
+        bool RetryInUse(Action again)
+        {
+            if (!fileInUse || inUseTries >= InUseRetries) return false;
+            inUseTries++;
+            AddLog("== another program had a file open (" + (failReason ?? "") + "): trying again by itself, " + inUseTries + " of " + InUseRetries);
+            Status("A file was in use by another program. Trying again\u2026");
+            After(5000, delegate { if (state == State.Working && job == null) again(); });
+            return true;
+        }
+
+        string InUseHint() { return fileInUse ? " Another program still had the file open, most likely an antivirus reading it." : ""; }
+
         void DownloadEnded(int code)
         {
+            if (code != 0 && RetryInUse(delegate { StartDownload(updating); })) return;
+            if (code != 0 && fileInUse) { Fail((failReason ?? "") + InUseHint() + " Press Try again."); return; }
             if (code != 0 || !Util.PortComplete(target)) { Fail(failReason ?? "The download stopped. Check the internet connection, then press Try again."); return; }
             // keep a copy of Setup.exe in the game folder, for next time
             try
@@ -3902,6 +4022,7 @@ namespace Inf2Setup
         {
             jStep = 0; jSteps = 1; jFrac = 0; bSub = -1; ninjaDone = ninjaTotal = 0; shownFrac = 0;
             stepText = subDetail = null; subFrac = 0; buildStart = DateTime.UtcNow;
+            fileInUse = false;
             failReason = null; sawDone = false; compilePos = -1; playerNote = null; pgoUsed = false; pgoWhy = null; needFile = null; progWhat = null;
         }
 
@@ -3928,6 +4049,7 @@ namespace Inf2Setup
             }
             else if (t.StartsWith("== FAILED:", StringComparison.Ordinal)) failReason = t.Substring(10).Trim();
             else if (t.StartsWith("== done", StringComparison.Ordinal)) sawDone = true;
+            else if (t == "file in use") fileInUse = true;
             else if (t.StartsWith("error:", StringComparison.Ordinal)) failReason = t.Substring(6).Trim();
             else if (t.StartsWith("progress:", StringComparison.Ordinal))
             {
@@ -4166,8 +4288,10 @@ namespace Inf2Setup
                 string what = needFile.StartsWith("rap", StringComparison.Ordinal) ? "rap" : "disc-key";
                 if (AskKey(what)) { Native.KeepAwake(true); SetState(State.Working); StartBuild(); return; }
             }
-            Fail("The build stopped: " + (failReason ?? (code == 0 ? "it ended without finishing" : "exit code " + code)) +
-                 ". Press Try again, or Copy log for a bug report.");
+            if (failReason != null && failReason.IndexOf("[WinError 32]", StringComparison.Ordinal) >= 0) fileInUse = true;
+            if (RetryInUse(delegate { Native.KeepAwake(true); StartBuild(); })) return;
+            Fail("The build stopped: " + (failReason ?? (code == 0 ? "it ended without finishing" : "exit code " + code)).TrimEnd('.') +
+                 "." + InUseHint() + " Press Try again, or Copy log for a bug report.");
         }
 
         // ---------------------------------------------------------- the log (behind "Details")
@@ -4221,7 +4345,8 @@ namespace Inf2Setup
             if (all.Length > 60000) all = "(the start is cut; the whole log is in work\\setup.log)\r\n" + all.Substring(all.Length - 60000);
             try
             {
-                Clipboard.SetText(all.Length > 0 ? all : "(empty log)");
+                string why = Native.CopyText(Handle, all.Length > 0 ? all : "(empty log)");
+                if (why != null) { LogToFile(why); return; }
                 copyLog.Text = "Copied: paste it into a bug report";
                 copyLog.LinkArea = new LinkArea(0, copyLog.Text.Length);
                 After(3000, delegate { copyLog.Text = "Copy log"; copyLog.LinkArea = new LinkArea(0, 8); });
@@ -4231,6 +4356,17 @@ namespace Inf2Setup
             {
                 MessageBox.Show(this, "Could not copy the log: " + ex.Message, Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
+        }
+
+        // The clipboard can't be had: the whole log as a file, opened, to attach to a bug report instead.
+        void LogToFile(string why)
+        {
+            string f = Path.Combine(Path.GetTempPath(), "FestivalOfBlood-setup-log.txt");
+            File.WriteAllLines(f, log.ToArray(), new UTF8Encoding(true));
+            MessageBox.Show(this, "Setup could not copy the log: " + why + ".\n\nIt opens the log as a file instead. Drag that file into the bug report, or copy its text.\n\n" + f,
+                            Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            using (Process.Start(new ProcessStartInfo("notepad.exe", "\"" + f + "\"") { UseShellExecute = false })) { }
+            Util.OpenUrl(IssuesUrl);
         }
 
         // ---------------------------------------------------------- play

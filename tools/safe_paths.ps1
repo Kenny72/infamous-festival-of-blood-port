@@ -70,6 +70,28 @@ function Remove-Junction([string]$Link) {
     if ($i -and ($i.Attributes -band [IO.FileAttributes]::ReparsePoint)) { [IO.Directory]::Delete($i.FullName, $false) }
 }
 
+# "...because it is being used by another process" (a sharing or lock violation), also as an inner exception.
+function Test-InUse($Err) {
+    $e = if ($Err -is [Management.Automation.ErrorRecord]) { $Err.Exception } else { $Err }
+    while ($e) {
+        if ($e -is [IO.IOException] -and $e.HResult -in -2147024864, -2147024863) { return $true }
+        $e = $e.InnerException
+    }
+    $false
+}
+
+# One file operation, tried again while another program has the file open: a virus scanner (or Windows Search) reading
+# what was just downloaded or unpacked. Up to 30 s; "access is denied" (a scanner's too, at times) 5 s.
+function Invoke-Patient([scriptblock]$Do) {
+    for ($i = 0; ; $i++) {
+        try { return (& $Do) } catch {
+            $denied = $_.Exception -is [UnauthorizedAccessException] -or $_.Exception.InnerException -is [UnauthorizedAccessException]
+            if (-not ((Test-InUse $_) -and $i -lt 60) -and -not ($denied -and $i -lt 10)) { throw }
+            Start-Sleep -Milliseconds 500
+        }
+    }
+}
+
 # A folder and everything in it; a link inside is removed as a link, never entered (game\disc points at the
 # player's own game). Errors are left to the caller's -ErrorAction (default: stop).
 function Remove-Tree([string]$Path) {
@@ -79,7 +101,7 @@ function Remove-Tree([string]$Path) {
         if ($top -is [IO.DirectoryInfo]) { [IO.Directory]::Delete($top.FullName, $false) } else { $top.Delete() }
         return
     }
-    if ($top -isnot [IO.DirectoryInfo]) { $top.Attributes = 'Normal'; $top.Delete(); return }
+    if ($top -isnot [IO.DirectoryInfo]) { $top.Attributes = 'Normal'; Invoke-Patient { $top.Delete() }; return }
     $dirs = New-Object System.Collections.Generic.List[string]
     $stack = New-Object System.Collections.Stack
     $stack.Push($top)
@@ -89,10 +111,10 @@ function Remove-Tree([string]$Path) {
             if ($e.Attributes -band [IO.FileAttributes]::ReparsePoint) {
                 if ($e -is [IO.DirectoryInfo]) { [IO.Directory]::Delete($e.FullName, $false) } else { $e.Delete() }
             } elseif ($e -is [IO.DirectoryInfo]) { $stack.Push($e) }
-            else { if ($e.Attributes -band [IO.FileAttributes]::ReadOnly) { $e.Attributes = 'Normal' }; $e.Delete() }
+            else { if ($e.Attributes -band [IO.FileAttributes]::ReadOnly) { $e.Attributes = 'Normal' }; Invoke-Patient { $e.Delete() } }
         }
     }
-    for ($i = $dirs.Count - 1; $i -ge 0; $i--) { [IO.Directory]::Delete($dirs[$i], $false) }
+    for ($n = $dirs.Count - 1; $n -ge 0; $n--) { $one = $dirs[$n]; Invoke-Patient { if ([IO.Directory]::Exists($one)) { [IO.Directory]::Delete($one, $false) } } }
 }
 
 # A path every build tool takes as is: a drive letter, then letters, digits, space, _ . - ( ) only (so a
