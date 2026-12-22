@@ -714,6 +714,32 @@ self-driven runs on the test save copy, work\boot\20261221-1813.. -1845):
 - The power rows' help was cut off: the menu shows a cheat's first 200 characters (vk_overlay_menu.inc
   cheat_brief). Shorter now; every registered cheat's help is under 200.
 
+## PGO for Festival of Blood (2026-12-21, late)
+
+- **tools\pgo_release.ps1 trains FoB now.** inFAMOUS 2's runner (fast.ps1, its new-game steps, work\saves) is gone
+  from the train step. A scene is a save of work\test-saves\<name> (one slot each: the game continues it after the
+  bar scene, which is trained too at PS3_INTRO_FASTFWD 8). Each run: play_fob.ps1 -Exe build-gen on a fresh copy
+  (PS3_GAMEDATA_ROOT, work\pgo-gamedata), muted (PS3_AUDIO_MUTE), shader cache copy work\scratch\vk_cache_pgo,
+  -LoadWait 85 s, then -Hold 100 s of a scripted pad loop (42 s: look up, look left, run, turn, jump, aim + bolt,
+  melee, finisher, Vampire Sense, drain, strafe, roll, camera), stopped 4 s after a counter dump. Both module
+  versions (v3, v2) per scene. The project's venv Python is used (none on PATH).
+- **Scenes** (made from the test saves, one slot each): pgo-m1 "1. Here's Bloody Mary!" (the underground tutorial:
+  it holds Cole until the camera looks up, then left, so the loop opens with both; without them the first run
+  stood still, a steady 885 draws), pgo-m2 "2. Welcome to Pyre Night", pgo-m3 "3. The Barbed Cross", pgo-m5 "5.
+  Secrets" (a street with civilians), pgo-m9 "9. Aftermath" (slot 9 of game\gamedata, copied read-only).
+- **Result**: work\pgo\fob-rel-20261221-{mod,eng}.profdata, -mod.proftext (52,541 functions, 11.2 MB); the use
+  build (work\port\build-pgo, both modules): "every compiled function matched its profile". Logs
+  work\logs\pgo-release.log, pgo-m1.log, pgo-merge.log.
+- **Measured** (this PC: Ryzen 9 5900X, RX 580; uncapped, muted, alternating builds, scratchpad bench.ps1): the
+  mission 5 street (~13,000 draws, CPU-bound) 38.1 -> 41.8 fps (+9.7%), 1% slowest 29.5 -> 27.2 ms (3 rounds each);
+  the mission 1 rooftop (~1,400 draws, the GPU's pace) 85.9 -> 86.0 fps: no change where the CPU isn't the limit.
+  The street is a training scene; no untrained busy scene was measured.
+- **Release assets**: make_slim_assets.py --engine-dir work\port\build-pgo --module-profile ... --release v1.0 ->
+  C:\ClaudeCode\IFoB\work\setup-files-fob-1.0 (engine zip 7.0 MB with FestivalOfBloodGame.proftext; total 49.8 MB),
+  its manifest copied to tools\slim_assets.json. Setup's side checked: module_profile.py prepare turns the shipped
+  text into the same counts (52,541 functions, same total), and a module compiled with it matched every function.
+  Not yet checked: a whole Setup install with these assets (the separate-PC test).
+
 ## Before 1.0 (kept up to date)
 
 (2026-12-21: the player confirmed Vampire Vision, staking brightness and the lights through walls fixed for a while,
@@ -723,9 +749,9 @@ and all the cheats and F2 rows good: those items are off the list. The portable 
 1. Setup for Festival of Blood: first draft done and a whole install tested in a clean folder (above). Left:
    - (done 2026-12-20) LLVM's real LICENSE.TXT in the assets; keep work\setup-dl\llvm-license\LICENSE.TXT for the
      next make_slim_assets.py run (--llvm-license);
-   - FoB PGO profiles (engine + module), made last, once the code stops changing: tools\pgo_release.ps1 with FoB
-     scenes (its scenes and pad scripts are inFAMOUS 2's: a new-game opening script and checkpoint saves for FoB);
-     then the engine zip with --module-profile;
+   - (done 2026-12-21, see "PGO for Festival of Blood") FoB PGO profiles, in the setup-files of
+     C:\ClaudeCode\IFoB\work\setup-files-fob-1.0 (release tag "v1.0"; tools\slim_assets.json rewritten). Train again
+     only if the game module or engine changes a lot: functions changed since the profile compile without it;
    - DLSS / FSR 3.1 DLLs beside the engine if they are to ship;
    - the setup-files remade after ANY engine change (engine\: the renderer, libs\game hooks, ...): the engine is
      prebuilt in them, so slim_assets.json's SHA-256 changes. Lift / module-side changes and tools\ scripts need no

@@ -1,8 +1,8 @@
 {
  "format": 1,
- "made": "2026-12-20 21:16:13",
- "release": "v0.1.0-draft",
- "engine_kit": "5d5757eb9490+",
+ "made": "2026-12-21 23:53:05",
+ "release": "v1.0",
+ "engine_kit": "d72e35db8982",
  "module": {
   "abi": 3,
   "layout": [
@@ -23,9 +23,9 @@
   "env_override": "PS3_GAME_MODULE",
   "next_to": "FestivalOfBlood.exe (the engine finds the module beside itself)",
   "built_by": "tools/rebuild_win.py with PORT_ENGINE_EXE=<engine exe> PORT_LLVM=<toolchain> (steps inputs..compile; compile = tools/build_module.py)",
-  "sample_build": "clang 22.1.8 (https://github.com/llvm/llvm-project ca7933e47d3a3451d81e72ac174dcb5aa28b59d1), no PGO"
+  "sample_build": "clang 22.1.8 (https://github.com/llvm/llvm-project ca7933e47d3a3451d81e72ac174dcb5aa28b59d1), PGO-optimised"
  },
- "total_download_bytes": 51071693,
+ "total_download_bytes": 52169931,
  "assets": [
   {
    "role": "engine",
@@ -34,15 +34,17 @@
    "into": "tools-cache\\slim\\engine",
    "contents": [
     "FestivalOfBlood.exe",
-    "SDL3.dll"
+    "SDL3.dll",
+    "FestivalOfBloodGame.proftext"
    ],
    "files_sha256": {
-    "FestivalOfBlood.exe": "80E70BC374E683BA64B15FF28E83164CE07FD0142927C4A28B0CF9C89B4BA8EF",
-    "SDL3.dll": "6CFFCF8ABEA2D0368AC7685E1E9BDF02A4F8D02BC33F623801F5898DE70C9AA1"
+    "FestivalOfBlood.exe": "4E3394FC02A5D82F10A681B95440F6C03686662080D6A0CA3EB65744767938BB",
+    "SDL3.dll": "6CFFCF8ABEA2D0368AC7685E1E9BDF02A4F8D02BC33F623801F5898DE70C9AA1",
+    "FestivalOfBloodGame.proftext": "C31DF34CC32A370ED2295BB9EE2B4946CC55E6995EBAB2634689184A50ACF62D"
    },
-   "release": "v0.1.0-draft",
-   "size": 5916682,
-   "sha256": "B9E78073B65698631855B316005C41EE9D5F95FFC0243462A662AB1DA33DC68C"
+   "release": "v1.0",
+   "size": 7014920,
+   "sha256": "F29B5444F2E6FE933E691CE0C53FF6C8AE3A69578263D2097D192D11C86CC8A9"
   },
   {
    "role": "toolchain",
@@ -60,7 +62,7 @@
     "LICENSE.TXT"
    ],
    "use": "PORT_LLVM=<that folder> (tools/build_module.py: clang.exe --driver-mode=cl, lld.exe -flavor link)",
-   "release": "v0.1.0-draft",
+   "release": "v1.0",
    "size": 33713744,
    "sha256": "A854012E26B41D7CC76175A96B0DF8D98E5B14E58D901CE5155534C0E3BD8D69"
   },
@@ -72,9 +74,16 @@
    "version": "3.13.17",
    "after_unpack": "delete python3XX._pth (with it the lifter scripts cannot import their sibling modules: no script folder on sys.path); then run tools with -E -s or -I",
    "upstream": "https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip",
-   "release": "v0.1.0-draft",
+   "release": "v1.0",
    "size": 11441267,
    "sha256": "9E35319BFFEDAB8B36AD44D8F377CB4F1733BCEC257A0B6D04D94F01486DDB38"
   }
- ]
+ ],
+ "module_profile": {
+  "name": "FestivalOfBloodGame-module-profile.proftext.gz",
+  "size": 1242088,
+  "sha256": "5227AD03015FEE663C326EB4C386FE01770B6B5FB2A91523F306E30245A6516F",
+  "use": "tools/setup.sh: tools/module_profile.py prepare --abi itanium, then the module's -fprofile-use",
+  "release": "v1.0"
+ }
 }

@@ -40,8 +40,20 @@
 # without any. Each scene runs once a version (PS3_MODULE_ISA), the two profiles are merged: one function name holds one
 # record per control-flow hash, and each compile takes the one that fits. The engine's counts come from the v3 runs.
 # -Isa v3 = as before. -Use both builds both modules. Check: tools\module_profile.py check [--isa v2].
+# (fob, 2026-12-21) Festival of Blood's training: inFAMOUS 2's runner (tools\fast.ps1, its new-game steps and
+# work\saves checkpoints) does not fit FoB. A scene here is a save of work\test-saves\<name> (one slot each, so the
+# game continues exactly that save after the opening bar scene, which every start plays: it is trained too, at
+# PS3_INTRO_FASTFWD 8). The run starts tools\play_fob.ps1 -Exe <the gen build> on a fresh copy of the save
+# (PS3_GAMEDATA_ROOT; never the player's saves), a copy of the shader cache, muted (PS3_AUDIO_MUTE), and drives a
+# scripted pad (PS3_PAD_FILE) through -Route: run, turn, jump, aim and shoot, melee, drain, Vampire Sense, roll,
+# for -Hold seconds of play after -LoadWait seconds of start-up. It is stopped just after a counter dump
+# (PS3_PGO_DUMP_AT every 15 s), so the profiles are whole. The default scenes:
+#   pgo-m1 "1. Here's Bloody Mary!", pgo-m2 "2. Welcome to Pyre Night", pgo-m3 "3. The Barbed Cross",
+#   pgo-m5 "5. Secrets" (a street with civilians), pgo-m9 "9. Aftermath" (made from the test saves, 2026-12-21).
+# Logs: work\boot\<time>\ like every play_fob.ps1 run.
 param(
-    [string[]]$Scenes = @("opening", "m06-evolution", "m07-bertrand", "m08-bomb-scare", "ice-tower"),
+    [string[]]$Scenes = @("pgo-m1", "pgo-m2", "pgo-m3", "pgo-m5", "pgo-m9"),
+    [int]$LoadWait = 85,
     [string[]]$Weights = @("auto"),
     [int]$Hold = 100,
     [string]$Out = "",
@@ -69,7 +81,9 @@ $Out = [System.IO.Path]::GetFullPath((Join-Path (Get-Location) $Out))
 if (-not $ShaderCache) { $ShaderCache = Join-Path $root "work\scratch\vk_cache_run" }
 $trainPgo = $env:PORT_TRAIN_PGO -ne "0"
 if ($trainPgo -and -not (Test-Path $ShaderCache)) { throw "no shader cache copy at $ShaderCache (copy one there; never point this at the player's cache)" }
-$llp = Join-Path ([string](& python -I -c "import sys; sys.path.insert(0, r'$PSScriptRoot'); import port_paths; print(port_paths.get('llvm'))")).Trim() "bin\llvm-profdata.exe"
+# (fob) the project's own Python (none on PATH)
+$py = Join-Path $root "work\venv\Scripts\python.exe"; if (-not (Test-Path $py)) { $py = "python" }
+$llp = Join-Path ([string](& $py -I -c "import sys; sys.path.insert(0, r'$PSScriptRoot'); import port_paths; print(port_paths.get('llvm'))")).Trim() "bin\llvm-profdata.exe"
 # the game lock, fast.ps1 and the checkpoint saves of the MAIN checkout (a worktree's own work\game.lock locks nothing others see)
 $main = Split-Path -Parent ([string](& git -C $root rev-parse --path-format=absolute --git-common-dir)).Trim()
 $lock = Join-Path $main "tools\with_game_lock.ps1"
@@ -83,7 +97,7 @@ function Invoke-Build([string]$Dir, [string]$Pgo, [string]$EnginePgo, [bool]$V2 
                "foreach (`$k in 'PORT_PGO','PORT_ENGINE_PGO','PORT_PGO_NAMES') { Remove-Item env:`$k -ErrorAction SilentlyContinue }; " +
                "`$env:PORT_BUILD = '$root\work\port\$Dir'; `$env:PORT_ENGINE_BUILD = '$root\work\port\$Dir'; " +
                "`$env:PORT_PGO = '$Pgo'; `$env:PORT_ENGINE_PGO = '$EnginePgo'; `$env:PORT_MODULE_ISA = '$ver'; " +
-               "& python -I tools\rebuild_win.py --only $only; if (`$LASTEXITCODE) { throw 'build failed' }"
+               "& '$py' -I tools\rebuild_win.py --only $only; if (`$LASTEXITCODE) { throw 'build failed' }"
         & $psx -NoProfile -ExecutionPolicy Bypass -File $lock -Who "pgo_release build $Dir $ver" -Cmd $cmd
         if ($LASTEXITCODE) { throw "build $Dir ($ver) failed" }
     }
@@ -99,46 +113,90 @@ if (-not $SkipGen) { Invoke-Build "build-gen" "gen" "gen" ($Isa -contains "v2") 
 $exe = Join-Path $root "work\port\build-gen\FestivalOfBlood.exe"
 
 if (-not $SkipTrain) {
-    $cdir = Join-Path $main "work\checkpoints"; New-Item -ItemType Directory -Force $cdir | Out-Null
-    foreach ($s in $Scenes) {
-        $sceneEnv = ""
-        if ($s -eq "opening") { $steps = Join-Path $main "tools\fast_combat.steps" }
-        elseif ($s -eq "flight") {
-            # (2026-12-01) Static Thrusters flight over the city on a test save copy (the draw thread's busiest
-            # gameplay: ~9k draws a frame); a private route of the main checkout
-            $steps = Join-Path $main "work\scratch_rtfix\fly-test-1128.steps"
-            if (-not (Test-Path $steps)) { throw "no flight route at $steps" }
-            $sceneEnv = "`$env:PS3_CHEAT_THRUSTFLY = '1'; "
-        }
-        else {
-            if (-not (Test-Path (Join-Path $main "work\saves\$s\gamedata"))) { throw "no checkpoint work\saves\$s\gamedata" }
-            # as tools\test_from_save.ps1 makes them: anchor = the first world frame 30 s after the first present
-            $secs = 30 + $Hold + 240
-            $steps = Join-Path $cdir "pgo-$s.steps"
-            @("#! seconds $secs", "#! savefrom work\saves\$s\gamedata", "#! worldmark 30", "#! windows 2:$($Hold - 1)",
-              "anchorfile $($secs - $Hold - 10)", "at $Hold", "close") | Set-Content -Encoding ascii $steps
-        }
-        foreach ($i in $Isa) {
-        $sfx = $(if ($i -eq "v3") { "" } else { "-$i" })
-        $mod = Join-Path $pd "$s$sfx-mod.profraw"; $eng = Join-Path $pd "$s$sfx-eng.profraw"
-        Remove-Item $mod, $eng -ErrorAction SilentlyContinue
-        $tag = "pgo-$s$sfx-$(Get-Date -Format yyyyMMdd-HHmmss)"
-        $dump = (@(for ($t = 30; $t -lt 900; $t += 15) { $t }) -join ',')
-        $cmd = $sceneEnv + "`$env:PS3_MODULE_ISA = '$i'; `$env:PS3RECOMP_VK_SHADER_CACHE = '$ShaderCache'; `$env:LLVM_PROFILE_FILE = '$mod'; " +
-               "`$env:PS3_PGO_ENGINE_FILE = '$eng'; `$env:PS3_PGO_DUMP_AT = '$dump'; " +
-               "& '$main\tools\fast.ps1' -Tag $tag -Steps '$steps' -NoPictureCheck -Exe '$exe'"
-        "  train ${s}: $tag"
-        & $psx -NoProfile -ExecutionPolicy Bypass -File $lock -Who "pgo_release train $s" -Cmd $cmd | Select-Object -Last 2
-        foreach ($f in $mod, $eng) {
-            & $llp show $f *> $null
-            if ($LASTEXITCODE) { throw "$f is missing or unreadable (a write cut off by the close: run the scene again)" }
-        }
-        # the run must have used the version it trains (a missing v2 dll would train v3 twice, silently)
-        $log = Join-Path $main "native\recordings\$tag\stderr.log"
-        $ranV2 = [bool](Select-String -Path $log -Pattern "\[cpu\] game module for x86-64-v2" -Quiet)
-        if ($ranV2 -ne ($i -eq "v2")) { throw "$tag did not run the $i module (stderr.log's [cpu] lines)" }
+    if (Get-Process FestivalOfBlood -ErrorAction SilentlyContinue) { throw "a game is already running: close it first" }
+    # the scripted pad: <seconds into the loop>:<what is held>, repeated for -Hold seconds. It opens by looking up and
+    # left: the mission 1 tutorial (pgo-m1) holds Cole until the camera has looked up, then left (it had stood there
+    # the whole first training run, 2026-12-21); elsewhere it is a camera move.
+    $route = @("0:RY=20", "2:", "3:RX=20", "5:", "6:RX=20", "7.5:", "8:LY=0", "12:LY=0 RX=210", "15:LY=0 CROSS",
+               "15.4:LY=0", "16.5:L1", "17:L1 R1", "17.4:L1", "17.8:L1 R1", "18.2:L1", "18.6:L1 R1", "19:L1",
+               "19.6:", "20:SQUARE", "20.2:", "20.6:SQUARE", "20.8:", "21.2:SQUARE", "21.4:", "22:TRIANGLE", "22.2:",
+               "23:R2", "26:", "27:LY=0 RX=50", "30:LY=0 CROSS", "30.4:LY=0", "32:L2", "32.3:", "33:LX=30 LY=70",
+               "36:CIRCLE", "36.3:", "37:RX=220 RY=90", "39:", "40:LY=0 CROSS", "40.3:LY=0 CROSS", "42:")
+    $loop = 42.0
+    $events = @(foreach ($r in $route) { $t, $b = $r -split ":", 2; [pscustomobject]@{ T = [double]$t; B = $b } })
+    $padf = Join-Path $root "work\pgo-pad.txt"
+    $tg = Join-Path $root "work\pgo-gamedata"
+    $dumpEvery = 15; $dump = (@(for ($t = 30; $t -lt 1800; $t += $dumpEvery) { $t }) -join ',')
+    function Set-PgoPad([string]$text) {   # the game reads the file on every poll: share it, retry a collision
+        $bytes = [System.Text.Encoding]::ASCII.GetBytes($text)
+        for ($k = 0; $k -lt 50; $k++) {
+            try { $f = [System.IO.File]::Open($padf, "Create", "Write", "ReadWrite"); $f.Write($bytes, 0, $bytes.Length); $f.Close(); return }
+            catch { Start-Sleep -Milliseconds 5 }
         }
     }
+    foreach ($s in $Scenes) {
+        $src = Join-Path $root "work\test-saves\$s"
+        if (-not (Test-Path -LiteralPath $src)) { throw "no scene save $src" }
+        foreach ($i in $Isa) {
+            $sfx = $(if ($i -eq "v3") { "" } else { "-$i" })
+            $mod = Join-Path $pd "$s$sfx-mod.profraw"; $eng = Join-Path $pd "$s$sfx-eng.profraw"
+            Remove-Item $mod, $eng -ErrorAction SilentlyContinue
+            if (Test-Path -LiteralPath $tg) { Remove-Item -LiteralPath $tg -Recurse -Force }
+            $sd = Join-Path $tg "dev_hdd0\home\00000001\savedata"
+            New-Item -ItemType Directory -Force $sd | Out-Null
+            Copy-Item -Path (Join-Path $src "*") -Destination $sd -Recurse -Force
+            Set-PgoPad ""
+            $envs = @{ PS3_PAD_FILE = $padf; PS3_GAMEDATA_ROOT = $tg; PS3_INTRO_FASTFWD = "8"; PS3_AUDIO_MUTE = "1";
+                       PS3_MODULE_ISA = $i; PS3RECOMP_VK_SHADER_CACHE = $ShaderCache; LLVM_PROFILE_FILE = $mod;
+                       PS3_PGO_ENGINE_FILE = $eng; PS3_PGO_DUMP_AT = $dump }
+            $old = @{}; foreach ($k in $envs.Keys) { $old[$k] = [Environment]::GetEnvironmentVariable($k); Set-Item "Env:$k" $envs[$k] }
+            $t0 = Get-Date
+            $job = Start-Process powershell -WindowStyle Hidden -PassThru -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass',
+                       '-File', (Join-Path $root "tools\play_fob.ps1"), '-Exe', $exe)
+            foreach ($k in $envs.Keys) { if ($null -eq $old[$k]) { Remove-Item "Env:$k" -ErrorAction SilentlyContinue } else { Set-Item "Env:$k" $old[$k] } }
+            $g = $null
+            for ($k = 0; $k -lt 60 -and -not $g; $k++) {
+                Start-Sleep 1
+                $g = Get-Process FestivalOfBlood -ErrorAction SilentlyContinue | Where-Object { $_.StartTime -gt $t0 } | Select-Object -First 1
+            }
+            if (-not $g) { throw "train ${s} ${i}: the game did not start" }
+            $gt0 = $g.StartTime
+            $log = (Get-ChildItem (Join-Path $root "work\boot") -Directory | Where-Object { $_.CreationTime -gt $t0.AddSeconds(-2) } |
+                    Sort-Object CreationTime | Select-Object -First 1).FullName
+            "  train $s ($i): pid $($g.Id), log $log"
+            Start-Sleep -Milliseconds ([int][math]::Max(0, ($LoadWait - ((Get-Date) - $gt0).TotalSeconds) * 1000))
+            $tl = Get-Date
+            $cyc = 0
+            :play while ($true) {
+                foreach ($e in $events) {
+                    $at = $cyc * $loop + $e.T
+                    $el = ((Get-Date) - $tl).TotalSeconds
+                    if ($el -ge $Hold) { break play }
+                    if ($at -gt $el) { Start-Sleep -Milliseconds ([int](($at - $el) * 1000)) }
+                    if ($g.HasExited) { break play }
+                    Set-PgoPad $e.B
+                }
+                $cyc++
+            }
+            Set-PgoPad ""
+            if ($g.HasExited) { throw "train ${s} ${i}: the game exited early (log $log)" }
+            # stop 4 s after the next counter dump, so no write is cut off
+            $el = ((Get-Date) - $gt0).TotalSeconds
+            $next = 30 + [math]::Ceiling([math]::Max(0, $el + 1 - 30) / $dumpEvery) * $dumpEvery
+            Start-Sleep -Milliseconds ([int](($next + 4 - $el) * 1000))
+            Stop-Process -Id $g.Id -ErrorAction SilentlyContinue
+            $job.WaitForExit(60000) | Out-Null
+            foreach ($f in $mod, $eng) {
+                & $llp show $f *> $null
+                if ($LASTEXITCODE) { throw "$f is missing or unreadable (run the scene again)" }
+            }
+            # the run must have used the version it trains (a missing v2 dll would train v3 twice, silently)
+            $ranV2 = [bool](Select-String -Path (Join-Path $log "stderr.log") -Pattern "\[cpu\] game module for x86-64-v2" -Quiet)
+            if ($ranV2 -ne ($i -eq "v2")) { throw "train ${s} ${i}: the run did not use the $i module (its stderr.log's [cpu] lines)" }
+        }
+    }
+    if (Test-Path -LiteralPath $tg) { Remove-Item -LiteralPath $tg -Recurse -Force }
+    Remove-Item -LiteralPath $padf -ErrorAction SilentlyContinue
 }
 
 foreach ($b in "mod", "eng") {
@@ -162,7 +220,7 @@ foreach ($b in "mod", "eng") {
 }
 
 # (2026-12-07) the module profile players get, in text form (checked: names, hashes, counts only)
-& python -I (Join-Path $PSScriptRoot "module_profile.py") export --profdata "$Out-mod.profdata" --out "$Out-mod.proftext" --llvm-profdata $llp
+& $py -I (Join-Path $PSScriptRoot "module_profile.py") export --profdata "$Out-mod.profdata" --out "$Out-mod.proftext" --llvm-profdata $llp
 if ($LASTEXITCODE) { throw "module profile export failed" }
 if ($Use -eq "both") { $useDir = "build-pgo"; $modPgo = "use:$Out-mod.profdata" } else { $useDir = "build-pgo-eng"; $modPgo = "" }
 if (-not $SkipUse) { Invoke-Build $useDir $modPgo "use:$Out-eng.profdata" ($Use -eq "both" -and $Isa -contains "v2") }
