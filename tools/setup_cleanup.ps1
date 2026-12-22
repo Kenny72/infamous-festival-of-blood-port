@@ -9,7 +9,7 @@
 #          setup-*.profdata, ~30 MB): an update compiles with it instead of training again while it still fits
 # Both ways delete what a training left behind: work\port\build-train, the runs' save copies and counters.
 # A later update then downloads the port's tools again (about 110 MB) and translates the game again. Never runs in
-# the development folder (it has PLAN.md) unless -Force. Prints "freed: <GB>" for Setup.
+# a development copy (setup_common.ps1 Test-DevFolder) unless -Force. Prints "freed: <GB>" for Setup.
 #   tools\setup_cleanup.ps1 -KeepBuildCache   (what Setup does after a build, unless told otherwise)
 # keeps the port's tools and the build files for the next update instead: tools-cache\slim (about 220 MB) and
 # work\port\ (the translated game and its object files, about 1.5 GB). The next update then downloads only a tool
@@ -17,7 +17,9 @@
 param([switch]$Force, [switch]$KeepBuildCache)
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-if ((Test-Path -LiteralPath (Join-Path $root "PLAN.md")) -and -not $Force) { "  not cleaning up: this is the development folder (it has PLAN.md)"; exit 0 }
+. (Join-Path $PSScriptRoot "setup_common.ps1")   # Test-DevFolder
+$devWhy = Test-DevFolder $root
+if ($devWhy -and -not $Force) { "  not cleaning up: this is a development copy ($devWhy)"; exit 0 }
 
 . (Join-Path $PSScriptRoot "safe_paths.ps1")   # Invoke-Cmd
 # Bytes under a folder, without following links (an old install's game\disc may be a junction to the player's game).

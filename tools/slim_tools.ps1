@@ -221,7 +221,7 @@ function Install-SlimTools {
 # engine's old CMake build files in work\port\build (the lifted game in work\port stays: an update reuses it).
 function Remove-OldBuildTools {
     $root = Split-Path -Parent $PSScriptRoot
-    if (Test-Path -LiteralPath (Join-Path $root "PLAN.md")) { return }   # never in the development folder
+    if (Test-DevFolder $root) { return }   # never in a development copy (setup_common.ps1)
     $freed = 0L
     $gone = @()
     function Size([string]$p) { try { (Get-ChildItem -LiteralPath $p -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum } catch { 0 } }

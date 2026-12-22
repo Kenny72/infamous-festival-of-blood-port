@@ -66,6 +66,12 @@ $root = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot "setup_common.ps1")
 . (Join-Path $PSScriptRoot "slim_tools.ps1")
 . (Join-Path $PSScriptRoot "shortcut.ps1")
+# never in a development copy: the build's "old build tools" step and the cleanup would delete its toolchain
+$devWhy = Test-DevFolder $root
+if ($devWhy -and $env:PORT_ALLOW_DEV_SETUP -ne "1") {
+    throw "this folder is a development copy of the port ($devWhy). Setup does not build, update or clean up here: it " +
+          "would delete the development tools. Use tools\rebuild_win.py here, or run Setup.exe in a new, empty folder."
+}
 $sw = [Diagnostics.Stopwatch]::StartNew()
 # the training run on this PC only with PORT_TRAIN_PGO=1 (the old way); else the release's shipped module profile
 $trainPgo = $Pgo -and ($env:PORT_TRAIN_PGO -eq "1")
@@ -169,7 +175,7 @@ $title = $src.Title
 $isPsn = $title -like "NP*"
 # config.local.json keeps no path of this PC (the folder may be moved or copied): an "rpcs3" an older Setup wrote goes
 $cfgPath = Join-Path $root "config.local.json"
-if ((Test-Path -LiteralPath $cfgPath) -and -not (Test-Path -LiteralPath (Join-Path $root "PLAN.md"))) {
+if ((Test-Path -LiteralPath $cfgPath) -and -not $devWhy) {
     try {
         $cfg = [ordered]@{}
         (Get-Content -LiteralPath $cfgPath -Raw | ConvertFrom-Json).psobject.Properties | ForEach-Object { $cfg[$_.Name] = $_.Value }

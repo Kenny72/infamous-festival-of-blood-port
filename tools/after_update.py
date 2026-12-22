@@ -422,7 +422,8 @@ def main():
                          "(tools/play.ps1 and play.sh at a start)")
     a = ap.parse_args()
     root = os.path.abspath(a.root)
-    if os.path.isfile(os.path.join(root, "PLAN.md")):
+    if os.path.isfile(os.path.join(root, "PLAN.md")) or (os.path.exists(os.path.join(root, ".git")) and
+                                                          os.path.isfile(os.path.join(root, "FOB_PORT.md"))):
         print("  after-update: the development checkout: nothing to do", flush=True)
         return 0
     st = read_stamp(root)

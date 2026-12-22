@@ -4,6 +4,25 @@
 
 . (Join-Path $PSScriptRoot "port_paths.ps1")   # Find-Rpcs3Dir (RPCS3's vfs.yml, GitHub #50)
 
+# A development copy of the port, where Setup must never build, update or clean up: its "old build tools" step and
+# tools\setup_cleanup.ps1 would delete the development toolchain (tools-cache\msvc, llvm..., deps, work\venv), as on
+# 2026-12-22. The reason, or $null for a player's install. Setup.exe has the same test (Util.DevFolder).
+#   - a git copy (.git) with the developer's notes (FOB_PORT.md, git-ignored now, or inFAMOUS 2's PLAN.md), or with
+#     the development toolchain or its own built libraries. Not a download: an older one may hold FOB_PORT.md.
+#   - work\dev-folder.txt: a folder marked by hand
+# PORT_ALLOW_DEV_SETUP=1 lets Setup run there anyway (testing Setup itself).
+function Test-DevFolder([string]$Root) {
+    if (-not $Root) { return $null }
+    if (Test-Path -LiteralPath (Join-Path $Root "work\dev-folder.txt")) { return "it has work\dev-folder.txt" }
+    if (Test-Path -LiteralPath (Join-Path $Root ".git")) {
+        foreach ($f in "FOB_PORT.md", "PLAN.md") { if (Test-Path -LiteralPath (Join-Path $Root $f)) { return "a git copy with $f" } }
+        foreach ($d in "tools-cache\msvc", "tools-cache\llvm", "deps\glslang-install-mt", "deps\glslang-install", "work\venv") {
+            if (Test-Path -LiteralPath (Join-Path $Root $d)) { return "a git copy with $d" }
+        }
+    }
+    $null
+}
+
 # PARAM.SFO -> hashtable (strings and integers)
 function Read-Sfo([string]$Path) {
     $b = [System.IO.File]::ReadAllBytes($Path)

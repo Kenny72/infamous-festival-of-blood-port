@@ -572,6 +572,33 @@ namespace Inf2Setup
             }
         }
 
+        // A development copy, where Setup must never build, update or clean up (it would delete the development
+        // toolchain): the reason, or null. The same test as tools\setup_common.ps1 Test-DevFolder; PORT_ALLOW_DEV_SETUP=1
+        // lets Setup run there anyway (testing Setup itself).
+        public static string DevFolder(string root)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(root) || Environment.GetEnvironmentVariable("PORT_ALLOW_DEV_SETUP") == "1") return null;
+                if (File.Exists(Path.Combine(root, "work\\dev-folder.txt"))) return "it has work\\dev-folder.txt";
+                if (Directory.Exists(Path.Combine(root, ".git")) || File.Exists(Path.Combine(root, ".git")))
+                {
+                    foreach (string f in new string[] { "FOB_PORT.md", "PLAN.md" })
+                        if (File.Exists(Path.Combine(root, f))) return "a git copy with " + f;
+                    foreach (string d in new string[] { "tools-cache\\msvc", "tools-cache\\llvm", "deps\\glslang-install-mt", "deps\\glslang-install", "work\\venv" })
+                        if (Directory.Exists(Path.Combine(root, d))) return "a git copy with " + d;
+                }
+            }
+            catch (Exception) { }
+            return null;
+        }
+
+        public static string DevNote(string why)
+        {
+            return "This folder is a development copy of the port (" + why + "). Setup does not build, update or clean up " +
+                   "here: it would delete the development tools. Run Setup.exe in a new, empty folder instead.";
+        }
+
         public static bool HasPort(string dir)
         {
             try { return !string.IsNullOrEmpty(dir) && File.Exists(Path.Combine(dir, "tools\\setup_common.ps1")); }
@@ -2219,6 +2246,12 @@ namespace Inf2Setup
             try
             {
                 StayWithMe();
+                if (opt.Update || opt.Prepare)
+                {
+                    string root = !string.IsNullOrEmpty(opt.Folder) ? Path.GetFullPath(opt.Folder) : exeDir;
+                    string why = Util.DevFolder(root.TrimEnd('\\'));
+                    if (why != null) { Write(ref stderr, true, "Setup.exe: " + Util.DevNote(why)); return BuildFailed; }
+                }
                 return opt.Update ? Update(opt, exeDir) : opt.Prepare ? Prepare(opt, exeDir) : Play(opt, exeDir);
             }
             catch (Exception ex)
@@ -3591,6 +3624,15 @@ namespace Inf2Setup
         void Install()
         {
             if (job != null) return;
+            string devWhy = Util.DevFolder(repo ?? (string.IsNullOrEmpty(opt.Folder) ? null : Path.GetFullPath(opt.Folder)));
+            if (devWhy != null)
+            {
+                line.Text = Util.DevNote(devWhy);
+                line.ForeColor = Theme.Bad;
+                line.Visible = true;
+                PlaceCaptions();
+                return;
+            }
             bool installed = repo != null && Util.IsDisc(Path.Combine(repo, "game\\disc"));
             if (!(pick != null && pick.Ok) && !installed && !(opt.Disc != null && Util.IsSource(opt.Disc)) && !searching)
             {
