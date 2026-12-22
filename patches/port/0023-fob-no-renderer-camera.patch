@@ -21,7 +21,7 @@ fell back to FSR 1 with the jitter still on. Leave it unset: the engine then off
 -#endif
 -    }
 +    /* [up] (fob) no renderer camera: inFAMOUS 2's 0x00A94600 is not one in this game, and
-+     * FoB's own is not found yet (FOB_PORT.md, 2026-12-22). Without PS3_UP_CAMERA the engine
++     * FoB's own is not found yet (2026-12-22). Without PS3_UP_CAMERA the engine
 +     * runs FSR 1 only: no FSR 2.2 / FSR 3.1 / DLSS, no temporal SMAA, no jitter. */
      unsigned n = 16u, d = 9u;
      if (!vm_base || !ps3_aspect_wanted(&n, &d) || !n || !d) return;

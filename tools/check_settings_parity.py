@@ -144,6 +144,7 @@ INI = {
     "dump":      dict(ini="PS3_MODS_DUMP", values=("toggle", "1", "0"), default="0"),
     # Updates and About
     "check":     dict(ini=None, values=("action", None), default=None),
+    "howupd":    dict(ini=None, values=("info",), default=None),   # (fob) how to update: no in-game updater
     "updquit":   dict(ini=None, values=("action", None), default=None, game_only=True),
     "updnow":    dict(ini=None, values=("action", None), default=None, game_only=True),
     "notes":     dict(ini=None, values=("action", None), default=None),
@@ -536,7 +537,7 @@ def compare(menu, launcher):
     return diffs
 
 
-# (fob) Festival of Blood names no renderer camera (patches/port/0023, FOB_PORT.md 2026-12-22): the engine runs FSR 1
+# (fob) Festival of Blood names no renderer camera (patches/port/0023, 2026-12-22): the engine runs FSR 1
 # only, and F2 hides what cannot run (vk_postfx_temporal_ok): the Upscaler row, Upscaler quality's "DLAA / native
 # (100%)" and Temporal SMAA. The launchers' table leaves out the same. True again once FoB's camera is found.
 TEMPORAL_UPSCALERS = False

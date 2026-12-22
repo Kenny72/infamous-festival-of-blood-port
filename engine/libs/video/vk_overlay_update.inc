@@ -100,7 +100,10 @@ static void upd_watch(void)
 static void update_attach(void)
 {
     static bool started;
-    const char* d = getenv("PS3_UPDATE_DIR");
+    /* (fob) no in-game updater for now (1.0): a new release is installed into a new folder (README "Updates"),
+     * so no launcher's update folder is watched. Set FOB_INGAME_UPDATES to 1 to bring it back. */
+#define FOB_INGAME_UPDATES 0
+    const char* d = FOB_INGAME_UPDATES ? getenv("PS3_UPDATE_DIR") : NULL;
     if (started || !d || !*d) return;
     started = true;
     snprintf(s_upd_dir, sizeof s_upd_dir, "%s", d);

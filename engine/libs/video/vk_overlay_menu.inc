@@ -1211,12 +1211,10 @@ static void page_zip(Rows& R)
 
 static void page_update(Rows& R)
 {
-    if (!s_upd_dir[0] && !s_census) {
-        const char* by = getenv("PS3_UPDATE_BY");
-        MRow& r = mrow_action(R, "check", "Updates", "Check now", [] {});
-        r.off(true).d(by && !strcmp(by, "recomplauncher") ? "RecompLauncher installs each new release by itself."
-                      : by && !strcmp(by, "git") ? "A git clone: \"git pull\", then Setup.exe builds it."
-                      : "Updates come with the project's source: rebuild with tools\\rebuild_win.py.");
+    if (!s_upd_dir[0] && !s_census) {   /* (fob) no in-game updater (vk_overlay_update.inc FOB_INGAME_UPDATES): how to update */
+        mrow_info(R, "howupd", "New versions", "On the GitHub page")
+            .d("Install the newest release into a new folder with its Setup.exe, then copy game\\gamedata (your saves) "
+               "and settings.ini from this port folder into the new one. The GitHub repository button below opens the page.");
         return;
     }
     static UpdateStatus v;

@@ -48,3 +48,6 @@ __pycache__/
 /docs/*.png
 /base/docs/screenshots/
 /assets/pipelines/
+
+# the development notes (local only)
+/FOB_PORT.md

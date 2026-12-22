@@ -2,7 +2,7 @@
 #
 # Festival of Blood's own start script (inFAMOUS 2's tools\play.ps1, with its disc layout, psarc checks and default
 # hooks, is gone): Play Festival of Blood.cmd, Setup.exe --play / --launcher and the desktop shortcut start it. It passes the engine's generic settings plus the two SPU jobs moved to the GPU, retargeted
-# to Festival of Blood (FOB_PORT.md "Performance"): the light pass and SSAO, ~13 -> ~33 fps in the bar scene.
+# to Festival of Blood: the light pass and SSAO, ~13 -> ~33 fps in the bar scene.
 # -SpuLighting keeps both on the SPUs (slower; the reference look).
 #
 # The game's files (made once, see PHASE1_FINDINGS.md):

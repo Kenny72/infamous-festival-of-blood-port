@@ -11,14 +11,8 @@ What Install does, in order. It asks nothing it can find out itself:
    downloads, the `toolkit` and `community/erikomis-infamous2-recomp` submodules at the commits the port
    pinned.)
 
-   **Older Setup.exe files keep working.** A Setup.exe of v0.4.2 or older asks GitHub for those two pins
-   before it downloads anything, so the public repository keeps them (`.gitmodules` and two gitlinks, made
-   by `tools\publish_export.ps1`: the toolkit at v0.4.2's commit, the port base at 8077cda). Such a Setup.exe
-   then downloads the port (with `engine\` and `base\`) plus the two pinned folders, and runs the new
-   `tools\setup_build.ps1`, which builds from `engine\` and `base\` only. It copies the new files over the old
-   ones without deleting, so `setup_build.ps1` deletes what `engine\` and `base\` hold beyond the version's own
-   list (`.port-files`, also made by the export). This Setup.exe ignores the pins, and deletes `toolkit\` and
-   `community\erikomis-infamous2-recomp\` when an older Setup.exe or a release zip made them.
+   (inFAMOUS 2's Setup.exe of v0.4.2 and older also asked GitHub for those two submodule pins. This port never
+   had them; Setup.exe still deletes a `toolkit\` or `community\erikomis-infamous2-recomp\` folder if it finds one.)
 
    It goes into a folder next to Setup.exe (else `%LOCALAPPDATA%\FestivalOfBlood-port`), about 40 MB. Then
    Setup.exe copies itself in.
