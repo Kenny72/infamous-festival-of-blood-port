@@ -737,8 +737,18 @@ and all the cheats and F2 rows good: those items are off the list. The portable 
    (empty; git remote "origin"; inFAMOUS 2's stays as "infamous2-upstream"). The first push is one fresh commit on
    a new "main" (an orphan branch: no inFAMOUS 2 history, the user's choice), commit email GitHub's noreply. Done:
    the repo name in Setup (Util.Repo), slim_tools.ps1 SlimRepo, sony_files.py REPO, recomplauncher.json "repo";
-   LICENSE has "RedKenny (inFAMOUS: Festival of Blood port)" under Sami Enazi's line. Left: the commit and push (on
-   the user's word), the README, then public.
+   LICENSE has "RedKenny (inFAMOUS: Festival of Blood port)" under Sami Enazi's line. First commit 993786d "Version
+   1.0" pushed 2026-12-21 (main, the repo's default branch; inFAMOUS 2's local main renamed infamous2-main, the old
+   work branch fob/phase2-retarget kept locally; neither pushed). Left out (.gitignore, kept on disk): inFAMOUS 2's
+   screenshots (docs/*.jpg|png, base/docs/screenshots) and shader cache (assets/pipelines). GitHub warned of one
+   file over 50 MB (engine/tests/conformance/ppu/golden/ppu_conform.*.txt, 59 MB; the limit is 100 MB). Left: the
+   README: the player edited it on GitHub (cce5a61, pulled), then it was rewritten for Festival of Blood
+   (2026-12-21, uncommitted): version 1.0; no Linux / Steam Deck, mods, RPCS3 performance or images; DLSS / FSR in
+   the credits only; install with RecompLauncher first, then the release's Setup.exe; what is needed (the USA PSN
+   copy as .pkg or NPUA80657 folder, and the .rap). For the player to read; then public.
+   Found on the way: an in-place update by a newer Setup.exe still calls inFAMOUS 2's removed updater (setup.ps1
+   -Update / run_steps.ps1 -Do update); the README tells release players to install a new release into a new folder
+   and copy game\gamedata and settings.ini. A working update path: before or after 1.0, the player's call.
 4. Updates & About page: done 2026-12-21: a "GitHub repository" button (above "Original project"); the lines
    "inFAMOUS: Festival of Blood PC port by RedKenny", "Based on the inFAMOUS 2 PC port by Sami Enazi (MIT License)".
 5. Credits for 1.0: the inFAMOUS 2 port, ps3recomp, DLSS / FSR / SDL / Vulkan / font notices, testers.
