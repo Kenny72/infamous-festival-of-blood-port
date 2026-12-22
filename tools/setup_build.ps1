@@ -197,7 +197,7 @@ $py = $slim.Python
 $crypto = Test-Path -LiteralPath (Join-Path (Get-SlimDir python) "Lib\site-packages\Crypto")
 "  engine: $($slim.Engine)"
 "  clang + lld: $($slim.Llvm)"
-"  Python: $py$(if ($crypto) { ' (with pycryptodome)' } else { ' (no pycryptodome: unpacking Sony''s files takes a few minutes longer)' })"
+"  Python: $py$(if ($crypto) { ' (with pycryptodome)' } else { ' (AES: Windows'' own, bcrypt.dll)' })"
 # After an update (Setup.exe on this folder, F2 > Update, RecompLauncher): what an older version left that would change
 # how this one builds or plays -- port files it no longer has, the old training's profiles, test lines in settings.ini
 # that a later version made pointless -- cleaned or taken out, once, each said in one line (tools\after_update.py).

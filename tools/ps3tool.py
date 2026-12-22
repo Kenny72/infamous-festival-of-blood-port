@@ -14,12 +14,14 @@ The public PS3 keys are embedded, the same constants RPCS3's key_vault.cpp uses.
 An external key file can override or add keys: PS3TOOL_KEYS,
 %APPDATA%\ps3tool\keys.txt, ~/.config/ps3tool/keys.txt, or ps3tool.keys next to
 the program. The file format is described below. AES uses pycryptodome when it
-is installed and a pure-Python fallback otherwise (set PS3TOOL_NO_CRYPTO=1 to
-force the fallback). No network, no prompts, no window.
+is installed, else Windows' own AES (bcrypt.dll), else pure Python, which takes
+hours for a whole game (PS3TOOL_NO_CRYPTO=1 forces that one, for tests;
+PS3TOOL_AES=windows skips pycryptodome). No network, no prompts, no window.
 """
 from __future__ import annotations
 
 import argparse
+import array
 import hashlib
 import io
 import os
@@ -34,7 +36,7 @@ try:
     from Crypto.Cipher import AES as _CryptoAES
 except Exception:
     _CryptoAES = None
-if os.environ.get("PS3TOOL_NO_CRYPTO") == "1":
+if os.environ.get("PS3TOOL_NO_CRYPTO") == "1" or os.environ.get("PS3TOOL_AES") == "windows":
     _CryptoAES = None
 
 
@@ -251,8 +253,88 @@ class Keys:
 
 
 # ---------------------------------------------------------------------------
-# AES (pycryptodome when present, pure Python otherwise)
+# AES (pycryptodome when present, else Windows' bcrypt.dll, else pure Python)
 # ---------------------------------------------------------------------------
+class _WinAES:
+    """AES-ECB with Windows' own bcrypt.dll through ctypes (AES-NI speed, on every Windows 10 and 11). Setup's
+    embeddable Python has no pycryptodome: pure Python does 0.3 MB/s, almost 3 hours for the 3 GB package."""
+
+    def __init__(self):
+        import ctypes
+        self.c = ctypes
+        d = self.dll = ctypes.WinDLL('bcrypt.dll', winmode=0x800)     # System32 only
+        vp, ul = ctypes.c_void_p, ctypes.c_ulong
+        d.BCryptOpenAlgorithmProvider.argtypes = [vp, ctypes.c_wchar_p, ctypes.c_wchar_p, ul]
+        d.BCryptSetProperty.argtypes = [vp, ctypes.c_wchar_p, vp, ul, ul]
+        d.BCryptGenerateSymmetricKey.argtypes = [vp, vp, vp, ul, ctypes.c_char_p, ul, ul]
+        d.BCryptDestroyKey.argtypes = [vp]
+        for f in (d.BCryptEncrypt, d.BCryptDecrypt):
+            f.argtypes = [vp, vp, ul, vp, vp, ul, vp, ul, vp, ul]
+        for f in (d.BCryptOpenAlgorithmProvider, d.BCryptSetProperty, d.BCryptGenerateSymmetricKey,
+                  d.BCryptDestroyKey, d.BCryptEncrypt, d.BCryptDecrypt):
+            f.restype = ctypes.c_long
+        self.alg = vp()
+        self._ok(d.BCryptOpenAlgorithmProvider(ctypes.byref(self.alg), 'AES', None, 0))
+        mode = ctypes.create_unicode_buffer('ChainingModeECB')
+        self._ok(d.BCryptSetProperty(self.alg, 'ChainingMode', mode, ctypes.sizeof(mode), 0))
+        # FIPS-197's example, both ways: anything odd here and pure Python is used instead
+        k, p = bytes(range(16)), bytes.fromhex('00112233445566778899aabbccddeeff')
+        e = bytes.fromhex('69c4e0d86a7b0430d8cdb78070b4c55a')
+        if self.ecb(k, p, True) != e or self.ecb(k, e, False) != p:
+            raise OSError('bcrypt.dll: wrong AES result')
+
+    @staticmethod
+    def _ok(status):
+        if status != 0:
+            raise OSError('bcrypt.dll: 0x%08X' % (status & 0xFFFFFFFF))
+
+    def ecb(self, key, data, encrypt):
+        c, n = self.c, len(data)
+        if n == 0:
+            return b''
+        if n % 16:
+            raise ValueError('AES-ECB needs whole 16-byte blocks')
+        h = c.c_void_p()
+        self._ok(self.dll.BCryptGenerateSymmetricKey(self.alg, c.byref(h), None, 0, bytes(key), len(key), 0))
+        try:
+            buf, got = (c.c_char * n).from_buffer_copy(data), c.c_ulong()
+            f = self.dll.BCryptEncrypt if encrypt else self.dll.BCryptDecrypt
+            self._ok(f(h, buf, n, None, None, 0, buf, n, c.byref(got), 0))    # in place
+            if got.value != n:
+                raise OSError('bcrypt.dll: %d of %d bytes' % (got.value, n))
+            return buf.raw
+        finally:
+            self.dll.BCryptDestroyKey(h)
+
+
+_winaes = None
+if _CryptoAES is None and os.name == 'nt' and os.environ.get("PS3TOOL_NO_CRYPTO") != "1":
+    try:
+        _winaes = _WinAES()
+    except Exception:
+        _winaes = None
+
+
+def _xor(a, b):
+    """a ^ b over the shorter one's length"""
+    n = min(len(a), len(b))
+    return (int.from_bytes(a[:n], 'big') ^ int.from_bytes(b[:n], 'big')).to_bytes(n, 'big')
+
+
+def _counters(first, n):
+    """n big-endian 128-bit counters from `first`, as one buffer"""
+    first &= (1 << 128) - 1
+    hi, lo = first >> 64, first & ((1 << 64) - 1)
+    if lo + n > 1 << 64:                            # the low half wraps inside: one by one
+        return b''.join(((first + i) & ((1 << 128) - 1)).to_bytes(16, 'big') for i in range(n))
+    a = array.array('Q', bytes(16 * n))
+    a[0::2] = array.array('Q', [hi]) * n
+    a[1::2] = array.array('Q', range(lo, lo + n))
+    if sys.byteorder == 'little':
+        a.byteswap()
+    return a.tobytes()
+
+
 def _make_sbox():
     sbox = [0] * 256
     p = q = 1
@@ -384,6 +466,8 @@ class _AES:
 def ecb_encrypt(key, data):
     if _CryptoAES is not None:
         return _CryptoAES.new(key, _CryptoAES.MODE_ECB).encrypt(data)
+    if _winaes is not None:
+        return _winaes.ecb(key, data, True)
     aes = _AES(key)
     out = bytearray()
     for i in range(0, len(data), 16):
@@ -394,6 +478,8 @@ def ecb_encrypt(key, data):
 def ecb_decrypt(key, data):
     if _CryptoAES is not None:
         return _CryptoAES.new(key, _CryptoAES.MODE_ECB).decrypt(data)
+    if _winaes is not None:
+        return _winaes.ecb(key, data, False)
     aes = _AES(key)
     out = bytearray()
     for i in range(0, len(data), 16):
@@ -404,6 +490,9 @@ def ecb_decrypt(key, data):
 def cbc_decrypt(key, iv, data):
     if _CryptoAES is not None:
         return _CryptoAES.new(key, _CryptoAES.MODE_CBC, iv).decrypt(data)
+    if _winaes is not None:
+        data = bytes(data)
+        return _xor(_winaes.ecb(key, data, False), bytes(iv) + data[:-16])
     aes = _AES(key)
     out = bytearray()
     prev = iv
@@ -418,6 +507,9 @@ def cbc_decrypt(key, iv, data):
 def ctr_crypt(key, iv, data):
     if _CryptoAES is not None:
         return _CryptoAES.new(key, _CryptoAES.MODE_CTR, nonce=b'', initial_value=iv).decrypt(data)
+    if _winaes is not None:
+        data = bytes(data)
+        return _xor(data, _winaes.ecb(key, _counters(int.from_bytes(iv, 'big'), (len(data) + 15) // 16), True))
     aes = _AES(key)
     out = bytearray()
     ctr = int.from_bytes(iv, 'big')
@@ -781,11 +873,7 @@ PKG_CHUNK = 8 * 1024 * 1024      # 8 MiB: a multiple of the AES block size, so a
 
 def _pkg_keystream(used, riv, hdr60, start_block, nblocks, keys):
     if used in ('finalized', 'psp'):
-        base = int.from_bytes(riv, 'big')
-        mask = (1 << 128) - 1
-        ctrs = bytearray()
-        for i in range(nblocks):
-            ctrs += ((base + start_block + i) & mask).to_bytes(16, 'big')
+        ctrs = _counters(int.from_bytes(riv, 'big') + start_block, nblocks)
         key = keys.get('ps3_gpkg_key', 16) if used == 'finalized' else keys.get('psp_pkg_key', 16)
         return ecb_encrypt(key, ctrs)
     qa = hdr60[0:0x10]

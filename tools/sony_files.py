@@ -260,6 +260,8 @@ def run_ps3tool(py, ps3tool, mode, src, dst, what):
 
 
 def has_crypto():
+    if os.name == "nt":
+        return True                # ps3tool uses Windows' own AES (bcrypt.dll) without pycryptodome
     try:
         import Crypto.Cipher.AES   # noqa: F401 (pycryptodome: ps3tool is fast with it)
         return True
