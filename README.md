@@ -105,7 +105,7 @@ your game.
   saves) and `settings.ini` from the old port folder into the new one.
 
 ## Video Showcase
-[![](https://img.youtube.com/vi/xNOyvFWLTtU/maxresdefault.jpg)](https://www.youtube.com/watch?v=xNOyvFWLTtU)   
+A video showcasing the port and its features is viewable here: https://www.youtube.com/watch?v=xNOyvFWLTtU
 
 ## FAQ
 
