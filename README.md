@@ -15,7 +15,7 @@ Version 1.1. Based on the [inFAMOUS 2 PC port](https://github.com/SamiEnazi/infa
 License).
 
 > **AI disclosure:** this entire port was created with Claude: I've personally tested every setting in the menu and have played a full playthrough of the game.
-> The projects it is built on are their authors' own work (see [Thanks and credits](#thanks-and-credits)).
+> The projects it is built on are their authors' own work and were vital to the existence of this project (see [Thanks and credits](#thanks-and-credits)).
 
 ## What you need
 
