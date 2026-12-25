@@ -104,6 +104,9 @@ your game.
 - Install the newer release into a new folder the same way, then copy the `game\gamedata` folder (your
   saves) and `settings.ini` from the old port folder into the new one.
 
+## Video Showcase
+[![](https://img.youtube.com/vi/xNOyvFWLTtU/maxresdefault.jpg)](https://www.youtube.com/watch?v=xNOyvFWLTtU)   
+
 ## FAQ
 
 **Do I need RPCS3?**
