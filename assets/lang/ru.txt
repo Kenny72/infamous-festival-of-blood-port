@@ -1,0 +1,2099 @@
+# Russian (Русский). How these files work: README.md.
+# Made by a machine. "checked: yes" once a person who speaks the language has gone over every line: the menu then
+# stops saying it is a machine translation.
+checked: no
+
+# ---- The menu itself ----
+
+= Machine translation. Found a mistake? Tell us on GitHub.
+Машинный перевод. Нашли ошибку? Сообщите на GitHub.
+
+= Settings
+Настройки
+
+= Display
+Экран
+
+= Quality
+Качество
+
+= World
+Мир
+
+= Lighting and effects
+Освещение и эффекты
+
+= Controls
+Управление
+
+= Audio and language
+Звук и язык
+
+= Interface
+Интерфейс
+
+= Cheats
+Читы
+
+= Trophies
+Трофеи
+
+= Updates and About
+Обновления и о программе
+
+= Advanced
+Дополнительно
+
+= Performance HUD
+Панель производительности
+
+= About
+О программе
+
+= Back
+Назад
+
+= Close
+Закрыть
+
+= Groups
+Группы
+
+= Resume
+Продолжить
+
+= Quit game
+Выйти из игры
+
+= PS3 look
+Вид PS3
+
+= Right or Cross: its settings. Circle: back to the game.
+Вправо или Крестик: настройки группы. Круг: назад в игру.
+
+= {0} was set at launch: it wins at the next start.
+{0} задано при запуске: при следующем старте сработает оно.
+
+= Back to {0} ({1}).
+Назад: {0} ({1}).
+
+= Back to the game (Circle or Esc). Changes are saved.
+Назад в игру (Круг или Esc). Изменения сохранены.
+
+= Ends the game. Progress since your last save is lost.
+Закрывает игру. Прогресс после последнего сохранения будет потерян.
+
+= Settings are saved as you change them.
+Настройки сохраняются сразу при изменении.
+
+= Not saved: PS3_OVERLAY_INI is empty.
+Не сохраняется: PS3_OVERLAY_INI пуст.
+
+= Circle
+Круг
+
+= Instant
+Сразу
+
+= Instant · env
+Сразу · env
+
+= Restart needed
+Нужен перезапуск
+
+= Restart needed · env
+Нужен перезапуск · env
+
+= After restart
+После перезапуска
+
+= After restart · env
+После перезапуска · env
+
+= GPU cost
+Нагрузка на GPU
+
+= Drag to compare with the PS3 look (L2 / R2)
+Перетащите, чтобы сравнить с видом PS3 (L2 / R2)
+
+= Hold F3 to compare with the PS3 look
+Удерживайте F3, чтобы сравнить с видом PS3
+
+= YOURS
+ВАШ ВИД
+
+= PS3
+PS3
+
+= SAVE
+В СЕЙВ
+
+# ---- Values several settings share ----
+
+= On
+Вкл.
+
+= Off
+Выкл.
+
+= Auto
+Авто
+
+= Low
+Низко
+
+= Medium
+Средне
+
+= High
+Высоко
+
+= Ultra
+Ультра
+
+= Custom
+Своё
+
+= {0} (custom)
+{0} (своё)
+
+# ---- Display ----
+
+= Frame rate cap
+Предел частоты кадров
+
+= 60 is the target. Higher caps suit 120 Hz+ screens.
+Цель — 60. Более высокие пределы нужны экранам от 120 Гц.
+
+= This display: {0} Hz.
+Этот экран: {0} Гц.
+
+= Unlimited
+Без предела
+
+= Fast: low input lag, no tearing. Off may tear.
+Быстро: малая задержка, без разрывов. Выкл.: возможны разрывы кадра.
+
+= Fast (Mailbox)
+Быстро (Mailbox)
+
+= Off (Immediate)
+Выкл. (Immediate)
+
+= Fullscreen
+Полный экран
+
+= Borderless. Also Alt+Enter or F11.
+Без рамки. Также Alt+Enter или F11.
+
+= Window size at start
+Размер окна при запуске
+
+= Takes effect the next time the game starts. The window can still be resized while playing.
+Сработает при следующем запуске игры. Размер окна по-прежнему можно менять во время игры.
+
+= Game default
+Как в игре
+
+= Maximized
+Развёрнуто
+
+= Aspect ratio
+Соотношение сторон
+
+= Auto follows your screen. 4:3 narrows the view; ultrawide shows more of the city.
+Авто следует за экраном. 4:3 сужает обзор; сверхширокий экран показывает больше города.
+
+= Now {0}: window {1} x {2}, game image {3} x {4}.
+Сейчас {0}: окно {1} x {2}, картинка игры {3} x {4}.
+
+= Field of view
+Поле зрения
+
+= 100% is the game's own camera.
+100% — камера самой игры.
+
+= The free camera now sees {0}° across, {1}° up and down.
+Свободная камера сейчас видит {0}° по ширине и {1}° по высоте.
+
+= Not in this build (its lift has no camera hooks).
+Нет в этой сборке (нет доступа к камере).
+
+= Capture-friendly window
+Окно для захвата
+
+= Lets Lossless Scaling and OBS grab the game.
+Позволяет Lossless Scaling и OBS захватывать игру.
+
+# ---- Quality ----
+
+= Quality preset
+Уровень качества
+
+= Sets resolution, anti-aliasing, texture filtering, detail, crowd, shadows, AO and effects together. Change one of them: Custom.
+Задаёт вместе разрешение, сглаживание, фильтрацию текстур, детализацию, толпу, тени, AO и эффекты. Измените что-то одно — будет «Своё».
+
+= Low: 720p, FXAA, 4x filtering, 70% detail, 50% crowd, reduced far shadows, the PS3's shadows, AO and effects. For 4-core PCs and GTX 1050-class cards.
+Низко: 720p, FXAA, фильтрация 4x, детализация 70%, толпа 50%, меньше дальних теней; тени, AO и эффекты как на PS3. Для 4-ядерных ПК и карт класса GTX 1050.
+
+= Medium: 1080p, SMAA, 8x filtering, 100% detail, 75% crowd, High shadows, Full AO, High effects.
+Средне: 1080p, SMAA, фильтрация 8x, детализация 100%, толпа 75%, высокие тени, полный AO, высокие эффекты.
+
+= High: 1080p, SMAA, 16x filtering, 100% detail and crowd, High shadows, Full high AO, Full effects (the port's defaults).
+Высоко: 1080p, SMAA, фильтрация 16x, детализация и толпа 100%, высокие тени, полный высокий AO, полные эффекты (по умолчанию).
+
+= Ultra: 1440p, SMAA + MSAA 2x, 16x filtering, 150% detail, Ultra shadows, Full high AO, Full effects. For strong PCs.
+Ультра: 1440p, SMAA + MSAA 2x, фильтрация 16x, детализация 150%, ультратени, полный высокий AO, полные эффекты. Для мощных ПК.
+
+= Custom: your own mix. Pick a level to set them all.
+Своё: ваш собственный набор. Выберите уровень, чтобы задать всё сразу.
+
+= This PC: {0}
+Этот ПК: {0}
+
+= {0} GB (shared)
+{0} ГБ (общая память)
+
+= {0} of {1} GB in use
+занято {0} из {1} ГБ
+
+= {0} of {1} GB in use.
+занято {0} из {1} ГБ.
+
+= Showing the PS3 look: press F3 for yours.
+Показан вид PS3: нажмите F3, чтобы вернуть ваш.
+
+= Quality: {0}
+Качество: {0}
+
+= Quality: {0} (some changes apply at the next start)
+Качество: {0} (часть изменений сработает при следующем запуске)
+
+= Internal resolution
+Внутреннее разрешение
+
+= The game's resolution: what it is drawn at. Lower = faster, higher = sharper.
+Разрешение, в котором рисуется игра. Ниже = быстрее, выше = чётче.
+
+= Instant (a short reload). Now {0} x {1}.
+Сразу (короткая перезагрузка). Сейчас {0} x {1}.
+
+= Now {0} x {1}. A restart is needed to see a change.
+Сейчас {0} x {1}. Чтобы увидеть изменение, нужен перезапуск.
+
+= Upscaler quality
+Качество апскейлера
+
+= Draws the game smaller than the window and enlarges it (AMD FSR 1). The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. Off = Internal resolution.
+Рисует игру меньше окна и увеличивает её (AMD FSR 1). Интерфейс остаётся чётким. Разгружает только видеокарту (кадров не прибавит, если предел — процессор). Ультракачество = 77% окна, Качество 67%, Баланс 59%, Скорость 50%. Выкл. = Внутреннее разрешение.
+
+= Ultra Quality
+Ультракачество
+
+= Balanced
+Баланс
+
+= Performance
+Скорость
+
+= Instant (a short reload).
+Сразу (короткая перезагрузка).
+
+= On: the game at {0} x {1}, the HUD at the window's size.
+Вкл.: игра в {0} x {1}, интерфейс в размере окна.
+
+= Off now.
+Сейчас выключено.
+
+= A restart is needed to see a change.
+Чтобы увидеть изменение, нужен перезапуск.
+
+= Your PC is CPU-limited now (busiest thread {0}%): a smaller render size will not add fps here.
+Сейчас ПК упирается в процессор (самый занятый поток {0}%): меньший размер картинки не добавит кадров.
+
+= Fps can rise only if the graphics card is the limit.
+Кадров станет больше, только если предел — видеокарта.
+
+= It saves graphics card work only: no fps gain when the CPU is the limit.
+Разгружает только видеокарту: кадров не прибавит, если предел — процессор.
+
+= Anti-aliasing
+Сглаживание
+
+= SMAA: sharper edges than FXAA for a little more GPU time. MSAA costs much more GPU time and needs a restart.
+SMAA: края чётче, чем с FXAA, за чуть большую нагрузку на GPU. MSAA нагружает GPU намного сильнее и требует перезапуска.
+
+= FXAA (fast)
+FXAA (быстро)
+
+= SMAA (sharper)
+SMAA (чётче)
+
+= Texture filtering
+Фильтрация текстур
+
+= Keeps floors and streets sharp into the distance.
+Сохраняет чёткость пола и улиц вдали.
+
+= Sharpening
+Резкость
+
+= Crisper textures after scaling.
+Более чёткие текстуры после масштабирования.
+
+= Upscaling
+Увеличение
+
+= Used when the window is bigger than the game image.
+Работает, когда окно больше картинки игры.
+
+= In use now: the window is bigger than the game image.
+Сейчас работает: окно больше картинки игры.
+
+= Not in use now: the window is not bigger than the game image.
+Сейчас не работает: окно не больше картинки игры.
+
+= Bilinear
+Билинейное
+
+= Thin lines
+Тонкие линии
+
+= Keeps ropes, wires and fences whole at a distance (restart).
+Канаты, провода и решётки вдали остаются целыми (перезапуск).
+
+# ---- World ----
+
+= Detail distance
+Дальность детализации
+
+= How far detailed models reach. 100% = Normal; 70% ~ Low; 150% ~ High; 250% ~ Ultra. Drag for your compromise.
+Как далеко видны подробные модели. 100% = Обычно; 70% ~ Низко; 150% ~ Высоко; 250% ~ Ультра. Подберите свой баланс.
+
+= Higher = sharper far objects, more cost. Lower = fewer draws, more FPS.
+Больше = чётче дальние объекты, выше нагрузка. Меньше = меньше отрисовки, больше FPS.
+
+= The far skyline does not change.
+Дальняя панорама города не меняется.
+
+= Far shadow detail
+Дальние тени
+
+= Reduced: small far objects cast no distant shadow (graphics thread ~12% lighter).
+Меньше: мелкие далёкие объекты не дают тени вдали (графический поток легче на ~12%).
+
+= Full
+Полностью
+
+= Reduced
+Меньше
+
+= Crowd density
+Плотность толпы
+
+= How many people walk the streets. Fewer = lighter on the CPU (more FPS on 4-6 core CPUs).
+Сколько людей ходит по улицам. Меньше = легче процессору (больше FPS на 4–6 ядрах).
+
+= Missions and story characters stay as they are. People already out walk off over time.
+Миссии и сюжетные персонажи не меняются. Те, кто уже на улице, постепенно уйдут.
+
+= Not in this build (its lift has no population hook).
+Нет в этой сборке (нет доступа к населению).
+
+= Mesh trimming
+Отсев треугольников
+
+= Skips triangles too small to see.
+Пропускает слишком мелкие, незаметные треугольники.
+
+= Not in this build (no tools/spu_patches.txt in its lift).
+Нет в этой сборке (при создании не было tools/spu_patches.txt).
+
+= Leaves holes above 720p.
+Выше 720p оставляет дыры.
+
+= Render res
+По картинке
+
+# ---- Lighting and effects ----
+
+= Shadow quality
+Качество теней
+
+= Sharper sun shadows from a larger shadow map. Small GPU cost.
+Более чёткие тени от солнца за счёт большей карты теней. Небольшая нагрузка на GPU.
+
+= High (2048)
+Высоко (2048)
+
+= Ultra (4096)
+Ультра (4096)
+
+= Shadow softness
+Мягкость теней
+
+= Softer shadow edges.
+Более мягкие края теней.
+
+= Soft
+Мягко
+
+= Softer
+Мягче
+
+= Softest
+Мягче всего
+
+= Ambient occlusion
+Фоновое затенение (AO)
+
+= Soft darkening in corners and under objects.
+Мягкое затемнение в углах и под объектами.
+
+= Full, high
+Полное, высокое
+
+= Glow and blur
+Свечение и размытие
+
+= Bloom around lights and powers.
+Сияние вокруг огней и способностей.
+
+= PS3 smooth
+PS3, сглажено
+
+= Depth of field
+Глубина резкости
+
+= The game's background blur.
+Размытие фона, как в игре.
+
+= No game camera yet: off everywhere until you play.
+Игровой камеры ещё нет: выключено, пока вы не начнёте играть.
+
+= Cutscenes
+Ролики
+
+= Effects resolution
+Разрешение эффектов
+
+= Fire, smoke and particles.
+Огонь, дым и частицы.
+
+= As game
+Как в игре
+
+= Depth of field resolution
+Разрешение глубины резкости
+
+= The background blur's own pictures. Render res: smooth, not blocky.
+Собственные картинки размытия фона. По картинке: плавно, без блоков.
+
+= Edge blur
+Размытие краёв
+
+= The game's soft screen edges.
+Мягкие края экрана, как в игре.
+
+= Smooth light gradients
+Плавные переходы света
+
+= Removes banding in skies and light.
+Убирает полосы на небе и в освещении.
+
+= AO strength
+Сила AO
+
+= 100% is the game's.
+100% — как в игре.
+
+= Shadows
+Тени
+
+= Lift or lower the darks.
+Осветлить или затемнить тёмные тона.
+
+= Midtones
+Средние тона
+
+= Lift or lower the middle.
+Осветлить или затемнить средние тона.
+
+= Highlights
+Света
+
+= Lift or lower the brights.
+Осветлить или затемнить светлые тона.
+
+= Clarity
+Чёткость
+
+= Local contrast, more depth.
+Местный контраст, больше глубины.
+
+= PS3 look (F3)
+Вид PS3 (F3)
+
+= Flips lighting and effects to the PS3 look. Hold F3 to peek.
+Переключает освещение и эффекты на вид PS3. Удерживайте F3, чтобы взглянуть.
+
+= Show
+Показать
+
+= Yours
+Ваш вид
+
+= Reset to the PS3 look
+Вернуть вид PS3
+
+= Every lighting option back to the game's own.
+Все настройки освещения — как в самой игре.
+
+= Reset
+Сбросить
+
+= Lighting: every option back to the PS3 look
+Освещение: все настройки возвращены к виду PS3
+
+= Needs the GPU lighting path (the launcher's -SpuLighting turns it off).
+Требует освещения на GPU (-SpuLighting у лаунчера его выключает).
+
+# ---- Controls ----
+
+= Input
+Ввод
+
+= Play with a controller, keyboard and mouse, or both.
+Играйте с геймпадом, с клавиатурой и мышью или со всем сразу.
+
+= No controller connected (one switched on is picked up).
+Геймпад не подключён (включённый будет найден).
+
+= Controllers: {0}
+Геймпады: {0}
+
+= Controller input is off for this run (PS3_PAD_SDL=0).
+Геймпад отключён для этого запуска (PS3_PAD_SDL=0).
+
+= Both
+Всё сразу
+
+= Controller
+Геймпад
+
+= Keyboard
+Клавиатура
+
+= Button icons
+Значки кнопок
+
+= Which button pictures the game shows.
+Какие картинки кнопок показывает игра.
+
+= Showing now: {0}.
+Сейчас показаны: {0}.
+
+= keyboard and mouse
+клавиатура и мышь
+
+= Vibration
+Вибрация
+
+= Controller rumble.
+Вибрация геймпада.
+
+= Vibration strength
+Сила вибрации
+
+= Mouse camera
+Камера мышью
+
+= Direct turns the camera by how far the mouse moves.
+«Прямо» поворачивает камеру ровно настолько, насколько сдвинута мышь.
+
+= Like a stick
+Как стик
+
+= Direct
+Прямо
+
+= The mouse camera is off (PS3_MOUSE=0 or input.toml).
+Камера мышью отключена (PS3_MOUSE=0 или input.toml).
+
+= Direct needs this build's camera hook: like a stick until then.
+«Прямо» требует доступа к камере в этой сборке: пока работает как стик.
+
+= Mouse sensitivity
+Чувствительность мыши
+
+= Camera speed.
+Скорость камеры.
+
+= Invert camera left / right
+Инверсия камеры влево / вправо
+
+= The game's own option (also in its Controls menu, kept in your save). Mouse and sticks.
+Настройка самой игры (есть и в её меню «Управление», хранится в сохранении). Мышь и стики.
+
+= Invert camera up / down
+Инверсия камеры вверх / вниз
+
+= Invert mouse left / right
+Инверсия мыши влево / вправо
+
+= Moving the mouse right looks left.
+Мышь вправо — взгляд влево.
+
+= Invert mouse up / down
+Инверсия мыши вверх / вниз
+
+= Moving the mouse up looks down.
+Мышь вверх — взгляд вниз.
+
+= The port's own mouse invert ({0}) is also on: it goes off when you change this.
+Собственная инверсия мыши порта ({0}) тоже включена: она выключится, когда вы измените эту настройку.
+
+= Aiming sensitivity
+Чувствительность при прицеливании
+
+= Camera speed while aiming (Direct).
+Скорость камеры при прицеливании («Прямо»).
+
+= Buttons and keys
+Кнопки и клавиши
+
+= Change any button or key.
+Измените любую кнопку или клавишу.
+
+= Saved to {0}.
+Сохраняется в {0}.
+
+= For this session only (PS3_INPUT_MAP is empty).
+Только для этого запуска (PS3_INPUT_MAP пуст).
+
+= Remap
+Изменить
+
+# ---- Audio and language ----
+
+= Master volume
+Общая громкость
+
+= All game sound.
+Все звуки игры.
+
+= Music volume
+Громкость музыки
+
+= Adjust the in-game score.
+Громкость музыки в игре.
+
+= Menu language
+Язык меню
+
+= The language of this menu and of the launcher. The game's own language is set below.
+Язык этого меню и лаунчера. Язык самой игры задаётся ниже.
+
+= Game language
+Язык игры
+
+= Menus, subtitles and dub follow it.
+По нему выбираются меню, субтитры и озвучка.
+
+= Now: told {0}, voice {1}, text {2}.
+Сейчас: язык игры — {0}, голоса — {1}, текст — {2}.
+
+= Auto ({0})
+Авто ({0})
+
+= Automatic
+Автоматически
+
+= This disc has no {0}: the game runs in {1}.
+На этом диске нет языка: {0}. Игра идёт на языке: {1}.
+
+= No {0} dub on this disc: the voices stay {1}.
+На этом диске нет озвучки: {0}. Голоса остаются: {1}.
+
+= {0} (not on disc)
+{0} (нет на диске)
+
+= Voice
+Голоса
+
+= Dialogue and movie voices. Only dubs on your disc.
+Голоса в диалогах и роликах. Только озвучка с вашего диска.
+
+= The game's own "Always play English audio" option is on. Choosing a voice here turns it off.
+В игре включено «Воспроизводить речь на английском языке». Выбор голосов здесь это выключит.
+
+= This disc has one dub: {0}.
+На этом диске одна озвучка: {0}.
+
+= Text
+Текст
+
+= Menus, HUD and subtitles.
+Меню, интерфейс и субтитры.
+
+= No language files found on this disc.
+На этом диске не найдено языковых файлов.
+
+= English
+Английский
+
+= English (US)
+Английский (США)
+
+= UK English
+Английский (Великобритания)
+
+= French
+Французский
+
+= German
+Немецкий
+
+= Italian
+Итальянский
+
+= Spanish
+Испанский
+
+= Spanish (Spain)
+Испанский (Испания)
+
+= Latin-American Spanish
+Испанский (Латинская Америка)
+
+= Portuguese
+Португальский
+
+= Portuguese (Portugal)
+Португальский (Португалия)
+
+= Brazilian Portuguese
+Португальский (Бразилия)
+
+= Dutch
+Нидерландский
+
+= Polish
+Польский
+
+= Russian
+Русский
+
+= Turkish
+Турецкий
+
+= Finnish
+Финский
+
+= Swedish
+Шведский
+
+= Danish
+Датский
+
+= Norwegian
+Норвежский
+
+= Japanese
+Японский
+
+= Korean
+Корейский
+
+= Chinese (traditional)
+Китайский (традиционный)
+
+= Chinese (simplified)
+Китайский (упрощённый)
+
+# ---- Interface ----
+
+= Menu theme
+Тема меню
+
+= The menu's colours: blue, ember red, or blood red.
+Цвета меню: синий, тлеющий красный или кроваво-красный.
+
+= Hero
+Герой
+
+= Infamous
+Злодей
+
+= Bloodstained
+Кровь
+
+= HUD scale
+Размер интерфейса
+
+= The game's meters, minimap and prompts. 100% is the game's own size.
+Шкалы, мини-карта и подсказки игры. 100% — исходный размер.
+
+= HUD at the screen edges (ultrawide)
+Интерфейс у краёв экрана (широкий экран)
+
+= With a wide aspect ratio, moves the meters and corner pieces out to the screen's sides. Centred text stays.
+На широком экране сдвигает шкалы и угловые элементы к краям. Текст по центру остаётся на месте.
+
+= Opening scenes
+Начальные сцены
+
+= Fast-forwards the opening cutscenes at the very start of a new save (the bar scene and the Pyre Night scene, up to the catacomb door). The game has no skip for them. The bar scene's dialogue keeps it to about 27 seconds at any speed.
+Ускоряет ролики в самом начале новой игры (сцена в баре и сцена Ночи больших костров, до двери катакомб). Пропустить их в игре нельзя. Из-за диалогов сцена в баре идёт около 27 секунд при любой скорости.
+
+= Off: the game's own pace.
+Выкл.: в темпе самой игры.
+
+= Now: x{0} while they play; dialogue may overlap.
+Сейчас: x{0} во время этих сцен; реплики могут накладываться.
+
+= Normal speed
+Обычная скорость
+
+= Fast (x4)
+Быстро (x4)
+
+= Fastest (x8)
+Быстрее всего (x8)
+
+= Performance HUD (F1)
+Панель производительности (F1)
+
+= FPS and frame times while you play.
+FPS и время кадра во время игры.
+
+= Now: {0} fps · {1} ms · 1% low {2} · max {3} ms
+Сейчас: {0} fps · {1} мс · 1% мин. {2} · макс. {3} мс
+
+= Now: {0} fps · {1} ms
+Сейчас: {0} fps · {1} мс
+
+= Measuring...
+Измерение...
+
+= measuring...
+измерение...
+
+= GPU: {0} (Vulkan).
+GPU: {0} (Vulkan).
+
+= Corner
+Угол
+
+= Where the HUD sits.
+Где находится панель.
+
+= Top left
+Слева вверху
+
+= Top right
+Справа вверху
+
+= Bottom left
+Слева внизу
+
+= Bottom right
+Справа внизу
+
+= Background opacity
+Непрозрачность фона
+
+= How solid the HUD panel is.
+Насколько плотный фон у панели.
+
+= Frame time graph
+График времени кадра
+
+= A line that shows hitches.
+Линия, на которой видны рывки.
+
+= CPU use
+Загрузка процессора
+
+= Per-thread load.
+Нагрузка по потокам.
+
+= Now: CPU {0}%, RSX {1}%, busiest other thread {2}%.
+Сейчас: CPU {0}%, RSX {1}%, самый занятый другой поток {2}%.
+
+= Now: CPU {0} cores.
+Сейчас: занято ядер CPU: {0}.
+
+= 1% low {0}   max {1} ms
+1% мин. {0}   макс. {1} мс
+
+= max {0} ms
+макс. {0} мс
+
+= CPU {0}%  RSX {1}%  top {2}% {3}
+CPU {0}%  RSX {1}%  макс. {2}% {3}
+
+= CPU {0} cores
+CPU: ядер {0}
+
+# ---- Cheats ----
+
+= Remember cheats
+Запоминать читы
+
+= Keep cheats on after a restart.
+Читы остаются включёнными после перезапуска.
+
+= All cheats are off at every start.
+При каждом запуске все читы выключены.
+
+= One-time actions (Add ...) are never repeated.
+Разовые действия (Добавить...) не повторяются.
+
+= Cole
+Коул
+
+= Enemies
+Враги
+
+= Powers
+Способности
+
+= Invincibility
+Неуязвимость
+
+= Cole's health never drops. Switch it off if you get stuck in deep water.
+Здоровье Коула не уменьшается. Выключите, если застряли на глубокой воде.
+
+= Infinite blood
+Бесконечная кровь
+
+= Cole's blood never runs low (the meter that drains over time and that his powers spend).
+Кровь Коула не кончается (шкала, которая убывает со временем и тратится на способности).
+
+= Unlock UGC Powers
+Открыть способности за чужие миссии
+
+= Unlock
+Открыть
+
+= Sticky Rockets and Cluster Grenades, which the game gave for playing 5 and 10 user-made missions (their servers are gone). Saved with your game.
+Ракеты-липучки и Кластерные гранаты, которые игра давала за 5 и 10 миссий, созданных игроками (их серверов больше нет). Сохраняется вместе с игрой.
+
+= The game writes it into your save the next time it saves.
+Игра запишет это в сохранение при следующем сохранении.
+
+= Unlock the Full Vampire skin
+Открыть Костюм вампира
+
+= The skin the game gave for playing user-made missions (their servers are gone). Pick it in the game's Options > Skin (switching reloads your last save). Keep this on while you wear it.
+Облик, который игра давала за миссии, созданные игроками (их серверов больше нет). Выберите его в игре: Параметры > Облик (при смене загрузится последнее сохранение). Не выключайте, пока носите его.
+
+= Super jump
+Суперпрыжок
+
+= How high Cole jumps.
+Как высоко прыгает Коул.
+
+= Normal
+Обычно
+
+= {0}x higher
+В {0} раз выше
+
+= One-hit kills
+Убийство с одного удара
+
+= Anyone Cole hurts dies from that hit.
+Любой, кого ранит Коул, погибает от этого удара.
+
+= Enemy speed
+Скорость врагов
+
+= How fast enemies and other people move. Reaches those who start moving after you change it (people already running keep their pace for a moment).
+Как быстро движутся враги и прохожие. Действует на тех, кто начнёт двигаться после изменения (кто уже бежит, ещё немного сохранит темп).
+
+= Frozen
+Замерли
+
+= Quarter speed
+Четверть скорости
+
+= Half speed
+Половина скорости
+
+= Double speed
+Двойная скорость
+
+= Enemies hold fire
+Враги не атакуют
+
+= Most enemies never attack (some mission ones still do). Reaches enemies that start an attack after you switch it on.
+Большинство врагов не атакует (некоторые в миссиях — всё же да). Действует на врагов, начавших атаку после включения.
+
+= Bolt
+Молния
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the bolt for good. Pick any bolt this save has earned. Magnum Bolt: 10 Firstborn.
+В Festival of Blood нет меню способностей: полученное улучшение навсегда заменяет молнию. Выберите любую молнию, открытую в этом сохранении. Молния-магнум: 10 Перворожденных.
+
+= Alpha Bolt
+Альфа-молния
+
+= Magnum Bolt
+Молния-магнум
+
+= Scythe Bolt
+Молния-серп
+
+= Blast
+Взрыв
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the blast for good. Pick any blast this save has earned. Punch Blast: 20 stakes.
+В Festival of Blood нет меню способностей: полученное улучшение навсегда заменяет взрыв. Выберите любой взрыв, открытый в этом сохранении. Ударный взрыв: 20 кольев.
+
+= Alpha Blast
+Альфа-взрыв
+
+= Punch Blast
+Ударный взрыв
+
+= Grenade
+Граната
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the grenade for good. Pick any grenade this save has earned. Double Grenade: 60 stakes; Cluster Grenade: the UGC unlock above.
+В Festival of Blood нет меню способностей: полученное улучшение навсегда заменяет гранату. Выберите любую гранату, открытую в этом сохранении. Двойная граната: 60 кольев; Кластерная граната: открывается выше.
+
+= Alpha Grenade
+Альфа-граната
+
+= Double Grenade
+Двойная граната
+
+= Cluster Grenade
+Кластерная граната
+
+= Rocket
+Ракета
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the rocket for good. Pick any rocket this save has earned. Tripwire Rocket: 80 stakes; Sticky Rocket: the UGC unlock above.
+В Festival of Blood нет меню способностей: полученное улучшение навсегда заменяет ракету. Выберите любую ракету, открытую в этом сохранении. Ракета-боло: 80 кольев; Ракета-липучка: открывается выше.
+
+= Alpha Rocket
+Альфа-ракета
+
+= Tripwire Rocket
+Ракета-боло
+
+= Sticky Rocket
+Ракета-липучка
+
+= None yet
+Пока нет
+
+= Unavailable: {0}.
+Недоступно: {0}.
+
+= Not applied: the game refused it just now.
+Не применено: игра только что отказала.
+
+= {0}: not earned in this save
+{0}: в этом сохранении не получено
+
+= Now using {0}
+Сейчас используется: {0}
+
+= {0}: the game refused it
+{0}: игра отказала
+
+= Could not unlock the UGC powers (see the log)
+Не удалось открыть способности (см. журнал)
+
+= Sticky Rocket and Cluster Grenade unlocked and in use (the Grenade / Rocket rows switch back)
+Ракета-липучка и Кластерная граната открыты и включены (вернуть прежние можно в строках «Граната» и «Ракета»)
+
+= Cheats on: {0}
+Включены читы: {0}
+
+# ---- Trophies ----
+
+= No trophies yet
+Трофеев пока нет
+
+= The trophy list shows once the game has started.
+Список трофеев появится, когда игра запустится.
+
+= It is read from the game's own files (TROPHY.TRP).
+Он читается из файлов самой игры (TROPHY.TRP).
+
+= You have {0} of the game's {1} trophies.
+У вас трофеев: {0} из {1}.
+
+= The percentage counts trophy points, as the PS3 did: Bronze 15, Silver 30, Gold 90, Platinum 180.
+Процент считает очки трофеев, как на PS3: бронза 15, серебро 30, золото 90, платина 180.
+
+= {0} of {1}  ·  {2}%
+{0} из {1}  ·  {2}%
+
+= Unlocked of each grade.
+Получено каждого вида.
+
+= The Platinum comes with every other trophy.
+Платина даётся за все остальные трофеи.
+
+= Which trophies the list shows.
+Какие трофеи показывать в списке.
+
+= All
+Все
+
+= Unlocked
+Полученные
+
+= Locked
+Не полученные
+
+= Show secret trophies
+Показывать секретные трофеи
+
+= Secret trophies can spoil the story.
+Секретные трофеи могут раскрыть сюжет.
+
+= {0} still locked: off keeps them hidden until you earn them.
+Ещё не получено: {0}. Если выключить, они скрыты, пока вы их не получите.
+
+= Secret trophy
+Секретный трофей
+
+= Earn it to see what it is.
+Получите его, чтобы узнать, что это.
+
+= Secret
+Секрет
+
+= Unlocked {0}
+Получен {0}
+
+= Unlocked  {0}
+Полученные  {0}
+
+= Your trophies show here as you earn them.
+Ваши трофеи появятся здесь, когда вы их получите.
+
+= Locked  {0}
+Не полученные  {0}
+
+= Every trophy is yours
+Все трофеи ваши
+
+= Well done.
+Отличная работа.
+
+= Platinum
+Платина
+
+= Gold
+Золото
+
+= Silver
+Серебро
+
+= Bronze
+Бронза
+
+= TROPHY UNLOCKED
+ТРОФЕЙ ПОЛУЧЕН
+
+# ---- Updates and About ----
+
+= New versions
+Новые версии
+
+= Install the newest release into a new folder with its Setup.exe, then copy game\gamedata (your saves) and settings.ini from this port folder into the new one. The GitHub repository button below opens the page.
+Установите новую версию в новую папку с помощью её Setup.exe, затем скопируйте туда game\gamedata (ваши сохранения) и settings.ini из этой папки. Кнопка «Репозиторий GitHub» ниже открывает страницу.
+
+= On the GitHub page
+На странице GitHub
+
+= inFAMOUS: Festival of Blood PC port by RedKenny
+ПК-порт inFAMOUS: Festival of Blood от RedKenny
+
+= Based on the inFAMOUS 2 PC port by Sami Enazi (MIT License)
+Основан на ПК-порте inFAMOUS 2 от Sami Enazi (лицензия MIT)
+
+= GitHub repository
+Репозиторий GitHub
+
+= This port's page: downloads, updates and issue reports. Opens in your browser.
+Страница этого порта: загрузки, обновления и сообщения об ошибках. Откроется в браузере.
+
+= Open
+Открыть
+
+= Original project (inFAMOUS 2 port)
+Исходный проект (порт inFAMOUS 2)
+
+= Opens in your browser.
+Откроется в браузере.
+
+# ---- Buttons and keys ----
+
+= Key
+Клавиша
+
+= Other key
+Вторая клав.
+
+= Mouse
+Мышь
+
+= Other pad
+Вторая кн.
+
+= Reset to defaults
+Сбросить всё
+
+= Every key, mouse button and controller button back to the defaults.
+Все клавиши, кнопки мыши и геймпада — по умолчанию.
+
+= Esc is Pause (START) and Enter is free. Esc cancels a key change, so only this Reset brings it back. F1-F3, F7, F9, F11 and the Windows key stay the window's. Alt binds; Alt+Enter, Alt+Tab and Alt+F4 still work.
+Esc — это Пауза (START), а Enter свободен. Esc отменяет назначение клавиши, поэтому вернуть её может только этот сброс. F1–F3, F7, F9, F11 и клавиша Windows заняты окном. Alt можно назначить; Alt+Enter, Alt+Tab и Alt+F4 по-прежнему работают.
+
+= {0}. Cross or click, then press the new input. Square or right-click clears.
+{0}. Крестик или щелчок, затем нажмите новую кнопку. Квадрат или правый щелчок — очистить.
+
+= {0}: {1} cleared
+{0}: {1} — убрано
+
+= {0}: no mouse input
+{0}: без кнопки мыши
+
+= {0}. Saved to {1}
+{0}. Сохранено в {1}
+
+= {0}. For this session only: PS3_INPUT_MAP is empty, nothing is saved.
+{0}. Только для этого запуска: PS3_INPUT_MAP пуст, ничего не сохраняется.
+
+= {0}, but {1} could not be written: it applies until the game closes.
+{0}, но записать {1} не удалось: действует до закрытия игры.
+
+= Controls changed, but input.toml could not be written
+Управление изменено, но записать input.toml не удалось
+
+= Bindings reset to the defaults
+Управление сброшено по умолчанию
+
+= {0}: {1} (taken from {2})
+{0}: {1} (взято у: {2})
+
+= {0}: {1} (taken from {2}, which gets {3})
+{0}: {1} (взято у: {2}; взамен — {3})
+
+= {0} and {1}
+{0} и {1}
+
+= {0} is already on {1}
+{0} уже назначено: {1}
+
+= Change a binding
+Изменить назначение
+
+= Press a button on the controller.
+Нажмите кнопку на геймпаде.
+
+= Press a key or a mouse button (or turn the wheel).
+Нажмите клавишу или кнопку мыши (или покрутите колесо).
+
+= Esc cancels.
+Esc — отмена.
+
+= Esc cancels (Circle on a controller too).
+Esc — отмена (или Круг на геймпаде).
+
+= No controller is connected.
+Геймпад не подключён.
+
+= This cell takes a controller button (Esc cancels).
+Здесь нужна кнопка геймпада (Esc — отмена).
+
+= This cell takes a controller button (Esc or Cancel to stop).
+Здесь нужна кнопка геймпада (Esc или «Отмена», чтобы прервать).
+
+= The game cannot read this mouse button.
+Игра не видит эту кнопку мыши.
+
+= The PS / Xbox / Home button belongs to the system.
+Кнопка PS / Xbox / Home принадлежит системе.
+
+= Closes by itself in {0} s.
+Закроется само через {0} с.
+
+= Nothing pressed: the binding is unchanged
+Ничего не нажато: назначение не изменилось
+
+= Clear
+Очистить
+
+= Cancel
+Отмена
+
+= Already in use
+Уже используется
+
+= {0} is already used by {1}.
+{0} уже используется: {1}.
+
+= Swap: {0} gets {1} instead.
+Обмен: {0} получит {1}.
+
+= Swap: {0} goes to {1}, and {2} is left without it.
+Обмен: {0} перейдёт к «{1}», а «{2}» останется без неё.
+
+= (The other controls just lose it.)
+(Остальные назначения просто её потеряют.)
+
+= Swap
+Обменять
+
+= Reset the controls?
+Сбросить управление?
+
+= Every key, mouse button and controller button back to the defaults?
+Вернуть все клавиши, кнопки мыши и геймпада по умолчанию?
+
+= input.toml keeps its comments and its other settings (mouse, sticks).
+В input.toml сохранятся комментарии и другие настройки (мышь, стики).
+
+= Cross
+Крестик
+
+= Square
+Квадрат
+
+= Triangle
+Треугольник
+
+= D-pad up
+Крест. вверх
+
+= D-pad down
+Крест. вниз
+
+= Left stick up
+Левый стик вверх
+
+= Left stick down
+Левый стик вниз
+
+= Left stick left
+Левый стик влево
+
+= Left stick right
+Левый стик вправо
+
+= Right stick up
+Правый стик вверх
+
+= Right stick down
+Правый стик вниз
+
+= Right stick left
+Правый стик влево
+
+= Right stick right
+Правый стик вправо
+
+= Jump
+Прыжок
+
+= Dive roll, drop
+Перекат, отпустить
+
+= Melee
+Ближний бой
+
+= Finisher
+Добивание
+
+= Aim
+Прицел
+
+= Bolt, use
+Молния, действие
+
+= Drain, radar pulse
+Вампиризм, импульс радара
+
+= Vampire Sense
+Вампирское чутье
+
+= Ping
+Радар
+
+= Switch shoulder
+Сменить плечо
+
+= Pause
+Пауза
+
+= Map
+Карта
+
+= Shadow Swarm
+Черная стая
+
+= Ionic Vortex
+Ионный вихрь
+
+= Move forward
+Вперёд
+
+= Move back
+Назад
+
+= Move left
+Влево
+
+= Move right
+Вправо
+
+= Look up
+Смотреть вверх
+
+= Look down
+Смотреть вниз
+
+= Look left
+Смотреть влево
+
+= Look right
+Смотреть вправо
+
+= Space
+Пробел
+
+= Enter
+Enter
+
+= Click
+Щелчок
+
+= Left mouse
+ЛКМ
+
+= Right mouse
+ПКМ
+
+= Middle mouse
+СКМ
+
+= Wheel up
+Колесо вверх
+
+= Wheel down
+Колесо вниз
+
+= Left arrow
+Стрелка влево
+
+= Right arrow
+Стрелка вправо
+
+= Up arrow
+Стрелка вверх
+
+= Down arrow
+Стрелка вниз
+
+# ---- Questions and messages ----
+
+= Quit the game?
+Выйти из игры?
+
+= Progress since the last autosave will be lost.
+Прогресс после последнего автосохранения будет потерян.
+
+= Quit
+Выйти
+
+= Quitting the game...
+Выход из игры...
+
+= Settings saved
+Настройки сохранены
+
+= Settings kept for this session (PS3_OVERLAY_INI is empty)
+Настройки действуют только в этом запуске (PS3_OVERLAY_INI пуст)
+
+= Could not save the settings
+Не удалось сохранить настройки
+
+= Performance HUD off (F1 shows it)
+Панель производительности скрыта (F1 — показать)
+
+= Esc is Pause now (it was Enter). F2 opens this port's menu.
+Теперь Esc — это Пауза (раньше Enter). F2 открывает меню порта.
+
+= F2: settings    F1: performance HUD
+F2: настройки    F1: производительность
+
+= All lighting and effects options are the PS3's -- nothing to compare
+Все настройки освещения и эффектов — как на PS3: сравнивать нечего
+
+= PS3 look: lighting and effects (F3 = your settings)
+Вид PS3: освещение и эффекты (F3 — ваши настройки)
+
+= Your settings (F3 = PS3 look)
+Ваши настройки (F3 — вид PS3)
+
+= Integrated graphics: {0} (F2 > Quality to change)
+Встроенная графика: {0} (изменить: F2 > Качество)
+
+= {0} GB graphics card: {1} (F2 > Quality to change)
+Видеокарта {0} ГБ: {1} (изменить: F2 > Качество)
+
+= lighter settings, 720p picture
+облегчённые настройки, картинка 720p
+
+= lighter settings
+облегчённые настройки
+
+= Preparing shaders: {0} of {1}
+Подготовка шейдеров: {0} из {1}
+
+= Preparing shaders: translating {0} of {1}
+Подготовка шейдеров: перевод {0} из {1}
+
+= Preparing shaders: done ({0} in {1} s)
+Подготовка шейдеров: готово ({0} за {1} с)
+
+= Your AMD driver is older than 26.6.1, which has a known shader bug on Radeon RX 7000/9000 cards. Update your driver if you see black spots on faces.
+Ваш драйвер AMD старше версии 26.6.1; в нём есть известная ошибка шейдеров на Radeon RX 7000/9000. Обновите драйвер, если видите чёрные пятна на лицах.
+
+# ---- The save list and its keyboard ----
+
+= New Save Data
+Новое сохранение
+
+= Make a new save.
+Создать новое сохранение.
+
+= Overwrite this save?
+Перезаписать это сохранение?
+
+= Delete this save?
+Удалить это сохранение?
+
+= The game saved in it will be replaced.
+Сохранённая в нём игра будет заменена.
+
+= It cannot be brought back.
+Вернуть его будет нельзя.
+
+= Left / Right: choose    Cross / Enter: confirm    Circle / Esc: back
+Влево / Вправо: выбор    Крестик / Enter: да    Круг / Esc: назад
+
+= Left / Right: choose    Cross / Enter: confirm
+Влево / Вправо: выбор    Крестик / Enter: да
+
+= Cross / Enter: OK    Circle / Esc: back
+Крестик / Enter: OK    Круг / Esc: назад
+
+= Cross / Enter: OK
+Крестик / Enter: OK
+
+= Save Game
+Сохранение
+
+= Load Game
+Загрузить игру
+
+= {0} saved game
+Сохранений: {0}
+
+= {0} saved games
+Сохранений: {0}
+
+= There is no saved data.
+Сохранений нет.
+
+= Deleting...
+Удаление...
+
+= Load
+Загрузить
+
+= Save
+Сохранить
+
+= Overwrite
+Перезаписать
+
+= Delete
+Удалить
+
+= Yes
+Да
+
+= No
+Нет
+
+= Enter text
+Введите текст
+
+= Done
+Готово
+
+= Keyboard: type, then Enter. Esc: cancel.
+Клавиатура: введите текст и нажмите Enter. Esc: отмена.
+
+= Pad: Cross types a key, Square deletes, Triangle = space, L1 = shift, Start = done, Circle = cancel.
+Геймпад: Крестик — ввод, Квадрат — стереть, Треугольник = пробел, L1 = Shift, Start = готово, Круг = отмена.
+
+# ---- Only in the launcher ----
+
+= Map speed (controller)
+Скорость карты (геймпад)
+
+= How fast the World Map pans with a controller's stick. 100% is the game's.
+Как быстро двигается карта мира от стика. 100% — как в игре.
+
+= Map speed (WASD)
+Скорость карты (WASD)
+
+= How fast the World Map pans with the movement keys. Hold Shift for double speed.
+Как быстро двигается карта мира от клавиш движения. Удерживайте Shift для двойной скорости.
+
+= Alternate Mouse & Keyboard Map Panning
+Другое управление картой мышью и клавиатурой
+
+= On the World Map: the mouse and WASD pan, the scroll wheel zooms.
+На карте мира: мышь и WASD двигают карту, колесо меняет масштаб.
+
+= Map speed (mouse)
+Скорость карты (мышь)
+
+= How fast the World Map pans with the mouse (alternate panning).
+Как быстро двигается карта мира от мыши (другое управление).
+
+= Controllers
+Геймпады
+
+= Blue or red menu colours.
+Синие или красные цвета меню.
+
+# ---- Setup.exe ----
+
+= PC port setup
+Установка ПК-порта
+
+= PC port
+ПК-порт
+
+= Festival of Blood PC port - Setup
+ПК-порт Festival of Blood - Установка
+
+= Builds the game from your copy in about 15 minutes. Nothing is installed on Windows.
+Собирает игру из вашей копии примерно за 15 минут. В Windows ничего не устанавливается.
+
+= Update gets the newest version and builds the game again. Your saves and settings stay.
+«Обновить» загружает новейшую версию и собирает игру заново. Ваши сохранения и настройки останутся.
+
+= Install
+Установить
+
+= Update
+Обновить
+
+= Play
+Играть
+
+= Try again
+Повторить
+
+= Your game
+Ваша игра
+
+= Options
+Параметры
+
+= Drop its folder, its .iso or its .pkg file on this window, or choose it:
+Перетащите её папку, файл .iso или .pkg в это окно или выберите:
+
+= Choose a folder
+Выбрать папку
+
+= Choose an .iso or .pkg
+Выбрать .iso или .pkg
+
+= Downloads about 110 MB of the port's tools from GitHub, and your game's update from Sony
+Скачивает около 110 МБ инструментов порта с GitHub и обновление вашей игры с серверов Sony
+
+= Optimised build: always on, nothing plays by itself during Setup
+Оптимизированная сборка: всегда включена, во время установки ничего само не запускается
+
+= Details
+Подробнее
+
+= Hide details
+Скрыть подробности
+
+= Copy log
+Копировать журнал
+
+= Copied: paste it into a bug report
+Скопировано: вставьте в сообщение об ошибке
+
+= Ready to play
+Можно играть
+
+= Building your game
+Сборка вашей игры
+
+= Built from your own game
+Собрано из вашей копии игры
+
+= Later, start it with the desktop shortcut (it opens the game's settings and Play) or with the "Festival of Blood" shortcut in the port's folder.
+Потом запускайте игру ярлыком на рабочем столе (он открывает настройки игры и «Играть») или ярлыком «Festival of Blood» в папке порта.
+
+= Ready to play, optimised.
+Можно играть, сборка оптимизирована.
+
+= Setup is already open.
+Установка уже открыта.
+
+= {0}…
+{0}…
+
+= {0}… {1}%
+{0}… {1}%
+
+= Backing up your saves
+Резервная копия ваших сохранений
+
+= Getting the newest version
+Загрузка новой версии
+
+= Downloading the game's build files
+Загрузка файлов для сборки игры
+
+= Looking for your game
+Поиск вашей игры
+
+= Checking your PC and your game
+Проверка ПК и игры
+
+= Getting ready
+Подготовка
+
+= Downloading the port's tools
+Загрузка инструментов порта
+
+= Downloading your game's update from Sony
+Загрузка обновления игры с серверов Sony
+
+= Extracting your disc image
+Распаковка образа диска
+
+= Copying your game into the port's folder
+Копирование игры в папку порта
+
+= Building… {0} of {1}
+Сборка… {0} из {1}
+
+= Cleaning up
+Очистка
+
+= A file was in use by another program. Trying again…
+Файл был занят другой программой. Новая попытка…
+
+= Checking the game's files
+Проверка файлов игры
+
+= Preparing the port's files
+Подготовка файлов порта
+
+= Translating the PS3 system modules
+Перевод системных модулей PS3
+
+= Translating the game's code
+Перевод кода игры
+
+= Translating the game's helper programs
+Перевод вспомогательных программ игры
+
+= Translating the game's job programs
+Перевод программ заданий игры
+
+= Compiling the game for your PC
+Компиляция игры для вашего ПК
+
+= Compiling the engine
+Компиляция движка
+
+= less than a minute left
+осталось меньше минуты
+
+= about a minute left
+осталось около минуты
+
+= about {0} minutes left
+осталось минут: около {0}
+
+= {0} so far
+прошло {0}
+
+= {0} of {1} functions
+функций: {0} из {1}
+
+= all {0} functions translated, now joining them up
+переведено функций: {0}, теперь они объединяются
+
+= writing the translated code, file {0}
+запись переведённого кода, файл {0}
+
+= {0} of {1} files
+файлов: {0} из {1}
+
+= USA, PSN {0}
+США, PSN {0}
+
+= the PSN version's folder
+папка версии из PSN
+
+= a .pkg package (your license, the .rap file, is asked for if it is not beside it)
+пакет .pkg (ваша лицензия, файл .rap, будет запрошена, если её нет рядом)
+
+= That is {0}, not inFAMOUS: Festival of Blood (the USA PSN version, NPUA80657).
+Это {0}, а не inFAMOUS: Festival of Blood (версия PSN для США, NPUA80657).
+
+= That package is {0}, not inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-...).
+Этот пакет — {0}, а не inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-...).
+
+= No game in that folder: {0}.
+В этой папке нет игры: {0}.
+
+= no PS3_GAME folder in it, and not a PSN game folder (PARAM.SFO + USRDIR\EBOOT.BIN)
+в ней нет папки PS3_GAME, и это не папка игры из PSN (PARAM.SFO + USRDIR\EBOOT.BIN)
+
+= it looks like a PSN game folder (it has USRDIR\EBOOT.BIN) but its PARAM.SFO is missing or not readable: copy the whole folder from RPCS3's dev_hdd0\game again
+похоже на папку игры из PSN (в ней есть USRDIR\EBOOT.BIN), но PARAM.SFO отсутствует или не читается: скопируйте всю папку из dev_hdd0\game RPCS3 ещё раз
+
+= its PARAM.SFO is for {0}, not for the PSN version of inFAMOUS: Festival of Blood (NPUA80657)
+её PARAM.SFO — от {0}, а не от версии PSN inFAMOUS: Festival of Blood (NPUA80657)
+
+= That file or folder is not there.
+Такого файла или папки нет.
+
+= That is not a PS3 game disc image (no PS3_GAME\PARAM.SFO in it).
+Это не образ диска с игрой для PS3 (в нём нет PS3_GAME\PARAM.SFO).
+
+= An encrypted disc image: its disc key (a .dkey or .ird file) is asked for if it is not beside the image
+Зашифрованный образ диска: его ключ (файл .dkey или .ird) будет запрошен, если его нет рядом с образом
+
+= Setup can't read that: {0}
+Не удалось прочитать: {0}
+
+= Choose your Festival of Blood game folder: the PSN version's NPUA80657 folder (it holds PARAM.SFO and USRDIR).
+Выберите папку вашей игры Festival of Blood: папку NPUA80657 версии из PSN (в ней PARAM.SFO и USRDIR).
+
+= Choose your Festival of Blood PSN package (.pkg)
+Выберите пакет PSN с Festival of Blood (.pkg)
+
+= PSN package
+Пакет PSN
+
+= All files
+Все файлы
+
+= Disc key
+Ключ диска
+
+= License
+Лицензия
+
+= Your disc image is encrypted: choose its disc key (.dkey or .ird)
+Ваш образ диска зашифрован: выберите его ключ (.dkey или .ird)
+
+= Your PSN copy is unlocked with its license: choose your .rap file
+Ваша копия из PSN открывается лицензией: выберите ваш файл .rap
+
+= Your saves and the game you had are kept.
+Ваши сохранения и прежняя игра на месте.
+
+= Press Copy log (below) and paste it into a GitHub issue.
+Нажмите «Копировать журнал» (внизу) и вставьте его в сообщение на GitHub.
+
+= Choose your game: its folder, its .iso or its .pkg file (or drop it on this window).
+Выберите игру: её папку, файл .iso или .pkg (или перетащите в это окно).
+
+= Choose your game first: its folder, its .iso or its .pkg file (or drop it on this window).
+Сначала выберите игру: её папку, файл .iso или .pkg (или перетащите в это окно).
+
+= Setup could not back up your saves ({0}), so it changed nothing.
+Не удалось сделать копию ваших сохранений ({0}), поэтому ничего не изменено.
+
+= Another program still had the file open, most likely an antivirus reading it.
+Файл всё ещё был открыт другой программой, скорее всего его читал антивирус.
+
+= Press Try again.
+Нажмите «Повторить».
+
+= The download stopped. Check the internet connection, then press Try again.
+Загрузка прервалась. Проверьте подключение к интернету и нажмите «Повторить».
+
+= Setup needs your game: choose its folder, its .iso or its .pkg file (or drop it on this window), then press Try again.
+Нужна ваша игра: выберите её папку, файл .iso или .pkg (или перетащите в это окно) и нажмите «Повторить».
+
+= Setup could not run its checks: {0}
+Не удалось выполнить проверки: {0}
+
+= This PC can't run the game: {0}.
+Этот ПК не может запустить игру: {0}.
+
+= An encrypted disc image needs its disc key (a .dkey or .ird file). Press Try again to choose it, or choose your game's decrypted folder instead.
+Зашифрованному образу диска нужен его ключ (файл .dkey или .ird). Нажмите «Повторить», чтобы выбрать его, или выберите расшифрованную папку игры.
+
+= The PSN version needs your license for it (a .rap file). Press Try again to choose it.
+Версии из PSN нужна ваша лицензия (файл .rap). Нажмите «Повторить», чтобы выбрать её.
+
+= {0}. Choose your game (or drop it on this window), then press Try again.
+{0}. Выберите игру (или перетащите её в это окно) и нажмите «Повторить».
+
+= Setup could not start PowerShell: {0}
+Не удалось запустить PowerShell: {0}
+
+= The build stopped: {0}. Press Try again, or Copy log for a bug report.
+Сборка остановилась: {0}. Нажмите «Повторить» или «Копировать журнал» для сообщения об ошибке.
+
+= it ended without finishing
+она завершилась, не закончив работу
+
+= exit code {0}
+код выхода {0}
+
+= The game was built, but a part of it is gone ({0}): most likely your antivirus removed it. Add the port's folder as an exclusion in Windows Security, restore the file from Protection history if it is there, then press Try again.
+Игра собрана, но часть её пропала ({0}): скорее всего, её удалил антивирус. Добавьте папку порта в исключения в «Безопасности Windows», восстановите файл из журнала защиты, если он там, и нажмите «Повторить».
+
+= The game was built, but a part of it is gone ({0}) from work\port\build in\n{1}\n\nMost likely your antivirus removed it right after Setup made it: a program built on your own PC is new to it.\n\nTo fix it:\n1. Windows Security > Virus & threat protection > Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and choose the port's folder:\n   {2}\n2. If it was quarantined: Windows Security > Virus & threat protection > Protection history, pick it and choose Restore (or Allow on device).\n3. Run Setup again (Try again): it builds the game again.\n\nAnother antivirus (Avast, AVG, Norton, Bitdefender...) has the same kind of exclusion list and quarantine in its own settings.
+Игра собрана, но часть её пропала ({0}) из work\port\build в\n{1}\n\nСкорее всего, антивирус удалил её сразу после создания: программа, собранная на вашем ПК, ему незнакома.\n\nКак исправить:\n1. Безопасность Windows > Защита от вирусов и угроз > Управление настройками > Исключения > Добавление или удаление исключений > Добавить исключение > Папка, и выберите папку порта:\n   {2}\n2. Если файл в карантине: Безопасность Windows > Защита от вирусов и угроз > Журнал защиты, выберите его и нажмите «Восстановить» (или «Разрешить на устройстве»).\n3. Запустите установку снова («Повторить»): она соберёт игру ещё раз.\n\nВ других антивирусах (Avast, AVG, Norton, Bitdefender...) есть такой же список исключений и карантин в их настройках.
+
+= the game is still open from this folder (FestivalOfBlood.exe): close it, then press Try again
+игра всё ещё открыта из этой папки (FestivalOfBlood.exe): закройте её и нажмите «Повторить»
+
+= your game could not be put into the port's folder: {0}
+не удалось поместить игру в папку порта: {0}
+
+= the PSN version's code is unlocked with your license for it: Setup needs your {0}.rap file
+код версии из PSN открывается вашей лицензией: нужен ваш файл {0}.rap
+
+= the build failed: see work\logs\ (python -I tools\build_errors.py work\logs\module.log)
+сборка не удалась: см. work\logs\ (python -I tools\build_errors.py work\logs\module.log)
+
+= getting the game's {0} from Sony's servers failed: {1}. Check your internet connection and run Setup again: it goes on where it stopped.
+не удалось скачать с серверов Sony ({0}): {1}. Проверьте подключение к интернету и запустите установку снова: она продолжит с того же места.
+
+= your PSN copy's EBOOT could not be unlocked: it needs your license for this game, {0}.
+не удалось открыть EBOOT вашей копии из PSN: нужна ваша лицензия на эту игру, {0}.
+
+= not enough free space for your game's files: they need {0} (and about 3 GB more for the build), the drive has {1} free. Free some space, or put the port's folder on another drive
+недостаточно места для файлов игры: нужно {0} (и ещё около 3 ГБ для сборки), на диске свободно {1}. Освободите место или поместите папку порта на другой диск
+
+= could not reach GitHub ({0}). Check the internet connection.
+не удалось связаться с GitHub ({0}). Проверьте подключение к интернету.
+
+= GitHub is limiting questions from this network right now. Wait a few minutes, then press Try again.
+GitHub сейчас ограничивает запросы из этой сети. Подождите несколько минут и нажмите «Повторить».
+
+= tools\play_fob.ps1 is missing in {0}.
+В {0} нет tools\play_fob.ps1.
+
+= Could not start the game: {0}
+Не удалось запустить игру: {0}
+
+= Could not copy the log: {0}
+Не удалось скопировать журнал: {0}
+
+= Setup could not copy the log: {0}.\n\nIt opens the log as a file instead. Drag that file into the bug report, or copy its text.\n\n{1}
+Не удалось скопировать журнал: {0}.\n\nВместо этого он откроется как файл. Перетащите этот файл в сообщение об ошибке или скопируйте его текст.\n\n{1}
+
+= Setup is still working.\n\nStop it and close Setup?
+Установка ещё идёт.\n\nОстановить её и закрыть окно?
+
+= update your graphics driver (NVIDIA, AMD or Intel)
+обновите драйвер видеокарты (NVIDIA, AMD или Intel)
+
+= this PSN copy is version {0}; the port is made from version {1}
+эта копия из PSN — версии {0}; порт сделан из версии {1}
+
+= Built from your own game and ready to play.
+Собрано из вашей копии игры, можно играть.
+
+= Point at a setting to see what it does. Click changes it; right click goes back.
+Наведите на настройку, чтобы узнать, что она делает. Щелчок меняет её, правый щелчок возвращает назад.
+
+= The game did not start: its start script ended (its log is in work\logs). Press PLAY to try again, or Repair / update.
+Игра не запустилась: её сценарий запуска завершился (журнал в work\logs). Нажмите «Играть», чтобы повторить, или «Исправить / обновить».
+
+= tools\play_fob.ps1 is missing here: use Repair / update.
+Здесь нет tools\play_fob.ps1: используйте «Исправить / обновить».
+
+= Here we go! Starting the game...
+Поехали! Запуск игры...
+
+= Could not open Setup: {0}
+Не удалось открыть установку: {0}
+
+= Saved: {0}. The game uses it when it starts.
+Сохранено: {0}. Игра применит это при запуске.
+
+= Click again to put every setting on this page back to its default: {0}.
+Щёлкните ещё раз, чтобы сбросить все настройки этой страницы: {0}.
+
+= {0}: every setting is back to its default.
+{0}: все настройки сброшены.
+
+= Could not write settings.ini (is it read-only?).
+Не удалось записать settings.ini (только для чтения?).
+
+= Repair / update
+Исправить / обновить
+
+= Starting...
+Запуск...
+
+= Your settings
+Ваши настройки
+
+= Click again to reset
+Ещё раз для сброса
+
+= Reset page to defaults
+Сбросить страницу
+
+= Click: next value   Right click: back   Wheel: both
+Щелчок: далее   Правый: назад   Колесо: оба
+
+= In the game's own menu
+В меню самой игры
+
+= These need the running game: press F2 there.
+Для этого нужна запущенная игра: нажмите в ней F2.
+
+= IN GAME (F2)
+В ИГРЕ (F2)
+
+= (Only while the game runs: F2 there.)
+(Только в запущенной игре: F2.)
+
+= Now: {0}.
+Сейчас: {0}.
+
+= High sets: {0}.
+«Высоко» задаёт: {0}.
+
+= {0}: done. The game uses it when it starts.
+{0}: готово. Игра применит это при запуске.
+
+= RESET
+СБРОСИТЬ

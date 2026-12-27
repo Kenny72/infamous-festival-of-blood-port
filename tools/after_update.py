@@ -35,6 +35,7 @@ What it does:
     backed up first (settings.ini.bak, or settings.ini.<time>.bak when that name is taken) and the line is kept in the
     file as a comment that says why, so the player can see it and put it back. Lines the in-game menu (F2) writes
     are the player's choices and are never touched; the menu writes only the settings the player changed.
+ 3b. (fob 1.2, once) A dub chosen before 1.2 and the game's own "only English audio" option: see chosen_language.
  4. (GitHub #58) inFAMOUS 1's trophies in RPCS3: inFAMOUS 2's "Continue your story" bonuses come from them. When an
     RPCS3 folder (--rpcs3, the one Setup found; else RPCS3's default data folders) has a user with
     trophy/NPWR00660_00/TROPUSR.DAT, settings.ini gets PS3_TROPHY_RPCS3_READ=<that home/<user> folder>, which the game
@@ -61,7 +62,8 @@ import re
 import shutil
 import sys
 
-LEVEL = 2                         # the newest settings rule's level (bump with each new rule set; 2: the trophy step)
+LEVEL = 3                         # the newest settings rule's level (bump with each new rule set; 2: the trophy step,
+                                  # 3: chosen_language)
 STAMP = os.path.join("work", "after-update.txt")
 LOG = os.path.join("work", "logs", "after-update.log")
 # the trees the build reads whole (see 1. above); only those .port-files names files of are cleaned
@@ -296,6 +298,36 @@ def migrate_settings(root, done, dry):
     return len(changed)
 
 
+def chosen_language(root, done, dry):
+    """(fob 1.2) Since 1.2, choosing a language in the F2 menu or the launcher also turns the game's own "only English
+    audio" option off (PS3_ENGLISH_AUDIO_OFF=1, engine/libs/game/fob_english_audio.c). A player who chose one before has
+    no such line and would go on hearing English: the line is added for them, once. Not when the voices are to be
+    English, nor when the line is there already (0: the player turned the option on again in the game)."""
+    ini = os.path.join(root, "settings.ini")
+    if done >= 3 or not os.path.isfile(ini) or is_link(ini):
+        return
+    with open(ini, "rb") as f:
+        raw = f.read()
+    have = {}
+    for ln in raw.decode("utf-8", errors="replace").splitlines():
+        ln = ln.strip()
+        if ln and ln[0] not in "#;[" and "=" in ln:
+            k, v = ln.split("=", 1)
+            have[k.strip()] = v.strip().strip('"').strip().lower()
+    voice = have.get("PS3_VOICE_LANG", "same")
+    if voice in ("", "same"):
+        voice = have.get("PS3_LANG", "auto")
+    if "PS3_ENGLISH_AUDIO_OFF" in have or voice in ("", "auto") or voice.startswith("en"):
+        return
+    say("settings.ini: %s PS3_ENGLISH_AUDIO_OFF=1 (the voices are set to %s)" % ("would add" if dry else "added", voice))
+    if not dry:
+        nl = b"\r\n" if b"\r\n" in raw else b"\n"
+        tmp = ini + ".tmp"
+        with open(tmp, "wb") as f:
+            f.write(raw + (b"" if not raw or raw.endswith(b"\n") else nl) + b"PS3_ENGLISH_AUDIO_OFF=1" + nl)
+        os.replace(tmp, ini)
+
+
 IF1_SET = "NPWR00660_00"          # inFAMOUS 1's trophy set (GitHub #58)
 TROPHY_KEYS = ("PS3_TROPHY_RPCS3_READ", "PS3_TROPHY_RPCS3_DIR")
 VFS_HDD0 = re.compile(r"""^\s*["']?/?dev_hdd0/?["']?\s*:\s*(.*?)\s*$""")
@@ -434,7 +466,8 @@ def main():
     steps = (("port files", lambda: stale_port_files(root, a.dry_run)),
              ("build left-overs", lambda: pgo_leftovers(root, a.dry_run)),
              ("moved folder", lambda: moved_build_caches(root, a.dry_run)),
-             ("settings", lambda: migrate_settings(root, done, a.dry_run)))
+             ("settings", lambda: migrate_settings(root, done, a.dry_run)),
+             ("chosen language", lambda: chosen_language(root, done, a.dry_run)))
     # (fob) inFAMOUS 2 read inFAMOUS 1's trophies for its "Continue your story" bonuses (step 4, if1_trophies);
     # Festival of Blood has no such bonus: the step is not run.
     if a.settings_only:
@@ -446,7 +479,7 @@ def main():
         try:
             fn()
         except Exception as e:   # never a reason to stop Setup
-            ok = ok and what != "settings"
+            ok = ok and what not in ("settings", "chosen language")
             say("note: the %s check did not finish (%s: %s)" % (what, type(e).__name__, e))
     if not _out and not a.settings_only:
         print("  after-update: nothing left over from an earlier version", flush=True)

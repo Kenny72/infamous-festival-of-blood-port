@@ -641,6 +641,8 @@ if (-not $NoShortcut) {
     "  $lnkPath"
 } else { "  skipped (-NoShortcut)" }
 
+Update-SetupExe $realRoot
+
 Step $nSteps "cleaning up"
 if ($Cleanup) { & (Join-Path $PSScriptRoot "setup_cleanup.ps1") -KeepBuildCache:(-not $NoBuildCache -and $env:PORT_BUILD_CACHE -ne "0") }
 else { "  kept the build tools and files (no -Cleanup): tools\setup_cleanup.ps1 deletes them" }

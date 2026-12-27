@@ -1,8 +1,8 @@
 {
  "format": 1,
- "made": "2026-12-22 02:15:16",
- "release": "v1.0",
- "engine_kit": "080899a59e22",
+ "made": "2026-12-26 22:21:47",
+ "release": "v1.2",
+ "engine_kit": "03c762873927+",
  "module": {
   "abi": 3,
   "layout": [
@@ -25,7 +25,7 @@
   "built_by": "tools/rebuild_win.py with PORT_ENGINE_EXE=<engine exe> PORT_LLVM=<toolchain> (steps inputs..compile; compile = tools/build_module.py)",
   "sample_build": "clang 22.1.8 (https://github.com/llvm/llvm-project ca7933e47d3a3451d81e72ac174dcb5aa28b59d1), PGO-optimised"
  },
- "total_download_bytes": 52178532,
+ "total_download_bytes": 52215507,
  "assets": [
   {
    "role": "engine",
@@ -38,13 +38,13 @@
     "FestivalOfBloodGame.proftext"
    ],
    "files_sha256": {
-    "FestivalOfBlood.exe": "0D38EB2F96183D3D3DB2ACE715D87AF492A6C44C7D64F11F8DC618341E6FBCE0",
+    "FestivalOfBlood.exe": "CC9F503A97E9E82A985879E889AC6D72B3291703728129F19CA762A489AD1351",
     "SDL3.dll": "6CFFCF8ABEA2D0368AC7685E1E9BDF02A4F8D02BC33F623801F5898DE70C9AA1",
     "FestivalOfBloodGame.proftext": "C31DF34CC32A370ED2295BB9EE2B4946CC55E6995EBAB2634689184A50ACF62D"
    },
-   "release": "v1.0",
-   "size": 7023521,
-   "sha256": "D70B72685BB30CF82923D819D188B761BA4A2FC695BA2C0BDB3424BAE601A333"
+   "release": "v1.2",
+   "size": 7060496,
+   "sha256": "5117E86C9D68C25AEAFCFA07FC9CE15BAC848E19B7148B21FCF2F35AF4D739C7"
   },
   {
    "role": "toolchain",
@@ -85,5 +85,13 @@
   "sha256": "5227AD03015FEE663C326EB4C386FE01770B6B5FB2A91523F306E30245A6516F",
   "use": "tools/setup.sh: tools/module_profile.py prepare --abi itanium, then the module's -fprofile-use",
   "release": "v1.0"
+ },
+ "setup": {
+  "name": "Setup.exe",
+  "version": "1.2.0.0",
+  "release": "v1.2",
+  "size": 1971712,
+  "sha256": "C6717289F63D8E9E24185EAF61B8AC25AFB8DA27A85E9738FE5F00387D0A774B",
+  "use": "tools/slim_tools.ps1 Update-SetupExe: a newer Setup.exe for an updated install"
  }
 }

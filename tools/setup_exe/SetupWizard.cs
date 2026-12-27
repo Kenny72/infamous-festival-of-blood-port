@@ -58,9 +58,9 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("inFAMOUS: Festival of Blood PC Port (unofficial fan project)")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Sami Enazi and the Festival of Blood PC port's contributors. MIT license.")]
 [assembly: AssemblyTrademark("inFAMOUS is a trademark of Sony Interactive Entertainment LLC. Not affiliated with Sony or Sucker Punch.")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
-[assembly: AssemblyInformationalVersion("1.1.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyInformationalVersion("1.2.0")]
 
 namespace Inf2Setup
 {
@@ -85,8 +85,11 @@ namespace Inf2Setup
             if (opt.Prepare || opt.Play) return Headless.Run(opt, Path.GetDirectoryName(Path.GetFullPath(Application.ExecutablePath)));
             // the updater without a window (tests, scripts)
             if (opt.Update && opt.NoWindow) return Headless.Run(opt, Path.GetDirectoryName(Path.GetFullPath(Application.ExecutablePath)));
+            Lang.Start(opt.Lang, null);
             Theme.Init(FitScale());
             string exeDir = Path.GetDirectoryName(Path.GetFullPath(Application.ExecutablePath));
+            // the Setup.exe an update replaced while it was open (tools\slim_tools.ps1 Update-SetupExe)
+            try { File.Delete(Path.Combine(exeDir, "Setup.old.exe")); } catch (Exception) { }
             // the desktop shortcut: the launcher for a built game; a folder without one gets the wizard
             if (opt.Launcher && !opt.Update)
             {
@@ -101,7 +104,7 @@ namespace Inf2Setup
             {
                 if (!first)
                 {
-                    MessageBox.Show("Setup is already open.", MainForm.Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    Lang.Box(null, "Setup is already open.", MainForm.Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return 3;
                 }
                 MainForm f = new MainForm(opt, exeDir);
@@ -161,7 +164,9 @@ namespace Inf2Setup
         public bool NoRpcs3;             // --no-rpcs3 (or PORT_SETUP_NO_RPCS3=1): RPCS3 is not looked for, nor used
         public bool NoPgo, Pgo;          // the window's "Optimise for this PC" box off; --prepare / --no-window with it
         public bool Update, NoWindow;    // --update [--no-window]: the newest port over --folder (the updater)
+        public bool Repair;              // --repair: the page with Update, also for a built game (the launcher's Repair / update)
         public bool Launcher;            // --launcher: the game launcher (Launcher.cs) for --folder or Setup.exe's folder
+        public string Lang;              // --lang fr: the window's language (else the saved one, else Windows' own)
         public string To;                // --to v0.5.1: the version the update brings (only shown)
 
         public static Opts Parse(string[] a)
@@ -188,6 +193,7 @@ namespace Inf2Setup
                         case "--folder": o.Folder = v; break;
                         case "--to": o.To = v; break;
                         case "--page": o.Page = v; break;
+                        case "--lang": o.Lang = v; break;
                     }
                     continue;
                 }
@@ -204,6 +210,7 @@ namespace Inf2Setup
                         }
                         break;
                     case "--page": o.Page = v; i++; break;
+                    case "--lang": o.Lang = v; i++; break;
                     case "--disc":
                     case "--game": o.Disc = v; i++; break;   // --game: the name launchers and the Recomp Standards use
                     case "--rpcs3": o.Rpcs3 = v; i++; break;
@@ -222,6 +229,7 @@ namespace Inf2Setup
                     case "--update": o.Update = true; break;
                     case "--no-window": o.NoWindow = true; break;
                     case "--to": o.To = v; i++; break;
+                    case "--repair": o.Repair = true; break;
                     case "--launcher": o.Launcher = true; break;
                 }
             }
@@ -269,13 +277,27 @@ namespace Inf2Setup
 
         static Font Px(FontFamily face, float px, FontStyle st) { return Fonts.Px(face, px * Scale, st); }
 
+        // The language changed: the fonts again (Korean, Japanese and Chinese have their own), in every control under root.
+        public static void Again(Control root)
+        {
+            Font[] was = { Body, Small, Bold, H1, H2, Btn, BtnHuge, Mono, Label };
+            Init(Scale);
+            Swap(root, was, new Font[] { Body, Small, Bold, H1, H2, Btn, BtnHuge, Mono, Label });
+        }
+
+        static void Swap(Control c, Font[] was, Font[] now)
+        {
+            for (int i = 0; i < was.Length; i++) if (ReferenceEquals(c.Font, was[i])) { c.Font = now[i]; break; }
+            foreach (Control k in c.Controls) Swap(k, was, now);
+        }
+
         public static int S(double v) { return (int)Math.Round(v * Scale); }
 
         public static GraphicsPath Round(RectangleF r, float radius) { return Look.Round(r, radius); }
 
-        public static LinkLabel Link(string text, Font f)
+        public static TrLink Link(string text, Font f)
         {
-            LinkLabel l = new LinkLabel();
+            TrLink l = new TrLink();
             l.Text = text; l.Font = f; l.AutoSize = true; l.UseMnemonic = false;
             l.LinkColor = Accent; l.ActiveLinkColor = AccentHi; l.VisitedLinkColor = Accent;
             l.LinkBehavior = LinkBehavior.HoverUnderline; l.ForeColor = Dim;
@@ -651,6 +673,60 @@ namespace Inf2Setup
                    "here: it would delete the development tools. Run Setup.exe in a new, empty folder instead.";
         }
 
+        // The version of the port in a folder (its Setup's source says it), or null.
+        public static Version PortVersion(string dir)
+        {
+            try
+            {
+                string f = Path.Combine(dir, "tools\\setup_exe\\SetupWizard.cs");
+                System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(f), "AssemblyFileVersion\\(\"([0-9.]+)\"\\)");
+                return m.Success ? new Version(m.Groups[1].Value) : null;
+            }
+            catch (Exception) { return null; }
+        }
+
+        static Version Mine { get { return System.Reflection.Assembly.GetExecutingAssembly().GetName().Version; } }
+
+        // work\built-version.txt: the version the game there was built from. An update that stops half-way leaves the new
+        // files with the old game: this still says the old version, so Setup offers the update again.
+        static string BuiltVersionFile(string dir) { return Path.Combine(dir, "work\\built-version.txt"); }
+
+        public static void NoteBuiltVersion(string dir, bool onlyIfNone)
+        {
+            try
+            {
+                string f = BuiltVersionFile(dir);
+                Version v = PortVersion(dir);
+                if (v == null || onlyIfNone && File.Exists(f)) return;
+                Directory.CreateDirectory(Path.GetDirectoryName(f));
+                File.WriteAllText(f, v + "\r\n");
+            }
+            catch (Exception) { }
+        }
+
+        // This Setup.exe is newer than the game built in dir: a new release put on an older install.
+        public static bool NewerThanGame(string dir)
+        {
+            Version v = null;
+            try { if (File.Exists(BuiltVersionFile(dir))) v = new Version(File.ReadAllText(BuiltVersionFile(dir)).Trim()); }
+            catch (Exception) { }
+            if (v == null) v = PortVersion(dir);
+            return v != null && Mine > v;
+        }
+
+        // Setup.exe into the port's folder, for next time; never over a newer one.
+        public static void KeepSetup(string dir)
+        {
+            string dst = Path.Combine(dir, "Setup.exe");
+            if (SamePath(dst, Application.ExecutablePath)) return;
+            if (File.Exists(dst))
+            {
+                Version have;
+                if (Version.TryParse(FileVersionInfo.GetVersionInfo(dst).FileVersion ?? "", out have) && have > Mine) return;
+            }
+            File.Copy(Application.ExecutablePath, dst, true);
+        }
+
         public static bool HasPort(string dir)
         {
             try { return !string.IsNullOrEmpty(dir) && File.Exists(Path.Combine(dir, "tools\\setup_common.ps1")); }
@@ -762,11 +838,12 @@ namespace Inf2Setup
         // The plain words for it: short (one line under the button) or the steps (a message box)
         public static string MissingGameHelp(string repo, List<string> gone, bool steps)
         {
-            string what = string.Join(" and ", gone.ToArray()) + (gone.Count > 1 ? " are" : " is");
+            // (whole sentences around the names, so that each language can order them its own way: assets/lang)
+            string what = string.Join(", ", gone.ToArray());
             if (!steps)
-                return "The game was built, but " + what + " gone from work\\port\\build: most likely your antivirus removed it. " +
+                return "The game was built, but a part of it is gone (" + what + "): most likely your antivirus removed it. " +
                        "Add the port's folder as an exclusion in Windows Security, restore the file from Protection history if it is there, then press Try again.";
-            return "The game was built, but " + what + " gone from work\\port\\build in\n" + repo + "\n\n" +
+            return "The game was built, but a part of it is gone (" + what + ") from work\\port\\build in\n" + repo + "\n\n" +
                    "Most likely your antivirus removed it right after Setup made it: a program built on your own PC is new to it.\n\n" +
                    "To fix it:\n" +
                    "1. Windows Security > Virus & threat protection > Manage settings > Exclusions > Add or remove exclusions > " +
@@ -2979,8 +3056,12 @@ namespace Inf2Setup
     enum Kind { Primary, Secondary }
 
     // A big friendly rounded button that stays a real Button (keyboard, Enter, screen readers).
-    class FlatBtn : Button
+    class FlatBtn : Button, ITranslated
     {
+        string en = "";
+        public override string Text { get { return base.Text; } set { en = value ?? ""; base.Text = Lang.T(en); } }
+        public void LangChanged() { Text = en; Invalidate(); }
+
         readonly Kind kind;
         bool hover, down;
 
@@ -3024,8 +3105,10 @@ namespace Inf2Setup
             Look.Fill(g, r, 6 * k, fill);
             if (kind != Kind.Primary) Look.Border(g, r, 6 * k, Look.Line, Math.Max(1f, k));
             if (cue) Look.Border(g, RectangleF.Inflate(r, -3 * k, -3 * k), 4 * k, Look.Dim, 1f);
-            TextRenderer.DrawText(g, Text, Font, Rectangle.Round(r), fore,
+            Font f = Lang.FitFont(Text, Font, Width - (int)(12 * k));
+            TextRenderer.DrawText(g, Text, f, Rectangle.Round(r), fore,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            if (!ReferenceEquals(f, Font)) f.Dispose();
         }
     }
 
@@ -3107,7 +3190,7 @@ namespace Inf2Setup
         public AskDialog(bool askRpcs3, string why, Icon icon)
         {
             rpcs3 = askRpcs3;
-            Text = MainForm.Title;
+            Text = Lang.T(MainForm.Title);
             Icon = icon;
             AutoScaleMode = AutoScaleMode.None;
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -3133,7 +3216,7 @@ namespace Inf2Setup
 
         static Label L(string text, Font f, Color c, int y, int w, int h)
         {
-            Label l = new Label();
+            Label l = new TrLabel();
             l.AutoSize = false; l.UseMnemonic = false; l.Font = f; l.ForeColor = c; l.Text = text;
             l.Location = new Point(Theme.S(28), y); l.Size = new Size(w, h);
             return l;
@@ -3159,7 +3242,7 @@ namespace Inf2Setup
             {
                 using (FolderBrowserDialog d = new FolderBrowserDialog())
                 {
-                    d.Description = "Choose your Festival of Blood game folder: the PSN version's NPUA80657 folder (it holds PARAM.SFO and USRDIR).";
+                    d.Description = Lang.T("Choose your Festival of Blood game folder: the PSN version's NPUA80657 folder (it holds PARAM.SFO and USRDIR).");
                     d.ShowNewFolderButton = false;
                     if (d.ShowDialog(this) == DialogResult.OK) pick = Util.NormalizeDisc(d.SelectedPath);
                 }
@@ -3183,6 +3266,7 @@ namespace Inf2Setup
         static readonly bool InPlaceUpdates = false;
         // the frame (design px): the sidebar on the left (the name, the notes, the main button), the page on the right
         public const int BaseW = 840, BaseH = 640, LogH = 200, SideW = 340;
+        const string UpdateIntro = "Update gets the newest version and builds the game again. Your saves and settings stay.";
         const string Intro = "Builds the game from your copy in about 15 minutes. Nothing is installed on Windows.";
 
         enum State { Start, Working, Failed, Done }
@@ -3208,7 +3292,9 @@ namespace Inf2Setup
         readonly Label pickLine;
         readonly Label pickHead, optHead;
         readonly FlatBtn pickFolder, pickFile;
-        readonly LinkLabel license, details, copyLog, again;
+        readonly TrLink license, details, copyLog, again;
+        readonly LangButton langBtn;     // the window's language, top right in every state
+        readonly TrLabel langNote;       // "Machine translation. ..." while that is what is shown
         readonly CheckBox pgoBox;        // "Optimise for this PC": setup_build.ps1 -Pgo
         readonly Label pgoNote;
         readonly CheckBox hdBox;         // (hdtex) "HD texture pack": PS3_HDTEX in settings.ini
@@ -3250,9 +3336,12 @@ namespace Inf2Setup
             // --folder <folder> names the install: it wins over a port folder Setup.exe happens to sit in
             else if (!string.IsNullOrEmpty(o.Folder)) repo = Util.HasPort(o.Folder) ? Path.GetFullPath(o.Folder).TrimEnd('\\') : null;
             ExitCode = o.TestBuild ? 2 : 0;
+            int langWas = Lang.Cur;
+            Lang.Start(o.Lang, repo);
+            if (Lang.Cur != langWas) Theme.Init(Theme.Scale);
             discKey = o.DiscKey; rap = o.Rap;
 
-            Text = Title;
+            Text = Lang.T(Title);
             Icon = Res.WindowIcon(dir);
             AutoScaleMode = AutoScaleMode.None;
             FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -3288,7 +3377,7 @@ namespace Inf2Setup
             // window), then the options
             const int px0 = SideW + 30, pw0 = BaseW - SideW - 66;
             pickHead = SectionTag("Your game", px0 + 16, 132);
-            pickLine = new Label();
+            pickLine = new TrLabel();
             pickLine.AutoSize = false; pickLine.UseMnemonic = false; pickLine.Font = Theme.Body; pickLine.ForeColor = Theme.Text;
             pickLine.Text = "Drop its folder, its .iso or its .pkg file on this window, or choose it:";
             pickLine.Bounds = new Rectangle(S(px0 + 16), S(170), S(pw0 - 32), S(62));
@@ -3301,6 +3390,7 @@ namespace Inf2Setup
             optHead = SectionTag("Options", px0 + 16, 306);
             // (no license to accept any more: nothing of Microsoft's is downloaded)
             license = Theme.Link("Downloads about 110 MB of the port's tools from GitHub, and your game's update from Sony", Theme.Small);
+            license.Plain = true;
             license.LinkArea = new LinkArea(0, 0);
             license.AutoSize = false;
             license.Bounds = new Rectangle(S(px0), S(560), S(pw0), S(40));
@@ -3318,13 +3408,14 @@ namespace Inf2Setup
             pgoBox.FlatAppearance.MouseDownBackColor = Theme.Bg;
             pgoBox.AutoSize = true; pgoBox.UseMnemonic = false; pgoBox.Cursor = Cursors.Hand;
             pgoBox.Checked = !o.NoPgo && !(repo != null && File.Exists(NoPgoMark(repo)));
-            pgoNote = new Label();
+            pgoNote = new TrLabel();
             pgoNote.AutoSize = true; pgoNote.UseMnemonic = false; pgoNote.Font = Theme.Small; pgoNote.ForeColor = Theme.Dim;
             // (2026-12-07) no box any more: the game module is always compiled with the release's profile (trained once on
             // the port's PC, shipped with the engine), so nothing plays by itself here and there is nothing to choose
             pgoNote.Text = "Optimised build: always on, nothing plays by itself during Setup";
             pgoBox.Location = new Point(S(px0 + 14), S(332));
             pgoNote.Location = new Point(S(px0 + 14), S(340));
+            pgoNote.MaximumSize = new Size(cw - S(30) - pgoNote.Left, 0);
 
             // (hdtex) "HD texture pack": use the pack in <port>\hdtex (a separate download); the sign says what this PC can do
             hdBox = new CheckRow();
@@ -3374,13 +3465,20 @@ namespace Inf2Setup
             details.Location = new Point(S(px0), S(BaseH) - S(30));
             details.LinkClicked += delegate { ToggleLog(); };
             copyLog = Theme.Link("Copy log", Theme.Small);
-            copyLog.Location = new Point(details.Left + TextRenderer.MeasureText("Hide details", Theme.Small).Width + S(16), details.Top);
             copyLog.LinkClicked += delegate { CopyLog(); };
             copyLog.Visible = false;
             again = Theme.Link("Update to the latest version", Theme.Small);
-            again.Location = new Point(cw - S(30) - again.PreferredWidth, details.Top);
             again.LinkClicked += delegate { Install(); };
             again.Visible = false;
+
+            langBtn = new LangButton(k, cw - S(30), S(14), true);
+            langBtn.Chosen += delegate { OnLang(); };
+            langNote = new TrLabel();
+            langNote.AutoSize = true; langNote.UseMnemonic = false; langNote.Font = Theme.Small; langNote.ForeColor = Theme.Dim; langNote.BackColor = Theme.Bg;
+            langNote.Text = "Machine translation. Found a mistake? Tell us on GitHub.";
+            langNote.Location = new Point(S(px0), S(88));
+            langNote.Visible = Lang.Notice.Length > 0;
+            PlaceFooter();
 
             logBox = new TextBox();
             logBox.Multiline = true; logBox.ReadOnly = true; logBox.ScrollBars = ScrollBars.Vertical; logBox.WordWrap = true;
@@ -3389,7 +3487,7 @@ namespace Inf2Setup
             logBox.Location = new Point(S(14), S(BaseH) + S(10));
             logBox.Size = new Size(cw - S(28), S(LogH) - S(24));
 
-            Controls.AddRange(new Control[] { side, pickHead, pickLine, pickFolder, pickFile, optHead, pgoBox, pgoNote, hdBox, hdNote, hdPack, dcBox, upBox, license, details, copyLog, again, logBox });
+            Controls.AddRange(new Control[] { side, pickHead, pickLine, pickFolder, pickFile, optHead, pgoBox, pgoNote, hdBox, hdNote, hdPack, dcBox, upBox, license, details, copyLog, again, langBtn, langNote, logBox });
             AcceptButton = big;
             // dropped anywhere on the window (each control takes it, not only the bare form; the art's too)
             AllowDrop = true;
@@ -3412,12 +3510,44 @@ namespace Inf2Setup
         // a section's name on the page: small quiet capitals beside a rule (OnPaint) (design px)
         Label SectionTag(string text, int x, int y)
         {
-            Label l = new Label();
+            TrLabel l = new TrLabel();
             l.AutoSize = true; l.UseMnemonic = false; l.Font = Theme.Label; l.ForeColor = Theme.Dim; l.BackColor = Theme.Bg;
-            l.Text = text.ToUpperInvariant();
+            l.Upper = true; l.Text = text;
             l.Location = new Point(S(x), S(y));
             return l;
         }
+
+        // the links under the page: side by side, whatever their words' length
+        void PlaceFooter()
+        {
+            int w = Math.Max(TextRenderer.MeasureText(Lang.T("Hide details"), Theme.Small).Width, TextRenderer.MeasureText(Lang.T("Details"), Theme.Small).Width);
+            copyLog.Location = new Point(details.Left + w + S(16), details.Top);
+            again.Location = new Point(ClientSize.Width - S(30) - again.PreferredWidth, details.Top);
+        }
+
+        // Another language picked, in any state (also while the game is being built): every text again. It is kept in
+        // the port's settings.ini, where the launcher and the game's F2 menu read it; the build writes there itself,
+        // so while it runs that waits for its end (SetState).
+        void OnLang()
+        {
+            SuspendLayout();
+            Theme.Again(this);
+            Lang.Apply(this);
+            langNote.Visible = Lang.Notice.Length > 0;
+            PlaceFooter();
+            ShowTitle();
+            ResumeLayout();
+            PlaceCaptions();
+            Invalidate(true);
+            if (state != State.Working) SaveLang();
+        }
+
+        void SaveLang()
+        {
+            if (Lang.Picked && repo != null && Util.HasPort(repo)) new SettingsIni(repo).Set(Lang.Key, Lang.Code);
+        }
+
+        void ShowTitle() { Text = (state == State.Working && jobKind == JobKind.Build && job != null ? (int)(shownFrac * 100) + "% - " : "") + Lang.T(Title); }
 
         void Droppable(Control.ControlCollection cs)
         {
@@ -3450,13 +3580,14 @@ namespace Inf2Setup
             Rule(g, pickHead, pickLine, pickFolder, pickFile);
             Rule(g, optHead, pgoBox, pgoNote, hdBox, hdNote, hdPack, dcBox, upBox);
             using (SolidBrush tb = new SolidBrush(Theme.Text))
-                g.DrawString(state == State.Done ? "Ready to play" : state == State.Working ? "Building your game" : "Built from your own game",
-                             Theme.H1, tb, S(SideW + 30), S(48), StringFormat.GenericTypographic);
+                Lang.DrawFit(g, Lang.T(state == State.Done ? "Ready to play" : state == State.Working ? "Building your game" :
+                                       repo != null && Util.HasPort(repo) ? "Update" : "Built from your own game"),
+                             Theme.H1, tb, S(SideW + 30), S(48), S(BaseW - SideW - 60));
             if (state == State.Done)
                 using (SolidBrush db = new SolidBrush(Theme.Dim))
-                    g.DrawString("Later, start it with the desktop shortcut (it opens the game's settings and Play) or with the " +
-                                 "\"Festival of Blood\" shortcut in the port's folder.",
-                                 Theme.Body, db, new RectangleF(S(SideW + 46), S(110), S(BaseW - SideW - 92), S(80)));
+                    g.DrawString(Lang.T("Later, start it with the desktop shortcut (it opens the game's settings and Play) or with the " +
+                                        "\"Festival of Blood\" shortcut in the port's folder."),
+                                 Theme.Body, db, new RectangleF(S(SideW + 46), S(124), S(BaseW - SideW - 92), S(110)));
         }
 
         void Rule(Graphics g, Control head, params Control[] cs)
@@ -3478,16 +3609,18 @@ namespace Inf2Setup
         {
             base.OnShown(e);
             bool built = repo != null && File.Exists(Util.BuiltExe(repo));
-            if (opt.Page == "done" || (built && !opt.TestBuild)) SetState(State.Done);
+            // a built game: ready to play, unless this Setup.exe is a newer release or the launcher's Repair / update opened it
+            bool offer = built && (opt.Repair || !Headless.ByLauncher() && !Directory.Exists(Path.Combine(repo, ".git")) && Util.NewerThanGame(repo));
+            if (opt.Page == "done" || (built && !opt.TestBuild && !offer)) SetState(State.Done);
             else SetState(State.Start);
             if (opt.Page == "done") return;
             // --page working | failed: those screens with made-up text, for screenshots (nothing runs)
             if (opt.Page == "working")
             {
                 SetState(State.Working);
-                status.Text = "Step 8 of 10: Recompiling the city";
+                status.Text = "Compiling the game for your PC";
                 bar.Value = 0.42;
-                line.Text = "compile: 1,204 of 2,980 files · about 9 min left";
+                line.Text = "1204 of 2980 files \u00b7 1:35 so far \u00b7 about 9 minutes left";
                 line.Visible = true;
                 return;
             }
@@ -3528,7 +3661,7 @@ namespace Inf2Setup
             status.Visible = work || s == State.Done;
             if (s == State.Done) { status.Text = ""; status.Visible = false; }
             line.Visible = s != State.Working;
-            if (s == State.Start) { line.Text = Intro; line.ForeColor = Theme.Dim; }
+            if (s == State.Start) { line.Text = repo != null && Util.HasPort(repo) ? UpdateIntro : Intro; line.ForeColor = Theme.Dim; }
             if (s == State.Done)
             {
                 line.Text = (pgoUsed ? "Ready to play, optimised." : "Ready to play.") + PgoLine() +
@@ -3544,14 +3677,14 @@ namespace Inf2Setup
             pickHead.Visible = pickLine.Visible = s != State.Done;
             pickFolder.Visible = pickFile.Visible = s == State.Start || s == State.Failed;
             optHead.Visible = s == State.Start || s == State.Failed;
-            optHead.Text = "OPTIONS";
             // the Done page has only the HD pack's rows: up under the panels
             int up = s == State.Done ? S(174) : 0;
             optHead.Top = S(306) - up; hdBox.Top = S(390) - up - S(32); hdNote.Top = S(416) - up - S(32); hdPack.Top = S(440) - up - S(32);
             if (s != State.Done) { hdBox.Top = S(390); hdNote.Top = S(416); hdPack.Top = S(440); }
             copyLog.Visible = s == State.Failed;
             again.Visible = InPlaceUpdates && s == State.Done && !opt.TestBuild && Util.Repo.Length > 0;
-            Text = Title;
+            ShowTitle();
+            if (!work) SaveLang();
             PlaceCaptions();
             Invalidate();
             if (!work && big.Visible) big.Focus();
@@ -3577,7 +3710,7 @@ namespace Inf2Setup
         {
             using (FolderBrowserDialog d = new FolderBrowserDialog())
             {
-                d.Description = "Choose your Festival of Blood game folder: the PSN version's NPUA80657 folder (it holds PARAM.SFO and USRDIR).";
+                d.Description = Lang.T("Choose your Festival of Blood game folder: the PSN version's NPUA80657 folder (it holds PARAM.SFO and USRDIR).");
                 d.ShowNewFolderButton = false;
                 if (d.ShowDialog(this) == DialogResult.OK) SetPick(d.SelectedPath);
             }
@@ -3587,8 +3720,8 @@ namespace Inf2Setup
         {
             using (OpenFileDialog d = new OpenFileDialog())
             {
-                d.Title = "Choose your Festival of Blood PSN package (.pkg)";
-                d.Filter = "PSN package (*.pkg)|*.pkg|All files (*.*)|*.*";
+                d.Title = Lang.T("Choose your Festival of Blood PSN package (.pkg)");
+                d.Filter = Lang.T("PSN package") + " (*.pkg)|*.pkg|" + Lang.T("All files") + " (*.*)|*.*";
                 if (d.ShowDialog(this) == DialogResult.OK) SetPick(d.FileName);
             }
         }
@@ -3665,7 +3798,7 @@ namespace Inf2Setup
                     big.Enabled = again.Enabled = true;
                     if (err == null) hdBox.Checked = true;   // saves PS3_HDTEX=1 (CheckedChanged)
                     HdShow();
-                    if (err != null) MessageBox.Show(this, "The HD pack was not added: " + err, Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    if (err != null) Lang.Box(this, "The HD pack was not added: " + err, Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }));
         }
 
@@ -3675,8 +3808,8 @@ namespace Inf2Setup
         {
             using (OpenFileDialog d = new OpenFileDialog())
             {
-                d.Title = title;
-                d.Filter = filter;
+                d.Title = Lang.T(title);
+                d.Filter = Lang.T(filter.Substring(0, filter.IndexOf(" ("))) + filter.Substring(filter.IndexOf(" (")).Replace("|All files ", "|" + Lang.T("All files") + " ");
                 return d.ShowDialog(this) == DialogResult.OK ? d.FileName : null;
             }
         }
@@ -3840,6 +3973,7 @@ namespace Inf2Setup
         {
             ResetProgress();
             updating = update;
+            if (update) Util.NoteBuiltVersion(target, true);   // what the game there is, before its files change
             AddLog(update ? "> the newest port over " + target : "> download the port into " + target);
             Status(update ? "Getting the newest version\u2026" : "Downloading the game's build files\u2026");
             PortDownload d = new PortDownload(target, update);
@@ -3896,8 +4030,7 @@ namespace Inf2Setup
             // keep a copy of Setup.exe in the game folder, for next time
             try
             {
-                string dst = Path.Combine(target, "Setup.exe");
-                if (!Util.SamePath(dst, Application.ExecutablePath)) File.Copy(Application.ExecutablePath, dst, true);
+                Util.KeepSetup(target);
             }
             catch (Exception) { }
             repo = target;
@@ -4254,11 +4387,15 @@ namespace Inf2Setup
             if (jobKind == JobKind.Build && state == State.Working && playerNote == null && jStep >= 1)
             {
                 // under the bar: what the running step is at, and about how long the whole build still takes
-                line.Text = (subDetail != null && Compiling(jStep) ? subDetail + " " + (char)0x00b7 + " " : "") + TimeLeft(v);
+                // ("..., 1:35 so far": its own part of the line, so each part can be translated)
+                string sd = subDetail != null && Compiling(jStep) ? subDetail : null;
+                if (sd != null && sd.EndsWith(" so far", StringComparison.Ordinal) && sd.LastIndexOf(", ", StringComparison.Ordinal) > 0)
+                    sd = sd.Remove(sd.LastIndexOf(", ", StringComparison.Ordinal)) + " \u00b7 " + sd.Substring(sd.LastIndexOf(", ", StringComparison.Ordinal) + 2);
+                line.Text = (sd != null ? sd + " \u00b7 " : "") + TimeLeft(v);
                 line.ForeColor = Theme.Dim;
                 line.Visible = true;
             }
-            if (jobKind == JobKind.Build) Text = (int)(v * 100) + "% - " + Title;
+            if (jobKind == JobKind.Build) ShowTitle();
             ShowLogTail();
             if (j.Exited && j.Lines.IsEmpty)
             {
@@ -4298,7 +4435,7 @@ namespace Inf2Setup
                 {
                     AddLog("game files missing after the build: " + string.Join(", ", gone.ToArray()));
                     Fail(Util.MissingGameHelp(repo, gone, false));
-                    if (!opt.ExitWhenDone) MessageBox.Show(this, Util.MissingGameHelp(repo, gone, true), Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    if (!opt.ExitWhenDone) Lang.Box(this, Util.MissingGameHelp(repo, gone, true), Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
             }
@@ -4307,6 +4444,7 @@ namespace Inf2Setup
                 bar.Value = 1;
                 ExitCode = 0;
                 FinishUpdate(true);
+                Util.NoteBuiltVersion(repo, false);
                 HdCheck.Save(repo, hdBox.Checked);   // (hdtex) after the player's settings.ini is back
                 HdCheck.IniSet(repo, "PS3_DISCORD", dcBox.Checked);        // (privacy) the two choices, the same way
                 HdCheck.IniSet(repo, "PS3_UPDATE_CHECK", upBox.Checked);
@@ -4383,12 +4521,11 @@ namespace Inf2Setup
                 string why = Native.CopyText(Handle, all.Length > 0 ? all : "(empty log)");
                 if (why != null) { LogToFile(why); return; }
                 copyLog.Text = "Copied: paste it into a bug report";
-                copyLog.LinkArea = new LinkArea(0, copyLog.Text.Length);
-                After(3000, delegate { copyLog.Text = "Copy log"; copyLog.LinkArea = new LinkArea(0, 8); });
+                After(3000, delegate { copyLog.Text = "Copy log"; });
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Could not copy the log: " + ex.Message, Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                Lang.Box(this, "Could not copy the log: " + ex.Message, Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -4397,7 +4534,7 @@ namespace Inf2Setup
         {
             string f = Path.Combine(Path.GetTempPath(), "FestivalOfBlood-setup-log.txt");
             File.WriteAllLines(f, log.ToArray(), new UTF8Encoding(true));
-            MessageBox.Show(this, "Setup could not copy the log: " + why + ".\n\nIt opens the log as a file instead. Drag that file into the bug report, or copy its text.\n\n" + f,
+            Lang.Box(this, "Setup could not copy the log: " + why + ".\n\nIt opens the log as a file instead. Drag that file into the bug report, or copy its text.\n\n" + f,
                             Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
             using (Process.Start(new ProcessStartInfo("notepad.exe", "\"" + f + "\"") { UseShellExecute = false })) { }
         }
@@ -4408,11 +4545,11 @@ namespace Inf2Setup
         {
             if (repo == null) return;
             string ps1 = Path.Combine(repo, "tools\\play_fob.ps1");
-            if (!File.Exists(ps1)) { MessageBox.Show(this, "tools\\play_fob.ps1 is missing in " + repo + ".", Title); return; }
+            if (!File.Exists(ps1)) { Lang.Box(this, "tools\\play_fob.ps1 is missing in " + repo + ".", Title, MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
             List<string> gone = Util.MissingGameFiles(repo);   // (GitHub #40) removed since "Ready to play"
             if (gone.Count > 0)
             {
-                MessageBox.Show(this, Util.MissingGameHelp(repo, gone, true), Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                Lang.Box(this, Util.MissingGameHelp(repo, gone, true), Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 SetState(State.Failed);
                 line.Text = Util.MissingGameHelp(repo, gone, false);
                 line.ForeColor = Theme.Bad;
@@ -4427,7 +4564,7 @@ namespace Inf2Setup
                 si.WorkingDirectory = repo;
                 Process.Start(si);
             }
-            catch (Exception ex) { MessageBox.Show(this, "Could not start the game: " + ex.Message, Title); }
+            catch (Exception ex) { Lang.Box(this, "Could not start the game: " + ex.Message, Title, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
 
         // ---------------------------------------------------------- small things
@@ -4451,7 +4588,7 @@ namespace Inf2Setup
         {
             if (job != null && !job.Exited && !forceClose && e.CloseReason == CloseReason.UserClosing)
             {
-                if (MessageBox.Show(this, "Setup is still working.\n\nStop it and close Setup?", Title, MessageBoxButtons.YesNo,
+                if (MessageBox.Show(this, Lang.T("Setup is still working.\n\nStop it and close Setup?"), Lang.T(Title), MessageBoxButtons.YesNo,
                                     MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
                 {
                     e.Cancel = true;

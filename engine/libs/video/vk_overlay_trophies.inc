@@ -36,7 +36,7 @@ static ImU32 trophy_col(char g, float a)
 }
 static const char* trophy_grade_name(char g)
 {
-    const bool pt = tro_pt();
+    const bool pt = tro_pt() && !ov_lang_cur();   /* (fob) a menu language chosen: ov_tr translates the English */
     switch (g) {
     case 'P': return pt ? "Platina" : "Platinum";
     case 'G': return pt ? "Ouro" : "Gold";
@@ -115,6 +115,10 @@ static std::string trophy_when(uint64_t unix_secs, bool clock)
     if (!localtime_r(&t, &tm)) return std::string();
 #endif
     char b[64];
+    if (ov_lang_cur()) {   /* (fob) no English month in another language */
+        strftime(b, sizeof b, clock ? "%Y-%m-%d, %H:%M" : "%Y-%m-%d", &tm);
+        return b;
+    }
     strftime(b, sizeof b, clock ? "%d %b %Y, %H:%M" : "%d %b %Y", &tm);
     return b[0] == '0' ? std::string(b + 1) : std::string(b);
 }
@@ -304,7 +308,7 @@ static void draw_trophy_popup(double now)
     /* the text */
     const float tx = A.x + tx_off;
     float y = A.y + (h - S(4) - text_h) * 0.5f;
-    txt_spaced_u8(dl, f_semi(), 11, ImVec2(tx, y), col_a(gc, a), tro_pt() ? "TROFÉU DESBLOQUEADO" : "TROPHY UNLOCKED", 1.4f);
+    txt_spaced_u8(dl, f_semi(), 11, ImVec2(tx, y), col_a(gc, a), tro_pt() && !ov_lang_cur() ? "TROFÉU DESBLOQUEADO" : ov_tr("TROPHY UNLOCKED"), 1.4f);
     { const char* gn = trophy_grade_name(ti.grade);
       const float pw = tw(f_semi(), 11, gn) + S(12);
       rect(dl, ImVec2(B.x - pad - pw, y - S(2)), ImVec2(B.x - pad, y + S(15)), col_a(gc, 0.16f * a), 4);

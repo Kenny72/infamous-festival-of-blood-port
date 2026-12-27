@@ -1,0 +1,2066 @@
+# Japanese (日本語). How these files work: README.md.
+# Made by a machine. "checked: yes" once a person who speaks the language has gone over every line: the menu then
+# stops saying it is a machine translation.
+checked: no
+
+# ---- The menu itself ----
+
+= Machine translation. Found a mistake? Tell us on GitHub.
+機械翻訳です。間違いを見つけたら、GitHubでお知らせください。
+
+= Settings
+設定
+
+= Display
+画面
+
+= Quality
+画質
+
+= World
+ワールド
+
+= Lighting and effects
+照明とエフェクト
+
+= Controls
+操作
+
+= Audio and language
+音声と言語
+
+= Interface
+インターフェース
+
+= Cheats
+チート
+
+= Trophies
+トロフィー
+
+= Updates and About
+更新とこのポートについて
+
+= Advanced
+詳細
+
+= Performance HUD
+パフォーマンスHUD
+
+= About
+このポートについて
+
+= Back
+戻る
+
+= Close
+閉じる
+
+= Groups
+グループ
+
+= Resume
+再開
+
+= Quit game
+ゲームを終了
+
+= PS3 look
+PS3の見た目
+
+= Right or Cross: its settings. Circle: back to the game.
+右または×ボタン：設定へ。○ボタン：ゲームに戻る。
+
+= {0} was set at launch: it wins at the next start.
+{0}は起動時に指定されています。次回の起動でもその値が優先されます。
+
+= Back to {0} ({1}).
+「{0}」に戻る（{1}）。
+
+= Back to the game (Circle or Esc). Changes are saved.
+ゲームに戻ります（○ボタンまたはEsc）。変更は保存されます。
+
+= Ends the game. Progress since your last save is lost.
+ゲームを終了します。最後のセーブ以降の進行は失われます。
+
+= Settings are saved as you change them.
+設定は変更するとすぐに保存されます。
+
+= Not saved: PS3_OVERLAY_INI is empty.
+保存されません：PS3_OVERLAY_INIが空です。
+
+= Circle
+○ボタン
+
+= Instant
+すぐに反映
+
+= Instant · env
+すぐに反映 · env
+
+= Restart needed
+再起動が必要
+
+= Restart needed · env
+再起動が必要 · env
+
+= After restart
+再起動後に反映
+
+= After restart · env
+再起動後に反映 · env
+
+= GPU cost
+GPU負荷
+
+= Drag to compare with the PS3 look (L2 / R2)
+ドラッグでPS3の見た目と比較（L2 / R2）
+
+= Hold F3 to compare with the PS3 look
+F3を押している間、PS3の見た目と比較
+
+= YOURS
+自分の設定
+
+= PS3
+PS3
+
+= SAVE
+セーブ
+
+# ---- Values several settings share ----
+
+= On
+オン
+
+= Off
+オフ
+
+= Auto
+自動
+
+= Low
+低
+
+= Medium
+中
+
+= High
+高
+
+= Ultra
+ウルトラ
+
+= Custom
+カスタム
+
+= {0} (custom)
+{0}（カスタム）
+
+# ---- Display ----
+
+= Frame rate cap
+フレームレート上限
+
+= 60 is the target. Higher caps suit 120 Hz+ screens.
+60が目標です。それより高い上限は120 Hz以上の画面向けです。
+
+= This display: {0} Hz.
+この画面：{0} Hz。
+
+= Unlimited
+無制限
+
+= Fast: low input lag, no tearing. Off may tear.
+高速：入力遅延が少なく、画面のずれもありません。オフでは画面がずれることがあります。
+
+= Fast (Mailbox)
+高速（Mailbox）
+
+= Off (Immediate)
+オフ（Immediate）
+
+= Fullscreen
+全画面表示
+
+= Borderless. Also Alt+Enter or F11.
+枠なし。Alt+EnterまたはF11でも切り替えられます。
+
+= Window size at start
+起動時のウィンドウサイズ
+
+= Takes effect the next time the game starts. The window can still be resized while playing.
+次回のゲーム起動時に反映されます。プレイ中もウィンドウの大きさは変えられます。
+
+= Game default
+ゲームの標準
+
+= Maximized
+最大化
+
+= Aspect ratio
+アスペクト比
+
+= Auto follows your screen. 4:3 narrows the view; ultrawide shows more of the city.
+自動は画面に合わせます。4:3は視界が狭くなり、ウルトラワイドは街がより広く見えます。
+
+= Now {0}: window {1} x {2}, game image {3} x {4}.
+現在{0}：ウィンドウ{1} x {2}、ゲーム画面{3} x {4}。
+
+= Field of view
+視野角
+
+= 100% is the game's own camera.
+100%がゲーム本来のカメラです。
+
+= The free camera now sees {0}° across, {1}° up and down.
+自由カメラの現在の視野は横{0}°、縦{1}°です。
+
+= Not in this build (its lift has no camera hooks).
+このビルドにはありません（カメラを操作できません）。
+
+= Capture-friendly window
+キャプチャ向けウィンドウ
+
+= Lets Lossless Scaling and OBS grab the game.
+Lossless ScalingやOBSがゲームを取り込めるようにします。
+
+# ---- Quality ----
+
+= Quality preset
+画質プリセット
+
+= Sets resolution, anti-aliasing, texture filtering, detail, crowd, shadows, AO and effects together. Change one of them: Custom.
+解像度、アンチエイリアス、テクスチャフィルタリング、ディテール、人の多さ、影、AO、エフェクトをまとめて設定します。どれかを変えるとカスタムになります。
+
+= Low: 720p, FXAA, 4x filtering, 70% detail, 50% crowd, reduced far shadows, the PS3's shadows, AO and effects. For 4-core PCs and GTX 1050-class cards.
+低：720p、FXAA、4xフィルタリング、ディテール70%、人の多さ50%、遠くの影を削減、影・AO・エフェクトはPS3相当。4コアのPCやGTX 1050クラスのカード向け。
+
+= Medium: 1080p, SMAA, 8x filtering, 100% detail, 75% crowd, High shadows, Full AO, High effects.
+中：1080p、SMAA、8xフィルタリング、ディテール100%、人の多さ75%、影は高、AOは全体、エフェクトは高。
+
+= High: 1080p, SMAA, 16x filtering, 100% detail and crowd, High shadows, Full high AO, Full effects (the port's defaults).
+高：1080p、SMAA、16xフィルタリング、ディテールと人の多さ100%、影は高、AOは全体（高）、エフェクトは最大（このポートの標準）。
+
+= Ultra: 1440p, SMAA + MSAA 2x, 16x filtering, 150% detail, Ultra shadows, Full high AO, Full effects. For strong PCs.
+ウルトラ：1440p、SMAA + MSAA 2x、16xフィルタリング、ディテール150%、影はウルトラ、AOは全体（高）、エフェクトは最大。高性能なPC向け。
+
+= Custom: your own mix. Pick a level to set them all.
+カスタム：自分で選んだ組み合わせです。段階を選ぶとすべて設定されます。
+
+= This PC: {0}
+このPC：{0}
+
+= {0} GB (shared)
+{0} GB（共有）
+
+= {0} of {1} GB in use
+{1} GB中{0} GBを使用
+
+= {0} of {1} GB in use.
+{1} GB中{0} GBを使用。
+
+= Showing the PS3 look: press F3 for yours.
+PS3の見た目を表示中です。F3で自分の設定に戻ります。
+
+= Quality: {0}
+画質：{0}
+
+= Quality: {0} (some changes apply at the next start)
+画質：{0}（一部の変更は次回起動時に反映）
+
+= Internal resolution
+内部解像度
+
+= The game's resolution: what it is drawn at. Lower = faster, higher = sharper.
+ゲームを描画する解像度です。低いほど速く、高いほどくっきりします。
+
+= Instant (a short reload). Now {0} x {1}.
+すぐに反映（短い再読み込み）。現在{0} x {1}。
+
+= Now {0} x {1}. A restart is needed to see a change.
+現在{0} x {1}。変更を見るには再起動が必要です。
+
+= Upscaler quality
+アップスケーラーの品質
+
+= Draws the game smaller than the window and enlarges it (AMD FSR 1). The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. Off = Internal resolution.
+ゲームをウィンドウより小さく描き、拡大します（AMD FSR 1）。HUDはくっきりしたままです。軽くなるのはグラフィックカードだけです（CPUが限界のときはfpsは上がりません）。ウルトラ品質＝ウィンドウの77%、品質67%、バランス59%、パフォーマンス50%。オフ＝内部解像度。
+
+= Ultra Quality
+ウルトラ品質
+
+= Balanced
+バランス
+
+= Performance
+パフォーマンス
+
+= Instant (a short reload).
+すぐに反映（短い再読み込み）。
+
+= On: the game at {0} x {1}, the HUD at the window's size.
+オン：ゲームは{0} x {1}、HUDはウィンドウの大きさ。
+
+= Off now.
+現在はオフです。
+
+= A restart is needed to see a change.
+変更を見るには再起動が必要です。
+
+= Your PC is CPU-limited now (busiest thread {0}%): a smaller render size will not add fps here.
+現在このPCはCPUが限界です（最も忙しいスレッド{0}%）。小さく描いてもfpsは上がりません。
+
+= Fps can rise only if the graphics card is the limit.
+fpsが上がるのは、グラフィックカードが限界のときだけです。
+
+= It saves graphics card work only: no fps gain when the CPU is the limit.
+軽くなるのはグラフィックカードだけです。CPUが限界のときはfpsは上がりません。
+
+= Anti-aliasing
+アンチエイリアス
+
+= SMAA: sharper edges than FXAA for a little more GPU time. MSAA costs much more GPU time and needs a restart.
+SMAA：GPUを少し多く使い、FXAAより輪郭がくっきりします。MSAAはGPUをずっと多く使い、再起動が必要です。
+
+= FXAA (fast)
+FXAA（高速）
+
+= SMAA (sharper)
+SMAA（くっきり）
+
+= Texture filtering
+テクスチャフィルタリング
+
+= Keeps floors and streets sharp into the distance.
+遠くの床や道をくっきり保ちます。
+
+= Sharpening
+シャープネス
+
+= Crisper textures after scaling.
+拡大後のテクスチャをはっきりさせます。
+
+= Upscaling
+拡大方法
+
+= Used when the window is bigger than the game image.
+ウィンドウがゲーム画面より大きいときに使われます。
+
+= In use now: the window is bigger than the game image.
+現在使用中：ウィンドウがゲーム画面より大きいです。
+
+= Not in use now: the window is not bigger than the game image.
+現在は未使用：ウィンドウがゲーム画面より大きくありません。
+
+= Bilinear
+バイリニア
+
+= Thin lines
+細い線
+
+= Keeps ropes, wires and fences whole at a distance (restart).
+遠くのロープ、電線、金網が途切れないようにします（再起動）。
+
+# ---- World ----
+
+= Detail distance
+ディテール距離
+
+= How far detailed models reach. 100% = Normal; 70% ~ Low; 150% ~ High; 250% ~ Ultra. Drag for your compromise.
+細かいモデルが見える距離です。100%＝標準、70% ~ 低、150% ~ 高、250% ~ ウルトラ。ドラッグして好みに合わせてください。
+
+= Higher = sharper far objects, more cost. Lower = fewer draws, more FPS.
+高いほど遠くの物がくっきりし、負荷が増えます。低いほど描画が減り、FPSが上がります。
+
+= The far skyline does not change.
+遠くの街並みは変わりません。
+
+= Far shadow detail
+遠くの影のディテール
+
+= Reduced: small far objects cast no distant shadow (graphics thread ~12% lighter).
+削減：遠くの小さな物は影を落としません（描画スレッドが約12%軽くなります）。
+
+= Full
+すべて
+
+= Reduced
+削減
+
+= Crowd density
+人の多さ
+
+= How many people walk the streets. Fewer = lighter on the CPU (more FPS on 4-6 core CPUs).
+通りを歩く人の数です。少ないほどCPUが軽くなります（4～6コアのCPUでFPSが上がります）。
+
+= Missions and story characters stay as they are. People already out walk off over time.
+ミッションと物語の人物はそのままです。すでにいる人は少しずつ去っていきます。
+
+= Not in this build (its lift has no population hook).
+このビルドにはありません（人の数を操作できません）。
+
+= Mesh trimming
+メッシュの間引き
+
+= Skips triangles too small to see.
+小さすぎて見えない三角形を省きます。
+
+= Not in this build (no tools/spu_patches.txt in its lift).
+このビルドにはありません（作成時にtools/spu_patches.txtがありませんでした）。
+
+= Leaves holes above 720p.
+720pより上では穴が残ります。
+
+= Render res
+描画解像度
+
+# ---- Lighting and effects ----
+
+= Shadow quality
+影の品質
+
+= Sharper sun shadows from a larger shadow map. Small GPU cost.
+大きなシャドウマップで太陽の影がくっきりします。GPU負荷はわずかです。
+
+= High (2048)
+高（2048）
+
+= Ultra (4096)
+ウルトラ（4096）
+
+= Shadow softness
+影の柔らかさ
+
+= Softer shadow edges.
+影の輪郭を柔らかくします。
+
+= Soft
+柔らかい
+
+= Softer
+より柔らかい
+
+= Softest
+最も柔らかい
+
+= Ambient occlusion
+アンビエントオクルージョン
+
+= Soft darkening in corners and under objects.
+隅や物の下をやわらかく暗くします。
+
+= Full, high
+全体、高
+
+= Glow and blur
+光のにじみとぼかし
+
+= Bloom around lights and powers.
+光や能力のまわりのにじみです。
+
+= PS3 smooth
+PS3（なめらか）
+
+= Depth of field
+被写界深度
+
+= The game's background blur.
+ゲームの背景ぼかしです。
+
+= No game camera yet: off everywhere until you play.
+ゲームのカメラがまだありません。プレイを始めるまでオフです。
+
+= Cutscenes
+カットシーン
+
+= Effects resolution
+エフェクトの解像度
+
+= Fire, smoke and particles.
+炎、煙、粒子です。
+
+= As game
+ゲームと同じ
+
+= Depth of field resolution
+被写界深度の解像度
+
+= The background blur's own pictures. Render res: smooth, not blocky.
+背景ぼかし用の画像です。描画解像度：角ばらず、なめらかです。
+
+= Edge blur
+画面端のぼかし
+
+= The game's soft screen edges.
+ゲームの画面端の柔らかなぼかしです。
+
+= Smooth light gradients
+なめらかな光の階調
+
+= Removes banding in skies and light.
+空や光の縞模様をなくします。
+
+= AO strength
+AOの強さ
+
+= 100% is the game's.
+100%がゲームの値です。
+
+= Shadows
+シャドウ
+
+= Lift or lower the darks.
+暗い部分を明るく、または暗くします。
+
+= Midtones
+中間調
+
+= Lift or lower the middle.
+中間の明るさを上げ下げします。
+
+= Highlights
+ハイライト
+
+= Lift or lower the brights.
+明るい部分を明るく、または暗くします。
+
+= Clarity
+明瞭度
+
+= Local contrast, more depth.
+局所的なコントラストで奥行きを出します。
+
+= PS3 look (F3)
+PS3の見た目（F3）
+
+= Flips lighting and effects to the PS3 look. Hold F3 to peek.
+照明とエフェクトをPS3の見た目に切り替えます。F3を押している間だけ見ることもできます。
+
+= Show
+表示
+
+= Yours
+自分の設定
+
+= Reset to the PS3 look
+PS3の見た目に戻す
+
+= Every lighting option back to the game's own.
+照明の設定をすべてゲーム本来の値に戻します。
+
+= Reset
+リセット
+
+= Lighting: every option back to the PS3 look
+照明：すべての設定をPS3の見た目に戻しました
+
+= Needs the GPU lighting path (the launcher's -SpuLighting turns it off).
+GPUの照明処理が必要です（ランチャーの-SpuLightingで無効になります）。
+
+# ---- Controls ----
+
+= Input
+入力
+
+= Play with a controller, keyboard and mouse, or both.
+コントローラー、キーボードとマウス、またはその両方で遊べます。
+
+= No controller connected (one switched on is picked up).
+コントローラー未接続（電源を入れると認識します）。
+
+= Controllers: {0}
+コントローラー：{0}
+
+= Controller input is off for this run (PS3_PAD_SDL=0).
+今回の起動ではコントローラー入力がオフです（PS3_PAD_SDL=0）。
+
+= Both
+両方
+
+= Controller
+コントローラー
+
+= Keyboard
+キーボード
+
+= Button icons
+ボタンアイコン
+
+= Which button pictures the game shows.
+ゲームに表示するボタンの絵です。
+
+= Showing now: {0}.
+現在の表示：{0}。
+
+= keyboard and mouse
+キーボードとマウス
+
+= Vibration
+振動
+
+= Controller rumble.
+コントローラーの振動です。
+
+= Vibration strength
+振動の強さ
+
+= Mouse camera
+マウスカメラ
+
+= Direct turns the camera by how far the mouse moves.
+「直接」はマウスを動かした分だけカメラが回ります。
+
+= Like a stick
+スティック風
+
+= Direct
+直接
+
+= The mouse camera is off (PS3_MOUSE=0 or input.toml).
+マウスカメラはオフです（PS3_MOUSE=0またはinput.toml）。
+
+= Direct needs this build's camera hook: like a stick until then.
+「直接」にはこのビルドのカメラ操作が必要です。それまではスティック風です。
+
+= Mouse sensitivity
+マウス感度
+
+= Camera speed.
+カメラの速さです。
+
+= Invert camera left / right
+カメラの左右反転
+
+= The game's own option (also in its Controls menu, kept in your save). Mouse and sticks.
+ゲーム自体の設定です（ゲームのControlsメニューにもあり、セーブに残ります）。マウスとスティック。
+
+= Invert camera up / down
+カメラの上下反転
+
+= Invert mouse left / right
+マウスの左右反転
+
+= Moving the mouse right looks left.
+マウスを右に動かすと左を向きます。
+
+= Invert mouse up / down
+マウスの上下反転
+
+= Moving the mouse up looks down.
+マウスを上に動かすと下を向きます。
+
+= The port's own mouse invert ({0}) is also on: it goes off when you change this.
+このポートのマウス反転（{0}）もオンです。ここを変更するとオフになります。
+
+= Aiming sensitivity
+照準感度
+
+= Camera speed while aiming (Direct).
+照準中のカメラの速さです（直接）。
+
+= Buttons and keys
+ボタンとキー
+
+= Change any button or key.
+すべてのボタンとキーを変更できます。
+
+= Saved to {0}.
+{0}に保存されます。
+
+= For this session only (PS3_INPUT_MAP is empty).
+今回の起動のみ有効です（PS3_INPUT_MAPが空です）。
+
+= Remap
+変更
+
+# ---- Audio and language ----
+
+= Master volume
+全体の音量
+
+= All game sound.
+ゲームのすべての音です。
+
+= Music volume
+音楽の音量
+
+= Adjust the in-game score.
+ゲームの音楽を調整します。
+
+= Menu language
+メニューの言語
+
+= The language of this menu and of the launcher. The game's own language is set below.
+このメニューとランチャーの言語です。ゲーム自体の言語は下で設定します。
+
+= Game language
+ゲームの言語
+
+= Menus, subtitles and dub follow it.
+メニュー、字幕、吹き替えがこの言語になります。
+
+= Now: told {0}, voice {1}, text {2}.
+現在：ゲームの言語 {0}、音声 {1}、文字 {2}。
+
+= Auto ({0})
+自動（{0}）
+
+= Automatic
+自動
+
+= This disc has no {0}: the game runs in {1}.
+このディスクに{0}はありません。ゲームは{1}で動きます。
+
+= No {0} dub on this disc: the voices stay {1}.
+このディスクに{0}の吹き替えはありません。音声は{1}のままです。
+
+= {0} (not on disc)
+{0}（ディスクになし）
+
+= Voice
+音声
+
+= Dialogue and movie voices. Only dubs on your disc.
+会話とムービーの音声です。ディスクにある吹き替えのみです。
+
+= The game's own "Always play English audio" option is on. Choosing a voice here turns it off.
+ゲームの「Always play English audio」（常に英語音声）がオンです。ここで音声を選ぶとオフになります。
+
+= This disc has one dub: {0}.
+このディスクの吹き替えは{0}のみです。
+
+= Text
+文字
+
+= Menus, HUD and subtitles.
+メニュー、HUD、字幕です。
+
+= No language files found on this disc.
+このディスクに言語ファイルが見つかりません。
+
+= English
+英語
+
+= English (US)
+英語（米国）
+
+= UK English
+英語（英国）
+
+= French
+フランス語
+
+= German
+ドイツ語
+
+= Italian
+イタリア語
+
+= Spanish
+スペイン語
+
+= Spanish (Spain)
+スペイン語（スペイン）
+
+= Latin-American Spanish
+スペイン語（中南米）
+
+= Portuguese
+ポルトガル語
+
+= Portuguese (Portugal)
+ポルトガル語（ポルトガル）
+
+= Brazilian Portuguese
+ポルトガル語（ブラジル）
+
+= Dutch
+オランダ語
+
+= Polish
+ポーランド語
+
+= Russian
+ロシア語
+
+= Turkish
+トルコ語
+
+= Finnish
+フィンランド語
+
+= Swedish
+スウェーデン語
+
+= Danish
+デンマーク語
+
+= Norwegian
+ノルウェー語
+
+= Japanese
+日本語
+
+= Korean
+韓国語
+
+= Chinese (traditional)
+中国語（繁体字）
+
+= Chinese (simplified)
+中国語（簡体字）
+
+# ---- Interface ----
+
+= Menu theme
+メニューのテーマ
+
+= The menu's colours: blue, ember red, or blood red.
+メニューの色：青、残り火の赤、血の赤。
+
+= Hero
+ヒーロー
+
+= Infamous
+悪名
+
+= Bloodstained
+血染め
+
+= HUD scale
+HUDの大きさ
+
+= The game's meters, minimap and prompts. 100% is the game's own size.
+ゲームのメーター、ミニマップ、案内表示です。100%が本来の大きさです。
+
+= HUD at the screen edges (ultrawide)
+HUDを画面の端に置く（ウルトラワイド）
+
+= With a wide aspect ratio, moves the meters and corner pieces out to the screen's sides. Centred text stays.
+横長の画面で、メーターや隅の表示を画面の両端へ移します。中央の文字はそのままです。
+
+= Opening scenes
+オープニング
+
+= Fast-forwards the opening cutscenes at the very start of a new save (the bar scene and the Pyre Night scene, up to the catacomb door). The game has no skip for them. The bar scene's dialogue keeps it to about 27 seconds at any speed.
+新しいゲームの最初のカットシーンを早送りします（バーの場面とPyre Nightの場面、地下墓地の扉まで）。ゲームにはスキップがありません。バーの場面は会話のため、どの速さでも約27秒かかります。
+
+= Off: the game's own pace.
+オフ：ゲーム本来の速さです。
+
+= Now: x{0} while they play; dialogue may overlap.
+現在：再生中はx{0}。会話が重なることがあります。
+
+= Normal speed
+通常の速さ
+
+= Fast (x4)
+速い（x4）
+
+= Fastest (x8)
+最も速い（x8）
+
+= Performance HUD (F1)
+パフォーマンスHUD（F1）
+
+= FPS and frame times while you play.
+プレイ中にFPSとフレーム時間を表示します。
+
+= Now: {0} fps · {1} ms · 1% low {2} · max {3} ms
+現在：{0} fps · {1} ms · 下位1% {2} · 最大{3} ms
+
+= Now: {0} fps · {1} ms
+現在：{0} fps · {1} ms
+
+= Measuring...
+測定中...
+
+= measuring...
+測定中...
+
+= GPU: {0} (Vulkan).
+GPU：{0}（Vulkan）。
+
+= Corner
+表示位置
+
+= Where the HUD sits.
+HUDを置く場所です。
+
+= Top left
+左上
+
+= Top right
+右上
+
+= Bottom left
+左下
+
+= Bottom right
+右下
+
+= Background opacity
+背景の不透明度
+
+= How solid the HUD panel is.
+HUDの背景の濃さです。
+
+= Frame time graph
+フレーム時間のグラフ
+
+= A line that shows hitches.
+カクつきがわかる線です。
+
+= CPU use
+CPU使用率
+
+= Per-thread load.
+スレッドごとの負荷です。
+
+= Now: CPU {0}%, RSX {1}%, busiest other thread {2}%.
+現在：CPU {0}%、RSX {1}%、ほかで最も忙しいスレッド{2}%。
+
+= Now: CPU {0} cores.
+現在：CPU {0}コア。
+
+= 1% low {0}   max {1} ms
+下位1% {0}   最大{1} ms
+
+= max {0} ms
+最大{0} ms
+
+= CPU {0}%  RSX {1}%  top {2}% {3}
+CPU {0}%  RSX {1}%  最大{2}% {3}
+
+= CPU {0} cores
+CPU {0}コア
+
+# ---- Cheats ----
+
+= Remember cheats
+チートを記憶
+
+= Keep cheats on after a restart.
+再起動後もチートをオンのままにします。
+
+= All cheats are off at every start.
+起動するたびに、すべてのチートがオフになります。
+
+= One-time actions (Add ...) are never repeated.
+一度きりの操作（追加など）は繰り返されません。
+
+= Cole
+コール
+
+= Enemies
+敵
+
+= Powers
+能力
+
+= Invincibility
+無敵
+
+= Cole's health never drops. Switch it off if you get stuck in deep water.
+コールの体力が減りません。深い水で動けなくなったらオフにしてください。
+
+= Infinite blood
+血が無限
+
+= Cole's blood never runs low (the meter that drains over time and that his powers spend).
+コールの血がなくなりません（時間とともに減り、能力で消費されるメーター）。
+
+= Unlock UGC Powers
+UGC能力の解除
+
+= Unlock
+解除
+
+= Sticky Rockets and Cluster Grenades, which the game gave for playing 5 and 10 user-made missions (their servers are gone). Saved with your game.
+ユーザー制作ミッションを5回、10回遊ぶともらえたSticky RocketとCluster Grenadeです（サーバーは終了しています）。ゲームと一緒に保存されます。
+
+= The game writes it into your save the next time it saves.
+次にゲームがセーブするときに書き込まれます。
+
+= Unlock the Full Vampire skin
+Full Vampireスキンの解除
+
+= The skin the game gave for playing user-made missions (their servers are gone). Pick it in the game's Options > Skin (switching reloads your last save). Keep this on while you wear it.
+ユーザー制作ミッションを遊ぶともらえたスキンです（サーバーは終了しています）。ゲームのOptions > Skinで選んでください（変更すると最後のセーブを読み直します）。使っている間はオンのままにしてください。
+
+= Super jump
+スーパージャンプ
+
+= How high Cole jumps.
+コールがジャンプする高さです。
+
+= Normal
+標準
+
+= {0}x higher
+{0}倍の高さ
+
+= One-hit kills
+一撃で倒す
+
+= Anyone Cole hurts dies from that hit.
+コールが傷つけた相手は、その一撃で倒れます。
+
+= Enemy speed
+敵の速さ
+
+= How fast enemies and other people move. Reaches those who start moving after you change it (people already running keep their pace for a moment).
+敵やほかの人が動く速さです。変更後に動き始めた相手に効きます（すでに走っている人は、しばらくそのままです）。
+
+= Frozen
+停止
+
+= Quarter speed
+1/4の速さ
+
+= Half speed
+1/2の速さ
+
+= Double speed
+2倍の速さ
+
+= Enemies hold fire
+敵が攻撃しない
+
+= Most enemies never attack (some mission ones still do). Reaches enemies that start an attack after you switch it on.
+ほとんどの敵が攻撃しません（一部のミッションの敵は攻撃します）。オンにした後に攻撃を始める敵に効きます。
+
+= Bolt
+Bolt
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the bolt for good. Pick any bolt this save has earned. Magnum Bolt: 10 Firstborn.
+Festival of Bloodには能力メニューがなく、手に入れた強化がboltを完全に置き換えます。このセーブで手に入れたboltから選べます。Magnum Bolt：Firstborn 10体。
+
+= Blast
+Blast
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the blast for good. Pick any blast this save has earned. Punch Blast: 20 stakes.
+Festival of Bloodには能力メニューがなく、手に入れた強化がblastを完全に置き換えます。このセーブで手に入れたblastから選べます。Punch Blast：杭打ち20回。
+
+= Grenade
+Grenade
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the grenade for good. Pick any grenade this save has earned. Double Grenade: 60 stakes; Cluster Grenade: the UGC unlock above.
+Festival of Bloodには能力メニューがなく、手に入れた強化がgrenadeを完全に置き換えます。このセーブで手に入れたgrenadeから選べます。Double Grenade：杭打ち60回。Cluster Grenade：上のUGC解除。
+
+= Rocket
+Rocket
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the rocket for good. Pick any rocket this save has earned. Tripwire Rocket: 80 stakes; Sticky Rocket: the UGC unlock above.
+Festival of Bloodには能力メニューがなく、手に入れた強化がrocketを完全に置き換えます。このセーブで手に入れたrocketから選べます。Tripwire Rocket：杭打ち80回。Sticky Rocket：上のUGC解除。
+
+= None yet
+まだありません
+
+= Unavailable: {0}.
+利用できません：{0}。
+
+= Not applied: the game refused it just now.
+反映されませんでした：ゲームが受け付けませんでした。
+
+= {0}: not earned in this save
+{0}：このセーブではまだ手に入れていません
+
+= Now using {0}
+{0}を使用中
+
+= {0}: the game refused it
+{0}：ゲームが受け付けませんでした
+
+= Could not unlock the UGC powers (see the log)
+UGC能力を解除できませんでした（ログを参照）
+
+= Sticky Rocket and Cluster Grenade unlocked and in use (the Grenade / Rocket rows switch back)
+Sticky RocketとCluster Grenadeを解除し、使用中です（Grenade / Rocketの項目で戻せます）
+
+= Cheats on: {0}
+オンのチート：{0}
+
+# ---- Trophies ----
+
+= No trophies yet
+トロフィーはまだありません
+
+= The trophy list shows once the game has started.
+ゲームが始まるとトロフィーの一覧が表示されます。
+
+= It is read from the game's own files (TROPHY.TRP).
+ゲーム自体のファイル（TROPHY.TRP）から読み取ります。
+
+= You have {0} of the game's {1} trophies.
+ゲームのトロフィー{1}個中{0}個を獲得しました。
+
+= The percentage counts trophy points, as the PS3 did: Bronze 15, Silver 30, Gold 90, Platinum 180.
+PS3と同じく、トロフィーのポイントで計算した割合です：ブロンズ15、シルバー30、ゴールド90、プラチナ180。
+
+= {0} of {1}  ·  {2}%
+{1}個中{0}個  ·  {2}%
+
+= Unlocked of each grade.
+グレード別の獲得数です。
+
+= The Platinum comes with every other trophy.
+ほかのトロフィーをすべて獲得するとプラチナがもらえます。
+
+= Which trophies the list shows.
+一覧に表示するトロフィーです。
+
+= All
+すべて
+
+= Unlocked
+獲得済み
+
+= Locked
+未獲得
+
+= Show secret trophies
+隠しトロフィーを表示
+
+= Secret trophies can spoil the story.
+隠しトロフィーには物語のネタバレが含まれることがあります。
+
+= {0} still locked: off keeps them hidden until you earn them.
+未獲得が{0}個あります。オフにすると、獲得するまで隠れます。
+
+= Secret trophy
+隠しトロフィー
+
+= Earn it to see what it is.
+獲得すると内容がわかります。
+
+= Secret
+隠し
+
+= Unlocked {0}
+{0}に獲得
+
+= Unlocked  {0}
+獲得済み  {0}
+
+= Your trophies show here as you earn them.
+獲得したトロフィーがここに表示されます。
+
+= Locked  {0}
+未獲得  {0}
+
+= Every trophy is yours
+すべてのトロフィーを獲得しました
+
+= Well done.
+お見事です。
+
+= Platinum
+プラチナ
+
+= Gold
+ゴールド
+
+= Silver
+シルバー
+
+= Bronze
+ブロンズ
+
+= TROPHY UNLOCKED
+トロフィー獲得
+
+# ---- Updates and About ----
+
+= New versions
+新しいバージョン
+
+= Install the newest release into a new folder with its Setup.exe, then copy game\gamedata (your saves) and settings.ini from this port folder into the new one. The GitHub repository button below opens the page.
+最新版のSetup.exeで新しいフォルダーにインストールし、このフォルダーのgame\gamedata（セーブデータ）とsettings.iniを新しいフォルダーへコピーしてください。下の「GitHubリポジトリ」でページが開きます。
+
+= On the GitHub page
+GitHubのページで
+
+= inFAMOUS: Festival of Blood PC port by RedKenny
+inFAMOUS: Festival of Blood PCポート（制作：RedKenny）
+
+= Based on the inFAMOUS 2 PC port by Sami Enazi (MIT License)
+Sami EnaziのinFAMOUS 2 PCポートを基にしています（MITライセンス）
+
+= GitHub repository
+GitHubリポジトリ
+
+= This port's page: downloads, updates and issue reports. Opens in your browser.
+このポートのページ：ダウンロード、更新、不具合の報告。ブラウザーで開きます。
+
+= Open
+開く
+
+= Original project (inFAMOUS 2 port)
+元のプロジェクト（inFAMOUS 2ポート）
+
+= Opens in your browser.
+ブラウザーで開きます。
+
+# ---- Buttons and keys ----
+
+= Key
+キー
+
+= Other key
+別のキー
+
+= Mouse
+マウス
+
+= Other pad
+別のボタン
+
+= Reset to defaults
+初期設定に戻す
+
+= Every key, mouse button and controller button back to the defaults.
+すべてのキー、マウスボタン、コントローラーのボタンを初期設定に戻します。
+
+= Esc is Pause (START) and Enter is free. Esc cancels a key change, so only this Reset brings it back. F1-F3, F7, F9, F11 and the Windows key stay the window's. Alt binds; Alt+Enter, Alt+Tab and Alt+F4 still work.
+Escはポーズ（START）、Enterは空いています。Escはキー変更を取り消すため、元に戻せるのはこのリセットだけです。F1-F3、F7、F9、F11、Windowsキーはウィンドウが使います。Altは割り当てられます。Alt+Enter、Alt+Tab、Alt+F4はそのまま使えます。
+
+= {0}. Cross or click, then press the new input. Square or right-click clears.
+{0}。×ボタンかクリックの後、新しい入力を押してください。□ボタンか右クリックで消去します。
+
+= {0}: {1} cleared
+{0}：{1}を消去しました
+
+= {0}: no mouse input
+{0}：マウス入力なし
+
+= {0}. Saved to {1}
+{0}。{1}に保存しました
+
+= {0}. For this session only: PS3_INPUT_MAP is empty, nothing is saved.
+{0}。今回の起動のみ：PS3_INPUT_MAPが空のため保存されません。
+
+= {0}, but {1} could not be written: it applies until the game closes.
+{0}。{1}に書き込めませんでした。ゲームを閉じるまで有効です。
+
+= Controls changed, but input.toml could not be written
+操作を変更しましたが、input.tomlに書き込めませんでした
+
+= Bindings reset to the defaults
+操作を初期設定に戻しました
+
+= {0}: {1} (taken from {2})
+{0}：{1}（{2}から移動）
+
+= {0}: {1} (taken from {2}, which gets {3})
+{0}：{1}（{2}から移動、代わりに{3}）
+
+= {0} and {1}
+{0}と{1}
+
+= {0} is already on {1}
+{0}はすでに{1}に割り当てられています
+
+= Change a binding
+割り当てを変更
+
+= Press a button on the controller.
+コントローラーのボタンを押してください。
+
+= Press a key or a mouse button (or turn the wheel).
+キーかマウスボタンを押してください（またはホイールを回してください）。
+
+= Esc cancels.
+Escで取り消し。
+
+= Esc cancels (Circle on a controller too).
+Escで取り消し（コントローラーの○ボタンでも可）。
+
+= No controller is connected.
+コントローラーが接続されていません。
+
+= This cell takes a controller button (Esc cancels).
+ここにはコントローラーのボタンが必要です（Escで取り消し）。
+
+= This cell takes a controller button (Esc or Cancel to stop).
+ここにはコントローラーのボタンが必要です（Escかキャンセルで中止）。
+
+= The game cannot read this mouse button.
+このマウスボタンはゲームで読み取れません。
+
+= The PS / Xbox / Home button belongs to the system.
+PS / Xbox / Homeボタンはシステムが使います。
+
+= Closes by itself in {0} s.
+{0}秒後に自動で閉じます。
+
+= Nothing pressed: the binding is unchanged
+何も押されなかったので変更していません
+
+= Clear
+消去
+
+= Cancel
+キャンセル
+
+= Already in use
+すでに使用中
+
+= {0} is already used by {1}.
+{0}はすでに{1}で使われています。
+
+= Swap: {0} gets {1} instead.
+入れ替え：{0}には代わりに{1}が入ります。
+
+= Swap: {0} goes to {1}, and {2} is left without it.
+入れ替え：{0}は{1}へ移り、{2}は空になります。
+
+= (The other controls just lose it.)
+（ほかの操作からは単に外れます。）
+
+= Swap
+入れ替える
+
+= Reset the controls?
+操作をリセットしますか？
+
+= Every key, mouse button and controller button back to the defaults?
+すべてのキー、マウスボタン、コントローラーのボタンを初期設定に戻しますか？
+
+= input.toml keeps its comments and its other settings (mouse, sticks).
+input.tomlのコメントとほかの設定（マウス、スティック）は残ります。
+
+= Cross
+×ボタン
+
+= Square
+□ボタン
+
+= Triangle
+△ボタン
+
+= D-pad up
+方向キー上
+
+= D-pad down
+方向キー下
+
+= Left stick up
+左スティック上
+
+= Left stick down
+左スティック下
+
+= Left stick left
+左スティック左
+
+= Left stick right
+左スティック右
+
+= Right stick up
+右スティック上
+
+= Right stick down
+右スティック下
+
+= Right stick left
+右スティック左
+
+= Right stick right
+右スティック右
+
+= Jump
+ジャンプ
+
+= Dive roll, drop
+回避、手を離す
+
+= Melee
+近接攻撃
+
+= Finisher
+とどめ
+
+= Aim
+照準
+
+= Bolt, use
+Bolt、使う
+
+= Drain, radar pulse
+吸収、レーダーパルス
+
+= Vampire Sense
+Vampire Sense
+
+= Ping
+探知
+
+= Switch shoulder
+肩の切り替え
+
+= Pause
+ポーズ
+
+= Map
+マップ
+
+= Shadow Swarm
+Shadow Swarm
+
+= Ionic Vortex
+Ionic Vortex
+
+= Move forward
+前へ移動
+
+= Move back
+後ろへ移動
+
+= Move left
+左へ移動
+
+= Move right
+右へ移動
+
+= Look up
+上を見る
+
+= Look down
+下を見る
+
+= Look left
+左を見る
+
+= Look right
+右を見る
+
+= Space
+Space
+
+= Enter
+Enter
+
+= Click
+クリック
+
+= Left mouse
+左ボタン
+
+= Right mouse
+右ボタン
+
+= Middle mouse
+中央ボタン
+
+= Wheel up
+ホイール上
+
+= Wheel down
+ホイール下
+
+= Left arrow
+←キー
+
+= Right arrow
+→キー
+
+= Up arrow
+↑キー
+
+= Down arrow
+↓キー
+
+# ---- Questions and messages ----
+
+= Quit the game?
+ゲームを終了しますか？
+
+= Progress since the last autosave will be lost.
+最後のオートセーブ以降の進行は失われます。
+
+= Quit
+終了
+
+= Quitting the game...
+ゲームを終了しています...
+
+= Settings saved
+設定を保存しました
+
+= Settings kept for this session (PS3_OVERLAY_INI is empty)
+設定は今回の起動のみ有効です（PS3_OVERLAY_INIが空です）
+
+= Could not save the settings
+設定を保存できませんでした
+
+= Performance HUD off (F1 shows it)
+パフォーマンスHUDを隠しました（F1で表示）
+
+= Esc is Pause now (it was Enter). F2 opens this port's menu.
+Escがポーズになりました（以前はEnter）。F2でこのポートのメニューを開きます。
+
+= F2: settings    F1: performance HUD
+F2：設定    F1：パフォーマンスHUD
+
+= All lighting and effects options are the PS3's -- nothing to compare
+照明とエフェクトの設定はすべてPS3と同じです。比較するものがありません
+
+= PS3 look: lighting and effects (F3 = your settings)
+PS3の見た目：照明とエフェクト（F3＝自分の設定）
+
+= Your settings (F3 = PS3 look)
+自分の設定（F3＝PS3の見た目）
+
+= Integrated graphics: {0} (F2 > Quality to change)
+内蔵グラフィック：{0}（F2 > 画質で変更）
+
+= {0} GB graphics card: {1} (F2 > Quality to change)
+{0} GBのグラフィックカード：{1}（F2 > 画質で変更）
+
+= lighter settings, 720p picture
+軽い設定、720pの画面
+
+= lighter settings
+軽い設定
+
+= Preparing shaders: {0} of {1}
+シェーダーを準備中：{1}個中{0}個
+
+= Preparing shaders: translating {0} of {1}
+シェーダーを準備中：{1}個中{0}個を変換
+
+= Preparing shaders: done ({0} in {1} s)
+シェーダーの準備完了（{0}個、{1}秒）
+
+= Your AMD driver is older than 26.6.1, which has a known shader bug on Radeon RX 7000/9000 cards. Update your driver if you see black spots on faces.
+AMDドライバーが26.6.1より古く、Radeon RX 7000/9000でシェーダーの既知の不具合があります。顔に黒い点が見えたら、ドライバーを更新してください。
+
+# ---- The save list and its keyboard ----
+
+= New Save Data
+新しいセーブデータ
+
+= Make a new save.
+新しいセーブを作ります。
+
+= Overwrite this save?
+このセーブに上書きしますか？
+
+= Delete this save?
+このセーブを削除しますか？
+
+= The game saved in it will be replaced.
+保存されているゲームは置き換えられます。
+
+= It cannot be brought back.
+元には戻せません。
+
+= Left / Right: choose    Cross / Enter: confirm    Circle / Esc: back
+左 / 右：選択    ×ボタン / Enter：決定    ○ボタン / Esc：戻る
+
+= Left / Right: choose    Cross / Enter: confirm
+左 / 右：選択    ×ボタン / Enter：決定
+
+= Cross / Enter: OK    Circle / Esc: back
+×ボタン / Enter：OK    ○ボタン / Esc：戻る
+
+= Cross / Enter: OK
+×ボタン / Enter：OK
+
+= Save Game
+セーブ
+
+= Load Game
+ロード
+
+= {0} saved game
+セーブデータ{0}件
+
+= {0} saved games
+セーブデータ{0}件
+
+= There is no saved data.
+セーブデータがありません。
+
+= Deleting...
+削除中...
+
+= Load
+ロード
+
+= Save
+セーブ
+
+= Overwrite
+上書き
+
+= Delete
+削除
+
+= Yes
+はい
+
+= No
+いいえ
+
+= Enter text
+文字を入力
+
+= Done
+完了
+
+= Keyboard: type, then Enter. Esc: cancel.
+キーボード：入力してEnter。Esc：キャンセル。
+
+= Pad: Cross types a key, Square deletes, Triangle = space, L1 = shift, Start = done, Circle = cancel.
+コントローラー：×ボタンで入力、□ボタンで削除、△ボタン＝スペース、L1＝Shift、Start＝完了、○ボタン＝キャンセル。
+
+# ---- Only in the launcher ----
+
+= Map speed (controller)
+マップの速さ（コントローラー）
+
+= How fast the World Map pans with a controller's stick. 100% is the game's.
+スティックでワールドマップを動かす速さです。100%がゲームの値です。
+
+= Map speed (WASD)
+マップの速さ（WASD）
+
+= How fast the World Map pans with the movement keys. Hold Shift for double speed.
+移動キーでワールドマップを動かす速さです。Shiftを押している間は2倍になります。
+
+= Alternate Mouse & Keyboard Map Panning
+マウスとキーボードの別のマップ操作
+
+= On the World Map: the mouse and WASD pan, the scroll wheel zooms.
+ワールドマップで、マウスとWASDで移動し、ホイールで拡大します。
+
+= Map speed (mouse)
+マップの速さ（マウス）
+
+= How fast the World Map pans with the mouse (alternate panning).
+マウスでワールドマップを動かす速さです（別のマップ操作）。
+
+= Controllers
+コントローラー
+
+= Blue or red menu colours.
+青か赤のメニューの色です。
+
+# ---- Setup.exe ----
+
+= PC port setup
+PCポートのセットアップ
+
+= PC port
+PCポート
+
+= Festival of Blood PC port - Setup
+Festival of Blood PCポート - セットアップ
+
+= Builds the game from your copy in about 15 minutes. Nothing is installed on Windows.
+お持ちのゲームから約15分で作成します。Windowsには何もインストールしません。
+
+= Update gets the newest version and builds the game again. Your saves and settings stay.
+「更新」は最新版を取得し、ゲームをもう一度作成します。セーブデータと設定はそのまま残ります。
+
+= Install
+インストール
+
+= Update
+更新
+
+= Play
+プレイ
+
+= Try again
+再試行
+
+= Your game
+お持ちのゲーム
+
+= Options
+オプション
+
+= Drop its folder, its .iso or its .pkg file on this window, or choose it:
+ゲームのフォルダー、.isoまたは.pkgファイルをこのウィンドウにドロップするか、選んでください：
+
+= Choose a folder
+フォルダーを選ぶ
+
+= Choose an .iso or .pkg
+.isoか.pkgを選ぶ
+
+= Downloads about 110 MB of the port's tools from GitHub, and your game's update from Sony
+GitHubからポートのツール約110 MB、Sonyからゲームのアップデートをダウンロードします
+
+= Optimised build: always on, nothing plays by itself during Setup
+最適化ビルド：常にオン。セットアップ中に勝手に動くものはありません
+
+= Details
+詳細
+
+= Hide details
+詳細を隠す
+
+= Copy log
+ログをコピー
+
+= Copied: paste it into a bug report
+コピーしました：不具合の報告に貼り付けてください
+
+= Ready to play
+プレイできます
+
+= Building your game
+ゲームを作成しています
+
+= Built from your own game
+お持ちのゲームから作成
+
+= Later, start it with the desktop shortcut (it opens the game's settings and Play) or with the "Festival of Blood" shortcut in the port's folder.
+次回からは、デスクトップのショートカット（ゲームの設定とプレイが開きます）か、ポートのフォルダーの「Festival of Blood」ショートカットで起動してください。
+
+= Ready to play, optimised.
+最適化済み、プレイできます。
+
+= Setup is already open.
+セットアップはすでに開いています。
+
+= {0}…
+{0}…
+
+= {0}… {1}%
+{0}… {1}%
+
+= Backing up your saves
+セーブデータをバックアップしています
+
+= Getting the newest version
+最新版を取得しています
+
+= Downloading the game's build files
+作成に必要なファイルをダウンロードしています
+
+= Looking for your game
+ゲームを探しています
+
+= Checking your PC and your game
+PCとゲームを確認しています
+
+= Getting ready
+準備しています
+
+= Downloading the port's tools
+ポートのツールをダウンロードしています
+
+= Downloading your game's update from Sony
+Sonyからゲームのアップデートをダウンロードしています
+
+= Extracting your disc image
+ディスクイメージを展開しています
+
+= Copying your game into the port's folder
+ゲームをポートのフォルダーにコピーしています
+
+= Building… {0} of {1}
+作成中… {1}段階中{0}
+
+= Cleaning up
+後片付けをしています
+
+= A file was in use by another program. Trying again…
+ほかのプログラムがファイルを使用中でした。再試行しています…
+
+= Checking the game's files
+ゲームのファイルを確認しています
+
+= Preparing the port's files
+ポートのファイルを準備しています
+
+= Translating the PS3 system modules
+PS3のシステムモジュールを変換しています
+
+= Translating the game's code
+ゲームのコードを変換しています
+
+= Translating the game's helper programs
+ゲームの補助プログラムを変換しています
+
+= Translating the game's job programs
+ゲームのジョブプログラムを変換しています
+
+= Compiling the game for your PC
+このPC向けにゲームをコンパイルしています
+
+= Compiling the engine
+エンジンをコンパイルしています
+
+= less than a minute left
+残り1分未満
+
+= about a minute left
+残り約1分
+
+= about {0} minutes left
+残り約{0}分
+
+= {0} so far
+経過{0}
+
+= {0} of {1} functions
+関数{1}個中{0}個
+
+= all {0} functions translated, now joining them up
+関数{0}個の変換が完了、まとめています
+
+= writing the translated code, file {0}
+変換したコードを書き込み中、ファイル{0}
+
+= {0} of {1} files
+ファイル{1}個中{0}個
+
+= USA, PSN {0}
+米国、PSN {0}
+
+= the PSN version's folder
+PSN版のフォルダー
+
+= a .pkg package (your license, the .rap file, is asked for if it is not beside it)
+.pkgパッケージ（ライセンスの.rapファイルが横にない場合はお聞きします）
+
+= That is {0}, not inFAMOUS: Festival of Blood (the USA PSN version, NPUA80657).
+これは{0}で、inFAMOUS: Festival of Blood（米国PSN版、NPUA80657）ではありません。
+
+= That package is {0}, not inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-...).
+このパッケージは{0}で、inFAMOUS: Festival of Blood（UP9000-NPUA80657_00-...）ではありません。
+
+= No game in that folder: {0}.
+このフォルダーにゲームがありません：{0}。
+
+= no PS3_GAME folder in it, and not a PSN game folder (PARAM.SFO + USRDIR\EBOOT.BIN)
+PS3_GAMEフォルダーがなく、PSNのゲームフォルダー（PARAM.SFO + USRDIR\EBOOT.BIN）でもありません
+
+= it looks like a PSN game folder (it has USRDIR\EBOOT.BIN) but its PARAM.SFO is missing or not readable: copy the whole folder from RPCS3's dev_hdd0\game again
+PSNのゲームフォルダーのようですが（USRDIR\EBOOT.BINがあります）、PARAM.SFOがないか読み取れません。RPCS3のdev_hdd0\gameからフォルダー全体をもう一度コピーしてください
+
+= its PARAM.SFO is for {0}, not for the PSN version of inFAMOUS: Festival of Blood (NPUA80657)
+PARAM.SFOは{0}のもので、inFAMOUS: Festival of BloodのPSN版（NPUA80657）のものではありません
+
+= That file or folder is not there.
+そのファイルまたはフォルダーはありません。
+
+= That is not a PS3 game disc image (no PS3_GAME\PARAM.SFO in it).
+PS3ゲームのディスクイメージではありません（PS3_GAME\PARAM.SFOがありません）。
+
+= An encrypted disc image: its disc key (a .dkey or .ird file) is asked for if it is not beside the image
+暗号化されたディスクイメージ：ディスクキー（.dkeyまたは.irdファイル）がイメージの横にない場合はお聞きします
+
+= Setup can't read that: {0}
+読み取れません：{0}
+
+= Choose your Festival of Blood game folder: the PSN version's NPUA80657 folder (it holds PARAM.SFO and USRDIR).
+Festival of Bloodのゲームフォルダーを選んでください：PSN版のNPUA80657フォルダー（PARAM.SFOとUSRDIRが入っています）。
+
+= Choose your Festival of Blood PSN package (.pkg)
+Festival of BloodのPSNパッケージ（.pkg）を選んでください
+
+= PSN package
+PSNパッケージ
+
+= All files
+すべてのファイル
+
+= Disc key
+ディスクキー
+
+= License
+ライセンス
+
+= Your disc image is encrypted: choose its disc key (.dkey or .ird)
+ディスクイメージは暗号化されています：ディスクキー（.dkeyまたは.ird）を選んでください
+
+= Your PSN copy is unlocked with its license: choose your .rap file
+PSN版はライセンスで解除します：.rapファイルを選んでください
+
+= Your saves and the game you had are kept.
+セーブデータと元のゲームは残っています。
+
+= Press Copy log (below) and paste it into a GitHub issue.
+「ログをコピー」（下）を押して、GitHubのIssueに貼り付けてください。
+
+= Choose your game: its folder, its .iso or its .pkg file (or drop it on this window).
+ゲームを選んでください：フォルダー、.isoまたは.pkgファイル（このウィンドウへのドロップも可）。
+
+= Choose your game first: its folder, its .iso or its .pkg file (or drop it on this window).
+先にゲームを選んでください：フォルダー、.isoまたは.pkgファイル（このウィンドウへのドロップも可）。
+
+= Setup could not back up your saves ({0}), so it changed nothing.
+セーブデータをバックアップできなかったため（{0}）、何も変更していません。
+
+= Another program still had the file open, most likely an antivirus reading it.
+ほかのプログラムがまだファイルを開いていました。ウイルス対策ソフトが読み取っていた可能性が高いです。
+
+= Press Try again.
+「再試行」を押してください。
+
+= The download stopped. Check the internet connection, then press Try again.
+ダウンロードが止まりました。インターネット接続を確認して「再試行」を押してください。
+
+= Setup needs your game: choose its folder, its .iso or its .pkg file (or drop it on this window), then press Try again.
+ゲームが必要です：フォルダー、.isoまたは.pkgファイルを選んで（このウィンドウへのドロップも可）「再試行」を押してください。
+
+= Setup could not run its checks: {0}
+確認を実行できませんでした：{0}
+
+= This PC can't run the game: {0}.
+このPCではゲームを動かせません：{0}。
+
+= An encrypted disc image needs its disc key (a .dkey or .ird file). Press Try again to choose it, or choose your game's decrypted folder instead.
+暗号化されたディスクイメージにはディスクキー（.dkeyまたは.irdファイル）が必要です。「再試行」を押して選ぶか、復号済みのゲームフォルダーを選んでください。
+
+= The PSN version needs your license for it (a .rap file). Press Try again to choose it.
+PSN版にはライセンス（.rapファイル）が必要です。「再試行」を押して選んでください。
+
+= {0}. Choose your game (or drop it on this window), then press Try again.
+{0}。ゲームを選んで（このウィンドウへのドロップも可）「再試行」を押してください。
+
+= Setup could not start PowerShell: {0}
+PowerShellを起動できませんでした：{0}
+
+= The build stopped: {0}. Press Try again, or Copy log for a bug report.
+作成が止まりました：{0}。「再試行」を押すか、不具合の報告用に「ログをコピー」を押してください。
+
+= it ended without finishing
+最後まで終わらずに終了しました
+
+= exit code {0}
+終了コード {0}
+
+= The game was built, but a part of it is gone ({0}): most likely your antivirus removed it. Add the port's folder as an exclusion in Windows Security, restore the file from Protection history if it is there, then press Try again.
+ゲームは作成されましたが、一部がなくなっています（{0}）。ウイルス対策ソフトが削除した可能性が高いです。Windows セキュリティでポートのフォルダーを除外に追加し、保護の履歴にファイルがあれば復元してから「再試行」を押してください。
+
+= The game was built, but a part of it is gone ({0}) from work\port\build in\n{1}\n\nMost likely your antivirus removed it right after Setup made it: a program built on your own PC is new to it.\n\nTo fix it:\n1. Windows Security > Virus & threat protection > Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and choose the port's folder:\n   {2}\n2. If it was quarantined: Windows Security > Virus & threat protection > Protection history, pick it and choose Restore (or Allow on device).\n3. Run Setup again (Try again): it builds the game again.\n\nAnother antivirus (Avast, AVG, Norton, Bitdefender...) has the same kind of exclusion list and quarantine in its own settings.
+ゲームは作成されましたが、work\port\buildから一部がなくなっています（{0}）。場所：\n{1}\n\n作成直後にウイルス対策ソフトが削除した可能性が高いです。自分のPCで作ったプログラムは、ウイルス対策ソフトにとって未知のものだからです。\n\n直し方：\n1. Windows セキュリティ > ウイルスと脅威の防止 > 設定の管理 > 除外 > 除外の追加または削除 > 除外の追加 > フォルダーで、ポートのフォルダーを選びます：\n   {2}\n2. 検疫された場合：Windows セキュリティ > ウイルスと脅威の防止 > 保護の履歴で項目を選び、復元（またはデバイスで許可）を選びます。\n3. セットアップをもう一度実行（再試行）すると、ゲームを作り直します。\n\nほかのウイルス対策ソフト（Avast、AVG、Norton、Bitdefenderなど）にも、同じような除外リストと検疫の設定があります。
+
+= the game is still open from this folder (FestivalOfBlood.exe): close it, then press Try again
+このフォルダーのゲームがまだ開いています（FestivalOfBlood.exe）。閉じてから「再試行」を押してください
+
+= your game could not be put into the port's folder: {0}
+ゲームをポートのフォルダーに入れられませんでした：{0}
+
+= the PSN version's code is unlocked with your license for it: Setup needs your {0}.rap file
+PSN版のコードはライセンスで解除します：{0}.rapファイルが必要です
+
+= the build failed: see work\logs\ (python -I tools\build_errors.py work\logs\module.log)
+作成に失敗しました：work\logs\を参照（python -I tools\build_errors.py work\logs\module.log）
+
+= getting the game's {0} from Sony's servers failed: {1}. Check your internet connection and run Setup again: it goes on where it stopped.
+Sonyのサーバーからのダウンロードに失敗しました（{0}）：{1}。インターネット接続を確認してセットアップをもう一度実行してください。続きから再開します。
+
+= your PSN copy's EBOOT could not be unlocked: it needs your license for this game, {0}.
+PSN版のEBOOTを解除できませんでした。このゲームのライセンスが必要です：{0}。
+
+= not enough free space for your game's files: they need {0} (and about 3 GB more for the build), the drive has {1} free. Free some space, or put the port's folder on another drive
+ゲームのファイルを置く空き容量が足りません：{0}（作成用にさらに約3 GB）が必要ですが、ドライブの空きは{1}です。空きを増やすか、ポートのフォルダーを別のドライブに置いてください
+
+= could not reach GitHub ({0}). Check the internet connection.
+GitHubに接続できませんでした（{0}）。インターネット接続を確認してください。
+
+= GitHub is limiting questions from this network right now. Wait a few minutes, then press Try again.
+現在、GitHubがこのネットワークからの問い合わせを制限しています。数分待ってから「再試行」を押してください。
+
+= tools\play_fob.ps1 is missing in {0}.
+{0}にtools\play_fob.ps1がありません。
+
+= Could not start the game: {0}
+ゲームを起動できませんでした：{0}
+
+= Could not copy the log: {0}
+ログをコピーできませんでした：{0}
+
+= Setup could not copy the log: {0}.\n\nIt opens the log as a file instead. Drag that file into the bug report, or copy its text.\n\n{1}
+ログをコピーできませんでした：{0}。\n\n代わりにログをファイルとして開きます。そのファイルを不具合の報告にドラッグするか、内容をコピーしてください。\n\n{1}
+
+= Setup is still working.\n\nStop it and close Setup?
+セットアップはまだ作業中です。\n\n中止して閉じますか？
+
+= update your graphics driver (NVIDIA, AMD or Intel)
+グラフィックドライバーを更新してください（NVIDIA、AMD、Intel）
+
+= this PSN copy is version {0}; the port is made from version {1}
+このPSN版はバージョン{0}です。このポートはバージョン{1}から作成します
+
+= Built from your own game and ready to play.
+お持ちのゲームから作成済み。プレイできます。
+
+= Point at a setting to see what it does. Click changes it; right click goes back.
+設定を指すと説明が出ます。クリックで変更、右クリックで戻ります。
+
+= The game did not start: its start script ended (its log is in work\logs). Press PLAY to try again, or Repair / update.
+ゲームが起動しませんでした：起動スクリプトが終了しました（ログはwork\logs）。「プレイ」で再試行するか、「修復 / 更新」を押してください。
+
+= tools\play_fob.ps1 is missing here: use Repair / update.
+ここにtools\play_fob.ps1がありません：「修復 / 更新」を使ってください。
+
+= Here we go! Starting the game...
+さあ始めましょう！ゲームを起動しています...
+
+= Could not open Setup: {0}
+セットアップを開けませんでした：{0}
+
+= Saved: {0}. The game uses it when it starts.
+保存しました：{0}。ゲームの起動時に反映されます。
+
+= Click again to put every setting on this page back to its default: {0}.
+もう一度クリックすると、このページの設定をすべて初期設定に戻します：{0}。
+
+= {0}: every setting is back to its default.
+{0}：すべての設定を初期設定に戻しました。
+
+= Could not write settings.ini (is it read-only?).
+settings.iniに書き込めませんでした（読み取り専用ですか？）。
+
+= Repair / update
+修復 / 更新
+
+= Starting...
+起動中...
+
+= Your settings
+あなたの設定
+
+= Click again to reset
+もう一度クリック
+
+= Reset page to defaults
+このページをリセット
+
+= Click: next value   Right click: back   Wheel: both
+クリック：次の値   右クリック：前へ   ホイール：両方
+
+= In the game's own menu
+ゲーム内のメニューで
+
+= These need the running game: press F2 there.
+ゲームの実行中に使えます：ゲームでF2を押してください。
+
+= IN GAME (F2)
+ゲーム内（F2）
+
+= (Only while the game runs: F2 there.)
+（ゲームの実行中のみ：ゲームでF2。）
+
+= Now: {0}.
+現在：{0}。
+
+= High sets: {0}.
+「高」の設定：{0}。
+
+= {0}: done. The game uses it when it starts.
+{0}：完了。ゲームの起動時に反映されます。
+
+= RESET
+リセット

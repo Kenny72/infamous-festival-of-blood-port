@@ -62,6 +62,9 @@ elseif (-not $NoSaves -and (Test-Path -LiteralPath (Join-Path $g "gamedata"))) {
 # the menu's fonts (assets\fonts: Noto Sans, SIL Open Font License; the exe looks for assets\fonts above it)
 Copy-Tree (Join-Path $root "assets\fonts") (Join-Path $Out "assets\fonts") @()
 "  assets\fonts (the menu's font)"
+# the menu's and the launcher's languages
+Copy-Tree (Join-Path $root "assets\lang") (Join-Path $Out "assets\lang") @()
+"  assets\lang (the languages of the menu and the launcher)"
 # the launcher
 $ot = Join-Path $Out "tools"
 New-Item -ItemType Directory -Force $ot | Out-Null

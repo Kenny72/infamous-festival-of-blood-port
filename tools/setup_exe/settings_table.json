@@ -145,6 +145,7 @@
      "rows": [
       "vol",
       "musicvol",
+      "menulang",
       "lang",
       "voice",
       "text"
@@ -1552,6 +1553,20 @@
    "scale": 1,
    "format": "%d",
    "default": "100"
+  },
+  {
+   "key": "menulang",
+   "page": "Audio and language",
+   "section": null,
+   "advanced": false,
+   "label": "Menu language",
+   "kind": "choice",
+   "hint": "The language of this menu and of the launcher. The game's own language is set below.",
+   "ini": "PS3_MENU_LANG",
+   "game_only": false,
+   "preset": false,
+   "dynamic": "the menu's own languages (vk_overlay_lang.cpp kMenuLang)",
+   "default": ""
   },
   {
    "key": "lang",

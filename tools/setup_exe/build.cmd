@@ -10,14 +10,20 @@ rem The fonts (SIL Open Font License, ..\..\assets\fonts\README.md) go inside th
 rem Windows edition and under Wine/Proton. A missing one only warns: Setup then uses the Windows font it replaced.
 set "FONTRES="
 for %%n in (NotoSans\NotoSans-Regular.ttf NotoSans\NotoSans-Bold.ttf NotoSans\NotoSans-SemiBold.ttf) do call :font %%n
+rem The languages (..\..\assets\lang\README.md), so the window can be read in one before anything is downloaded.
+set "LANGRES="
+for %%n in (fr es-419 pt-br ru ko ja zh-s) do call :lang %%n
 rem setup.manifest: runs as the player (asInvoker), Windows 10/11, DPI aware. The version information comes from
 rem the [assembly: ...] lines at the top of SetupWizard.cs. No packing or obfuscation: the exe is what csc writes.
-"%CSC%" /nologo /target:winexe /optimize+ /warn:4 /unsafe /highentropyva+ /win32manifest:setup.manifest /win32icon:..\setup.ico /resource:..\setup.ico,setup.ico /out:..\..\Setup.exe /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /resource:settings_table.json,settings_table.json %FONTRES% SetupWizard.cs Launcher.cs Look.cs LauncherSettings.cs
+"%CSC%" /nologo /target:winexe /optimize+ /warn:4 /unsafe /highentropyva+ /win32manifest:setup.manifest /win32icon:..\setup.ico /resource:..\setup.ico,setup.ico /out:..\..\Setup.exe /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /resource:settings_table.json,settings_table.json %FONTRES% %LANGRES% SetupWizard.cs Launcher.cs Look.cs LauncherSettings.cs Lang.cs
 if errorlevel 1 exit /b 1
 for %%f in ("%~dp0..\..\Setup.exe") do echo Built "%%~ff"
 exit /b 0
 :font
 if exist "..\..\assets\fonts\%1" (set "FONTRES=%FONTRES% /resource:..\..\assets\fonts\%1,%~nx1") else echo warning: font %1 missing, Setup.exe will use the Windows font
+exit /b 0
+:lang
+if exist "..\..\assets\lang\%1.txt" (set "LANGRES=%LANGRES% /resource:..\..\assets\lang\%1.txt,lang.%1.txt") else echo warning: language %1 missing, Setup.exe will not offer it translated
 exit /b 0
 :nocsc
 echo The .NET Framework 4 C# compiler was not found.

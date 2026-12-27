@@ -1,0 +1,2066 @@
+# Chinese, simplified (简体中文). How these files work: README.md.
+# Made by a machine. "checked: yes" once a person who speaks the language has gone over every line: the menu then
+# stops saying it is a machine translation.
+checked: no
+
+# ---- The menu itself ----
+
+= Machine translation. Found a mistake? Tell us on GitHub.
+机器翻译。发现错误？请在 GitHub 上告诉我们。
+
+= Settings
+设置
+
+= Display
+显示
+
+= Quality
+画质
+
+= World
+世界
+
+= Lighting and effects
+光照与特效
+
+= Controls
+操作
+
+= Audio and language
+音频与语言
+
+= Interface
+界面
+
+= Cheats
+作弊
+
+= Trophies
+奖杯
+
+= Updates and About
+更新与关于
+
+= Advanced
+高级
+
+= Performance HUD
+性能面板
+
+= About
+关于
+
+= Back
+返回
+
+= Close
+关闭
+
+= Groups
+分组
+
+= Resume
+继续游戏
+
+= Quit game
+退出游戏
+
+= PS3 look
+PS3 画面
+
+= Right or Cross: its settings. Circle: back to the game.
+右或 × 键：进入设置。○ 键：返回游戏。
+
+= {0} was set at launch: it wins at the next start.
+{0} 已在启动时指定：下次启动仍以它为准。
+
+= Back to {0} ({1}).
+返回“{0}”（{1}）。
+
+= Back to the game (Circle or Esc). Changes are saved.
+返回游戏（○ 键或 Esc）。更改已保存。
+
+= Ends the game. Progress since your last save is lost.
+关闭游戏。上次存档之后的进度会丢失。
+
+= Settings are saved as you change them.
+设置在更改时自动保存。
+
+= Not saved: PS3_OVERLAY_INI is empty.
+未保存：PS3_OVERLAY_INI 为空。
+
+= Circle
+○ 键
+
+= Instant
+立即生效
+
+= Instant · env
+立即生效 · env
+
+= Restart needed
+需要重启
+
+= Restart needed · env
+需要重启 · env
+
+= After restart
+重启后生效
+
+= After restart · env
+重启后生效 · env
+
+= GPU cost
+GPU 开销
+
+= Drag to compare with the PS3 look (L2 / R2)
+拖动以与 PS3 画面对比（L2 / R2）
+
+= Hold F3 to compare with the PS3 look
+按住 F3 与 PS3 画面对比
+
+= YOURS
+你的设置
+
+= PS3
+PS3
+
+= SAVE
+存档
+
+# ---- Values several settings share ----
+
+= On
+开
+
+= Off
+关
+
+= Auto
+自动
+
+= Low
+低
+
+= Medium
+中
+
+= High
+高
+
+= Ultra
+超高
+
+= Custom
+自定义
+
+= {0} (custom)
+{0}（自定义）
+
+# ---- Display ----
+
+= Frame rate cap
+帧率上限
+
+= 60 is the target. Higher caps suit 120 Hz+ screens.
+目标是 60。更高的上限适合 120 Hz 以上的屏幕。
+
+= This display: {0} Hz.
+此屏幕：{0} Hz。
+
+= Unlimited
+不限
+
+= Fast: low input lag, no tearing. Off may tear.
+快速：输入延迟低，不撕裂。关：可能出现画面撕裂。
+
+= Fast (Mailbox)
+快速（Mailbox）
+
+= Off (Immediate)
+关（Immediate）
+
+= Fullscreen
+全屏
+
+= Borderless. Also Alt+Enter or F11.
+无边框。也可用 Alt+Enter 或 F11。
+
+= Window size at start
+启动时的窗口大小
+
+= Takes effect the next time the game starts. The window can still be resized while playing.
+下次启动游戏时生效。游戏中仍可调整窗口大小。
+
+= Game default
+游戏默认
+
+= Maximized
+最大化
+
+= Aspect ratio
+画面比例
+
+= Auto follows your screen. 4:3 narrows the view; ultrawide shows more of the city.
+自动会跟随屏幕。4:3 视野变窄；超宽屏能看到更多城市。
+
+= Now {0}: window {1} x {2}, game image {3} x {4}.
+当前 {0}：窗口 {1} x {2}，游戏画面 {3} x {4}。
+
+= Field of view
+视野
+
+= 100% is the game's own camera.
+100% 为游戏原本的镜头。
+
+= The free camera now sees {0}° across, {1}° up and down.
+自由镜头当前视野：横向 {0}°，纵向 {1}°。
+
+= Not in this build (its lift has no camera hooks).
+此版本没有（无法访问镜头）。
+
+= Capture-friendly window
+便于捕捉的窗口
+
+= Lets Lossless Scaling and OBS grab the game.
+让 Lossless Scaling 和 OBS 能捕捉游戏。
+
+# ---- Quality ----
+
+= Quality preset
+画质预设
+
+= Sets resolution, anti-aliasing, texture filtering, detail, crowd, shadows, AO and effects together. Change one of them: Custom.
+一起设定分辨率、抗锯齿、纹理过滤、细节、人群、阴影、AO 和特效。改动其中一项就会变成“自定义”。
+
+= Low: 720p, FXAA, 4x filtering, 70% detail, 50% crowd, reduced far shadows, the PS3's shadows, AO and effects. For 4-core PCs and GTX 1050-class cards.
+低：720p、FXAA、4x 过滤、70% 细节、50% 人群、减少远处阴影，阴影、AO 和特效与 PS3 相同。适合 4 核电脑和 GTX 1050 级显卡。
+
+= Medium: 1080p, SMAA, 8x filtering, 100% detail, 75% crowd, High shadows, Full AO, High effects.
+中：1080p、SMAA、8x 过滤、100% 细节、75% 人群、高阴影、完整 AO、高特效。
+
+= High: 1080p, SMAA, 16x filtering, 100% detail and crowd, High shadows, Full high AO, Full effects (the port's defaults).
+高：1080p、SMAA、16x 过滤、100% 细节和人群、高阴影、完整 AO（高）、完整特效（本移植版的默认值）。
+
+= Ultra: 1440p, SMAA + MSAA 2x, 16x filtering, 150% detail, Ultra shadows, Full high AO, Full effects. For strong PCs.
+超高：1440p、SMAA + MSAA 2x、16x 过滤、150% 细节、超高阴影、完整 AO（高）、完整特效。适合高性能电脑。
+
+= Custom: your own mix. Pick a level to set them all.
+自定义：你自己的组合。选择一个级别可一次设定全部。
+
+= This PC: {0}
+这台电脑：{0}
+
+= {0} GB (shared)
+{0} GB（共享）
+
+= {0} of {1} GB in use
+已用 {0} / {1} GB
+
+= {0} of {1} GB in use.
+已用 {0} / {1} GB。
+
+= Showing the PS3 look: press F3 for yours.
+正在显示 PS3 画面：按 F3 切回你的设置。
+
+= Quality: {0}
+画质：{0}
+
+= Quality: {0} (some changes apply at the next start)
+画质：{0}（部分更改下次启动时生效）
+
+= Internal resolution
+内部分辨率
+
+= The game's resolution: what it is drawn at. Lower = faster, higher = sharper.
+绘制游戏所用的分辨率。越低越快，越高越清晰。
+
+= Instant (a short reload). Now {0} x {1}.
+立即生效（短暂重新加载）。当前 {0} x {1}。
+
+= Now {0} x {1}. A restart is needed to see a change.
+当前 {0} x {1}。需要重启才能看到变化。
+
+= Upscaler quality
+超分质量
+
+= Draws the game smaller than the window and enlarges it (AMD FSR 1). The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. Off = Internal resolution.
+以小于窗口的尺寸绘制游戏，再放大（AMD FSR 1）。界面保持清晰。只减轻显卡负担（瓶颈在处理器时不会提高帧率）。超高质量 = 窗口的 77%，质量 67%，平衡 59%，性能 50%。关 = 内部分辨率。
+
+= Ultra Quality
+超高质量
+
+= Balanced
+平衡
+
+= Performance
+性能
+
+= Instant (a short reload).
+立即生效（短暂重新加载）。
+
+= On: the game at {0} x {1}, the HUD at the window's size.
+开：游戏为 {0} x {1}，界面为窗口大小。
+
+= Off now.
+当前已关闭。
+
+= A restart is needed to see a change.
+需要重启才能看到变化。
+
+= Your PC is CPU-limited now (busiest thread {0}%): a smaller render size will not add fps here.
+你的电脑目前受限于处理器（最忙线程 {0}%）：更小的绘制尺寸不会提高帧率。
+
+= Fps can rise only if the graphics card is the limit.
+只有瓶颈在显卡时，帧率才会提高。
+
+= It saves graphics card work only: no fps gain when the CPU is the limit.
+只减轻显卡负担：瓶颈在处理器时不会提高帧率。
+
+= Anti-aliasing
+抗锯齿
+
+= SMAA: sharper edges than FXAA for a little more GPU time. MSAA costs much more GPU time and needs a restart.
+SMAA：多用一点 GPU，边缘比 FXAA 更清晰。MSAA 占用 GPU 多得多，并且需要重启。
+
+= FXAA (fast)
+FXAA（快）
+
+= SMAA (sharper)
+SMAA（更清晰）
+
+= Texture filtering
+纹理过滤
+
+= Keeps floors and streets sharp into the distance.
+让远处的地面和街道保持清晰。
+
+= Sharpening
+锐化
+
+= Crisper textures after scaling.
+缩放后的纹理更清晰。
+
+= Upscaling
+放大方式
+
+= Used when the window is bigger than the game image.
+窗口大于游戏画面时使用。
+
+= In use now: the window is bigger than the game image.
+正在使用：窗口大于游戏画面。
+
+= Not in use now: the window is not bigger than the game image.
+当前未使用：窗口不大于游戏画面。
+
+= Bilinear
+双线性
+
+= Thin lines
+细线
+
+= Keeps ropes, wires and fences whole at a distance (restart).
+让远处的绳索、电线和围栏保持完整（重启）。
+
+# ---- World ----
+
+= Detail distance
+细节距离
+
+= How far detailed models reach. 100% = Normal; 70% ~ Low; 150% ~ High; 250% ~ Ultra. Drag for your compromise.
+精细模型的显示距离。100% = 普通；70% ~ 低；150% ~ 高；250% ~ 超高。拖动以找到合适的平衡。
+
+= Higher = sharper far objects, more cost. Lower = fewer draws, more FPS.
+越高 = 远处物体越清晰，开销越大。越低 = 绘制越少，FPS 越高。
+
+= The far skyline does not change.
+远处的城市轮廓不会改变。
+
+= Far shadow detail
+远处阴影细节
+
+= Reduced: small far objects cast no distant shadow (graphics thread ~12% lighter).
+减少：远处的小物体不再投下阴影（图形线程约减轻 12%）。
+
+= Full
+完整
+
+= Reduced
+减少
+
+= Crowd density
+人群密度
+
+= How many people walk the streets. Fewer = lighter on the CPU (more FPS on 4-6 core CPUs).
+街上行人的数量。越少，处理器越轻松（4 到 6 核处理器 FPS 更高）。
+
+= Missions and story characters stay as they are. People already out walk off over time.
+任务和剧情人物保持不变。已经在街上的人会慢慢离开。
+
+= Not in this build (its lift has no population hook).
+此版本没有（无法访问人群）。
+
+= Mesh trimming
+网格精简
+
+= Skips triangles too small to see.
+跳过小到看不见的三角形。
+
+= Not in this build (no tools/spu_patches.txt in its lift).
+此版本没有（制作时缺少 tools/spu_patches.txt）。
+
+= Leaves holes above 720p.
+高于 720p 时会留下空洞。
+
+= Render res
+绘制分辨率
+
+# ---- Lighting and effects ----
+
+= Shadow quality
+阴影质量
+
+= Sharper sun shadows from a larger shadow map. Small GPU cost.
+更大的阴影贴图让阳光下的阴影更清晰。GPU 开销很小。
+
+= High (2048)
+高（2048）
+
+= Ultra (4096)
+超高（4096）
+
+= Shadow softness
+阴影柔和度
+
+= Softer shadow edges.
+更柔和的阴影边缘。
+
+= Soft
+柔和
+
+= Softer
+更柔和
+
+= Softest
+最柔和
+
+= Ambient occlusion
+环境光遮蔽
+
+= Soft darkening in corners and under objects.
+让角落和物体下方柔和变暗。
+
+= Full, high
+完整，高
+
+= Glow and blur
+光晕与模糊
+
+= Bloom around lights and powers.
+灯光和能力周围的光晕。
+
+= PS3 smooth
+PS3 平滑
+
+= Depth of field
+景深
+
+= The game's background blur.
+游戏的背景模糊。
+
+= No game camera yet: off everywhere until you play.
+还没有游戏镜头：开始游玩之前保持关闭。
+
+= Cutscenes
+过场动画
+
+= Effects resolution
+特效分辨率
+
+= Fire, smoke and particles.
+火焰、烟雾和粒子。
+
+= As game
+与游戏相同
+
+= Depth of field resolution
+景深分辨率
+
+= The background blur's own pictures. Render res: smooth, not blocky.
+背景模糊所用的图像。绘制分辨率：平滑，没有方块。
+
+= Edge blur
+边缘模糊
+
+= The game's soft screen edges.
+游戏柔和的屏幕边缘。
+
+= Smooth light gradients
+平滑的光线渐变
+
+= Removes banding in skies and light.
+消除天空和光线中的色带。
+
+= AO strength
+AO 强度
+
+= 100% is the game's.
+100% 为游戏的值。
+
+= Shadows
+阴影部分
+
+= Lift or lower the darks.
+提亮或压暗暗部。
+
+= Midtones
+中间调
+
+= Lift or lower the middle.
+提亮或压暗中间调。
+
+= Highlights
+高光
+
+= Lift or lower the brights.
+提亮或压暗亮部。
+
+= Clarity
+清晰度
+
+= Local contrast, more depth.
+局部对比度，画面更有层次。
+
+= PS3 look (F3)
+PS3 画面（F3）
+
+= Flips lighting and effects to the PS3 look. Hold F3 to peek.
+将光照和特效切换为 PS3 画面。按住 F3 可临时查看。
+
+= Show
+显示
+
+= Yours
+你的设置
+
+= Reset to the PS3 look
+重置为 PS3 画面
+
+= Every lighting option back to the game's own.
+所有光照选项恢复为游戏原本的值。
+
+= Reset
+重置
+
+= Lighting: every option back to the PS3 look
+光照：所有选项已恢复为 PS3 画面
+
+= Needs the GPU lighting path (the launcher's -SpuLighting turns it off).
+需要 GPU 光照（启动器的 -SpuLighting 会将其关闭）。
+
+# ---- Controls ----
+
+= Input
+输入
+
+= Play with a controller, keyboard and mouse, or both.
+使用手柄、键盘和鼠标，或两者一起游玩。
+
+= No controller connected (one switched on is picked up).
+未连接手柄（打开手柄后会自动识别）。
+
+= Controllers: {0}
+手柄：{0}
+
+= Controller input is off for this run (PS3_PAD_SDL=0).
+本次运行已关闭手柄输入（PS3_PAD_SDL=0）。
+
+= Both
+两者
+
+= Controller
+手柄
+
+= Keyboard
+键盘
+
+= Button icons
+按键图标
+
+= Which button pictures the game shows.
+游戏显示哪种按键图片。
+
+= Showing now: {0}.
+当前显示：{0}。
+
+= keyboard and mouse
+键盘和鼠标
+
+= Vibration
+震动
+
+= Controller rumble.
+手柄震动。
+
+= Vibration strength
+震动强度
+
+= Mouse camera
+鼠标镜头
+
+= Direct turns the camera by how far the mouse moves.
+“直接”会按鼠标移动的距离转动镜头。
+
+= Like a stick
+类似摇杆
+
+= Direct
+直接
+
+= The mouse camera is off (PS3_MOUSE=0 or input.toml).
+鼠标镜头已关闭（PS3_MOUSE=0 或 input.toml）。
+
+= Direct needs this build's camera hook: like a stick until then.
+“直接”需要此版本能访问镜头：在此之前与摇杆类似。
+
+= Mouse sensitivity
+鼠标灵敏度
+
+= Camera speed.
+镜头速度。
+
+= Invert camera left / right
+镜头左右反转
+
+= The game's own option (also in its Controls menu, kept in your save). Mouse and sticks.
+游戏自带的选项（也在游戏的 Controls 菜单中，保存在存档里）。鼠标和摇杆。
+
+= Invert camera up / down
+镜头上下反转
+
+= Invert mouse left / right
+鼠标左右反转
+
+= Moving the mouse right looks left.
+鼠标向右移动时向左看。
+
+= Invert mouse up / down
+鼠标上下反转
+
+= Moving the mouse up looks down.
+鼠标向上移动时向下看。
+
+= The port's own mouse invert ({0}) is also on: it goes off when you change this.
+本移植版自带的鼠标反转（{0}）也已打开：更改此项时会将其关闭。
+
+= Aiming sensitivity
+瞄准灵敏度
+
+= Camera speed while aiming (Direct).
+瞄准时的镜头速度（直接）。
+
+= Buttons and keys
+按键设置
+
+= Change any button or key.
+更改任意按钮或按键。
+
+= Saved to {0}.
+保存到 {0}。
+
+= For this session only (PS3_INPUT_MAP is empty).
+仅限本次运行（PS3_INPUT_MAP 为空）。
+
+= Remap
+更改
+
+# ---- Audio and language ----
+
+= Master volume
+主音量
+
+= All game sound.
+游戏的所有声音。
+
+= Music volume
+音乐音量
+
+= Adjust the in-game score.
+调整游戏音乐。
+
+= Menu language
+菜单语言
+
+= The language of this menu and of the launcher. The game's own language is set below.
+此菜单和启动器的语言。游戏本身的语言在下面设置。
+
+= Game language
+游戏语言
+
+= Menus, subtitles and dub follow it.
+菜单、字幕和配音都使用此语言。
+
+= Now: told {0}, voice {1}, text {2}.
+当前：游戏语言 {0}，语音 {1}，文字 {2}。
+
+= Auto ({0})
+自动（{0}）
+
+= Automatic
+自动
+
+= This disc has no {0}: the game runs in {1}.
+此光盘没有{0}：游戏以{1}运行。
+
+= No {0} dub on this disc: the voices stay {1}.
+此光盘没有{0}配音：语音保持为{1}。
+
+= {0} (not on disc)
+{0}（光盘中没有）
+
+= Voice
+语音
+
+= Dialogue and movie voices. Only dubs on your disc.
+对话和影片的语音。仅限光盘中的配音。
+
+= The game's own "Always play English audio" option is on. Choosing a voice here turns it off.
+游戏自带的“Always play English audio”（始终使用英语语音）已打开。在此选择语音会将其关闭。
+
+= This disc has one dub: {0}.
+此光盘只有{0}配音。
+
+= Text
+文字
+
+= Menus, HUD and subtitles.
+菜单、界面和字幕。
+
+= No language files found on this disc.
+在此光盘上未找到语言文件。
+
+= English
+英语
+
+= English (US)
+英语（美国）
+
+= UK English
+英语（英国）
+
+= French
+法语
+
+= German
+德语
+
+= Italian
+意大利语
+
+= Spanish
+西班牙语
+
+= Spanish (Spain)
+西班牙语（西班牙）
+
+= Latin-American Spanish
+西班牙语（拉丁美洲）
+
+= Portuguese
+葡萄牙语
+
+= Portuguese (Portugal)
+葡萄牙语（葡萄牙）
+
+= Brazilian Portuguese
+葡萄牙语（巴西）
+
+= Dutch
+荷兰语
+
+= Polish
+波兰语
+
+= Russian
+俄语
+
+= Turkish
+土耳其语
+
+= Finnish
+芬兰语
+
+= Swedish
+瑞典语
+
+= Danish
+丹麦语
+
+= Norwegian
+挪威语
+
+= Japanese
+日语
+
+= Korean
+韩语
+
+= Chinese (traditional)
+中文（繁体）
+
+= Chinese (simplified)
+中文（简体）
+
+# ---- Interface ----
+
+= Menu theme
+菜单主题
+
+= The menu's colours: blue, ember red, or blood red.
+菜单颜色：蓝色、余烬红或血红。
+
+= Hero
+英雄
+
+= Infamous
+恶名
+
+= Bloodstained
+血染
+
+= HUD scale
+界面大小
+
+= The game's meters, minimap and prompts. 100% is the game's own size.
+游戏的计量条、小地图和提示。100% 为原本大小。
+
+= HUD at the screen edges (ultrawide)
+界面靠屏幕边缘（超宽屏）
+
+= With a wide aspect ratio, moves the meters and corner pieces out to the screen's sides. Centred text stays.
+在宽画面比例下，把计量条和角落元素移到屏幕两侧。居中的文字不动。
+
+= Opening scenes
+开场场景
+
+= Fast-forwards the opening cutscenes at the very start of a new save (the bar scene and the Pyre Night scene, up to the catacomb door). The game has no skip for them. The bar scene's dialogue keeps it to about 27 seconds at any speed.
+快进新游戏最开头的过场动画（酒吧场景和 Pyre Night 场景，直到地下墓穴的门）。游戏本身无法跳过。酒吧场景因为对话，任何速度下都要约 27 秒。
+
+= Off: the game's own pace.
+关：游戏原本的速度。
+
+= Now: x{0} while they play; dialogue may overlap.
+当前：播放时 x{0}；对话可能会重叠。
+
+= Normal speed
+正常速度
+
+= Fast (x4)
+快速（x4）
+
+= Fastest (x8)
+最快（x8）
+
+= Performance HUD (F1)
+性能面板（F1）
+
+= FPS and frame times while you play.
+游玩时显示 FPS 和帧时间。
+
+= Now: {0} fps · {1} ms · 1% low {2} · max {3} ms
+当前：{0} fps · {1} ms · 1% 低帧 {2} · 最大 {3} ms
+
+= Now: {0} fps · {1} ms
+当前：{0} fps · {1} ms
+
+= Measuring...
+测量中...
+
+= measuring...
+测量中...
+
+= GPU: {0} (Vulkan).
+GPU：{0}（Vulkan）。
+
+= Corner
+位置
+
+= Where the HUD sits.
+面板所在的角落。
+
+= Top left
+左上
+
+= Top right
+右上
+
+= Bottom left
+左下
+
+= Bottom right
+右下
+
+= Background opacity
+背景不透明度
+
+= How solid the HUD panel is.
+面板背景的浓淡。
+
+= Frame time graph
+帧时间曲线
+
+= A line that shows hitches.
+能看出卡顿的曲线。
+
+= CPU use
+处理器占用
+
+= Per-thread load.
+各线程的负载。
+
+= Now: CPU {0}%, RSX {1}%, busiest other thread {2}%.
+当前：CPU {0}%，RSX {1}%，其他最忙线程 {2}%。
+
+= Now: CPU {0} cores.
+当前：CPU {0} 核。
+
+= 1% low {0}   max {1} ms
+1% 低帧 {0}   最大 {1} ms
+
+= max {0} ms
+最大 {0} ms
+
+= CPU {0}%  RSX {1}%  top {2}% {3}
+CPU {0}%  RSX {1}%  最大 {2}% {3}
+
+= CPU {0} cores
+CPU {0} 核
+
+# ---- Cheats ----
+
+= Remember cheats
+记住作弊
+
+= Keep cheats on after a restart.
+重启后作弊保持打开。
+
+= All cheats are off at every start.
+每次启动时所有作弊都是关闭的。
+
+= One-time actions (Add ...) are never repeated.
+一次性操作（添加等）不会重复执行。
+
+= Cole
+科尔
+
+= Enemies
+敌人
+
+= Powers
+能力
+
+= Invincibility
+无敌
+
+= Cole's health never drops. Switch it off if you get stuck in deep water.
+科尔的生命值不会下降。如果困在深水里，请关闭此项。
+
+= Infinite blood
+无限血液
+
+= Cole's blood never runs low (the meter that drains over time and that his powers spend).
+科尔的血液不会耗尽（随时间减少、使用能力会消耗的计量条）。
+
+= Unlock UGC Powers
+解锁 UGC 能力
+
+= Unlock
+解锁
+
+= Sticky Rockets and Cluster Grenades, which the game gave for playing 5 and 10 user-made missions (their servers are gone). Saved with your game.
+Sticky Rocket 和 Cluster Grenade，原本玩 5 个和 10 个玩家自制任务即可获得（服务器已关闭）。随游戏一起保存。
+
+= The game writes it into your save the next time it saves.
+游戏下次存档时会写入你的存档。
+
+= Unlock the Full Vampire skin
+解锁 Full Vampire 皮肤
+
+= The skin the game gave for playing user-made missions (their servers are gone). Pick it in the game's Options > Skin (switching reloads your last save). Keep this on while you wear it.
+原本玩玩家自制任务即可获得的皮肤（服务器已关闭）。在游戏的 Options > Skin 中选择（切换会重新加载上次存档）。穿着时请保持此项打开。
+
+= Super jump
+超级跳跃
+
+= How high Cole jumps.
+科尔跳跃的高度。
+
+= Normal
+普通
+
+= {0}x higher
+高 {0} 倍
+
+= One-hit kills
+一击必杀
+
+= Anyone Cole hurts dies from that hit.
+被科尔击伤的人都会一击倒下。
+
+= Enemy speed
+敌人速度
+
+= How fast enemies and other people move. Reaches those who start moving after you change it (people already running keep their pace for a moment).
+敌人和其他人移动的速度。对更改之后开始移动的人生效（已经在跑的人会暂时保持原速度）。
+
+= Frozen
+静止
+
+= Quarter speed
+四分之一速度
+
+= Half speed
+一半速度
+
+= Double speed
+两倍速度
+
+= Enemies hold fire
+敌人不攻击
+
+= Most enemies never attack (some mission ones still do). Reaches enemies that start an attack after you switch it on.
+大多数敌人不会攻击（部分任务中的敌人仍会）。对打开之后才开始攻击的敌人生效。
+
+= Bolt
+Bolt
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the bolt for good. Pick any bolt this save has earned. Magnum Bolt: 10 Firstborn.
+Festival of Blood 没有能力菜单：获得的升级会永久取代 bolt。可选择此存档已获得的任意 bolt。Magnum Bolt：10 个 Firstborn。
+
+= Blast
+Blast
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the blast for good. Pick any blast this save has earned. Punch Blast: 20 stakes.
+Festival of Blood 没有能力菜单：获得的升级会永久取代 blast。可选择此存档已获得的任意 blast。Punch Blast：20 次钉桩。
+
+= Grenade
+Grenade
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the grenade for good. Pick any grenade this save has earned. Double Grenade: 60 stakes; Cluster Grenade: the UGC unlock above.
+Festival of Blood 没有能力菜单：获得的升级会永久取代 grenade。可选择此存档已获得的任意 grenade。Double Grenade：60 次钉桩；Cluster Grenade：上面的 UGC 解锁。
+
+= Rocket
+Rocket
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the rocket for good. Pick any rocket this save has earned. Tripwire Rocket: 80 stakes; Sticky Rocket: the UGC unlock above.
+Festival of Blood 没有能力菜单：获得的升级会永久取代 rocket。可选择此存档已获得的任意 rocket。Tripwire Rocket：80 次钉桩；Sticky Rocket：上面的 UGC 解锁。
+
+= None yet
+暂无
+
+= Unavailable: {0}.
+不可用：{0}。
+
+= Not applied: the game refused it just now.
+未生效：游戏刚刚拒绝了它。
+
+= {0}: not earned in this save
+{0}：此存档尚未获得
+
+= Now using {0}
+正在使用 {0}
+
+= {0}: the game refused it
+{0}：游戏拒绝了它
+
+= Could not unlock the UGC powers (see the log)
+无法解锁 UGC 能力（见日志）
+
+= Sticky Rocket and Cluster Grenade unlocked and in use (the Grenade / Rocket rows switch back)
+已解锁并使用 Sticky Rocket 和 Cluster Grenade（可在 Grenade / Rocket 行切换回来）
+
+= Cheats on: {0}
+已打开的作弊：{0}
+
+# ---- Trophies ----
+
+= No trophies yet
+还没有奖杯
+
+= The trophy list shows once the game has started.
+游戏启动后会显示奖杯列表。
+
+= It is read from the game's own files (TROPHY.TRP).
+从游戏自身的文件（TROPHY.TRP）读取。
+
+= You have {0} of the game's {1} trophies.
+你已获得游戏 {1} 个奖杯中的 {0} 个。
+
+= The percentage counts trophy points, as the PS3 did: Bronze 15, Silver 30, Gold 90, Platinum 180.
+与 PS3 一样按奖杯点数计算百分比：铜 15、银 30、金 90、白金 180。
+
+= {0} of {1}  ·  {2}%
+{0} / {1}  ·  {2}%
+
+= Unlocked of each grade.
+各等级已获得的数量。
+
+= The Platinum comes with every other trophy.
+获得其他所有奖杯后即可获得白金奖杯。
+
+= Which trophies the list shows.
+列表显示哪些奖杯。
+
+= All
+全部
+
+= Unlocked
+已获得
+
+= Locked
+未获得
+
+= Show secret trophies
+显示隐藏奖杯
+
+= Secret trophies can spoil the story.
+隐藏奖杯可能会剧透。
+
+= {0} still locked: off keeps them hidden until you earn them.
+还有 {0} 个未获得：关闭后，获得之前会一直隐藏。
+
+= Secret trophy
+隐藏奖杯
+
+= Earn it to see what it is.
+获得后即可查看内容。
+
+= Secret
+隐藏
+
+= Unlocked {0}
+{0} 获得
+
+= Unlocked  {0}
+已获得  {0}
+
+= Your trophies show here as you earn them.
+你获得的奖杯会显示在这里。
+
+= Locked  {0}
+未获得  {0}
+
+= Every trophy is yours
+你已获得全部奖杯
+
+= Well done.
+干得漂亮。
+
+= Platinum
+白金
+
+= Gold
+金
+
+= Silver
+银
+
+= Bronze
+铜
+
+= TROPHY UNLOCKED
+获得奖杯
+
+# ---- Updates and About ----
+
+= New versions
+新版本
+
+= Install the newest release into a new folder with its Setup.exe, then copy game\gamedata (your saves) and settings.ini from this port folder into the new one. The GitHub repository button below opens the page.
+用最新版本的 Setup.exe 安装到新文件夹，然后把此文件夹中的 game\gamedata（你的存档）和 settings.ini 复制过去。下面的“GitHub 仓库”按钮可打开页面。
+
+= On the GitHub page
+在 GitHub 页面上
+
+= inFAMOUS: Festival of Blood PC port by RedKenny
+inFAMOUS: Festival of Blood PC 移植版，作者 RedKenny
+
+= Based on the inFAMOUS 2 PC port by Sami Enazi (MIT License)
+基于 Sami Enazi 的 inFAMOUS 2 PC 移植版（MIT 许可证）
+
+= GitHub repository
+GitHub 仓库
+
+= This port's page: downloads, updates and issue reports. Opens in your browser.
+本移植版的页面：下载、更新和问题反馈。在浏览器中打开。
+
+= Open
+打开
+
+= Original project (inFAMOUS 2 port)
+原项目（inFAMOUS 2 移植版）
+
+= Opens in your browser.
+在浏览器中打开。
+
+# ---- Buttons and keys ----
+
+= Key
+按键
+
+= Other key
+其他按键
+
+= Mouse
+鼠标
+
+= Other pad
+其他按钮
+
+= Reset to defaults
+恢复默认
+
+= Every key, mouse button and controller button back to the defaults.
+所有按键、鼠标按钮和手柄按钮恢复默认。
+
+= Esc is Pause (START) and Enter is free. Esc cancels a key change, so only this Reset brings it back. F1-F3, F7, F9, F11 and the Windows key stay the window's. Alt binds; Alt+Enter, Alt+Tab and Alt+F4 still work.
+Esc 是暂停（START），Enter 空闲。Esc 会取消按键更改，所以只有此重置能把它恢复。F1-F3、F7、F9、F11 和 Windows 键由窗口使用。Alt 可以分配；Alt+Enter、Alt+Tab 和 Alt+F4 仍然有效。
+
+= {0}. Cross or click, then press the new input. Square or right-click clears.
+{0}。按 × 键或单击，然后按下新的输入。□ 键或右键单击可清除。
+
+= {0}: {1} cleared
+{0}：已清除 {1}
+
+= {0}: no mouse input
+{0}：无鼠标输入
+
+= {0}. Saved to {1}
+{0}。已保存到 {1}
+
+= {0}. For this session only: PS3_INPUT_MAP is empty, nothing is saved.
+{0}。仅限本次运行：PS3_INPUT_MAP 为空，不会保存。
+
+= {0}, but {1} could not be written: it applies until the game closes.
+{0}，但无法写入 {1}：在关闭游戏前有效。
+
+= Controls changed, but input.toml could not be written
+操作已更改，但无法写入 input.toml
+
+= Bindings reset to the defaults
+操作已恢复默认
+
+= {0}: {1} (taken from {2})
+{0}：{1}（取自 {2}）
+
+= {0}: {1} (taken from {2}, which gets {3})
+{0}：{1}（取自 {2}，后者改为 {3}）
+
+= {0} and {1}
+{0} 和 {1}
+
+= {0} is already on {1}
+{0} 已用于 {1}
+
+= Change a binding
+更改按键
+
+= Press a button on the controller.
+请按手柄上的一个按钮。
+
+= Press a key or a mouse button (or turn the wheel).
+请按一个按键或鼠标按钮（或滚动滚轮）。
+
+= Esc cancels.
+按 Esc 取消。
+
+= Esc cancels (Circle on a controller too).
+按 Esc 取消（手柄上的 ○ 键也可以）。
+
+= No controller is connected.
+未连接手柄。
+
+= This cell takes a controller button (Esc cancels).
+此格需要手柄按钮（按 Esc 取消）。
+
+= This cell takes a controller button (Esc or Cancel to stop).
+此格需要手柄按钮（按 Esc 或“取消”停止）。
+
+= The game cannot read this mouse button.
+游戏无法读取此鼠标按钮。
+
+= The PS / Xbox / Home button belongs to the system.
+PS / Xbox / Home 键由系统使用。
+
+= Closes by itself in {0} s.
+{0} 秒后自动关闭。
+
+= Nothing pressed: the binding is unchanged
+没有按下任何键：未更改
+
+= Clear
+清除
+
+= Cancel
+取消
+
+= Already in use
+已被使用
+
+= {0} is already used by {1}.
+{0} 已被 {1} 使用。
+
+= Swap: {0} gets {1} instead.
+交换：{0} 改用 {1}。
+
+= Swap: {0} goes to {1}, and {2} is left without it.
+交换：{0} 转给 {1}，{2} 将不再使用它。
+
+= (The other controls just lose it.)
+（其他操作会直接失去它。）
+
+= Swap
+交换
+
+= Reset the controls?
+重置操作？
+
+= Every key, mouse button and controller button back to the defaults?
+将所有按键、鼠标按钮和手柄按钮恢复默认？
+
+= input.toml keeps its comments and its other settings (mouse, sticks).
+input.toml 会保留注释和其他设置（鼠标、摇杆）。
+
+= Cross
+× 键
+
+= Square
+□ 键
+
+= Triangle
+△ 键
+
+= D-pad up
+方向键上
+
+= D-pad down
+方向键下
+
+= Left stick up
+左摇杆上
+
+= Left stick down
+左摇杆下
+
+= Left stick left
+左摇杆左
+
+= Left stick right
+左摇杆右
+
+= Right stick up
+右摇杆上
+
+= Right stick down
+右摇杆下
+
+= Right stick left
+右摇杆左
+
+= Right stick right
+右摇杆右
+
+= Jump
+跳跃
+
+= Dive roll, drop
+翻滚、松手
+
+= Melee
+近战
+
+= Finisher
+终结
+
+= Aim
+瞄准
+
+= Bolt, use
+Bolt、使用
+
+= Drain, radar pulse
+吸取、雷达脉冲
+
+= Vampire Sense
+Vampire Sense
+
+= Ping
+探测
+
+= Switch shoulder
+切换肩侧
+
+= Pause
+暂停
+
+= Map
+地图
+
+= Shadow Swarm
+Shadow Swarm
+
+= Ionic Vortex
+Ionic Vortex
+
+= Move forward
+向前移动
+
+= Move back
+向后移动
+
+= Move left
+向左移动
+
+= Move right
+向右移动
+
+= Look up
+向上看
+
+= Look down
+向下看
+
+= Look left
+向左看
+
+= Look right
+向右看
+
+= Space
+空格
+
+= Enter
+Enter
+
+= Click
+单击
+
+= Left mouse
+鼠标左键
+
+= Right mouse
+鼠标右键
+
+= Middle mouse
+鼠标中键
+
+= Wheel up
+滚轮向上
+
+= Wheel down
+滚轮向下
+
+= Left arrow
+← 键
+
+= Right arrow
+→ 键
+
+= Up arrow
+↑ 键
+
+= Down arrow
+↓ 键
+
+# ---- Questions and messages ----
+
+= Quit the game?
+退出游戏？
+
+= Progress since the last autosave will be lost.
+上次自动存档之后的进度会丢失。
+
+= Quit
+退出
+
+= Quitting the game...
+正在退出游戏...
+
+= Settings saved
+设置已保存
+
+= Settings kept for this session (PS3_OVERLAY_INI is empty)
+设置仅限本次运行（PS3_OVERLAY_INI 为空）
+
+= Could not save the settings
+无法保存设置
+
+= Performance HUD off (F1 shows it)
+已隐藏性能面板（按 F1 显示）
+
+= Esc is Pause now (it was Enter). F2 opens this port's menu.
+Esc 现在是暂停（以前是 Enter）。F2 打开本移植版的菜单。
+
+= F2: settings    F1: performance HUD
+F2：设置    F1：性能面板
+
+= All lighting and effects options are the PS3's -- nothing to compare
+所有光照和特效选项都与 PS3 相同：没有可对比的内容
+
+= PS3 look: lighting and effects (F3 = your settings)
+PS3 画面：光照与特效（F3 = 你的设置）
+
+= Your settings (F3 = PS3 look)
+你的设置（F3 = PS3 画面）
+
+= Integrated graphics: {0} (F2 > Quality to change)
+集成显卡：{0}（在 F2 > 画质 中更改）
+
+= {0} GB graphics card: {1} (F2 > Quality to change)
+{0} GB 显卡：{1}（在 F2 > 画质 中更改）
+
+= lighter settings, 720p picture
+较低的设置，720p 画面
+
+= lighter settings
+较低的设置
+
+= Preparing shaders: {0} of {1}
+正在准备着色器：{0} / {1}
+
+= Preparing shaders: translating {0} of {1}
+正在准备着色器：转换 {0} / {1}
+
+= Preparing shaders: done ({0} in {1} s)
+着色器准备完成（{0} 个，{1} 秒）
+
+= Your AMD driver is older than 26.6.1, which has a known shader bug on Radeon RX 7000/9000 cards. Update your driver if you see black spots on faces.
+你的 AMD 驱动早于 26.6.1，在 Radeon RX 7000/9000 显卡上有已知的着色器问题。如果脸上出现黑点，请更新驱动。
+
+# ---- The save list and its keyboard ----
+
+= New Save Data
+新存档
+
+= Make a new save.
+创建新的存档。
+
+= Overwrite this save?
+覆盖此存档？
+
+= Delete this save?
+删除此存档？
+
+= The game saved in it will be replaced.
+其中保存的游戏会被替换。
+
+= It cannot be brought back.
+删除后无法恢复。
+
+= Left / Right: choose    Cross / Enter: confirm    Circle / Esc: back
+左 / 右：选择    × 键 / Enter：确认    ○ 键 / Esc：返回
+
+= Left / Right: choose    Cross / Enter: confirm
+左 / 右：选择    × 键 / Enter：确认
+
+= Cross / Enter: OK    Circle / Esc: back
+× 键 / Enter：确定    ○ 键 / Esc：返回
+
+= Cross / Enter: OK
+× 键 / Enter：确定
+
+= Save Game
+保存游戏
+
+= Load Game
+读取游戏
+
+= {0} saved game
+{0} 个存档
+
+= {0} saved games
+{0} 个存档
+
+= There is no saved data.
+没有存档。
+
+= Deleting...
+正在删除...
+
+= Load
+读取
+
+= Save
+保存
+
+= Overwrite
+覆盖
+
+= Delete
+删除
+
+= Yes
+是
+
+= No
+否
+
+= Enter text
+输入文字
+
+= Done
+完成
+
+= Keyboard: type, then Enter. Esc: cancel.
+键盘：输入后按 Enter。Esc：取消。
+
+= Pad: Cross types a key, Square deletes, Triangle = space, L1 = shift, Start = done, Circle = cancel.
+手柄：× 键输入，□ 键删除，△ 键 = 空格，L1 = Shift，Start = 完成，○ 键 = 取消。
+
+# ---- Only in the launcher ----
+
+= Map speed (controller)
+地图速度（手柄）
+
+= How fast the World Map pans with a controller's stick. 100% is the game's.
+用手柄摇杆移动世界地图的速度。100% 为游戏的值。
+
+= Map speed (WASD)
+地图速度（WASD）
+
+= How fast the World Map pans with the movement keys. Hold Shift for double speed.
+用移动键移动世界地图的速度。按住 Shift 速度加倍。
+
+= Alternate Mouse & Keyboard Map Panning
+另一种键鼠地图操作
+
+= On the World Map: the mouse and WASD pan, the scroll wheel zooms.
+在世界地图上：鼠标和 WASD 移动，滚轮缩放。
+
+= Map speed (mouse)
+地图速度（鼠标）
+
+= How fast the World Map pans with the mouse (alternate panning).
+用鼠标移动世界地图的速度（另一种操作）。
+
+= Controllers
+手柄
+
+= Blue or red menu colours.
+蓝色或红色的菜单颜色。
+
+# ---- Setup.exe ----
+
+= PC port setup
+PC 移植版安装程序
+
+= PC port
+PC 移植版
+
+= Festival of Blood PC port - Setup
+Festival of Blood PC 移植版 - 安装程序
+
+= Builds the game from your copy in about 15 minutes. Nothing is installed on Windows.
+用你自己的游戏制作，约 15 分钟。不会在 Windows 中安装任何东西。
+
+= Update gets the newest version and builds the game again. Your saves and settings stay.
+“更新”会获取最新版本并重新制作游戏。你的存档和设置会保留。
+
+= Install
+安装
+
+= Update
+更新
+
+= Play
+开始游戏
+
+= Try again
+重试
+
+= Your game
+你的游戏
+
+= Options
+选项
+
+= Drop its folder, its .iso or its .pkg file on this window, or choose it:
+将游戏文件夹、.iso 或 .pkg 文件拖到此窗口，或直接选择：
+
+= Choose a folder
+选择文件夹
+
+= Choose an .iso or .pkg
+选择 .iso 或 .pkg
+
+= Downloads about 110 MB of the port's tools from GitHub, and your game's update from Sony
+从 GitHub 下载约 110 MB 的移植工具，并从 Sony 下载游戏更新
+
+= Optimised build: always on, nothing plays by itself during Setup
+优化版本：始终开启，安装期间不会自动运行任何东西
+
+= Details
+详细信息
+
+= Hide details
+隐藏详细信息
+
+= Copy log
+复制日志
+
+= Copied: paste it into a bug report
+已复制：请粘贴到错误报告中
+
+= Ready to play
+可以开始游戏了
+
+= Building your game
+正在制作你的游戏
+
+= Built from your own game
+用你自己的游戏制作
+
+= Later, start it with the desktop shortcut (it opens the game's settings and Play) or with the "Festival of Blood" shortcut in the port's folder.
+以后可用桌面快捷方式启动（会打开游戏设置和“开始游戏”），或用移植版文件夹中的“Festival of Blood”快捷方式启动。
+
+= Ready to play, optimised.
+已优化，可以开始游戏了。
+
+= Setup is already open.
+安装程序已经打开。
+
+= {0}…
+{0}…
+
+= {0}… {1}%
+{0}… {1}%
+
+= Backing up your saves
+正在备份你的存档
+
+= Getting the newest version
+正在获取最新版本
+
+= Downloading the game's build files
+正在下载制作游戏所需的文件
+
+= Looking for your game
+正在查找你的游戏
+
+= Checking your PC and your game
+正在检查你的电脑和游戏
+
+= Getting ready
+正在准备
+
+= Downloading the port's tools
+正在下载移植工具
+
+= Downloading your game's update from Sony
+正在从 Sony 下载游戏更新
+
+= Extracting your disc image
+正在解压光盘镜像
+
+= Copying your game into the port's folder
+正在将游戏复制到移植版文件夹
+
+= Building… {0} of {1}
+正在制作… {0} / {1}
+
+= Cleaning up
+正在清理
+
+= A file was in use by another program. Trying again…
+有文件正被其他程序使用。正在重试…
+
+= Checking the game's files
+正在检查游戏文件
+
+= Preparing the port's files
+正在准备移植版文件
+
+= Translating the PS3 system modules
+正在转换 PS3 系统模块
+
+= Translating the game's code
+正在转换游戏代码
+
+= Translating the game's helper programs
+正在转换游戏的辅助程序
+
+= Translating the game's job programs
+正在转换游戏的任务程序
+
+= Compiling the game for your PC
+正在为你的电脑编译游戏
+
+= Compiling the engine
+正在编译引擎
+
+= less than a minute left
+剩余不到 1 分钟
+
+= about a minute left
+剩余约 1 分钟
+
+= about {0} minutes left
+剩余约 {0} 分钟
+
+= {0} so far
+已用 {0}
+
+= {0} of {1} functions
+函数 {0} / {1}
+
+= all {0} functions translated, now joining them up
+{0} 个函数已转换，正在合并
+
+= writing the translated code, file {0}
+正在写入转换后的代码，文件 {0}
+
+= {0} of {1} files
+文件 {0} / {1}
+
+= USA, PSN {0}
+美版，PSN {0}
+
+= the PSN version's folder
+PSN 版文件夹
+
+= a .pkg package (your license, the .rap file, is asked for if it is not beside it)
+.pkg 安装包（如果旁边没有许可证 .rap 文件，会向你询问）
+
+= That is {0}, not inFAMOUS: Festival of Blood (the USA PSN version, NPUA80657).
+这是 {0}，不是 inFAMOUS: Festival of Blood（美版 PSN，NPUA80657）。
+
+= That package is {0}, not inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-...).
+此安装包是 {0}，不是 inFAMOUS: Festival of Blood（UP9000-NPUA80657_00-...）。
+
+= No game in that folder: {0}.
+该文件夹中没有游戏：{0}。
+
+= no PS3_GAME folder in it, and not a PSN game folder (PARAM.SFO + USRDIR\EBOOT.BIN)
+其中没有 PS3_GAME 文件夹，也不是 PSN 游戏文件夹（PARAM.SFO + USRDIR\EBOOT.BIN）
+
+= it looks like a PSN game folder (it has USRDIR\EBOOT.BIN) but its PARAM.SFO is missing or not readable: copy the whole folder from RPCS3's dev_hdd0\game again
+看起来是 PSN 游戏文件夹（有 USRDIR\EBOOT.BIN），但缺少 PARAM.SFO 或无法读取：请从 RPCS3 的 dev_hdd0\game 重新复制整个文件夹
+
+= its PARAM.SFO is for {0}, not for the PSN version of inFAMOUS: Festival of Blood (NPUA80657)
+其 PARAM.SFO 属于 {0}，不是 inFAMOUS: Festival of Blood 的 PSN 版（NPUA80657）
+
+= That file or folder is not there.
+该文件或文件夹不存在。
+
+= That is not a PS3 game disc image (no PS3_GAME\PARAM.SFO in it).
+这不是 PS3 游戏光盘镜像（其中没有 PS3_GAME\PARAM.SFO）。
+
+= An encrypted disc image: its disc key (a .dkey or .ird file) is asked for if it is not beside the image
+加密的光盘镜像：如果镜像旁边没有光盘密钥（.dkey 或 .ird 文件），会向你询问
+
+= Setup can't read that: {0}
+无法读取：{0}
+
+= Choose your Festival of Blood game folder: the PSN version's NPUA80657 folder (it holds PARAM.SFO and USRDIR).
+选择你的 Festival of Blood 游戏文件夹：PSN 版的 NPUA80657 文件夹（内有 PARAM.SFO 和 USRDIR）。
+
+= Choose your Festival of Blood PSN package (.pkg)
+选择你的 Festival of Blood PSN 安装包（.pkg）
+
+= PSN package
+PSN 安装包
+
+= All files
+所有文件
+
+= Disc key
+光盘密钥
+
+= License
+许可证
+
+= Your disc image is encrypted: choose its disc key (.dkey or .ird)
+你的光盘镜像已加密：请选择其光盘密钥（.dkey 或 .ird）
+
+= Your PSN copy is unlocked with its license: choose your .rap file
+你的 PSN 版需要用许可证解锁：请选择你的 .rap 文件
+
+= Your saves and the game you had are kept.
+你的存档和原来的游戏都已保留。
+
+= Press Copy log (below) and paste it into a GitHub issue.
+点击“复制日志”（在下方），并粘贴到 GitHub 的问题中。
+
+= Choose your game: its folder, its .iso or its .pkg file (or drop it on this window).
+选择你的游戏：文件夹、.iso 或 .pkg 文件（或拖到此窗口）。
+
+= Choose your game first: its folder, its .iso or its .pkg file (or drop it on this window).
+请先选择你的游戏：文件夹、.iso 或 .pkg 文件（或拖到此窗口）。
+
+= Setup could not back up your saves ({0}), so it changed nothing.
+无法备份你的存档（{0}），因此没有做任何更改。
+
+= Another program still had the file open, most likely an antivirus reading it.
+另一个程序仍打开着该文件，很可能是杀毒软件正在读取。
+
+= Press Try again.
+请点击“重试”。
+
+= The download stopped. Check the internet connection, then press Try again.
+下载已中断。请检查网络连接，然后点击“重试”。
+
+= Setup needs your game: choose its folder, its .iso or its .pkg file (or drop it on this window), then press Try again.
+需要你的游戏：选择文件夹、.iso 或 .pkg 文件（或拖到此窗口），然后点击“重试”。
+
+= Setup could not run its checks: {0}
+无法进行检查：{0}
+
+= This PC can't run the game: {0}.
+这台电脑无法运行游戏：{0}。
+
+= An encrypted disc image needs its disc key (a .dkey or .ird file). Press Try again to choose it, or choose your game's decrypted folder instead.
+加密的光盘镜像需要光盘密钥（.dkey 或 .ird 文件）。点击“重试”进行选择，或改选已解密的游戏文件夹。
+
+= The PSN version needs your license for it (a .rap file). Press Try again to choose it.
+PSN 版需要你的许可证（.rap 文件）。点击“重试”进行选择。
+
+= {0}. Choose your game (or drop it on this window), then press Try again.
+{0}。选择你的游戏（或拖到此窗口），然后点击“重试”。
+
+= Setup could not start PowerShell: {0}
+无法启动 PowerShell：{0}
+
+= The build stopped: {0}. Press Try again, or Copy log for a bug report.
+制作已中断：{0}。点击“重试”，或点击“复制日志”以提交错误报告。
+
+= it ended without finishing
+未完成就已结束
+
+= exit code {0}
+退出代码 {0}
+
+= The game was built, but a part of it is gone ({0}): most likely your antivirus removed it. Add the port's folder as an exclusion in Windows Security, restore the file from Protection history if it is there, then press Try again.
+游戏已制作完成，但有一部分不见了（{0}）：很可能被杀毒软件删除。请在“Windows 安全中心”把移植版文件夹添加为排除项，如果“保护历史记录”中有该文件则将其还原，然后点击“重试”。
+
+= The game was built, but a part of it is gone ({0}) from work\port\build in\n{1}\n\nMost likely your antivirus removed it right after Setup made it: a program built on your own PC is new to it.\n\nTo fix it:\n1. Windows Security > Virus & threat protection > Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and choose the port's folder:\n   {2}\n2. If it was quarantined: Windows Security > Virus & threat protection > Protection history, pick it and choose Restore (or Allow on device).\n3. Run Setup again (Try again): it builds the game again.\n\nAnother antivirus (Avast, AVG, Norton, Bitdefender...) has the same kind of exclusion list and quarantine in its own settings.
+游戏已制作完成，但 work\port\build 中有一部分不见了（{0}），位置：\n{1}\n\n很可能是制作完成后立即被杀毒软件删除：它不认识在你自己电脑上制作的程序。\n\n解决方法：\n1. Windows 安全中心 > 病毒和威胁防护 > 管理设置 > 排除项 > 添加或删除排除项 > 添加排除项 > 文件夹，然后选择移植版文件夹：\n   {2}\n2. 如果已被隔离：Windows 安全中心 > 病毒和威胁防护 > 保护历史记录，选中它并选择“还原”（或“允许在设备上”）。\n3. 再次运行安装程序（重试）：它会重新制作游戏。\n\n其他杀毒软件（Avast、AVG、Norton、Bitdefender 等）在各自的设置中也有类似的排除列表和隔离区。
+
+= the game is still open from this folder (FestivalOfBlood.exe): close it, then press Try again
+此文件夹中的游戏仍在运行（FestivalOfBlood.exe）：请先关闭，然后点击“重试”
+
+= your game could not be put into the port's folder: {0}
+无法将你的游戏放入移植版文件夹：{0}
+
+= the PSN version's code is unlocked with your license for it: Setup needs your {0}.rap file
+PSN 版的代码需要用你的许可证解锁：需要你的 {0}.rap 文件
+
+= the build failed: see work\logs\ (python -I tools\build_errors.py work\logs\module.log)
+制作失败：见 work\logs\（python -I tools\build_errors.py work\logs\module.log）
+
+= getting the game's {0} from Sony's servers failed: {1}. Check your internet connection and run Setup again: it goes on where it stopped.
+从 Sony 服务器下载失败（{0}）：{1}。请检查网络连接并再次运行安装程序：它会从中断处继续。
+
+= your PSN copy's EBOOT could not be unlocked: it needs your license for this game, {0}.
+无法解锁你的 PSN 版 EBOOT：需要此游戏的许可证，{0}。
+
+= not enough free space for your game's files: they need {0} (and about 3 GB more for the build), the drive has {1} free. Free some space, or put the port's folder on another drive
+没有足够的空间存放游戏文件：需要 {0}（制作还需约 3 GB），驱动器剩余 {1}。请腾出空间，或将移植版文件夹放到其他驱动器
+
+= could not reach GitHub ({0}). Check the internet connection.
+无法连接 GitHub（{0}）。请检查网络连接。
+
+= GitHub is limiting questions from this network right now. Wait a few minutes, then press Try again.
+GitHub 目前正在限制来自此网络的请求。请等待几分钟，然后点击“重试”。
+
+= tools\play_fob.ps1 is missing in {0}.
+{0} 中缺少 tools\play_fob.ps1。
+
+= Could not start the game: {0}
+无法启动游戏：{0}
+
+= Could not copy the log: {0}
+无法复制日志：{0}
+
+= Setup could not copy the log: {0}.\n\nIt opens the log as a file instead. Drag that file into the bug report, or copy its text.\n\n{1}
+无法复制日志：{0}。\n\n将改为以文件形式打开日志。请把该文件拖入错误报告，或复制其中的文字。\n\n{1}
+
+= Setup is still working.\n\nStop it and close Setup?
+安装程序仍在工作。\n\n要停止并关闭吗？
+
+= update your graphics driver (NVIDIA, AMD or Intel)
+请更新显卡驱动（NVIDIA、AMD 或 Intel）
+
+= this PSN copy is version {0}; the port is made from version {1}
+此 PSN 版为 {0} 版本；本移植版基于 {1} 版本
+
+= Built from your own game and ready to play.
+已用你自己的游戏制作完成，可以开始游戏了。
+
+= Point at a setting to see what it does. Click changes it; right click goes back.
+指向某项设置可查看说明。单击更改，右键单击返回。
+
+= The game did not start: its start script ended (its log is in work\logs). Press PLAY to try again, or Repair / update.
+游戏没有启动：启动脚本已结束（日志在 work\logs）。点击“开始游戏”重试，或点击“修复 / 更新”。
+
+= tools\play_fob.ps1 is missing here: use Repair / update.
+此处缺少 tools\play_fob.ps1：请使用“修复 / 更新”。
+
+= Here we go! Starting the game...
+出发！正在启动游戏...
+
+= Could not open Setup: {0}
+无法打开安装程序：{0}
+
+= Saved: {0}. The game uses it when it starts.
+已保存：{0}。游戏启动时生效。
+
+= Click again to put every setting on this page back to its default: {0}.
+再次点击可将此页的所有设置恢复默认：{0}。
+
+= {0}: every setting is back to its default.
+{0}：所有设置已恢复默认。
+
+= Could not write settings.ini (is it read-only?).
+无法写入 settings.ini（是否为只读？）。
+
+= Repair / update
+修复 / 更新
+
+= Starting...
+正在启动...
+
+= Your settings
+你的设置
+
+= Click again to reset
+再次点击以重置
+
+= Reset page to defaults
+重置此页
+
+= Click: next value   Right click: back   Wheel: both
+单击：下一个   右键：上一个   滚轮：两者
+
+= In the game's own menu
+在游戏自带的菜单中
+
+= These need the running game: press F2 there.
+这些需要游戏正在运行：在游戏中按 F2。
+
+= IN GAME (F2)
+游戏内（F2）
+
+= (Only while the game runs: F2 there.)
+（仅在游戏运行时：在游戏中按 F2。）
+
+= Now: {0}.
+当前：{0}。
+
+= High sets: {0}.
+“高”的设置：{0}。
+
+= {0}: done. The game uses it when it starts.
+{0}：完成。游戏启动时生效。
+
+= RESET
+重置

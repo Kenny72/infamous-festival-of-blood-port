@@ -39,6 +39,7 @@ namespace Inf2Setup
             using (Mutex m = new Mutex(true, "FestivalOfBlood-port-launcher-" + Util.Hash(root.ToLowerInvariant()), out first))
             {
                 if (!first) return 3;   // already open for this folder
+                Lang.Start(null, root);
                 using (LauncherForm f = new LauncherForm(root, exeDir)) Application.Run(f);
                 return 0;
             }
@@ -247,7 +248,8 @@ namespace Inf2Setup
         readonly List<LPage> pages = new List<LPage>();
         int pageNo;
         readonly Rectangle leftDev, pageDev;
-        readonly Font fRow, fCap, fPill, fHead, fLink, fTab, fFoot, fPlay, fTitle, fSub;
+        Font fRow, fCap, fPill, fHead, fLink, fTab, fFoot, fPlay, fTitle, fSub;
+        readonly LangButton langBtn;    // the window's language, top right
         readonly StringFormat typo;
         readonly System.Windows.Forms.Timer tick;
         Bitmap fg, page;
@@ -284,21 +286,15 @@ namespace Inf2Setup
             ini = new SettingsIni(root);
             leftDev = new Rectangle(0, 0, Dv(LW), Dv(H));
             pageDev = new Rectangle(Dv(LW), 0, Dv(W) - Dv(LW), Dv(H));
-            fRow = Fonts.Px(Fonts.Body, 13.5f, FontStyle.Regular);
-            fCap = Fonts.Px(Fonts.Body, 14f, FontStyle.Regular);
-            fPill = Fonts.Px(Fonts.Head, 13f, FontStyle.Regular);
-            fHead = Fonts.Px(Fonts.Head, 26f, FontStyle.Regular);
-            fLink = Fonts.Px(Fonts.Ui, 13.5f, FontStyle.Regular);
-            fTab = Fonts.Px(Fonts.Head, 13f, FontStyle.Regular);
-            fFoot = Fonts.Px(Fonts.Ui, 12f, FontStyle.Regular);
-            fPlay = Fonts.Px(Fonts.Head, 18f, FontStyle.Regular);
-            fTitle = Fonts.Px(Fonts.Head, 28f, FontStyle.Regular);
-            fSub = Fonts.Px(Fonts.Body, 15f, FontStyle.Regular);
+            MakeFonts();
             typo = new StringFormat(StringFormat.GenericTypographic);
             typo.FormatFlags |= StringFormatFlags.MeasureTrailingSpaces | StringFormatFlags.NoWrap;
             try { HdCheck.Verdict(root, out hdWhy); } catch (Exception) { hdWhy = ""; }
             try { string hdDir; hdPack = HdCheck.PackFiles(root, out hdDir) > 0; }   // where the game finds it (GitHub #152)
             catch (Exception) { }
+            langBtn = new LangButton(s, Dv(MinR.X - 8), Dv(6), false);
+            langBtn.Chosen += delegate { ini.Set(Lang.Key, Lang.Code); Relang(); };
+            Controls.Add(langBtn);
             MakePages();
             MakeTabs();
             // PORT_LAUNCHER_PAGE=<n>: open on that page (tests: screenshots of every page)
@@ -307,6 +303,30 @@ namespace Inf2Setup
             tick.Interval = 500;
             tick.Tick += delegate { Tick(); };
             tick.Start();
+        }
+
+        void MakeFonts()
+        {
+            fRow = Fonts.Px(Fonts.Body, 13.5f, FontStyle.Regular);
+            fCap = Fonts.Px(Fonts.Body, 14f, FontStyle.Regular);
+            fPill = Fonts.Px(Fonts.Head, 13f, FontStyle.Regular);
+            fHead = Fonts.Px(Fonts.Head, 26f, FontStyle.Regular);
+            fLink = Fonts.Px(Fonts.Ui, 13.5f, FontStyle.Regular);
+            fTab = Fonts.Px(Fonts.Head, 13f, FontStyle.Regular);
+            fFoot = Fonts.Px(Fonts.Ui, 12f, FontStyle.Regular);
+            fPlay = Fonts.Px(Fonts.Head, 18f, FontStyle.Regular);
+            if (fTitle == null) fTitle = Fonts.Px(Fonts.LatinHead, 28f, FontStyle.Regular);
+            fSub = Fonts.Px(Fonts.Body, 15f, FontStyle.Regular);
+        }
+
+        // another language: the fonts, the tabs' widths and both halves again
+        void Relang()
+        {
+            MakeFonts();
+            Lang.Apply(this);
+            MakeTabs();
+            if (!starting) { status = null; statusUntil = DateTime.MinValue; }
+            PageAndCaption();
         }
 
         int Dv(float v) { return (int)Math.Round(v * s); }
@@ -425,7 +445,7 @@ namespace Inf2Setup
         void Say(string text) { Say(text, 5); }
         void Say(string text, int seconds)
         {
-            status = text;
+            status = Lang.T(text);
             statusUntil = seconds > 0 ? DateTime.Now.AddSeconds(seconds) : DateTime.MinValue;
             FgChanged();
         }
@@ -459,7 +479,7 @@ namespace Inf2Setup
         {
             try
             {
-                Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--folder " + Util.Arg(root)) { UseShellExecute = false, WorkingDirectory = root });
+                Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--repair --folder " + Util.Arg(root)) { UseShellExecute = false, WorkingDirectory = root });
                 form.Close();
             }
             catch (Exception ex) { Say("Could not open Setup: " + ex.Message); }
@@ -468,7 +488,7 @@ namespace Inf2Setup
         void Changed(int i)
         {
             pageDirty = true;
-            Say("Saved: " + Rows[i].Label + " " + Rows[i].Value() + ". The game uses it when it starts.", 4);
+            Say(Lang.F("Saved: {0}. The game uses it when it starts.", Lang.T(Rows[i].Label) + " " + Lang.T(Rows[i].Value())), 4);
             Invalidate(pageDev);
         }
 
@@ -500,14 +520,18 @@ namespace Inf2Setup
             if (resetArmed == DateTime.MinValue || DateTime.Now > resetArmed)
             {
                 resetArmed = DateTime.Now.AddSeconds(4);
-                Say("Click Reset again to put every " + pages[pageNo].Name + " setting back to its default.", 4);
+                Say(Lang.F("Click again to put every setting on this page back to its default: {0}.", Lang.T(pages[pageNo].Name)), 4);
                 pageDirty = true; Invalidate(pageDev);
                 return;
             }
             resetArmed = DateTime.MinValue;
             List<string> keys = new List<string>();
             foreach (LRow r in Rows) keys.AddRange(r.Keys);
-            if (ini.Remove(keys)) Say(pages[pageNo].Name + ": every setting is back to its default.", 5);
+            if (ini.Remove(keys))
+            {
+                if (keys.Contains(Lang.Key)) { Lang.Picked = false; Lang.Start(null, root); Relang(); }
+                Say(Lang.F("{0}: every setting is back to its default.", Lang.T(pages[pageNo].Name)), 5);
+            }
             else Say("Could not write settings.ini (is it read-only?).", 6);
             pageDirty = true; Invalidate(pageDev);
         }
@@ -688,7 +712,7 @@ namespace Inf2Setup
                 g.ScaleTransform(s, s);
                 Look.Title(g, 30, 34, "PC port", fTitle, fSub);
                 // Repair / update
-                const string lt = "Repair / update";
+                string lt = Lang.T("Repair / update");
                 SizeF ls = g.MeasureString(lt, fLink, PointF.Empty, typo);
                 linkR = new RectangleF(26, 110, ls.Width + 8, ls.Height + 8);
                 using (SolidBrush lb = new SolidBrush(hoverLink ? Look.LinkHi : Look.Link))
@@ -696,8 +720,8 @@ namespace Inf2Setup
                 if (hoverLink) using (Pen up = new Pen(Look.LinkHi, 1f)) g.DrawLine(up, linkR.X + 4, linkR.Bottom - 3, linkR.Right - 4, linkR.Bottom - 3);
                 // the notes, from PLAY up: the status (with a bar while the game starts), then the setting's help
                 int hi = hoverRow >= 0 ? hoverRow : keyRow;
-                string t1 = hi >= 0 && hi < Rows.Count ? (Rows[hi].HelpNow != null ? Rows[hi].HelpNow() : Rows[hi].Help) : IntroText;
-                string t2 = status ?? IdleText;
+                string t1 = hi >= 0 && hi < Rows.Count ? (Rows[hi].HelpNow != null ? Rows[hi].HelpNow() : Lang.T(Rows[hi].Help)) : Lang.T(IntroText);
+                string t2 = status ?? Lang.T(IdleText);
                 const float cw = 280;
                 using (StringFormat wrap = new StringFormat(StringFormat.GenericTypographic))
                 {
@@ -707,7 +731,7 @@ namespace Inf2Setup
                     using (SolidBrush b = new SolidBrush(Look.Dim)) g.DrawString(t2, fCap, b, new RectangleF(30, y2, cw, h2 + 4), wrap);
                     if (starting) Look.Bar(g, new RectangleF(30, y2 + h2 + 10, cw, 8), 1);
                 }
-                Look.Action(g, BurstR, starting ? "Starting..." : "Play", fPlay, hoverBurst, pressBurst, !starting, false);
+                Look.Action(g, BurstR, Lang.T(starting ? "Starting..." : "Play"), fPlay, hoverBurst, pressBurst, !starting, false);
                 using (SolidBrush lb = new SolidBrush(Look.Line)) g.FillRectangle(lb, LW - 1, 0, 1, H);
             }
             fgDirty = false;
@@ -722,7 +746,7 @@ namespace Inf2Setup
                 g.TranslateTransform(-LW, 0);
                 g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
                 using (SolidBrush pb = new SolidBrush(Look.Bg)) g.FillRectangle(pb, LW, 0, W - LW + 1, H);
-                using (SolidBrush ib = new SolidBrush(Look.Text)) g.DrawString("Your settings", fHead, ib, RX0 - 1, 40, typo);
+                using (SolidBrush ib = new SolidBrush(Look.Text)) Lang.DrawFit(g, Lang.T("Your settings"), fHead, ib, RX0 - 1, 40, RX1 - RX0);
                 DrawTabs(g);
                 int hi = hoverRow >= 0 ? hoverRow : keyRow;
                 for (int i = 0; i < MaxRows; i++) prevR[i] = RectangleF.Empty;
@@ -759,7 +783,7 @@ namespace Inf2Setup
                     List<float> w = new List<float>();
                     while (end < pages.Count)
                     {
-                        float tw = g.MeasureString(pages[end].Name, fTab, PointF.Empty, typo).Width + 20;
+                        float tw = g.MeasureString(Lang.T(pages[end].Name), fTab, PointF.Empty, typo).Width + 20;
                         if (end > start && sum + TabGap + tw > avail) break;
                         sum += (end > start ? TabGap : 0) + tw;
                         w.Add(tw);
@@ -787,14 +811,14 @@ namespace Inf2Setup
                 if (on || hov) Look.Fill(g, r, 6, on ? Look.CardHi : Look.Card);
                 using (StringFormat sf = Look.Centred())
                 using (SolidBrush tb = new SolidBrush(on || hov ? Look.Text : Look.Dim))
-                    g.DrawString(pages[i].Name, fTab, tb, r, sf);
+                    g.DrawString(Lang.T(pages[i].Name), fTab, tb, r, sf);
             }
         }
 
         void DrawFooter(Graphics g)
         {
             bool armed = resetArmed != DateTime.MinValue && DateTime.Now <= resetArmed;
-            string rt = armed ? "Click again to reset" : "Reset page to defaults";
+            string rt = Lang.T(armed ? "Click again to reset" : "Reset page to defaults");
             if (pages[pageNo].GameOnly) { resetR = RectangleF.Empty; return; }
             SizeF rs = g.MeasureString(rt, fFoot, PointF.Empty, typo);
             resetR = new RectangleF(RX1 - rs.Width - 20, FootY - 2, rs.Width + 20, rs.Height + 12);
@@ -803,7 +827,7 @@ namespace Inf2Setup
             using (SolidBrush tb = new SolidBrush(armed ? Color.White : hoverReset ? Look.Text : Look.Dim))
                 g.DrawString(rt, fFoot, tb, resetR.X + 10, resetR.Y + 6, typo);
             using (SolidBrush mb = new SolidBrush(Look.Dim))
-                g.DrawString("Click: next value   Right click: back   Wheel: both", fFoot, mb, RX0, FootY + 4, typo);
+                Lang.DrawFit(g, Lang.T("Click: next value   Right click: back   Wheel: both"), fFoot, mb, RX0, FootY + 4, resetR.X - RX0 - 12);
         }
 
         void DrawRow(Graphics g, int i, bool hi)
@@ -813,7 +837,7 @@ namespace Inf2Setup
             float mid = rr.Y + RowH / 2 - 1;
             if (r.Heading)   // "Advanced", "Performance HUD": a sub-heading over a red rule
             {
-                string ht = r.Label.ToUpperInvariant();
+                string ht = Lang.Upper(r.Label);
                 SizeF hs = g.MeasureString(ht, fTab, PointF.Empty, typo);
                 using (SolidBrush rb = new SolidBrush(Look.Dim)) g.DrawString(ht, fTab, rb, RX0, rr.Bottom - hs.Height - 4, typo);
                 using (SolidBrush lb = new SolidBrush(Look.Line)) g.FillRectangle(lb, RX0 + hs.Width + 10, rr.Bottom - 4 - hs.Height / 2, RX1 - RX0 - hs.Width - 10, 1);
@@ -821,14 +845,14 @@ namespace Inf2Setup
             }
             bool dim = r.GameOnly || (r.Dim != null && r.Dim());
             if (hi) Look.Fill(g, new RectangleF(rr.X, rr.Y + 1, rr.Width, rr.Height - 2), 5, Look.Card);
+            string val = Lang.T(r.Value());
+            SizeF ts = g.MeasureString(val, fPill, PointF.Empty, typo);
             using (SolidBrush ib = new SolidBrush(dim ? Look.Dim : Look.Text))
             {
-                string lab = r.Label;
+                string lab = Lang.T(r.Label);
                 SizeF ls = g.MeasureString(lab, fRow, PointF.Empty, typo);
-                g.DrawString(lab, fRow, ib, RX0, mid - ls.Height / 2, typo);
+                Lang.DrawFit(g, lab, fRow, ib, RX0, mid - ls.Height / 2, RX1 - 14 - ts.Width - 18 - 28 - RX0);
             }
-            string val = r.Value();
-            SizeF ts = g.MeasureString(val, fPill, PointF.Empty, typo);
             float pw = ts.Width + 18, ph = 20, px = RX1 - 14 - pw, py = mid - ph / 2 + 1;
             bool live = hi && !r.Info && !dim;
             Color pbg = pressRow == i ? Look.RedDown : live ? Look.Red : hi ? Look.CardHi : Look.Card;

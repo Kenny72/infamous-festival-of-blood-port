@@ -5,6 +5,7 @@
 # Dot-sourced by tools\setup_build.ps1:
 #   Install-SlimTools        each asset downloaded (unless its folder already holds that SHA-256), checked, unpacked
 #                            into tools-cache\slim\<engine|llvm|python>; prints Setup's "  progress:" lines
+#   Update-SetupExe <root>   a newer Setup.exe into the port's folder, after an update
 #   Get-SlimPaths            @{ Engine = <exe>; Llvm = <dir>; Python = <exe>; Profdata = <exe> } (or $null each)
 # Where from: https://github.com/<SlimRepo>/releases/download/<release>/<name> (fob: no repository yet), or for tests and offline
 # installs PORT_SETUP_RELEASES=<base url> (http://127.0.0.1:8765/releases/download), or PORT_SLIM_ASSETS=<folder
@@ -261,4 +262,33 @@ function Remove-OldBuildTools {
         if (Test-Path -LiteralPath $p) { $freed += [long](Size $p); if ((Get-Item -LiteralPath $p -Force) -is [IO.DirectoryInfo]) { Remove-Tree $p } else { Remove-Item -LiteralPath $p -Force }; if ($gone -notcontains "the engine's old build files") { $gone += "the engine's old build files" } }
     }
     if ($gone.Count) { "  the old build tools are not needed any more (the engine comes prebuilt): deleted {0} ({1:N1} GB)" -f ($gone -join ", "), ($freed / 1GB) }
+}
+
+# Setup.exe in the port's folder, when the manifest names a newer one ("setup": its version, size and SHA-256; the
+# release's own Setup.exe). An update brings the port's files but not the program that ran it, which is open while this
+# runs: Windows lets an open program be renamed, not replaced, so it becomes Setup.old.exe (the next start deletes it).
+# Not in a git clone, nor for RecompLauncher (it brings its own). Never a reason to stop: one line says what happened.
+function Update-SetupExe([string]$Root) {
+    $a = (Get-SlimManifest).setup
+    if (-not $a -or $env:RECOMPLAUNCHER -eq "1" -or (Test-Path -LiteralPath (Join-Path $Root ".git"))) { return }
+    $exe = Join-Path $Root "Setup.exe"; $old = Join-Path $Root "Setup.old.exe"
+    try {
+        if (Test-Path -LiteralPath $exe) {
+            $have = New-Object Version 0, 0
+            [void][Version]::TryParse([string][Diagnostics.FileVersionInfo]::GetVersionInfo($exe).FileVersion, [ref]$have)
+            if ($have -ge [Version]$a.version) { "  Setup.exe: $have, up to date"; return }
+        }
+        $dl = Join-Path $Root "tools-cache\slim\dl"
+        New-Item -ItemType Directory -Force $dl | Out-Null
+        $new = Join-Path $dl $a.name
+        Get-SlimAsset $a $new
+        if (Test-Path -LiteralPath $exe) {
+            if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Force -ErrorAction Stop }
+            Move-Item -LiteralPath $exe -Destination $old -ErrorAction Stop
+        }
+        try { Move-Item -LiteralPath $new -Destination $exe -ErrorAction Stop }
+        catch { if (Test-Path -LiteralPath $old) { Move-Item -LiteralPath $old -Destination $exe -ErrorAction SilentlyContinue }; throw }
+        "  Setup.exe: now $($a.version)"
+        try { Remove-Item -LiteralPath $old -Force -ErrorAction Stop } catch { }   # still open: the next start of Setup does it
+    } catch { "  Setup.exe was not replaced ($($_.Exception.Message)): the newest one is on the port's GitHub page" }
 }

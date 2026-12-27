@@ -6,12 +6,12 @@
 No emulator needed, native resolutions up to 4K, Ultrawide support, controller support, mouse aiming and optional cheats.
 
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)](#what-you-need)
-[![Version 1.1](https://img.shields.io/badge/version-1.1-8b0000)](../../releases/latest)
+[![Version 1.2](https://img.shields.io/badge/version-1.2-8b0000)](../../releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1baf7a)](LICENSE)
 
 </div>
 
-Version 1.1. Based on the [inFAMOUS 2 PC port](https://github.com/SamiEnazi/infamous2-port) by Sami Enazi (MIT
+Version 1.2. Based on the [inFAMOUS 2 PC port](https://github.com/SamiEnazi/infamous2-port) by Sami Enazi (MIT
 License).
 
 > **AI disclosure:** this entire port was created with Claude: I've personally tested every setting in the menu and have played a full playthrough of the game.
@@ -76,6 +76,9 @@ the build, your saves and settings. You can move the folder to another drive or 
   F2 → Controls.
 - **Mouse Aiming:** the mouse turns the camera directly.
 - **A frame rate cap and an fps counter (F1 Menu).**
+- **Eight menu languages:** Setup, the launcher and the F2 menu in English, French, Spanish (Latin America), Portuguese
+  (Brazil), Russian, Korean, Japanese and Simplified Chinese. The translations are made by a machine: corrections are
+  welcome ([how](assets/lang/README.md)). The game's own voices and text come in the languages of your copy.
 
 ## Playing
 
@@ -101,8 +104,11 @@ your game.
 ## Updates
 
 <!-- - A copy installed by RecompLauncher is updated by RecompLauncher. -->
-- Install the newer release into a new folder the same way, then copy the `game\gamedata` folder (your
-  saves) and `settings.ini` from the old port folder into the new one.
+1. Download the newest `Setup.exe` and put it where your old one is, replacing it.
+2. Open it and press **Update**. It keeps your saves, settings and controls, and backs them up first
+   (`saves-backup` in the port's folder). You don't need your game's files again.
+
+From version 1.2 on, **Repair / update** in the launcher does the same without downloading `Setup.exe` first.
 
 ## Video Showcase
 A video showcasing the port and its features is viewable here: https://www.youtube.com/watch?v=xNOyvFWLTtU
@@ -207,7 +213,8 @@ This port stands on other people's work:
     MIT; it bundles rcheevos and cJSON, both MIT)
   - [LLVM](https://llvm.org) (clang and lld, the compiler Setup brings; Apache-2.0 with LLVM Exceptions) and the
     [Python](https://www.python.org) embeddable package (PSF License), downloaded by Setup.
-- Font: [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) in Setup, the launcher and the F2 menu, under
+- Fonts: [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) in Setup, the launcher and the F2 menu, and
+  [Noto Sans KR, JP and SC](https://github.com/google/fonts/tree/main/ofl) for its Korean, Japanese and Chinese, under
   the [SIL Open Font License 1.1](https://openfontlicense.org) (`assets/fonts/`, with its license file and source in
   `assets/fonts/README.md`).
 

@@ -427,6 +427,12 @@ static s32 sysutil_language(void)
         for (unsigned i = 0; host[0] && i < sizeof k / sizeof k[0]; i++)
             if (sysutil_ieq(host, k[i].code)) { lang = k[i].id; from = "host"; break; }
     }
+    /* (fob) the USA Festival of Blood answers Portuguese with its Brazilian files, and does not know
+     * Brazilian Portuguese (added to the PS3 later): it would play in English. */
+    if (lang == CELL_SYSUTIL_LANG_PORTUGUESE_BR) {
+        printf("[cellSysutil] Brazilian Portuguese: the game is told Portuguese (its files are the Brazilian ones)\n");
+        lang = CELL_SYSUTIL_LANG_PORTUGUESE_PT;
+    }
     printf("[cellSysutil] system language %d (%s)\n", (int)lang, from);
     s_sysutil_lang = lang;
     return lang;

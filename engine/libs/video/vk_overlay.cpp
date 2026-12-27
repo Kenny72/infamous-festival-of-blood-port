@@ -35,6 +35,7 @@
 #include "vk_ffxup.h"  /* [up] the Upscaler row: the FSR version in use */
 #include "vk_postfx.h"
 #include "rsx_hdtex.h"   /* (hdtex) the HD texture pack */
+#include "vk_overlay_lang.h"    /* the menu's own language: ov_tr */
 #include "vk_overlay_theme.h"   /* the inFAMOUS look: Hero (blue) / Infamous (red) */
 #include "../../include/ps3emu/ps3_pad_icons.h"
 #include "../../runtime/spu/spu_patch.h"   /* [trim] the SPU instruction alternatives (Mesh trimming) */
@@ -180,6 +181,7 @@ enum {
     V_CROWD,                  /* [crowd] the title's street crowd, percent (cheats.cpp), live */
     V_QUALITY,                /* [preset] the Quality preset last picked: low | medium | high | ultra | custom (menu only) */
     V_HUD_SCALE,              /* (GitHub #174) the game's HUD size, percent (rsx_draw_engine.c eng_hs_*), live */
+    V_MENU_LANG,              /* (fob) this menu's own language (vk_overlay_lang.cpp), live */
     V_N
 };
 static const char* const kVar[V_N] = {
@@ -204,6 +206,7 @@ static const char* const kVar[V_N] = {
     "PS3_CROWD_DENSITY",                              /* [crowd] 100 | 75 | 50 | 25 */
     "PS3_QUALITY_PRESET",                             /* [preset] vk_overlay_menu.inc kPreset; no module reads it */
     "PS3RECOMP_HUD_SCALE",                            /* (GitHub #174) percent of the game's HUD size (100 = the game's) */
+    "PS3_MENU_LANG",                                  /* (fob) this menu's own language: vk_overlay_lang.cpp */
 };
 /* Plain arrays: filled during this file's dynamic initialisation, before
  * main (zero-initialised storage exists before any of it runs). */
@@ -520,16 +523,33 @@ static void extra_set(const char* name, const char* value)
     }
 }
 
+/* (fob) libs/game/fob_english_audio.c: the game's "only English audio" option was turned off here (or on again in the
+ * game): kept in the file, as the save has the option on until the game saves again. */
+extern "C" int  fob_english_audio(void);
+extern "C" int  fob_english_audio_dropped(void);
+extern "C" void fob_english_audio_drop(void);
+static void english_audio_poll(void)
+{
+    static int was = -1;
+    const int now = fob_english_audio_dropped();
+    if (was < 0) { was = now; return; }
+    if (now == was) return;
+    was = now;
+    extra_set("PS3_ENGLISH_AUDIO_OFF", now ? "1" : "0");
+}
+
 /* A setting a module may take live (ps3_settings.h): environment, applier,
  * and the file. 1 = live now. */
 /* [theme] the menu's look (vk_overlay_theme.h: Hero blue / Infamous red). A new
  * one is put in at the start of the next frame, never inside one: a colour
  * pushed before the switch would be popped back to the old look. -1 = none. */
 static volatile int s_theme_want = -1;
+static volatile int s_mlang_want = -1;   /* (fob) the menu's language, put in at the start of the next frame too */
 static int apply_setting(int v, const char* value)
 {
     set_value(v, "%s", value);
     if (v == V_THEME) s_theme_want = vk_ov_theme_parse(value);   /* [theme] the look is the overlay's own */
+    if (v == V_MENU_LANG) { s_mlang_want = ov_lang_find(value) < 0 ? 0 : ov_lang_find(value); return 1; }
     return ps3_setting_apply(kVar[v], value);
 }
 
@@ -778,7 +798,7 @@ static const MGroup kGroups[] = {
     { "Lighting and effects", "lighting",  5,            "5:shadowres,5:soft,5:ao,6:glow,1:dof,#Advanced,6:fxres,6:dofres,1:edge,5:dither,"
                                                          "5:aoS,5:tsh,5:tmid,5:thi,5:clar,5:ps3look,5:ps3reset" },
     { "Controls",             "controls",  3,            "3:input,3:icons,3:rumble,3:rumbleS,3:mouse,3:sens,3:invx,3:invy,3:aim,3:remap" },
-    { "Audio and language",   "audio",     2,            "2:vol,2:musicvol,2:lang,2:voice,2:text" },
+    { "Audio and language",   "audio",     2,            "2:vol,2:musicvol,2:menulang,2:lang,2:voice,2:text" },
     { "Interface",            "interface", 0,            "0:theme,0:hudscale,0:hudedges,11:intro,#Performance HUD,4:hud,4:corner,4:hudop,4:graph,4:cpu" },
     { "Mods",                 "mods",      TAB_MODS,     "7:*" },
     { "Cheats",               "cheats",    TAB_CHEATS,   "10:*" },
@@ -849,14 +869,14 @@ static void menu_script(const char* w);   /* [menu-e] the timed script's menu ve
 static void quality_preset_script(const char* level);   /* [preset] vk_overlay_menu.inc */
 static void fx_set_script(const char* name, const char* value);   /* fx_set, below */
 /* PS3RECOMP_OVERLAY_MENU_AT="40:display,50:audio,60:close" (tests). */
-enum { SCRIPT_N = 16 };
+enum { SCRIPT_N = 96 };
 static struct { double t; char what[64]; bool done; } s_script[SCRIPT_N];
 static int s_n_script;
 static void script_load(void)
 {
     const char* e = getenv("PS3RECOMP_OVERLAY_MENU_AT");
     if (!e || !*e) return;
-    char buf[512];
+    char buf[4096];
     snprintf(buf, sizeof buf, "%s", e);
     for (char* tok = strtok(buf, ",; "); tok && s_n_script < SCRIPT_N; tok = strtok(NULL, ",; ")) {
         char* c = strchr(tok, ':');
@@ -978,6 +998,7 @@ extern "C" int vk_overlay_event(const void* ev)
 
 extern "C" void vk_overlay_poll(void)
 {
+    english_audio_poll();
     if (!s_enabled) return;
     const double now = now_s();
     /* SDL3 sends typed text (SDL_EVENT_TEXT_INPUT: the save dialog's keyboard, the menu's fields) only while
@@ -1392,6 +1413,56 @@ static ImFont* add_menu_font(ImGuiIO& io, const char* dir, const char* file, con
     return NULL;
 }
 
+/* (fob) the menu's faces for each of its languages: Noto Sans, and for Korean, Japanese and Chinese the same with
+ * assets/fonts/NotoSansCJK/<file> merged in (the characters assets/lang uses: tools/lang_fonts.py). Each language has its
+ * own file, as the same character is drawn differently in Japanese and Chinese. */
+struct MenuFaces { ImFont* reg; ImFont* bold; ImFont* semi; };
+static MenuFaces s_faces[8];
+static ImFont* add_cjk(ImGuiIO& io, const char* dir, const char* latin, const char* cjk, const char* const* sys)
+{
+    char p[1200];
+    snprintf(p, sizeof p, "%s/NotoSansCJK/%s", dir, cjk);
+    if (!font_file_ok(p)) return NULL;
+    ImFont* f = add_menu_font(io, dir, latin, sys);
+    if (!f) return NULL;
+    ImFontConfig fc;
+    fc.MergeMode = true;
+    return io.Fonts->AddFontFromFileTTF(p, 17.0f, &fc) ? f : NULL;
+}
+/* the languages' own names (names-*.ttf), merged into the face that was added last: the list of languages reads the same
+ * in every menu language */
+static void add_names(ImGuiIO& io, const char* dir, const char* file)
+{
+    char p[1200];
+    snprintf(p, sizeof p, "%s/NotoSansCJK/%s", dir, file);
+    if (!*dir || !font_file_ok(p)) return;
+    ImFontConfig fc;
+    fc.MergeMode = true;
+    io.Fonts->AddFontFromFileTTF(p, 17.0f, &fc);
+}
+static void faces_use(int lang)
+{
+    MenuFaces f = s_faces[0];
+    if (lang > 0 && lang < 8) {
+        if (s_faces[lang].reg) f.reg = s_faces[lang].reg;
+        if (s_faces[lang].bold) f.bold = s_faces[lang].bold;
+        if (s_faces[lang].semi) f.semi = s_faces[lang].semi;
+    }
+    ImGui::GetIO().FontDefault = f.reg;
+    vk_ov_theme_set_bold(f.bold);
+    s_font_semi_load = f.semi;
+}
+/* the language the menu starts in: PS3_MENU_LANG, else the PC's own when it is one of the menu's */
+static int menu_lang_start(void)
+{
+    const char* e = getenv(kVar[V_MENU_LANG]);
+    const int i = ov_lang_find(e);
+    if (i >= 0) return i;
+    char host[16] = "";
+    ps3_sysutil_host_language(host, sizeof host);
+    return ov_lang_for_host(host);
+}
+
 static bool imgui_setup(void)
 {
     IMGUI_CHECKVERSION();
@@ -1418,7 +1489,8 @@ static bool imgui_setup(void)
         "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf", NULL };
 #endif
     ImFont* font = add_menu_font(io, fdir, "NotoSans-Regular.ttf", sysRegular, true);
-    if (!font) io.Fonts->AddFontDefaultVector();
+    if (!font) font = io.Fonts->AddFontDefaultVector();
+    add_names(io, fdir, "names-Regular.ttf");
     /* the bold face for headings, titles and tabs (vk_overlay_theme): the port's or the PC's, never a game asset */
     { static const char* const sysBold[] = {
 #ifdef _WIN32
@@ -1429,7 +1501,11 @@ static bool imgui_setup(void)
         "/usr/share/fonts/noto/NotoSans-Bold.ttf", "/usr/share/fonts/google-noto/NotoSans-Bold.ttf",
         "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf", NULL };
 #endif
-      vk_ov_theme_set_bold(add_menu_font(io, fdir, "NotoSans-Bold.ttf", sysBold)); }
+      s_faces[0].bold = add_menu_font(io, fdir, "NotoSans-Bold.ttf", sysBold);
+      if (s_faces[0].bold) add_names(io, fdir, "names-Bold.ttf");
+      for (int i = 1; i < ov_lang_count() && i < 8; i++) {   /* (fob) */
+          char f[64]; snprintf(f, sizeof f, "%s-Bold.ttf", ov_lang_code(i));
+          s_faces[i].bold = add_cjk(io, fdir, "NotoSans-Bold.ttf", f, sysBold); } }
     /* [menu-e] the semibold face for the menu's values and chips (Noto Sans SemiBold / Segoe UI Semibold; else the
      * bold one) */
     { static const char* const sysSemi[] = {
@@ -1439,7 +1515,19 @@ static bool imgui_setup(void)
         "/usr/share/fonts/noto/NotoSans-SemiBold.ttf", "/usr/share/fonts/google-noto/NotoSans-SemiBold.ttf",
         "/usr/share/fonts/truetype/noto/NotoSans-SemiBold.ttf", NULL };
 #endif
-      s_font_semi_load = add_menu_font(io, fdir, "NotoSans-SemiBold.ttf", sysSemi, true); }
+      s_faces[0].semi = add_menu_font(io, fdir, "NotoSans-SemiBold.ttf", sysSemi, true);
+      if (s_faces[0].semi) add_names(io, fdir, "names-SemiBold.ttf");
+      for (int i = 1; i < ov_lang_count() && i < 8; i++) {   /* (fob) */
+          char f[64]; snprintf(f, sizeof f, "%s-SemiBold.ttf", ov_lang_code(i));
+          s_faces[i].semi = add_cjk(io, fdir, "NotoSans-SemiBold.ttf", f, sysSemi); } }
+    s_faces[0].reg = font;
+    for (int i = 1; i < ov_lang_count() && i < 8; i++) {   /* (fob) */
+        char f[64]; snprintf(f, sizeof f, "%s-Regular.ttf", ov_lang_code(i));
+        s_faces[i].reg = add_cjk(io, fdir, "NotoSans-Regular.ttf", f, sysRegular); }
+    { const char* e = getenv("PS3_MENU_LANG_DIR");
+      ov_lang_dir(e && *e ? e : *fdir ? (std::string(fdir) + "/../lang").c_str() : "");
+      ov_lang_select(menu_lang_start());
+      faces_use(ov_lang_cur()); }
 
     ImGuiStyle& st = ImGui::GetStyle();
     vk_ov_theme_style(st);
@@ -1619,7 +1707,7 @@ static void hint(const char* text)
 {
     ImGui::PushStyleColor(ImGuiCol_Text, kGrey);
     ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextUnformatted(text);
+    ImGui::TextUnformatted(ov_tr(text));
     ImGui::PopTextWrapPos();
     ImGui::PopStyleColor();
 }
@@ -1793,6 +1881,8 @@ static void lang_set(int v, const char* value)
 {
     char cur[48];
     lang_choice(v, cur, sizeof cur);
+    /* (fob) the game's own "only English audio" option (kept in the save) would still play English: off */
+    if (v == V_LANG || v == V_VOICE_LANG) fob_english_audio_drop();
     if (!lang_same(v, cur, value)) set_value(v, "%s", value);
 }
 
@@ -1866,7 +1956,7 @@ static void pads_refresh(double now)
 static void stats_lines(bool compact)
 {
     const Stats& st = s_stats;
-    if (!st.valid) { ImGui::TextUnformatted("measuring..."); return; }
+    if (!st.valid) { ImGui::TextUnformatted(ov_tr("measuring...")); return; }
     const double target = fps_target();
     const ImVec4 col = st.fps >= target * 0.95 ? ImVec4(0.45f, 0.90f, 0.45f, 1.0f)
                      : st.fps >= target * 0.75 ? ImVec4(0.95f, 0.85f, 0.30f, 1.0f)
@@ -1890,17 +1980,17 @@ static void stats_lines(bool compact)
         const float y = b.y - (float)(1000.0 / target) / top * (b.y - a.y);
         ImGui::GetWindowDrawList()->AddLine(ImVec2(a.x, y), ImVec2(b.x, y), IM_COL32(255, 255, 255, 60), 1.0f);
     }
-    if (st.low1_fps > 0) ImGui::Text("1%% low %.0f   max %.1f ms", st.low1_fps, st.max_ms);
-    else ImGui::Text("max %.1f ms", st.max_ms);
+    if (st.low1_fps > 0) ImGui::TextUnformatted(ov_trf("1%% low %.0f   max %.1f ms", st.low1_fps, st.max_ms));
+    else ImGui::TextUnformatted(ov_trf("max %.1f ms", st.max_ms));
     if (s_hud_cpu || !compact) {
         CpuSample cs;
         { std::lock_guard<std::mutex> g(s_cpu_lock); cs = s_cpu; }
         if (cs.valid) {
 #ifdef _WIN32
-            ImGui::Text("CPU %.0f%%  RSX %.0f%%  top %.0f%% %s", cs.proc_pct, cs.rsx_pct, cs.top_pct, cs.top_name);   /* (mainperf) + its name */
+            ImGui::TextUnformatted(ov_trf("CPU %.0f%%  RSX %.0f%%  top %.0f%% %s", cs.proc_pct, cs.rsx_pct, cs.top_pct, cs.top_name));   /* (mainperf) + its name */
             if (!compact) ImGui::Text("%.1f of %d logical cores in use, %d thread(s) at 80%% or more", cs.cores, cs.ncpu, cs.busy);
 #else
-            ImGui::Text("CPU %.1f cores", cs.cores);
+            ImGui::TextUnformatted(ov_trf("CPU %.1f cores", cs.cores));
 #endif
         }
     }
@@ -2099,17 +2189,17 @@ static void restart_confirm(void)
     if (s_restart_ask != 2) return;
     const ImGuiIO& io = ImGui::GetIO();
     ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-    if (!ImGui::BeginPopupModal("Restart the game?###restartask", NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove |
+    if (!ImGui::BeginPopupModal(ov_tr("Restart the game?###restartask"), NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove |
                                                                   ImGuiWindowFlags_NoSavedSettings)) {
         s_restart_ask = 0; s_restart_cancel = false; return;
     }
-    ImGui::TextUnformatted("The game closes and starts again with the mods as you set them.");
-    ImGui::TextUnformatted("It comes back at the title screen: choose Continue there to go on from your last save.");
-    ImGui::TextUnformatted("Progress since that save is lost.");
+    ImGui::TextUnformatted(ov_tr("The game closes and starts again with the mods as you set them."));
+    ImGui::TextUnformatted(ov_tr("It comes back at the title screen: choose Continue there to go on from your last save."));
+    ImGui::TextUnformatted(ov_tr("Progress since that save is lost."));
     ImGui::Spacing();
-    const bool go = ImGui::Button("Restart");
+    const bool go = ImGui::Button(ov_tr("Restart"));
     ImGui::SameLine();
-    const bool cancel = ImGui::Button("Cancel");
+    const bool cancel = ImGui::Button(ov_tr("Cancel"));
     ImGui::SetItemDefaultFocus();   /* Cancel: a stray Cross does not restart */
     if (cancel || s_restart_cancel) { s_restart_ask = 0; s_restart_cancel = false; ImGui::CloseCurrentPopup(); }
     else if (go) {
@@ -2186,12 +2276,12 @@ static void conflict_dialog(void)
     auto close = [] { s_cf_ask = 0; s_cf_cancel = false; ImGui::CloseCurrentPopup(); };
     if (s_cf_stage == 1) {
         ImGui::TextUnformatted(s_cf_done.c_str());
-        ImGui::TextUnformatted("The game has to restart to load the combined files. It comes back at the title screen:");
-        ImGui::TextUnformatted("choose Continue there to go on from your last save. Progress since that save is lost.");
+        ImGui::TextUnformatted(ov_tr("The game has to restart to load the combined files. It comes back at the title screen:"));
+        ImGui::TextUnformatted(ov_tr("choose Continue there to go on from your last save. Progress since that save is lost."));
         ImGui::Spacing();
-        const bool go = ImGui::Button("Restart now");
+        const bool go = ImGui::Button(ov_tr("Restart now"));
         ImGui::SameLine();
-        const bool later = ImGui::Button("Later");
+        const bool later = ImGui::Button(ov_tr("Later"));
         ImGui::SetItemDefaultFocus();   /* Later: a stray Cross does not restart */
         if (later || s_cf_cancel) {
             close();
@@ -2204,8 +2294,8 @@ static void conflict_dialog(void)
         return;
     }
     ImGui::Text("%s changes the same game files as %s.", s_cf_name.c_str(), s_cf_others.c_str());
-    ImGui::TextUnformatted("Combine keeps the changes of both. Turning one of them off later takes its changes back out");
-    ImGui::TextUnformatted("(the files are built again from the game's own at every start; see merge_log.txt in the mods folder).");
+    ImGui::TextUnformatted(ov_tr("Combine keeps the changes of both. Turning one of them off later takes its changes back out"));
+    ImGui::TextUnformatted(ov_tr("(the files are built again from the game's own at every start; see merge_log.txt in the mods folder)."));
     ImGui::Spacing();
     static bool other_first;   /* where both change the very same bytes: the other mod's */
     if (ImGui::IsWindowAppearing()) {   /* as chosen before, else the mod just turned on */
@@ -2233,12 +2323,12 @@ static void conflict_dialog(void)
     if (overlaps) ImGui::Checkbox(("Where both change the same bytes, use " + s_cf_others + "'s").c_str(), &other_first);
     for (size_t k = 0; k < s_cf.size(); k++) s_cf_pick[k] = other_first ? 1 : 0;
     ImGui::Spacing();
-    const bool merge = ImGui::Button("Combine");
+    const bool merge = ImGui::Button(ov_tr("Combine"));
     ImGui::SetItemDefaultFocus();
     ImGui::SameLine();
     const bool off = ImGui::Button(("Turn " + s_cf_name + " off").c_str());
     ImGui::SameLine();
-    const bool later = ImGui::Button("Decide later");
+    const bool later = ImGui::Button(ov_tr("Decide later"));
     if (later || s_cf_cancel) {
         close();
         notice_for((s_cf_name + " is left out until it is combined (F2 > Mods > Combine).").c_str(), 6.0);
@@ -2266,15 +2356,15 @@ static void quit_confirm(void)
     if (s_quit_ask != 2) return;
     const ImGuiIO& io = ImGui::GetIO();
     ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-    if (!ImGui::BeginPopupModal("Quit the game?###quitask", NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove |
+    if (!ImGui::BeginPopupModal(ov_tr("Quit the game?###quitask"), NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove |
                                                                ImGuiWindowFlags_NoSavedSettings)) {
         s_quit_ask = 0; s_quit_cancel = false; return;
     }
-    ImGui::TextUnformatted("Progress since the last autosave will be lost.");
+    ImGui::TextUnformatted(ov_tr("Progress since the last autosave will be lost."));
     ImGui::Spacing();
-    const bool quit = ImGui::Button("Quit");
+    const bool quit = ImGui::Button(ov_tr("Quit"));
     ImGui::SameLine();
-    const bool cancel = ImGui::Button("Cancel");
+    const bool cancel = ImGui::Button(ov_tr("Cancel"));
     ImGui::SetItemDefaultFocus();   /* Cancel: a stray Cross does not quit */
     if (cancel || s_quit_cancel) {
         s_quit_ask = 0; s_quit_cancel = false;
@@ -2342,7 +2432,7 @@ static void draw_notices(double now)
         if (ImGui::Begin(id, NULL, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
                                    ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoNav |
                                    ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing)) {
-            ImGui::TextUnformatted(n[i].text);
+            ImGui::TextUnformatted(ov_tr(n[i].text));
             y -= ImGui::GetWindowHeight() + S(6.0f);
         }
         ImGui::End();
@@ -2397,7 +2487,7 @@ static void draw_movie_ring(void)
         break;
     default: {  /* a key's name, or the mouse */
         static const char* const kName[] = { "", "", "Enter", "Esc", "Space", "Click" };
-        const char* t = kName[glyph >= 2 && glyph <= 5 ? glyph : 2];
+        const char* t = ov_tr(kName[glyph >= 2 && glyph <= 5 ? glyph : 2]);
         const float fs = ImGui::GetFontSize() * 0.8f;
         const ImVec2 ts = ImGui::GetFont()->CalcTextSizeA(fs, FLT_MAX, 0.0f, t);
         dl->AddText(ImGui::GetFont(), fs, ImVec2(c.x - ts.x * 0.5f, c.y - ts.y * 0.5f), col(255, 255, 255, 0.95f), t);
@@ -2628,6 +2718,12 @@ extern "C" int vk_overlay_draw(VkCommandBuffer cmd, uint32_t index, VkImage imag
         s_base_style = st;
         s_scale_applied = -1.0f;
     }
+    if (s_mlang_want >= 0) {   /* (fob) the menu's language and its faces */
+        ov_lang_select(s_mlang_want);
+        faces_use(ov_lang_cur());
+        s_mlang_want = -1;
+    }
+    ov_lang_frame();
     apply_scale(io.DisplaySize.y);
     if (s_open) { io.BackendFlags |= ImGuiBackendFlags_HasGamepad; feed_pad(io); }
 

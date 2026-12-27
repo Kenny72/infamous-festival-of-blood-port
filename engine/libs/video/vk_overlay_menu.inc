@@ -282,40 +282,74 @@ static ImU32 acc(float a = 1.0f) { return vk_ov_u32(vk_ov_theme().accent, a); }
 static ImU32 acc_soft(void) { return acc(vk_ov_theme_red() ? 0.16f : 0.14f); }
 static ImU32 dim(ImU32 c, bool d) { return d ? (c & 0x00FFFFFFu) | ((((c >> 24) & 255u) * 45u / 100u) << 24) : c; }
 
-static ImFont* f_reg(void) { return ImGui::GetIO().Fonts->Fonts[0]; }
+static ImFont* f_reg(void) { ImFont* d = ImGui::GetIO().FontDefault; return d ? d : ImGui::GetIO().Fonts->Fonts[0]; }
 static ImFont* f_bold(void) { ImFont* b = vk_ov_theme_bold(); return b ? b : f_reg(); }
 static ImFont* f_semi(void) { return s_font_semi ? s_font_semi : f_bold(); }
-static float tw(ImFont* f, float px, const char* t) { return f->CalcTextSizeA(S(px), FLT_MAX, 0.0f, t).x; }
-static void txt(ImDrawList* dl, ImFont* f, float px, ImVec2 p, ImU32 col, const char* t) { dl->AddText(f, S(px), p, col, t); }
+/* (fob) every helper below draws and measures a text in the menu's language (ov_tr) */
+static float tw(ImFont* f, float px, const char* t) { t = ov_tr(t); return f->CalcTextSizeA(S(px), FLT_MAX, 0.0f, t).x; }
+static void txt(ImDrawList* dl, ImFont* f, float px, ImVec2 p, ImU32 col, const char* t) { dl->AddText(f, S(px), p, col, ov_tr(t)); }
 /* "Barlow Condensed": the bold face drawn narrower (its vertices squeezed) */
 static float tw_cond(float px, const char* t, float sx = 0.84f) { return tw(f_bold(), px, t) * sx; }
 static void txt_cond(ImDrawList* dl, float px, ImVec2 p, ImU32 col, const char* t, float sx = 0.84f)
 {
     const int v0 = dl->VtxBuffer.Size;
-    dl->AddText(f_bold(), S(px), p, col, t);
+    dl->AddText(f_bold(), S(px), p, col, ov_tr(t));
     for (int i = v0; i < dl->VtxBuffer.Size; i++) dl->VtxBuffer[i].pos.x = p.x + (dl->VtxBuffer[i].pos.x - p.x) * sx;
+}
+static int utf8_len(const char* c)   /* the bytes of the character at c */
+{
+    const unsigned char u = (unsigned char)*c;
+    const int n = u < 0x80 ? 1 : (u >> 5) == 6 ? 2 : (u >> 4) == 14 ? 3 : (u >> 3) == 30 ? 4 : 1;
+    for (int i = 1; i < n; i++) if (!c[i]) return i;
+    return n;
+}
+/* capitals, also of the accented Latin and the Cyrillic letters */
+static std::string upper(const char* t)
+{
+    std::string o;
+    for (const char* c = t; *c;) {
+        const int n = utf8_len(c);
+        const unsigned char a = (unsigned char)c[0], b = n > 1 ? (unsigned char)c[1] : 0;
+        if (n == 1) o += (char)toupper(a);
+        else if (a == 0xC3 && b >= 0xA0 && b != 0xB7 && b <= 0xBE) { o += (char)a; o += (char)(b - 0x20); }
+        else if (a == 0xC5 && b == 0x93) { o += (char)a; o += (char)0x92; }                                    /* oe */
+        else if (a == 0xD0 && b >= 0xB0 && b <= 0xBF) { o += (char)a; o += (char)(b - 0x20); }                  /* Cyrillic a..p */
+        else if (a == 0xD1 && b >= 0x80 && b <= 0x8F) { o += (char)0xD0; o += (char)(b + 0x20); }               /* r..ya */
+        else if (a == 0xD1 && b >= 0x90 && b <= 0x9F) { o += (char)0xD0; o += (char)(b - 0x10); }               /* yo.. */
+        else o.append(c, (size_t)n);
+        c += n;
+    }
+    return o;
 }
 /* letter-spaced caps ("SETTINGS") */
 static float txt_spaced(ImDrawList* dl, ImFont* f, float px, ImVec2 p, ImU32 col, const char* t, float sp)
 {
     float x = p.x;
-    for (const char* c = t; *c; c++) {
-        if (dl) dl->AddText(f, S(px), ImVec2(x, p.y), col, c, c + 1);
-        x += f->CalcTextSizeA(S(px), FLT_MAX, 0.0f, c, c + 1).x + S(sp);
+    for (const char* c = ov_tr(t); *c;) {
+        const char* e = c + utf8_len(c);
+        if (dl) dl->AddText(f, S(px), ImVec2(x, p.y), col, c, e);
+        x += f->CalcTextSizeA(S(px), FLT_MAX, 0.0f, c, e).x + S(sp);
+        c = e;
     }
     return x - p.x;
 }
 /* the text in at most w pixels: smaller (to 80%), then cut with "..." */
 static void txt_fit(ImDrawList* dl, ImFont* f, float px, ImVec2 p, ImU32 col, const char* t, float w, float align = 0.0f)
 {
-    float size = px, width = tw(f, size, t);
-    if (width > w) { size = px * (w / width > 0.8f ? w / width : 0.8f); width = tw(f, size, t); }
+    t = ov_tr(t);
+    auto wide = [&](float sz, const char* u) { return f->CalcTextSizeA(S(sz), FLT_MAX, 0.0f, u).x; };
+    float size = px, width = wide(size, t);
+    if (width > w) { size = px * (w / width > 0.8f ? w / width : 0.8f); width = wide(size, t); }
     if (width <= w + 0.5f) {
         dl->AddText(f, S(size), ImVec2(p.x + (w - width) * align, p.y + (S(px) - S(size)) * 0.5f), col, t);
         return;
     }
+    if (getenv("PS3_MENU_LANG_MISSED")) fprintf(stderr, "[overlay] cut off: %s\n", t);   /* tests */
     std::string s = t;
-    while (!s.empty() && tw(f, size, (s + "...").c_str()) > w) s.pop_back();
+    while (!s.empty() && wide(size, (s + "...").c_str()) > w) {
+        while (!s.empty() && ((unsigned char)s.back() & 0xC0) == 0x80) s.pop_back();   /* a whole character */
+        if (!s.empty()) s.pop_back();
+    }
     s += "...";
     dl->AddText(f, S(size), ImVec2(p.x, p.y + (S(px) - S(size)) * 0.5f), col, s.c_str());
 }
@@ -805,6 +839,14 @@ static void page_audio(Rows& R)
                     [](float v) { inf2_music_set_volume((int)v); set_value(V_MUSIC_VOLUME, "%d", (int)v); })
             .d("Adjust the in-game score.").c(0).var(V_MUSIC_VOLUME);
     }
+    {   /* (fob) PS3_MENU_LANG: this menu's own language (assets/lang), live. Its translations are made by a machine
+         * until a person has gone over a file ("checked: yes"): said here, in that language, only when one is chosen. */
+        std::vector<std::string> o;
+        for (int i = 0; i < ov_lang_count(); i++) o.push_back(ov_lang_native(i));
+        MRow& r = mrow_choice(R, "menulang", "Menu language", o, ov_lang_cur(), [](int i) { apply_setting(V_MENU_LANG, ov_lang_code(i)); });
+        r.d("The language of this menu and of the launcher. The game's own language is set below.").c(0).var(V_MENU_LANG);
+        r.st(ov_lang_notice());
+    }
     {   /* PS3_LANG: Automatic (the Windows display language) or one of this disc's */
         char cur[48];
         lang_choice(V_LANG, cur, sizeof cur);
@@ -844,6 +886,8 @@ static void page_audio(Rows& R)
         }
     }
     lang_opts(V_VOICE_LANG, s_lang.voice, s_lang.nvoice, R, "voice", "Voice", "Dialogue and movie voices. Only dubs on your disc.");
+    if (!s_census && fob_english_audio() == 1 && !fob_english_audio_dropped())   /* (fob) */
+        R.back().st("The game's own \"Always play English audio\" option is on. Choosing a voice here turns it off.", true);
     if (s_lang.nvoice == 1) R.back().st(sfmt("This disc has one dub: %s.", lang_brief(s_lang.voice[0])));
     lang_opts(V_TEXT_LANG, s_lang.text, s_lang.ntext, R, "text", "Text", "Menus, HUD and subtitles.");
     if (!s_lang.ntext && !s_census) R.back().st("No language files found on this disc.", true);
@@ -1682,8 +1726,11 @@ static void draw_chip(ImDrawList* dl, ImVec2 rmax, int when, bool env, float* ou
 }
 
 /* The card bottom right over the game. Returns its top. */
-static float draw_card(ImDrawList* dl, const Card& cd, float W, float H, bool show_split)
+static float draw_card(ImDrawList* dl, const Card& english, float W, float H, bool show_split)
 {
+    Card cd = english;   /* (fob) in the menu's language */
+    cd.title = ov_tr(cd.title.c_str()); cd.desc = ov_tr(cd.desc.c_str());
+    cd.status = ov_tr(cd.status.c_str()); cd.note = ov_tr(cd.note.c_str());
     const float cw = S(L_CARDW), pad_x = S(20), pad_y = S(18), inner = cw - 2 * pad_x;
     float x = W - S(L_CARDM) - cw;
     const float minx = S(L_COLX + L_COLW + 24);
@@ -1870,7 +1917,7 @@ static void draw_row(ImDrawList* dl, const MRow& r, ImVec2 a, ImVec2 b, bool foc
         if (r.bipolar) dl->AddLine(ImVec2(zx, cy - S(6)), ImVec2(zx, cy + S(6)), dim(C_MUTED, d), S(1));
         dl->AddCircleFilled(ImVec2(kx, cy), S(focus ? 8 : 7), dim(IM_COL32_WHITE, d));
         if (focus && !d) dl->AddCircle(ImVec2(kx, cy), S(10), acc(0.8f), 20, S(1.5f));
-        txt_fit(dl, f_semi(), 17, ImVec2(right - S(52), cy - S(10)), dim(focus ? acc() : C_TEXT, d), r.vtext.c_str(), S(52), 1.0f);
+        txt_fit(dl, f_semi(), 17, ImVec2(right - S(52), cy - S(10)), dim(focus ? acc() : C_TEXT, d), (ov_lang_cur() && r.vtext == "Off" ? "0" : r.vtext.c_str()), S(52), 1.0f);
         if (click && hov(ImVec2(tx0 - S(8), cy - S(14)), ImVec2(tx1 + S(8), cy + S(14)))) s_drag_id = r.id;
         if (s_drag_id == r.id && !d) {
             if (!ImGui::IsMouseDown(0)) s_drag_id.clear();
@@ -2092,6 +2139,12 @@ static void draw_menu(double now)
     const bool list_page = s_sub == SUB_NONE || s_sub == SUB_ZIP;
     if (s_sub == SUB_ZIP) page_zip(R);
     else if (s_sub == SUB_NONE) group_rows(s_tab, R);
+    static const bool lang_test = getenv("PS3_MENU_LANG_MISSED") != NULL;
+    if (lang_test)   /* (fob) every text of the page through the translations, not only the focused row's */
+        for (const MRow& r : R) {
+            for (const std::string* t : { &r.label, &r.desc, &r.status, &r.note, &r.vtext, &r.button }) ov_tr(t->c_str());
+            for (const std::string& o : r.opts) ov_tr(o.c_str());
+        }
     const int n = (int)R.size();
     /* [preset] the Low-end PC / Standard pills that stood here are the Quality page's preset row now */
     const bool back_pill = s_sub != SUB_NONE;
@@ -2175,7 +2228,7 @@ static void draw_menu(double now)
         for (const MRow& r : R) {
             if (r.kind == RK_HEAD || r.label.empty() || r.compact) continue;
             if (k == 8) { names += ", ..."; break; }
-            names += (k ? ", " : "") + r.label;
+            names += (k ? ", " : "") + std::string(ov_tr(r.label.c_str()));
             k++;
         }
         cd.desc = names;
@@ -2224,17 +2277,17 @@ static void draw_menu(double now)
     /* the header */
     const float cx = S(L_COLX), cw = S(L_COLW);
     float y = S(L_TOP);
-    { std::string small = "SETTINGS", big = grp(s_tab).name;
+    { std::string small = "Settings", big = grp(s_tab).name;
       if (s_sub) { small = grp(s_tab).name; big = s_sub == SUB_REMAP ? "Buttons and keys" : s_sub == SUB_ZIP ? "Install from a zip" : "What's new"; }
-      for (char& ch : small) ch = (char)toupper((unsigned char)ch);
-      for (char& ch : big) ch = (char)toupper((unsigned char)ch);
+      small = upper(ov_tr(small.c_str())); big = upper(ov_tr(big.c_str()));
       txt_spaced(dl, f_semi(), 12, ImVec2(cx, y), C_MUTED, small.c_str(), 3);
       txt_cond(dl, 38, ImVec2(cx, y + S(15)), C_TEXT, big.c_str()); }
     y += S(15 + 2 + 40 + 10);
 
     /* Back (a sub-page) */
     if (back_pill) {
-        const char* t = "\xE2\x80\xB9  Back";
+        const std::string bs = std::string("\xE2\x80\xB9  ") + ov_tr("Back");
+        const char* t = bs.c_str();
         const float w = tw(f_semi(), 14, t) + S(32);
         const ImVec2 a(cx, y), b(cx + w, y + S(34));
         const bool focus = s_fi == -1;

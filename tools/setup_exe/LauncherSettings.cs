@@ -217,8 +217,8 @@ namespace Inf2Setup
                 if (sp.GameOnly)
                 {
                     LRow r = new LRow();
-                    r.Label = sp.Name + " are in the game"; r.Info = true;
-                    r.Help = sp.Name + " come from the running game: press F2 there.";
+                    r.Label = "In the game's own menu"; r.Info = true;
+                    r.Help = "These need the running game: press F2 there.";
                     r.Value = delegate { return "IN GAME (F2)"; };
                     p.Rows.Add(r);
                     continue;
@@ -331,6 +331,7 @@ namespace Inf2Setup
                 return r;
             }
             if (sr.Kind == "action") return r;
+            if (sr.Ini.Length == 1 && sr.Ini[0] == Lang.Key) return LangRow(sr, r);
             if (table.Preset != null && sr.Ini.Length == 1 && sr.Ini[0] == table.Preset.Ini) return PresetRow(sr, r);
             if (sr.Dynamic != null) DynamicChoices(sr);
             switch (sr.Kind)
@@ -350,6 +351,9 @@ namespace Inf2Setup
                         int i = ChoiceIndex(sr);
                         i = i < 0 ? 0 : ((i + d) % n + n) % n;
                         Write(sr.Choices[i].Writes);
+                        // as F2: another language or voice also turns the game's own "Always play English audio" off
+                        // (engine/libs/game/fob_english_audio.c), which would keep the voices English
+                        if (sr.Ini[0] == "PS3_LANG" || sr.Ini[0] == "PS3_VOICE_LANG") ini.Set("PS3_ENGLISH_AUDIO_OFF", "1");
                         ByHand(sr);
                     };
                     break;
@@ -376,6 +380,15 @@ namespace Inf2Setup
                     string key = rule[1], off = rule[2];
                     r.Dim = delegate { SRow o = RowFor(key); return Same(key, o != null ? Cur(o, key) : ini.Get(key), off); };
                 }
+            return r;
+        }
+
+        // The F2 menu's language is this window's too: the same as the button at the top right.
+        LRow LangRow(SRow sr, LRow r)
+        {
+            r.HelpNow = delegate { return Lang.T(sr.Hint) + (Lang.Notice.Length > 0 ? "\n" + Lang.Notice : ""); };
+            r.Value = delegate { return Lang.Native[Lang.Cur]; };
+            r.Step = delegate(int d) { int n = Lang.Codes.Length; langBtn.Pick(((Lang.Cur + d) % n + n) % n); };
             return r;
         }
 
@@ -431,7 +444,7 @@ namespace Inf2Setup
                 r.Value = delegate { return "RESET"; };
                 List<string> keys = new List<string>(sr.Writes.Keys);
                 r.Keys = keys.ToArray();
-                r.Click = delegate { Write(sr.Writes); Say(sr.Label + ": done. The game uses it when it starts."); };
+                r.Click = delegate { Write(sr.Writes); Say(Lang.F("{0}: done. The game uses it when it starts.", Lang.T(sr.Label))); };
                 return true;
             }
             switch (sr.Key)
@@ -483,10 +496,10 @@ namespace Inf2Setup
                 {
                     SRow pr; Dictionary<string, string> w; string lab;
                     if (!table.Rows.TryGetValue(kv.Key, out pr) || !kv.Value.TryGetValue(lv, out w)) continue;
-                    w.TryGetValue("label", out lab);
-                    parts.Add(pr.Label + " " + (lab ?? "?"));
+                    if (!w.TryGetValue("label", out lab)) continue;   // (a value none of the row's has: nothing to say)
+                    parts.Add(Lang.T(pr.Label) + " " + Lang.T(lab));
                 }
-                return sr.Hint + " " + (i >= 0 ? "Now: " : "High sets: ") + string.Join(", ", parts.ToArray()) + ".";
+                return Lang.T(sr.Hint) + "\n" + Lang.F(i >= 0 ? "Now: {0}." : "High sets: {0}.", string.Join(", ", parts.ToArray()));
             };
             r.Step = delegate(int d)
             {
@@ -514,8 +527,8 @@ namespace Inf2Setup
             return true;
         }
 
-        // the lists F2 makes at run time: this copy's languages (USRDIR\cache\psarc: <name>_text.psarc, the dubs'
-        // <name>.psarc beside it) and the texture packs (the game's texpacks folder)
+        // the lists F2 makes at run time: this copy's languages (USRDIR\cache_fob\psarc: <name>(fob)_text.psarc, the
+        // dubs' <name>(fob).psarc beside it; the plain <name> is what the settings take) and the texture packs (the game's texpacks folder)
         void DynamicChoices(SRow sr)
         {
             string key = sr.Ini.Length > 0 ? sr.Ini[0] : "";
@@ -543,14 +556,15 @@ namespace Inf2Setup
             List<string> text = new List<string>(), voice = new List<string>();
             try
             {
-                string dir = Path.Combine(GameFolder.Dir(root), "USRDIR\\cache\\psarc");
+                string dir = Path.Combine(GameFolder.Dir(root), "USRDIR\\cache_fob\\psarc");
                 if (Directory.Exists(dir))
                     foreach (string f in Directory.GetFiles(dir, "*_text.psarc"))
                     {
                         string n = Path.GetFileName(f);
                         n = n.Substring(0, n.Length - "_text.psarc".Length);
-                        text.Add(n);
-                        if (File.Exists(Path.Combine(dir, n + ".psarc"))) voice.Add(n);
+                        string plain = n.IndexOf('(') > 0 ? n.Substring(0, n.IndexOf('(')) : n;
+                        if (!Has(text, plain)) text.Add(plain);
+                        if (File.Exists(Path.Combine(dir, n + ".psarc")) && !Has(voice, plain)) voice.Add(plain);
                     }
             }
             catch (Exception) { }

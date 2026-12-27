@@ -38,6 +38,14 @@
  * game's own Portuguese/Spanish": brazilian and latino here) and en is the
  * game's English, so those leave the choice to the game.
  *
+ * (fob) Festival of Blood keeps two archives per language: inFAMOUS 2's
+ * (english.psarc) and its own, with the story's dialogue and subtitles
+ * (english(fob).psarc, english(fob)_text.psarc). The "(fob)" is kept when a
+ * name is swapped. The USA version picks en, fr, es-419 and pt-br itself
+ * (pt-br: cellSysutil.c tells it Portuguese), so PS3_LANG implies nothing for
+ * those four: a swap would also undo the game's own "always play English
+ * audio" option. PS3_VOICE_LANG / PS3_TEXT_LANG still swap.
+ *
  * How each kind is redirected:
  *  - Files: a guest open/stat of ".../<A>.psarc" or ".../<A>_text.psarc" is
  *    answered with ".../<B>.psarc" / ".../<B>_text.psarc" from the same
@@ -79,6 +87,7 @@ extern "C" int stbi_zlib_decode_buffer(char* obuffer, int olen, const char* ibuf
 
 #define LANG_FD_MAX 256          /* == FS_MAX in ppu_fs.cpp (static_assert there) */
 #define LANG_NAME_MAX 24
+#define LANG_SUF_MAX 12          /* (fob) "(fob)" */
 
 /* inFAMOUS 2's language-name table (EBOOT 0x7B21C0); index + 10 is the
  * language's voice track id in the movies. */
@@ -166,19 +175,18 @@ static void lang_norm(const char* in, char* out, const char* var)
 }
 
 /* The one language a PS3_LANG value names, as the files spell it; "" for
- * the regional ones (pt, es, en: the game's own choice). Codes and numbers
+ * the ones the game picks itself (pt, es, en; fr, pt-br, es-419). Codes and numbers
  * as libs/system/cellSysutil.c reads them. */
 static const char* lang_implied(const char* code)
 {
     if (!code || !*code) return "";
     static const struct { const char* code; int num; const char* name; } k[] = {
-        {"ja", 0, "japanese"}, {"fr", 2, "french"}, {"de", 4, "german"}, {"it", 5, "italian"},
+        {"ja", 0, "japanese"}, {"de", 4, "german"}, {"it", 5, "italian"},
         {"nl", 6, "dutch"}, {"ru", 8, "russian"}, {"ko", 9, "korean"}, {"zh-t", 10, "chinese"},
         {"zh-s", 11, "chinese_s"}, {"fi", 12, "finnish"}, {"sv", 13, "swedish"}, {"da", 14, "danish"},
-        {"no", 15, "norwegian"}, {"pl", 16, "polish"}, {"pt-br", 17, "brazilian"}, {"en-gb", 18, "british"},
+        {"no", 15, "norwegian"}, {"pl", 16, "polish"}, {"en-gb", 18, "british"},
         {"tr", 19, "turkish"}, {"pt-pt", -1, "portuguese"}, {"es-es", -1, "spanish"},
-        {"es-419", -1, "latino"}, {"en-us", -1, "english"},
-    };
+    };   /* (fob) not fr, pt-br, es-419, en-us: the game picks those itself (above) */
     char* end = NULL;
     const long n = strtol(code, &end, 10);
     const bool num = end && end != code && *end == '\0';
@@ -235,6 +243,20 @@ static void lang_dubs_in(const char* dir, std::set<std::string>& out)
     closedir(d);
 }
 
+/* (fob) "english(fob)" -> "english" + "(fob)"; "english" -> "english" + "".
+ * False: not a language archive's name. */
+static bool lang_split(const char* s, size_t n, char* stem, char* suf, size_t sufcap)
+{
+    const char* par = (const char*)memchr(s, '(', n);
+    const size_t sl = par ? (size_t)(par - s) : n, ul = n - sl;
+    if (!sl || sl >= LANG_NAME_MAX || ul >= sufcap || (ul && (ul < 3 || s[n - 1] != ')'))) return false;
+    for (size_t i = 0; i < sl; i++) if (!((s[i] >= 'a' && s[i] <= 'z') || s[i] == '_')) return false;
+    for (size_t i = 1; i + 1 < ul; i++) if (!((par[i] >= 'a' && par[i] <= 'z') || (par[i] >= '0' && par[i] <= '9'))) return false;
+    memcpy(stem, s, sl); stem[sl] = 0;
+    memcpy(suf, s + sl, ul); suf[ul] = 0;
+    return true;
+}
+
 /* A voice archive request: the dub it gets is the chosen one (PS3_VOICE_LANG,
  * else PS3_LANG's), else the game's own, as far as this folder has them. A
  * dub the copy lacks -- the EU disc BCES01143 carries only english.psarc, and
@@ -242,22 +264,37 @@ static void lang_dubs_in(const char* dir, std::set<std::string>& out)
  * silent, so the game's request then falls back to english.psarc, else the
  * folder's first dub. A folder with no dub at all (patch/psarc holds only
  * text archives) is left alone: the game goes on to the disc's. */
-static void lang_redirect_voice(char* path, size_t cap, const char* stem, size_t dl)
+extern "C" int fob_english_audio_dropped(void);        /* libs/game/fob_english_audio.c */
+extern "C" int ps3_sysutil_language_in_use(void);      /* libs/system/cellSysutil.c: the CELL_SYSUTIL_LANG_* told */
+/* (fob) the game asks for English because its "only English audio" option is on in the save, and the player chose
+ * another language in the settings since: the dub of the language it was told (its own names for them), else NULL. */
+static const char* lang_own_dub(const char* stem)
 {
-    const char* want = g_lang.voice[0] ? g_lang.voice : stem;   /* the dub this request should get */
+    if (strcmp(stem, "english") || !fob_english_audio_dropped()) return NULL;
+    switch (ps3_sysutil_language_in_use()) { case 2: return "french"; case 3: return "latino"; case 7: return "brazilian"; }
+    return NULL;
+}
+
+static void lang_redirect_voice(char* path, size_t cap, const char* stem, const char* suf, size_t dl)
+{
+    const char* own = g_lang.voice[0] ? NULL : lang_own_dub(stem);
+    const char* want = g_lang.voice[0] ? g_lang.voice : own ? own : stem;   /* the dub this request should get */
     char dir[1100], cand[1100];
     snprintf(dir, sizeof dir, "%.*s", (int)dl, path);
     const char* tries[3] = { want, stem, "english" };
     char got[LANG_NAME_MAX] = "";
     for (const char* t : tries) {
-        snprintf(cand, sizeof cand, "%s%s.psarc", dir, t);
+        snprintf(cand, sizeof cand, "%s%s%s.psarc", dir, t, suf);
         if (lang_file_exists(cand)) { snprintf(got, sizeof got, "%s", t); break; }
     }
     if (!got[0]) {
         std::set<std::string> dubs;
         lang_dubs_in(dir, dubs);
-        if (dubs.empty()) return;
-        snprintf(got, sizeof got, "%s", dubs.begin()->c_str());
+        for (const std::string& d : dubs) {   /* the first one of this kind (the same suffix) */
+            char b[LANG_NAME_MAX], u[LANG_SUF_MAX];
+            if (lang_split(d.c_str(), d.size(), b, u, sizeof u) && !strcmp(u, suf)) { snprintf(got, sizeof got, "%s", b); break; }
+        }
+        if (!got[0]) return;
     }
     {
         std::lock_guard<std::mutex> lk(g_lang.mx);
@@ -267,13 +304,13 @@ static void lang_redirect_voice(char* path, size_t cap, const char* stem, size_t
         if (dl < sizeof g_lang.voice_dir) snprintf(g_lang.voice_dir, sizeof g_lang.voice_dir, "%s", dir);
     }
     char key[160];
-    snprintf(key, sizeof key, "voice:%s>%s", stem, got);
+    snprintf(key, sizeof key, "voice:%s%s>%s", stem, suf, got);
     if (strcmp(got, want))
-        lang_log_once(key, "voice: no %s dub in this copy (no %s.psarc in %s): %s.psarc%s", want, want, dir, got,
+        lang_log_once(key, "voice: no %s dub in this copy (no %s%s.psarc in %s): %s%s.psarc%s", want, want, suf, dir, got, suf,
                       strcmp(got, stem) ? " instead, so the dialogue is not silent" : ", the game's own");
     else if (strcmp(got, stem))
-        lang_log_once(key, "voice: %s -> %s.psarc", path, got);
-    if (strcmp(got, stem)) snprintf(path, cap, "%s%s.psarc", dir, got);
+        lang_log_once(key, "voice: %s -> %s%s.psarc", path, got, suf);
+    if (strcmp(got, stem)) snprintf(path, cap, "%s%s%s.psarc", dir, got, suf);
 }
 
 /* After the guest path is translated: swap a language archive's name for
@@ -290,10 +327,8 @@ static void lang_redirect_host(char* path, size_t cap)
     const bool is_voice = !is_text && bl > vl && !strcmp(base + bl - vl, kVoice);
     if (!is_text && !is_voice) return;
     const size_t sl = bl - (is_text ? tl : vl);
-    if (sl >= LANG_NAME_MAX) return;
-    char stem[LANG_NAME_MAX];
-    memcpy(stem, base, sl); stem[sl] = 0;
-    for (size_t i = 0; i < sl; i++) if (!((stem[i] >= 'a' && stem[i] <= 'z') || stem[i] == '_')) return;
+    char stem[LANG_NAME_MAX], suf[LANG_SUF_MAX];
+    if (!lang_split(base, sl, stem, suf, sizeof suf)) return;
 
     const size_t dl = (size_t)(base - path);           /* folder, with its trailing '/' */
     if (dl >= 1000) return;                            /* the folder must fit the candidates' buffers */
@@ -302,9 +337,9 @@ static void lang_redirect_host(char* path, size_t cap)
         /* A voice archive: its text archive sits beside it, or it is named
          * after one of the game's languages (a dub the copy lacks may have
          * no text archive either). core.psarc, music.psarc: neither. */
-        snprintf(cand, sizeof cand, "%.*s%s_text.psarc", (int)dl, path, stem);
+        snprintf(cand, sizeof cand, "%.*s%s%s_text.psarc", (int)dl, path, stem, suf);
         if (!lang_file_exists(cand) && lang_game_index(stem) < 0) return;
-        lang_redirect_voice(path, cap, stem, dl);
+        lang_redirect_voice(path, cap, stem, suf, dl);
         return;
     }
     const char* want = g_lang.text;
@@ -314,7 +349,7 @@ static void lang_redirect_host(char* path, size_t cap)
         snprintf(g_lang.used_text, sizeof g_lang.used_text, "%s", stem);
     }
     if (!want[0] || !strcmp(want, stem)) return;
-    snprintf(cand, sizeof cand, "%.*s%s%s", (int)dl, path, want, kText);
+    snprintf(cand, sizeof cand, "%.*s%s%s%s", (int)dl, path, want, suf, kText);
     char key[160];
     snprintf(key, sizeof key, "file:%s", cand);
     if (!lang_file_exists(cand)) {
@@ -324,7 +359,7 @@ static void lang_redirect_host(char* path, size_t cap)
             lang_log_once(key, "text: %s is not in this copy, keeping %s", cand, base);
         return;
     }
-    lang_log_once(key, "text: %s -> %s%s", path, want, kText);
+    lang_log_once(key, "text: %s -> %s%s%s", path, want, suf, kText);
     snprintf(path, cap, "%s", cand);
     std::lock_guard<std::mutex> lk(g_lang.mx);
     snprintf(g_lang.used_text, sizeof g_lang.used_text, "%s", want);
@@ -515,13 +550,13 @@ extern "C" void ps3_lang_missing(int kind, char* out, size_t n)
 
 /* The languages this copy has: kind 0 voice (<name>.psarc beside its
  * <name>_text.psarc), 1 text (<name>_text.psarc). Read from the folder the
- * game opened its voice archive in, else <vfs root>/PS3_GAME/USRDIR/cache/psarc.
+ * game opened its voice archive in, else <vfs root>/PS3_GAME/USRDIR/cache_fob/psarc.
  * Fills out[max][LANG_NAME_MAX] sorted; returns the count. */
 extern "C" int ps3_lang_available(int kind, char (*out)[LANG_NAME_MAX], int max)
 {
     char dir[1100];
     { std::lock_guard<std::mutex> lk(g_lang.mx); snprintf(dir, sizeof dir, "%s", g_lang.voice_dir); }
-    if (!dir[0]) snprintf(dir, sizeof dir, "%s/PS3_GAME/USRDIR/cache/psarc/", ppu_vfs_root ? ppu_vfs_root : ".");
+    if (!dir[0]) snprintf(dir, sizeof dir, "%s/PS3_GAME/USRDIR/cache_fob/psarc/", ppu_vfs_root ? ppu_vfs_root : ".");
     std::set<std::string> found;
     if (kind == 0) {
         lang_dubs_in(dir, found);
