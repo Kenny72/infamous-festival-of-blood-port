@@ -9,6 +9,8 @@ No emulator needed, native resolutions up to 4K, Ultrawide support, controller s
 [![Version 1.3](https://img.shields.io/badge/version-1.3-8b0000)](../../releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1baf7a)](LICENSE)
 
+<a href="https://recomplauncher.com/game/infamous-festival-of-blood-port"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 </div>
 
 Version 1.3. Based on the [inFAMOUS 2 PC port](https://github.com/SamiEnazi/infamous2-port) by Sami Enazi (MIT
@@ -35,9 +37,6 @@ The port is built from **your own PSN copy** of the game, so disc images (`.iso`
 
 Other regions and versions of the game are not supported yet. RPCS3 is **not** needed.
 
-<!-- (hidden until RecompLauncher's developers have approved the port for their catalog: remove these comment
-marks, and the one around the RecompLauncher line under "Updates", to show it)
-
 ## Install with RecompLauncher (recommended)
 
 1. Get [RecompLauncher](https://recomplauncher.com) and open it.
@@ -49,8 +48,6 @@ marks, and the one around the RecompLauncher line under "Updates", to show it)
 
 RecompLauncher also keeps the port up to date. To start the game from Steam or Playnite, add
 `Play Festival of Blood.cmd` from its folder.
-
--->
 
 ## Install
 
@@ -114,7 +111,8 @@ your game.
 
 ## Updates
 
-<!-- - A copy installed by RecompLauncher is updated by RecompLauncher. -->
+A copy installed by RecompLauncher is updated by RecompLauncher. For a copy made with the installer:
+
 1. Download the newest `FestivalOfBlood-Installer.exe` and put it in the port's folder.
 2. Open it and press **Update**. It keeps your saves, settings and controls, and backs them up first
    (`saves-backup` in the port's folder). You don't need your game's files again.
