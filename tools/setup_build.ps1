@@ -656,5 +656,5 @@ else { "  kept the build tools and files (no -Cleanup): tools\setup_cleanup.ps1 
 Start-Sleep -Seconds 5
 Assert-GameFiles
 "  the game: work\port\build\FestivalOfBlood.exe and its game module are there"
-"== done in $([int]$sw.Elapsed.TotalMinutes) min: play with 'Festival of Blood' in this folder ('Festival of Blood Launcher' has the settings). Everything the game needs is in this folder (copy or move it anywhere)."
+"== done in $([int]$sw.Elapsed.TotalMinutes) min: play with $(if (Test-Path -LiteralPath (Join-Path $realRoot 'Festival of Blood.exe')) { "'Festival of Blood' in this folder ('Festival of Blood Launcher' has the settings)" } else { "RecompLauncher, or 'Play Festival of Blood.cmd' in this folder" }). Everything the game needs is in this folder (copy or move it anywhere)."
 exit 0

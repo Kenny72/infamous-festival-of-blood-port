@@ -47,7 +47,8 @@ marks, and the one around the RecompLauncher line under "Updates", to show it)
 4. Wait while it builds the game from your copy. Nothing is installed into Windows.
 5. Press **Play**.
 
-RecompLauncher also keeps the port up to date.
+RecompLauncher also keeps the port up to date. To start the game from Steam or Playnite, add
+`Play Festival of Blood.cmd` from its folder.
 
 -->
 

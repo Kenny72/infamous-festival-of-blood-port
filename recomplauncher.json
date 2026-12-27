@@ -29,13 +29,13 @@
     }
   ],
   "prepare": {
-    "program": ["Festival of Blood.exe"],
+    "program": ["RecompLauncher.cmd"],
     "args": ["--prepare", "--game={input:game}", "--rap={input:rap}", "--firmware={input:firmware}"],
     "label": "Building the game from your copy, with about 200 MB of PS3 system software downloaded from Sony's servers. Nothing is installed",
     "done": ["{install}/work/launcher-built-with.txt"],
     "keeps_copy": true
   },
-  "start": {"program": ["Festival of Blood.exe"], "args": ["--play"], "opens": "game"},
+  "start": {"program": ["RecompLauncher.cmd"], "args": ["--play"], "opens": "game"},
   "system": {
     "windows": {"version": "10", "graphics": {"vulkan": "1.0"}},
     "minimum": {

@@ -95,10 +95,10 @@ about a new, unsigned file: the README's FAQ says what to click and links the re
 1. Set the version at the top of `SetupWizard.cs` (the three `[assembly: ...Version]` lines) and in
    `setup.manifest`. Commit and push `main`.
 2. Build it: `tools\setup_exe\build.cmd`, and put its size and SHA-256 under "setup" in `tools/slim_assets.json`.
-3. The zip, with that same exe:
+3. The zip (the exe is not in it):
 
    ```
-   tools\make_release_zip.ps1 -Version <version> -SetupExe "Festival of Blood Installer.exe" -ToolsFrom <folder with the tool files>
+   tools\make_release_zip.ps1 -Version <version> -ToolsFrom <folder with the tool files>
    ```
 
 4. Publish the release on GitHub (tag `v<version>`) with that exe, named `FestivalOfBlood-Installer.exe` (GitHub
@@ -136,10 +136,11 @@ Blood Launcher.exe` opens the launcher, and any other name is Setup. An update r
 
 [RecompLauncher](https://recomplauncher.com) installs the port from the release's
 `FestivalOfBlood-port-v<version>-Windows-x64.zip` (made by `tools\make_release_zip.ps1`: the port at the release's
-commit, with `engine\` and `base\`, the tools in `setup-files\`, and the three programs, `port-version.txt` and
-`recomplauncher.json` at the top). RecompLauncher uses `Festival of Blood.exe`: it takes a program with "setup" or
-"installer" in its name for an installer, which it never starts by itself. The repo's `recomplauncher.json` tells it to use Setup.exe in two ways, both without a window. Without these
-switches Setup.exe is exactly as before.
+commit, with `engine\` and `base\`, the tools in `setup-files\`, and `port-version.txt`, `recomplauncher.json` and
+the two starters of `tools\rl_zip\` at the top). None of the three programs is in that zip: `recomplauncher.json` runs
+`RecompLauncher.cmd`, which runs the script `tools\recomplauncher.ps1` with the same `--prepare` and `--play` as below,
+the same lines, logs and exit codes (a change here belongs in both). `Play Festival of Blood.cmd` starts the
+built game without RecompLauncher. The programs' own switches, both without a window:
 
 - `Setup.exe --prepare --disc <game folder> [--rpcs3 <folder>]` (`--game` works as well as `--disc`) is the launcher's setup step, after the player
   picks their game folder. It does what Install does after the download:

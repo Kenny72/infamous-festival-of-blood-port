@@ -1,17 +1,20 @@
-# The RecompLauncher zip of a release, FestivalOfBlood-port-v<version>-Windows-x64.zip: the port the way Setup.exe
+# The RecompLauncher zip of a release, FestivalOfBlood-port-v<version>-Windows-x64.zip: the port the way the installer
 # downloads it (this repository at one commit, with the engine in engine\ and the port base in base\ since
-# v0.5.0), with Setup.exe (as "Festival of Blood.exe", "... Launcher.exe" and "... Installer.exe"), port-version.txt and recomplauncher.json at the top.
-# RecompLauncher installs the zip, runs that program with --prepare (the build, from the player's own copy) and then with --play.
+# v0.5.0), with the two starters of tools\rl_zip\, port-version.txt and recomplauncher.json at the top.
+# RecompLauncher installs the zip, runs "RecompLauncher.cmd --prepare" (the build, from the player's own copy) and then
+# "RecompLauncher.cmd --play": both are the script tools\recomplauncher.ps1. No program of the port's own is in this zip
+# (virus scanners take the unsigned installer for something it is not); it is the release's own file, for players who
+# install without RecompLauncher.
 # Only committed files go in (git archive, LF line ends as in GitHub's own ZIP files). It never holds a game
 # file or firmware (refused if one is found), nor the development repository's own files (PLAN.md,
 # research\, patches\toolkit\: make the zip from the public repository's commit). Attach it to the GitHub
-# release next to Setup.exe.
+# release next to the installer.
 # (fob 1.3) RecompLauncher wants everything its setup step needs in the release file, so the three tool files of
 # tools\slim_assets.json (the engine with the game's profile, clang + lld, Python) are inside too, in setup-files\, as published (size and
 # SHA-256 checked here and again on the player's PC): Setup looks there before it downloads. tools\ps3tool.py stays in as well (it
 # is in the public repository anyway; fetching it stopped an install when GitHub answered 503). Only Sony's system
 # software is downloaded. -ToolsFrom names the folders.
-#   tools\make_release_zip.ps1 -Version 1.3.0 -SetupExe <Setup.exe built from the same commit> -ToolsFrom <folder>[,<folder>] [-RequireSigned]
+#   tools\make_release_zip.ps1 -Version 1.3.0 -ToolsFrom <folder>[,<folder>]
 #       [-Repo <a clone of Kenny72/infamous-festival-of-blood-port>] [-Commit HEAD] [-Out <folder>]
 # -Full makes the other Windows zip instead, FestivalOfBlood-port-v<version>-Windows-full.zip, for players who install by hand:
 #   tools\make_release_zip.ps1 -Full -Version 0.6.4 -ToolsFrom <folder>[,<folder>] -Repo <clone> [-WithPs3Tool]
@@ -23,14 +26,9 @@
 # player's PC). tools\ps3tool.py is left out like in every release zip: Setup gets that one file from the port's GitHub
 # (-WithPs3Tool puts it in: a local test without any download, not for a release). Plus the
 # license texts (licenses\), the links to Sony's files (made from tools\sony_files.py) and "How to install.txt".
-# Nothing of Sony's, no game file. The RecompLauncher zip stays the one above (it needs Setup.exe).
-# Setup.exe is not code-signed: an unsigned exe is what a release carries, and it is taken as it is (one line
-# says so). -RequireSigned refuses an unsigned one, for the day the releases are signed. A signature Windows
-# does not accept is always refused.
+# Nothing of Sony's, no game file. The RecompLauncher zip stays the one above.
 param(
     [Parameter(Mandatory = $true)][string]$Version,
-    [string]$SetupExe = "",
-    [switch]$RequireSigned,
     [switch]$Full,
     [string[]]$ToolsFrom = @(),
     [switch]$WithPs3Tool,
@@ -46,14 +44,12 @@ $Version = $Version.TrimStart('v')
 $Repo = (Resolve-Path $Repo).Path
 if (-not $Out) { $Out = Join-Path $Repo "work\release" }
 $name = "FestivalOfBlood-port-v$Version-Windows-$(if ($Full) { 'full' } else { 'x64' })"
-if (-not $Full -and -not $SetupExe) { throw "-SetupExe <Setup.exe built from the same commit> is needed (or -Full: the zip without it)" }
 if ($Launcher) {
     if (-not $Full) { throw "-Launcher goes with -Full" }
     if ($LauncherSha256 -notmatch '^[0-9a-fA-F]{64}$') { throw "-Launcher needs -LauncherSha256 <the SHA-256 of the inFAMOUS 2.exe that was scanned>" }
     $h = (Get-FileHash -LiteralPath (Join-Path $Launcher "inFAMOUS 2.exe") -Algorithm SHA256).Hash
     if ($h -ne $LauncherSha256) { throw "inFAMOUS 2.exe in $Launcher is not the scanned one: it has SHA-256 $($h.ToLower()), not $($LauncherSha256.ToLower())" }
 }
-if ($Full -and $SetupExe) { throw "-Full makes a zip without Setup.exe: no -SetupExe" }
 
 function GitOut([string]$Dir, [string[]]$GitArgs) {
     $r = & git -C $Dir @GitArgs
@@ -74,36 +70,17 @@ function Unpack([string]$Dir, [string]$Rev, [string]$Dst, [string]$What) {
 
 $script:sha = (GitOut $Repo @("rev-parse", "$Commit^{commit}")).Trim()
 foreach ($f in "recomplauncher.json", "tools/setup_common.ps1", "tools/setup_checks.ps1", "tools/setup_build.ps1", "tools/play_fob.ps1",
+               "tools/recomplauncher.ps1", "tools/rl_zip/RecompLauncher.cmd", "tools/rl_zip/Play Festival of Blood.cmd",
                "engine/CMakeLists.txt", "engine/LICENSE", "base/LICENSE", "base/infamous2-lle/CMakeLists.txt") {
     # Windows PowerShell turns a native program's stderr into an error under "Stop"
     $eap = $ErrorActionPreference; $ErrorActionPreference = "Continue"
     try { & git -C $Repo cat-file -e "$($script:sha):$f" 2>$null } finally { $ErrorActionPreference = $eap }
     if ($LASTEXITCODE) { throw "$f is not in $($script:sha)" }
 }
-if (-not $Full) {
-$exeBytes = [System.IO.File]::ReadAllBytes((Resolve-Path $SetupExe).Path)
-# (a UTF-16 string of the exe: at an even or an odd byte offset, as the compiler laid it out)
-if ([System.Text.Encoding]::Unicode.GetString($exeBytes).IndexOf("--prepare") -lt 0 -and
-    [System.Text.Encoding]::Unicode.GetString($exeBytes, 1, $exeBytes.Length - 1).IndexOf("--prepare") -lt 0) { throw "$SetupExe has no --prepare: build it from this commit (tools\setup_exe\build.cmd)" }
-# its version information (Explorer > Properties > Details) should name this release
-$fv = (Get-Item -LiteralPath (Resolve-Path $SetupExe).Path).VersionInfo.FileVersion
-# (a refresh of a release counts up the fourth number: 0.6.4.7 = v0.6.4's refresh 7)
-if ($fv -ne $Version -and $fv -notmatch ('^' + [regex]::Escape($Version) + '\.\d+$')) { Write-Warning "Setup.exe says version $fv, not $($Version): set AssemblyVersion/FileVersion/InformationalVersion at the top of tools\setup_exe\SetupWizard.cs (and setup.manifest) and build it again" }
-# the zip carries the same Setup.exe as the release (not code-signed)
-$sig = Get-AuthenticodeSignature -LiteralPath (Resolve-Path $SetupExe).Path
-if ($sig.Status -eq "Valid") { $signedBy = "  Setup.exe signed by $($sig.SignerCertificate.Subject)" }
-elseif ($sig.Status -eq "NotSigned") {
-    if ($RequireSigned) { throw "$SetupExe is not signed (-RequireSigned)" }
-    $signedBy = "  Setup.exe: not code-signed (as every release so far)"
-}
-else { throw "$SetupExe has a signature Windows does not accept ($($sig.Status): $($sig.StatusMessage)): not for a release" }
-} else { $signedBy = "  no Setup.exe in this one" }
-
 New-Item -ItemType Directory -Force $Out | Out-Null
 $stage = Join-Path $Out $name
 if (Test-Path $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
 "$name.zip"
-$signedBy
 Unpack $Repo $script:sha $stage "the port (with engine\ and base\)"
 # the development repository's own files never go out (tools\publish_export.ps1 leaves them out of the public one)
 foreach ($p in "PLAN.md", "research", "patches\toolkit", "tools\publish_export.ps1") {
@@ -121,15 +98,9 @@ foreach ($own in @(Get-ChildItem -LiteralPath (Join-Path $stage "tools") -File -
     Remove-Item -LiteralPath $own.FullName -Force
 }
 if (-not $Full) {
-    # Setup.exe under the game's name: RecompLauncher takes a program called "setup" for an installer, which it never
-    # starts by itself, and it wants one program that builds the game and then plays it (recomplauncher.json)
-    $prog = "Festival of Blood.exe"
-    Copy-Item -LiteralPath (Resolve-Path $SetupExe).Path (Join-Path $stage $prog)
-    # and as the other two programs of a folder Setup made (tools\shortcut.ps1 New-PortPrograms), so the zip is the same
-    # folder for everyone. RecompLauncher passes over the installer: recomplauncher.json names the program above.
-    foreach ($n in "Festival of Blood Launcher.exe", "Festival of Blood Installer.exe") { Copy-Item -LiteralPath (Resolve-Path $SetupExe).Path (Join-Path $stage $n) }
+    # what RecompLauncher runs (recomplauncher.json), and a start without it
+    Copy-Item -Path (Join-Path $stage "tools\rl_zip\*.cmd") -Destination $stage
     $man = Get-Content -LiteralPath (Join-Path $stage "tools\slim_assets.json") -Raw | ConvertFrom-Json
-    if ($man.setup -and (Get-FileHash -LiteralPath (Join-Path $stage $prog) -Algorithm SHA256).Hash -ne $man.setup.sha256) { throw "$SetupExe is not the Setup.exe tools\slim_assets.json names" }
     $set = Join-Path $stage "setup-files"
     New-Item -ItemType Directory -Force $set | Out-Null
     $at = @{}
@@ -172,9 +143,14 @@ if ($py) {
     if ($LASTEXITCODE) { throw "recomplauncher.json's settings are not the F2 table's: run python -I tools\make_rl_settings.py and commit" }
 } else { Write-Warning "no python here: recomplauncher.json's settings were not checked against the F2 table" }
 
+$programs = ".exe", ".dll", ".scr", ".com", ".msi"
+if (-not $Full) {
+    $exes = @(Get-ChildItem -LiteralPath $stage -Recurse -File -Force | Where-Object { $_.Extension -in $programs })
+    if ($exes) { $exes | ForEach-Object { "  PROGRAM: $($_.FullName.Substring($stage.Length + 1))" }; throw "programs outside setup-files' archives: nothing made" }
+}
 if ($Full) {
-    Remove-Item -LiteralPath (Join-Path $stage "recomplauncher.json")   # (it starts Setup.exe: RecompLauncher uses the other zip)
-    $exes = @(Get-ChildItem -LiteralPath $stage -Recurse -File -Force | Where-Object { $_.Extension -in ".exe", ".dll", ".scr", ".com", ".msi" })
+    Remove-Item -LiteralPath (Join-Path $stage "recomplauncher.json")   # (RecompLauncher uses the other zip)
+    $exes = @(Get-ChildItem -LiteralPath $stage -Recurse -File -Force | Where-Object { $_.Extension -in $programs })
     # the launcher's two files, at the top and as just copied; no other program
     $exes = @($exes | Where-Object { $n = $_.FullName.Substring($stage.Length + 1); -not ($LauncherFiles[$n] -and (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash -eq $LauncherFiles[$n]) })
     if ($exes) { $exes | ForEach-Object { "  PROGRAM: $($_.FullName.Substring($stage.Length + 1))" }; throw "programs outside setup-files' archives: nothing made" }
@@ -203,7 +179,7 @@ try {
     $top = @($names | Where-Object { $_ -notmatch '/' })
 } finally { $z.Dispose() }
 if ($names | Where-Object { $_ -match '\\' }) { throw "$zip has entries with a backslash" }
-foreach ($f in $(if ($Full) { "Install inFAMOUS 2.cmd", "How to install.txt", "Sony files - download links.txt", "port-version.txt" } else { "recomplauncher.json", $prog, "port-version.txt" })) { if ($top -notcontains $f) { throw "$f is not at the top of $zip" } }
+foreach ($f in $(if ($Full) { "Install inFAMOUS 2.cmd", "How to install.txt", "Sony files - download links.txt", "port-version.txt" } else { "recomplauncher.json", "RecompLauncher.cmd", "Play Festival of Blood.cmd", "port-version.txt" })) { if ($top -notcontains $f) { throw "$f is not at the top of $zip" } }
 foreach ($f in @("engine/CMakeLists.txt", "base/infamous2-lle/CMakeLists.txt") + $(if ($Full) { @() } else { @("tools/ps3tool.py") + @($man.assets | ForEach-Object { "setup-files/$($_.name)" }) })) { if ($names -notcontains $f) { throw "$f is not in $zip" } }
 "  $($names.Count) files, $([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB, at the top: $($top -join ', ')"
 "  sha256 $((Get-FileHash $zip -Algorithm SHA256).Hash.ToLower())"
