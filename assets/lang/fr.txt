@@ -189,11 +189,8 @@ Sans bordure. Aussi avec Alt+Entrée ou F11.
 = Window size at start
 Taille de la fenêtre au démarrage
 
-= Takes effect the next time the game starts. The window can still be resized while playing.
-Prend effet au prochain démarrage du jeu. La fenêtre peut toujours être redimensionnée en jouant.
-
-= Game default
-Par défaut du jeu
+= Automatic: 1920 x 1080, or as large as your screen allows. Takes effect the next time the game starts. The window can still be resized while playing.
+Automatique : 1920 x 1080, ou aussi grande que l'écran le permet. Prend effet au prochain démarrage du jeu. La fenêtre peut toujours être redimensionnée en jouant.
 
 = Maximized
 Agrandie
@@ -1209,8 +1206,14 @@ TROPHÉE DÉBLOQUÉ
 = New versions
 Nouvelles versions
 
-= Install the newest release into a new folder with its Setup.exe, then copy game\gamedata (your saves) and settings.ini from this port folder into the new one. The GitHub repository button below opens the page.
-Installez la dernière version dans un nouveau dossier avec son Setup.exe, puis copiez-y game\gamedata (vos sauvegardes) et settings.ini depuis ce dossier. Le bouton Dépôt GitHub ci-dessous ouvre la page.
+= To update, quit the game, open Festival of Blood Launcher in the port folder and choose Repair / update. If that does not work, get the newest installer with the GitHub repository button below and open it in the port folder. Your saves and settings stay.
+Pour mettre à jour, quittez le jeu, ouvrez Festival of Blood Launcher dans le dossier du portage et choisissez Réparer / mettre à jour. Si cela ne marche pas, téléchargez le dernier programme d'installation avec le bouton Dépôt GitHub ci-dessous et ouvrez-le dans le dossier du portage. Vos sauvegardes et réglages restent.
+
+= This copy was installed with RecompLauncher, which updates it. The GitHub repository button below shows what is new.
+Cette copie a été installée avec RecompLauncher, qui la met à jour. Le bouton Dépôt GitHub ci-dessous montre les nouveautés.
+
+= In RecompLauncher
+Dans RecompLauncher
 
 = On the GitHub page
 Sur la page GitHub
@@ -1652,35 +1655,8 @@ Manette : Croix tape une touche, Carré efface, Triangle = espace, L1 = majuscul
 
 # ---- Only in the launcher ----
 
-= Map speed (controller)
-Vitesse de la carte (manette)
-
-= How fast the World Map pans with a controller's stick. 100% is the game's.
-La vitesse de défilement de la carte du monde avec le stick. 100 % est celle du jeu.
-
-= Map speed (WASD)
-Vitesse de la carte (WASD)
-
-= How fast the World Map pans with the movement keys. Hold Shift for double speed.
-La vitesse de défilement de la carte du monde avec les touches de déplacement. Maintenez Maj pour doubler.
-
-= Alternate Mouse & Keyboard Map Panning
-Autre défilement de carte à la souris et au clavier
-
-= On the World Map: the mouse and WASD pan, the scroll wheel zooms.
-Sur la carte du monde : la souris et WASD la déplacent, la molette zoome.
-
-= Map speed (mouse)
-Vitesse de la carte (souris)
-
-= How fast the World Map pans with the mouse (alternate panning).
-La vitesse de défilement de la carte du monde à la souris (autre défilement).
-
 = Controllers
 Manettes
-
-= Blue or red menu colours.
-Menu aux couleurs bleues ou rouges.
 
 # ---- Setup.exe ----
 
@@ -1693,8 +1669,8 @@ Portage PC
 = Festival of Blood PC port - Setup
 Portage PC de Festival of Blood - Installation
 
-= Builds the game from your copy in about 15 minutes. Nothing is installed on Windows.
-Construit le jeu à partir de votre copie en 15 minutes environ. Rien n'est installé dans Windows.
+= Builds the game from your copy. Nothing is installed on Windows.
+Construit le jeu à partir de votre copie. Rien n'est installé dans Windows.
 
 = Update gets the newest version and builds the game again. Your saves and settings stay.
 « Mettre à jour » récupère la dernière version et reconstruit le jeu. Vos sauvegardes et vos réglages sont conservés.
@@ -1753,8 +1729,11 @@ Construction de votre jeu
 = Built from your own game
 Construit à partir de votre jeu
 
-= Later, start it with the desktop shortcut (it opens the game's settings and Play) or with the "Festival of Blood" shortcut in the port's folder.
-Plus tard, lancez-le avec le raccourci du bureau (il ouvre les réglages du jeu et Jouer) ou avec le raccourci « Festival of Blood » dans le dossier du portage.
+= Later, open "Festival of Blood" in the port's folder to play, or "Festival of Blood Launcher" to change settings first.
+Plus tard, ouvrez « Festival of Blood » dans le dossier du portage pour jouer, ou « Festival of Blood Launcher » pour modifier d'abord les réglages.
+
+= Put a shortcut on the desktop
+Placer un raccourci sur le bureau
 
 = Ready to play, optimised.
 Prêt à jouer, optimisé.

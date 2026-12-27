@@ -10,7 +10,7 @@ execution counts only; tools/module_profile.py export checks it), so players' Se
         [--wheel <pycryptodome-X-cp39-abi3-win_amd64.whl>] [--release v0.6.0]
 
 Writes into --out:
-  FestivalOfBlood-engine-win-x64.zip     FestivalOfBlood.exe + SDL3.dll + nvngx_dlss.dll (the prebuilt engine; DLSS)
+  FestivalOfBlood-engine-tools.zip          FestivalOfBlood.exe + SDL3.dll + nvngx_dlss.dll (the prebuilt engine; DLSS)
                                    + FestivalOfBloodGame.proftext (--module-profile: Setup compiles the module with it)
   FestivalOfBloodGame-module-profile.proftext.gz   (--module-profile) the same profile for Linux, an asset of its own
                                    (tools/setup.sh; the manifest's "module_profile" key, not in "assets")
@@ -161,7 +161,7 @@ def main():
 
     # ---- the engine
     check_engine_imports(a.engine_dir)
-    eng = os.path.join(a.out, "FestivalOfBlood-engine-win-x64.zip")
+    eng = os.path.join(a.out, "FestivalOfBlood-engine-tools.zip")
     files = list(ENGINE_FILES) + [n for n in ENGINE_OPTIONAL if os.path.isfile(os.path.join(a.engine_dir, n))]
     if "nvngx_dlss.dll" not in files:
         print("make_slim_assets: WARNING: no nvngx_dlss.dll beside the engine: players get no DLSS / DLAA (FSR 1 instead)")

@@ -4522,9 +4522,8 @@ static void vk_window_open(const char* title)
     const int cap_full = vk_env_on("PS3RECOMP_VK_FULLSCREEN") && vk_env_on("PS3RECOMP_VK_CAPTURE_FRIENDLY");
     /* SDL3's fullscreen with no display mode chosen is the desktop's (SDL2's FULLSCREEN_DESKTOP) */
     if (vk_env_on("PS3RECOMP_VK_FULLSCREEN") && !cap_full) flags |= SDL_WINDOW_FULLSCREEN;
-    /* [wide] PS3RECOMP_VK_WINDOW_SIZE=<w>x<h>: the window's size (unset: the
-     * guest's, as before); with a wide picture and no size, the picture's
-     * shape at the guest's height, shrunk to fit the screen */
+    /* [wide] PS3RECOMP_VK_WINDOW_SIZE=<w>x<h>: the window's size. Unset (fob): 1920x1080 (a wide picture: its own
+     * shape, 1080 tall), shrunk to fit the screen; until 1.2 it was the guest's 1280x720. */
     int win_w = (int)s_vk.width, win_h = (int)s_vk.height;
     const SDL_DisplayMode* dm = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay());
     { const char* ws = getenv("PS3RECOMP_VK_WINDOW_SIZE");
@@ -4546,6 +4545,8 @@ static void vk_window_open(const char* title)
           const float cs = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
           if (cs > 1.01f && cs <= 4.0f) { win_w = (int)(win_w * cs + 0.5f); win_h = (int)(win_h * cs + 0.5f); }
 #endif
+          /* (fob) 1080 tall, or the size above where the display's scaling makes that one larger */
+          if (win_h > 0 && win_h < 1080) { win_w = (int)((double)win_w * 1080.0 / win_h + 0.5); win_h = 1080; }
           /* a window wider or taller than 90 % of the screen (a wide picture, a scaled one) is shrunk to fit */
           if (dm && dm->w > 0 && dm->h > 0 && win_w > dm->w * 9 / 10) {
               win_h = (int)((double)win_h * (dm->w * 9 / 10) / win_w + 0.5);

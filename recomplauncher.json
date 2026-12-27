@@ -1,7 +1,7 @@
 {
   "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
   "format": 1,
-  "name": "inFAMOUS: Festival of Blood: native Windows port",
+  "name": "inFAMOUS: Festival of Blood Port",
   "repo": "Kenny72/infamous-festival-of-blood-port",
   "inputs": [
     {
@@ -18,25 +18,37 @@
       "role": "other",
       "optional": true,
       "formats": [{"type": "file", "extensions": ["rap"]}]
+    },
+    {
+      "id": "firmware",
+      "label": "PS3 system software 4.93 (PS3UPDAT.PUP)",
+      "help": "Leave it empty and setup downloads it from Sony (about 200 MB).",
+      "role": "other",
+      "optional": true,
+      "formats": [{"type": "file", "extensions": ["pup"]}]
     }
   ],
   "prepare": {
-    "program": ["Setup.exe"],
-    "args": ["--prepare", "--game={input:game}", "--rap={input:rap}"],
-    "label": "Building the game from your copy: about 15 minutes, with the PS3 firmware files from Sony's servers. Nothing is installed",
+    "program": ["Festival of Blood.exe"],
+    "args": ["--prepare", "--game={input:game}", "--rap={input:rap}", "--firmware={input:firmware}"],
+    "label": "Building the game from your copy, with about 200 MB of PS3 system software downloaded from Sony's servers. Nothing is installed",
     "done": ["{install}/work/launcher-built-with.txt"],
     "keeps_copy": true
   },
-  "start": {"program": ["Setup.exe"], "args": ["--play"]},
+  "start": {"program": ["Festival of Blood.exe"], "args": ["--play"], "opens": "game"},
   "system": {
-    "windows": {"version": "10", "graphics": {"vulkan": "1.0"}}
+    "windows": {"version": "10", "graphics": {"vulkan": "1.0"}},
+    "minimum": {
+      "os": "Windows 10 or 11, 64-bit",
+      "cpu": "A 64-bit CPU (AVX2 recommended)",
+      "gpu": "A Vulkan graphics card",
+      "ram": "16 GB",
+      "storage": "About 10 GB free on a local drive (the installed port takes about 4.5 GB)"
+    },
+    "notes": "Internet for the install: about 200 MB from Sony."
   },
   "config": [{"id": "main", "format": "ini", "file": [{"path": "{install}/settings.ini"}]}],
-  "saves": [
-    "{install}/game/gamedata/dev_hdd0/home/00000001/savedata",
-    "{install}/input.toml",
-    "{install}/settings.ini"
-  ],
+  "saves": ["{install}/game/gamedata/dev_hdd0/home/00000001/savedata", "{install}/input.toml", "{install}/settings.ini"],
   "folders": {
     "game": [{"path": "{install}/game/disc"}],
     "saves": [{"path": "{install}/game/gamedata/dev_hdd0/home/00000001/savedata"}],
@@ -88,7 +100,8 @@
     "80": "The game isn't built yet. Pick your copy on the game's page to set it up.",
     "82": "The game couldn't be started. Open Logs and attach launcher.log to a report on the port's page.",
     "83": "Windows marked the port's files as downloaded from the internet, so its setup scripts won't run. Please open Logs and attach setup.log to a report on the port's page.",
-    "85": "The digital (PSN) version needs your license: choose your <CONTENT_ID>.rap file in the license row (or put it next to the game folder), then set up again."
+    "85": "The digital (PSN) version needs your license: choose your <CONTENT_ID>.rap file in the license row (or put it next to the game folder), then set up again.",
+    "86": "That isn't the PS3 system software 4.93. Choose that PS3UPDAT.PUP, or remove it so setup downloads it from Sony."
   },
   "looks": {
     "allowed": false,
@@ -142,6 +155,24 @@
         {"label": "Off", "set": {"PS3RECOMP_VK_FULLSCREEN": "0"}}
       ],
       "defaults": {"PS3RECOMP_VK_FULLSCREEN": "0"}
+    },
+    {
+      "id": "winsize",
+      "label": "Window size at start",
+      "group": "Display",
+      "help": "Automatic: 1920 x 1080, or as large as your screen allows. Takes effect the next time the game starts. The window can still be resized while playing.",
+      "choices": [
+        {"label": "Automatic", "set": {"PS3RECOMP_VK_WINDOW_SIZE": ""}},
+        {"label": "Maximized", "set": {"PS3RECOMP_VK_WINDOW_SIZE": "max"}},
+        {"label": "1280 x 720", "set": {"PS3RECOMP_VK_WINDOW_SIZE": "1280x720"}},
+        {"label": "1920 x 1080", "set": {"PS3RECOMP_VK_WINDOW_SIZE": "1920x1080"}},
+        {"label": "2560 x 1080", "set": {"PS3RECOMP_VK_WINDOW_SIZE": "2560x1080"}},
+        {"label": "2560 x 1440", "set": {"PS3RECOMP_VK_WINDOW_SIZE": "2560x1440"}},
+        {"label": "3440 x 1440", "set": {"PS3RECOMP_VK_WINDOW_SIZE": "3440x1440"}},
+        {"label": "3840 x 2160", "set": {"PS3RECOMP_VK_WINDOW_SIZE": "3840x2160"}},
+        {"label": "5120 x 1440", "set": {"PS3RECOMP_VK_WINDOW_SIZE": "5120x1440"}}
+      ],
+      "defaults": {"PS3RECOMP_VK_WINDOW_SIZE": ""}
     },
     {
       "id": "aspect",
@@ -264,9 +295,9 @@
         "PS3RECOMP_SHADOW_LOD": "1",
         "PS3_CROWD_DENSITY": "100",
         "PS3RECOMP_SHADOW_RES": "2",
-        "PS3RECOMP_SSAO": "2",
-        "PS3RECOMP_FX_RES": "full",
-        "PS3_QUALITY_PRESET": "high"
+        "PS3RECOMP_SSAO": "0",
+        "PS3RECOMP_FX_RES": "1",
+        "PS3_QUALITY_PRESET": "custom"
       }
     },
     {
@@ -330,7 +361,7 @@
       "group": "Quality",
       "help": "Crisper textures after scaling.",
       "slider": {"key": "PS3RECOMP_SHARPEN", "min": 0, "max": 1, "step": 0.05, "format": "%.2f"},
-      "defaults": {"PS3RECOMP_SHARPEN": "0.10"}
+      "defaults": {"PS3RECOMP_SHARPEN": "0.30"}
     },
     {
       "id": "up",
@@ -422,7 +453,7 @@
         {"label": "Softer", "set": {"PS3RECOMP_SOFT_SHADOWS": "2"}},
         {"label": "Softest", "set": {"PS3RECOMP_SOFT_SHADOWS": "3"}}
       ],
-      "defaults": {"PS3RECOMP_SOFT_SHADOWS": "2"}
+      "defaults": {"PS3RECOMP_SOFT_SHADOWS": "0"}
     },
     {
       "id": "ao",
@@ -434,7 +465,7 @@
         {"label": "Full", "set": {"PS3RECOMP_SSAO": "1"}},
         {"label": "Full, high", "set": {"PS3RECOMP_SSAO": "2"}}
       ],
-      "defaults": {"PS3RECOMP_SSAO": "2"}
+      "defaults": {"PS3RECOMP_SSAO": "0"}
     },
     {
       "id": "glow",
@@ -471,7 +502,7 @@
         {"label": "High", "set": {"PS3RECOMP_FX_RES": "2"}},
         {"label": "Full", "set": {"PS3RECOMP_FX_RES": "full"}}
       ],
-      "defaults": {"PS3RECOMP_FX_RES": "full"}
+      "defaults": {"PS3RECOMP_FX_RES": "1"}
     },
     {
       "id": "dofres",
@@ -504,7 +535,7 @@
         {"label": "On", "set": {"PS3RECOMP_LIGHT_DITHER": "1"}},
         {"label": "Off", "set": {"PS3RECOMP_LIGHT_DITHER": "0"}}
       ],
-      "defaults": {"PS3RECOMP_LIGHT_DITHER": "1"}
+      "defaults": {"PS3RECOMP_LIGHT_DITHER": "0"}
     },
     {
       "id": "aoS",
@@ -513,7 +544,7 @@
       "advanced": true,
       "help": "100% is the game's.",
       "slider": {"key": "PS3RECOMP_SSAO_STRENGTH", "min": 0, "max": 300, "step": 5, "format": "%d"},
-      "defaults": {"PS3RECOMP_SSAO_STRENGTH": "125"}
+      "defaults": {"PS3RECOMP_SSAO_STRENGTH": "100"}
     },
     {
       "id": "tsh",
@@ -602,7 +633,7 @@
         {"label": "Like a stick", "set": {"PS3_MOUSE_MODE": "stick"}},
         {"label": "Direct", "set": {"PS3_MOUSE_MODE": "direct"}}
       ],
-      "defaults": {"PS3_MOUSE_MODE": "stick"}
+      "defaults": {"PS3_MOUSE_MODE": "direct"}
     },
     {
       "id": "sens",
@@ -611,6 +642,14 @@
       "help": "Camera speed.",
       "slider": {"key": "PS3_MOUSE_SENS", "min": 0.1, "max": 5, "step": 0.1, "format": "%.2f"},
       "defaults": {"PS3_MOUSE_SENS": "1.00"}
+    },
+    {
+      "id": "invx",
+      "label": "Invert mouse left / right",
+      "group": "Controls",
+      "help": "Moving the mouse right looks left.",
+      "choices": [{"label": "On", "set": {"PS3_MOUSE_INVERT_X": "1"}}, {"label": "Off", "set": {"PS3_MOUSE_INVERT_X": "0"}}],
+      "defaults": {"PS3_MOUSE_INVERT_X": "0"}
     },
     {
       "id": "invy",
@@ -626,7 +665,7 @@
       "group": "Controls",
       "help": "Camera speed while aiming (Direct).",
       "slider": {"key": "PS3_MOUSE_AIM_SENS", "min": 0.1, "max": 5, "step": 0.1, "format": "%.2f"},
-      "defaults": {"PS3_MOUSE_AIM_SENS": "1.00", "PS3_MOUSE_MODE": "stick"},
+      "defaults": {"PS3_MOUSE_AIM_SENS": "1.00", "PS3_MOUSE_MODE": "direct"},
       "when": {"PS3_MOUSE_MODE": "direct"}
     },
     {
@@ -658,10 +697,28 @@
       "defaults": {"PS3_MUSIC_VOLUME": "100"}
     },
     {
+      "id": "menulang",
+      "label": "Menu language",
+      "group": "Audio and language",
+      "help": "The language of the port's own F2 menu. Automatic follows Windows. The game's own language is set below.",
+      "choices": [
+        {"label": "Automatic", "set": {"PS3_MENU_LANG": ""}},
+        {"label": "English", "set": {"PS3_MENU_LANG": "en"}},
+        {"label": "Français", "set": {"PS3_MENU_LANG": "fr"}},
+        {"label": "Español (Latinoamérica)", "set": {"PS3_MENU_LANG": "es-419"}},
+        {"label": "Português (Brasil)", "set": {"PS3_MENU_LANG": "pt-br"}},
+        {"label": "Русский", "set": {"PS3_MENU_LANG": "ru"}},
+        {"label": "한국어", "set": {"PS3_MENU_LANG": "ko"}},
+        {"label": "日本語", "set": {"PS3_MENU_LANG": "ja"}},
+        {"label": "简体中文", "set": {"PS3_MENU_LANG": "zh-s"}}
+      ],
+      "defaults": {"PS3_MENU_LANG": ""}
+    },
+    {
       "id": "lang",
       "label": "Game language",
       "group": "Audio and language",
-      "help": "Menus, subtitles and dub follow it. Languages your copy doesn't have play in English.",
+      "help": "Menus, subtitles and voices follow it.",
       "choices": [
         {"label": "Automatic", "set": {"PS3_LANG": "auto"}},
         {"label": "English", "set": {"PS3_LANG": "en"}},
@@ -675,7 +732,7 @@
       "id": "voice",
       "label": "Voice",
       "group": "Audio and language",
-      "help": "Dialogue and movie voices: English, French, Latin-American Spanish or Brazilian Portuguese (the USA version's dubs).",
+      "help": "Dialogue and movie voices.",
       "choices": [
         {"label": "Same as the game language", "set": {"PS3_VOICE_LANG": "same"}},
         {"label": "English", "set": {"PS3_VOICE_LANG": "english"}},
@@ -689,7 +746,7 @@
       "id": "text",
       "label": "Text",
       "group": "Audio and language",
-      "help": "Menus, HUD and subtitles. A language your copy doesn't have is ignored.",
+      "help": "Menus, HUD and subtitles.",
       "choices": [
         {"label": "Same as the game language", "set": {"PS3_TEXT_LANG": "same"}},
         {"label": "English", "set": {"PS3_TEXT_LANG": "english"}},
@@ -703,12 +760,13 @@
       "id": "theme",
       "label": "Menu theme",
       "group": "Interface",
-      "help": "Blue or red menu colours.",
+      "help": "The menu's colours: blue, ember red, or blood red.",
       "choices": [
         {"label": "Hero", "set": {"PS3_OVERLAY_THEME": "hero"}},
-        {"label": "Infamous", "set": {"PS3_OVERLAY_THEME": "infamous"}}
+        {"label": "Infamous", "set": {"PS3_OVERLAY_THEME": "infamous"}},
+        {"label": "Bloodstained", "set": {"PS3_OVERLAY_THEME": "bloodstained"}}
       ],
-      "defaults": {"PS3_OVERLAY_THEME": "hero"}
+      "defaults": {"PS3_OVERLAY_THEME": "bloodstained"}
     },
     {
       "id": "hudscale",
@@ -717,6 +775,26 @@
       "help": "The game's meters, minimap and prompts. 100% is the game's own size.",
       "slider": {"key": "PS3RECOMP_HUD_SCALE", "min": 60, "max": 120, "step": 5, "format": "%d"},
       "defaults": {"PS3RECOMP_HUD_SCALE": "100"}
+    },
+    {
+      "id": "hudedges",
+      "label": "HUD at the screen edges (ultrawide)",
+      "group": "Interface",
+      "help": "With a wide aspect ratio, moves the meters and corner pieces out to the screen's sides. Centred text stays.",
+      "choices": [{"label": "On", "set": {"PS3RECOMP_HUD_EDGES": "1"}}, {"label": "Off", "set": {"PS3RECOMP_HUD_EDGES": "0"}}],
+      "defaults": {"PS3RECOMP_HUD_EDGES": "0"}
+    },
+    {
+      "id": "intro",
+      "label": "Opening scenes",
+      "group": "Interface",
+      "help": "Fast-forwards the opening cutscenes at the very start of a new save (the bar scene and the Pyre Night scene, up to the catacomb door). The game has no skip for them. The bar scene's dialogue keeps it to about 27 seconds at any speed.",
+      "choices": [
+        {"label": "Normal speed", "set": {"PS3_INTRO_FASTFWD": "0"}},
+        {"label": "Fast (x4)", "set": {"PS3_INTRO_FASTFWD": "4"}},
+        {"label": "Fastest (x8)", "set": {"PS3_INTRO_FASTFWD": "8"}}
+      ],
+      "defaults": {"PS3_INTRO_FASTFWD": "0"}
     },
     {
       "id": "hud",

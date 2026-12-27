@@ -189,11 +189,8 @@ PS3
 = Window size at start
 시작할 때 창 크기
 
-= Takes effect the next time the game starts. The window can still be resized while playing.
-다음에 게임을 시작할 때 적용됩니다. 플레이 중에도 창 크기를 바꿀 수 있습니다.
-
-= Game default
-게임 기본값
+= Automatic: 1920 x 1080, or as large as your screen allows. Takes effect the next time the game starts. The window can still be resized while playing.
+자동: 1920 x 1080 또는 화면에 맞는 크기. 다음에 게임을 시작할 때 적용됩니다. 플레이 중에도 창 크기를 바꿀 수 있습니다.
 
 = Maximized
 최대화
@@ -1209,8 +1206,14 @@ PS3처럼 트로피 점수로 계산한 비율입니다: 브론즈 15, 실버 30
 = New versions
 새 버전
 
-= Install the newest release into a new folder with its Setup.exe, then copy game\gamedata (your saves) and settings.ini from this port folder into the new one. The GitHub repository button below opens the page.
-최신 버전의 Setup.exe로 새 폴더에 설치한 뒤, 이 폴더의 game\gamedata(저장 데이터)와 settings.ini를 새 폴더로 복사하세요. 아래의 GitHub 저장소 버튼으로 페이지를 엽니다.
+= To update, quit the game, open Festival of Blood Launcher in the port folder and choose Repair / update. If that does not work, get the newest installer with the GitHub repository button below and open it in the port folder. Your saves and settings stay.
+업데이트하려면 게임을 종료하고 포트 폴더의 Festival of Blood Launcher를 열어 복구 / 업데이트를 선택하세요. 안 되면 아래의 GitHub 저장소 버튼으로 최신 설치 프로그램을 받아 포트 폴더에서 여세요. 저장 데이터와 설정은 유지됩니다.
+
+= This copy was installed with RecompLauncher, which updates it. The GitHub repository button below shows what is new.
+이 게임은 RecompLauncher로 설치되어 RecompLauncher가 업데이트합니다. 아래의 GitHub 저장소 버튼에서 새로운 내용을 볼 수 있습니다.
+
+= In RecompLauncher
+RecompLauncher에서
 
 = On the GitHub page
 GitHub 페이지에서
@@ -1652,35 +1655,8 @@ X 버튼 / Enter: 확인
 
 # ---- Only in the launcher ----
 
-= Map speed (controller)
-지도 속도 (컨트롤러)
-
-= How fast the World Map pans with a controller's stick. 100% is the game's.
-컨트롤러 스틱으로 전체 지도를 움직이는 속도입니다. 100%가 게임의 값입니다.
-
-= Map speed (WASD)
-지도 속도 (WASD)
-
-= How fast the World Map pans with the movement keys. Hold Shift for double speed.
-이동 키로 전체 지도를 움직이는 속도입니다. Shift를 누르고 있으면 두 배가 됩니다.
-
-= Alternate Mouse & Keyboard Map Panning
-마우스와 키보드로 지도 이동(다른 방식)
-
-= On the World Map: the mouse and WASD pan, the scroll wheel zooms.
-전체 지도에서 마우스와 WASD로 이동하고 휠로 확대합니다.
-
-= Map speed (mouse)
-지도 속도 (마우스)
-
-= How fast the World Map pans with the mouse (alternate panning).
-마우스로 전체 지도를 움직이는 속도입니다(다른 방식).
-
 = Controllers
 컨트롤러
-
-= Blue or red menu colours.
-메뉴 색상: 파랑 또는 빨강.
 
 # ---- Setup.exe ----
 
@@ -1693,8 +1669,8 @@ PC 포트
 = Festival of Blood PC port - Setup
 Festival of Blood PC 포트 - 설치
 
-= Builds the game from your copy in about 15 minutes. Nothing is installed on Windows.
-가지고 있는 게임으로 약 15분 만에 만듭니다. Windows에는 아무것도 설치하지 않습니다.
+= Builds the game from your copy. Nothing is installed on Windows.
+가지고 있는 게임으로 만듭니다. Windows에는 아무것도 설치하지 않습니다.
 
 = Update gets the newest version and builds the game again. Your saves and settings stay.
 '업데이트'는 최신 버전을 받아 게임을 다시 만듭니다. 저장 데이터와 설정은 그대로 유지됩니다.
@@ -1753,8 +1729,11 @@ GitHub에서 포트 도구 약 110MB, Sony에서 게임 업데이트를 내려�
 = Built from your own game
 내 게임으로 만들었습니다
 
-= Later, start it with the desktop shortcut (it opens the game's settings and Play) or with the "Festival of Blood" shortcut in the port's folder.
-다음부터는 바탕 화면의 바로 가기(게임 설정과 플레이가 열림)나 포트 폴더의 "Festival of Blood" 바로 가기로 시작하세요.
+= Later, open "Festival of Blood" in the port's folder to play, or "Festival of Blood Launcher" to change settings first.
+다음부터는 포트 폴더의 "Festival of Blood"로 플레이하고, 설정을 먼저 바꾸려면 "Festival of Blood Launcher"를 여세요.
+
+= Put a shortcut on the desktop
+바탕 화면에 바로 가기 만들기
 
 = Ready to play, optimised.
 최적화하여 플레이 준비를 마쳤습니다.

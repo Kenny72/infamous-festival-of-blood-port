@@ -479,7 +479,10 @@ namespace Inf2Setup
         {
             try
             {
-                Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--repair --folder " + Util.Arg(root)) { UseShellExecute = false, WorkingDirectory = root });
+                // the installer when it is there: this program's own file is then free to be replaced
+                string setup = Path.Combine(root, Util.InstallerName + ".exe");
+                if (!File.Exists(setup)) setup = Application.ExecutablePath;
+                Process.Start(new ProcessStartInfo(setup, "--repair --folder " + Util.Arg(root)) { UseShellExecute = false, WorkingDirectory = root });
                 form.Close();
             }
             catch (Exception ex) { Say("Could not open Setup: " + ex.Message); }

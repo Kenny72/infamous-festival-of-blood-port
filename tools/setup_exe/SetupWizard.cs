@@ -58,9 +58,9 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("inFAMOUS: Festival of Blood PC Port (unofficial fan project)")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Sami Enazi and the Festival of Blood PC port's contributors. MIT license.")]
 [assembly: AssemblyTrademark("inFAMOUS is a trademark of Sony Interactive Entertainment LLC. Not affiliated with Sony or Sucker Punch.")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
-[assembly: AssemblyInformationalVersion("1.2.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyInformationalVersion("1.3.0")]
 
 namespace Inf2Setup
 {
@@ -81,6 +81,15 @@ namespace Inf2Setup
             AppDomain.CurrentDomain.UnhandledException += delegate(object s, UnhandledExceptionEventArgs e) { Oops(e.ExceptionObject as Exception); };
 
             Opts opt = Opts.Parse(args);
+            // One program, three names in the port's folder (tools\shortcut.ps1 New-PortPrograms): started with nothing after
+            // its name, "Festival of Blood" plays the built game and "Festival of Blood Launcher" opens the launcher. Until the
+            // game is built both are Setup, as Setup.exe always is.
+            if (args.Length == 0)
+            {
+                string me = Path.GetFileNameWithoutExtension(Application.ExecutablePath), home = Path.GetDirectoryName(Path.GetFullPath(Application.ExecutablePath));
+                if (string.Equals(me, Util.LauncherName, StringComparison.OrdinalIgnoreCase)) opt.Launcher = true;
+                else if (string.Equals(me, Util.GameName, StringComparison.OrdinalIgnoreCase) && Util.HasPort(home) && File.Exists(Util.BuiltExe(home))) return PlayGame(home);
+            }
             // RecompLauncher (recomplauncher.json): --prepare and --play, without a window
             if (opt.Prepare || opt.Play) return Headless.Run(opt, Path.GetDirectoryName(Path.GetFullPath(Application.ExecutablePath)));
             // the updater without a window (tests, scripts)
@@ -88,8 +97,9 @@ namespace Inf2Setup
             Lang.Start(opt.Lang, null);
             Theme.Init(FitScale());
             string exeDir = Path.GetDirectoryName(Path.GetFullPath(Application.ExecutablePath));
-            // the Setup.exe an update replaced while it was open (tools\slim_tools.ps1 Update-SetupExe)
-            try { File.Delete(Path.Combine(exeDir, "Setup.old.exe")); } catch (Exception) { }
+            // the programs an update replaced while they were open (tools\slim_tools.ps1 Update-SetupExe, shortcut.ps1)
+            foreach (string n in new string[] { "Setup", Util.InstallerName, Util.GameName, Util.LauncherName })
+                try { File.Delete(Path.Combine(exeDir, n + ".old.exe")); } catch (Exception) { }
             // the desktop shortcut: the launcher for a built game; a folder without one gets the wizard
             if (opt.Launcher && !opt.Update)
             {
@@ -110,6 +120,28 @@ namespace Inf2Setup
                 MainForm f = new MainForm(opt, exeDir);
                 Application.Run(f);
                 return f.ExitCode;
+            }
+        }
+
+        // The game's own exe, started as a double-click on it would be (main.cpp bare_start: tools\play_fob.ps1 sets it up).
+        // This stays until the game ends, so Steam or Playnite see it running, and ends with its exit code.
+        static int PlayGame(string root)
+        {
+            try
+            {
+                string exe = Util.BuiltExe(root);
+                using (Process p = Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe) }))
+                {
+                    p.WaitForExit();
+                    return p.ExitCode;
+                }
+            }
+            catch (Exception ex)
+            {
+                Lang.Start(null, null);
+                Theme.Init(FitScale());
+                Lang.Box(null, "Could not start the game: " + ex.Message, MainForm.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return 1;
             }
         }
 
@@ -160,7 +192,8 @@ namespace Inf2Setup
         public List<string> PlayArgs = new List<string>();   // after --play: play.ps1's own options
         public string Page, Disc, Rpcs3, Folder;
         public string DiscKey, Rap;      // --disc-key <file> (an encrypted .iso), --rap <file> (a PSN copy's license)
-        public bool TestBuild, NoShortcut, ExitWhenDone, NoCleanup, OnlyCache, TestFailBuild;
+        public string Firmware;          // --firmware <PS3UPDAT.PUP> (--prepare): the player's own copy, instead of the download from Sony
+        public bool TestBuild, NoShortcut, DesktopShortcut, ExitWhenDone, NoCleanup, OnlyCache, TestFailBuild;
         public bool NoRpcs3;             // --no-rpcs3 (or PORT_SETUP_NO_RPCS3=1): RPCS3 is not looked for, nor used
         public bool NoPgo, Pgo;          // the window's "Optimise for this PC" box off; --prepare / --no-window with it
         public bool Update, NoWindow;    // --update [--no-window]: the newest port over --folder (the updater)
@@ -190,6 +223,7 @@ namespace Inf2Setup
                         case "--rpcs3": o.Rpcs3 = v; break;
                         case "--disc-key": o.DiscKey = v; break;
                         case "--rap": o.Rap = v; break;
+                        case "--firmware": o.Firmware = v; break;
                         case "--folder": o.Folder = v; break;
                         case "--to": o.To = v; break;
                         case "--page": o.Page = v; break;
@@ -216,10 +250,12 @@ namespace Inf2Setup
                     case "--rpcs3": o.Rpcs3 = v; i++; break;
                     case "--disc-key": o.DiscKey = v; i++; break;
                     case "--rap": o.Rap = v; i++; break;
+                    case "--firmware": o.Firmware = v; i++; break;
                     case "--no-rpcs3": o.NoRpcs3 = true; break;
                     case "--folder": o.Folder = v; i++; break;
                     case "--test-build": o.TestBuild = true; break;
                     case "--no-shortcut": o.NoShortcut = true; break;
+                    case "--desktop-shortcut": o.DesktopShortcut = true; break;   // its box starts ticked
                     case "--exit-when-done": o.ExitWhenDone = true; break;
                     case "--no-cleanup": o.NoCleanup = true; break;
                     case "--only-cache": o.OnlyCache = true; break;
@@ -555,7 +591,7 @@ namespace Inf2Setup
 
         public const string BlockedHelp = "Windows marked the port's files as downloaded from the internet, so PowerShell won't run its " +
             "scripts. Right-click the ZIP you downloaded, choose Properties, tick Unblock, press OK and unpack it again " +
-            "(or use Setup.exe on its own: it downloads the port itself)";
+            "(or use the installer on its own: it downloads the port itself)";
 
         // One command-line argument, quoted the way Windows splits them again.
         public static string Arg(string s)
@@ -670,7 +706,7 @@ namespace Inf2Setup
         public static string DevNote(string why)
         {
             return "This folder is a development copy of the port (" + why + "). Setup does not build, update or clean up " +
-                   "here: it would delete the development tools. Run Setup.exe in a new, empty folder instead.";
+                   "here: it would delete the development tools. Run the installer in a new, empty folder instead.";
         }
 
         // The version of the port in a folder (its Setup's source says it), or null.
@@ -717,12 +753,28 @@ namespace Inf2Setup
         // Setup.exe into the port's folder, for next time; never over a newer one.
         public static void KeepSetup(string dir)
         {
-            string dst = Path.Combine(dir, "Setup.exe");
+            string dst = Path.Combine(dir, InstallerName + ".exe");
             if (SamePath(dst, Application.ExecutablePath)) return;
             if (File.Exists(dst))
             {
                 Version have;
                 if (Version.TryParse(FileVersionInfo.GetVersionInfo(dst).FileVersion ?? "", out have) && have > Mine) return;
+            }
+            // a newer download put into the port's folder under its own name: that file becomes the installer there, so the
+            // folder does not end with two (Windows lets an open program be renamed)
+            string me = Path.GetFileNameWithoutExtension(Application.ExecutablePath);
+            if (SamePath(Path.GetDirectoryName(Path.GetFullPath(Application.ExecutablePath)), dir) && me != GameName && me != LauncherName)
+            {
+                string old = Path.Combine(dir, InstallerName + ".old.exe");
+                try
+                {
+                    if (File.Exists(old)) File.Delete(old);
+                    if (File.Exists(dst)) File.Move(dst, old);
+                    File.Move(Application.ExecutablePath, dst);
+                    try { File.Delete(old); } catch (Exception) { }
+                    return;
+                }
+                catch (Exception) { }
             }
             File.Copy(Application.ExecutablePath, dst, true);
         }
@@ -730,6 +782,18 @@ namespace Inf2Setup
         public static bool HasPort(string dir)
         {
             try { return !string.IsNullOrEmpty(dir) && File.Exists(Path.Combine(dir, "tools\\setup_common.ps1")); }
+            catch (Exception) { return false; }
+        }
+
+        // This install put a shortcut on the desktop, and it is still there (tools\shortcut.ps1: work\shortcut.txt)
+        public static bool HasDesktopShortcut(string dir)
+        {
+            try
+            {
+                string f = Path.Combine(dir, "work\\shortcut.txt");
+                return File.Exists(f) && File.Exists(Path.Combine(
+                    Environment.GetEnvironmentVariable("PORT_DESKTOP") ?? Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), File.ReadAllText(f).Trim()));
+            }
             catch (Exception) { return false; }
         }
 
@@ -817,6 +881,10 @@ namespace Inf2Setup
             }
             catch (Exception) { return false; }
         }
+
+        // the port folder's three programs, the same file (tools\shortcut.ps1 has the names too). The installer was called
+        // Setup.exe up to 1.2, and this source's comments still call it that.
+        public const string InstallerName = "Festival of Blood Installer", GameName = "Festival of Blood", LauncherName = "Festival of Blood Launcher";
 
         public static string BuiltExe(string repo) { return Path.Combine(repo, "work\\port\\build\\FestivalOfBlood.exe"); }
 
@@ -910,7 +978,7 @@ namespace Inf2Setup
         // Pure source inside the port's download, replaced whole on an update (a file deleted upstream must not
         // stay behind: the engine's CMake builds every file it finds in libs\ and runtime\).
         public static readonly string[] SwapTop = { "engine", "base" };
-        static readonly string[] KeepFiles = { "input.toml", "config.local.json", "Setup.exe", "port-version.txt", ".zip-source" };
+        static readonly string[] KeepFiles = { "input.toml", "config.local.json", "Setup.exe", Util.InstallerName + ".exe", Util.GameName + ".exe", Util.LauncherName + ".exe", "port-version.txt", ".zip-source" };
 
         public static bool Protected(string rel)
         {
@@ -1043,7 +1111,7 @@ namespace Inf2Setup
         {
             string p = DriveProblem(exeDir);
             if (p == null || string.Equals(Path.GetFullPath(target), Path.GetFullPath(Path.Combine(exeDir, "FestivalOfBlood-port")), StringComparison.OrdinalIgnoreCase)) return null;
-            return "Setup.exe is on " + p + ": installing into " + target + " instead.";
+            return "The installer is on " + p + ": installing into " + target + " instead.";
         }
 
         // Where a downloaded-alone Setup.exe puts the game: next to itself, else in the user's local
@@ -1994,8 +2062,8 @@ namespace Inf2Setup
             try
             {
                 if (update) Util.TestThrow("update");
-                if (Repo.Length == 0) throw new Exception("this Setup.exe has no online repository to download the port from yet: "
-                                                          + "put Setup.exe in the port's folder (the one with tools\\ and engine\\) and start it there");
+                if (Repo.Length == 0) throw new Exception("this installer has no online repository to download the port from yet: "
+                                                          + "put it in the port's folder (the one with tools\\ and engine\\) and start it there");
                 Say("== [1/2] asking GitHub for the newest version");
                 string commit = Sha(Api("repos/" + Repo + "/commits/main"));
                 Say("  port " + commit + " (with its engine and port base)");
@@ -2429,7 +2497,7 @@ namespace Inf2Setup
     // recomplauncher.json starts Setup.exe in two ways. Only these switches come here; the window is untouched.
     //   Setup.exe --prepare --disc <game folder> (or --game) [--rpcs3 <folder>] [--dry-run]
     //     Easy Setup's "prepare" step: Install's checks and tools\setup_build.ps1 -AcceptMsvcLicense -Cleanup
-    //     (the setup screen's label says that it accepts Microsoft's license), plus -NoShortcut (the launcher
+    //     (the setup screen's label says that it accepts Microsoft's license), with no desktop shortcut (the launcher
     //     is the shortcut), without "Optimise for this PC" (its training run opens the game's window, and each
     //     launcher install is a new folder, so there is no earlier training to reuse): --pgo adds -Pgo
     //     (12 steps; the same exit codes and progress lines, "Training the build on your PC" while it plays).
@@ -2447,7 +2515,7 @@ namespace Inf2Setup
     {
         public const int Busy = 69, NoPort = 70, NotGameFolder = 71, NotThisGame = 72, NoRpcs3 = 73, NoFirmware = 74,
                          NoUpdate = 75, Rpcs3Open = 76, PcCannot = 77, BadDrive = 78, BuildFailed = 79,
-                         NotBuilt = 80, PlayFailed = 82, ScriptsBlocked = 83, NeedsDiscKey = 84, NeedsLicense = 85;
+                         NotBuilt = 80, PlayFailed = 82, ScriptsBlocked = 83, NeedsDiscKey = 84, NeedsLicense = 85, WrongFirmware = 86;
 
         static StreamWriter stdout, stderr, log;
         static double lastFrac;
@@ -2557,6 +2625,14 @@ namespace Inf2Setup
                     Say("progress 1 Already built");
                     return 0;
                 }
+                // the player's own PS3UPDAT.PUP (optional): checked here, then used by tools\sony_files.py instead of its download
+                if (!string.IsNullOrEmpty(opt.Firmware))
+                {
+                    string bad = FirmwareWhy(dir, opt.Firmware);
+                    if (bad != null) return Wrong("firmware", WrongFirmware, bad + " Choose the PS3 system software 4.93 (PS3UPDAT.PUP), or remove it: setup then downloads it from Sony.");
+                    Environment.SetEnvironmentVariable("PORT_PS3_FIRMWARE", Path.GetFullPath(opt.Firmware));
+                    Log("PS3 system software: your own file, checked");
+                }
                 // RPCS3 is optional: its update and firmware files are copied when it has them, else Sony's servers. A PSN
                 // copy inside an RPCS3 folder: that RPCS3 holds its license (GitHub #40)
                 string rpcs3 = opt.NoRpcs3 ? null : string.IsNullOrEmpty(opt.Rpcs3) ? (Util.Rpcs3OfGame(disc) ?? Util.FindRpcs3(dir, dir)) : opt.Rpcs3;
@@ -2586,7 +2662,7 @@ namespace Inf2Setup
                              " -Source " + Util.Arg(disc) + (rpcs3 != null ? " -Rpcs3 " + Util.Arg(rpcs3) : "") +
                              (string.IsNullOrEmpty(opt.DiscKey) ? "" : " -DiscKey " + Util.Arg(opt.DiscKey)) +
                              (string.IsNullOrEmpty(opt.Rap) ? "" : " -Rap " + Util.Arg(opt.Rap)) +
-                             " -NoShortcut -NoAsk -Cleanup" + (opt.Pgo ? " -Pgo" : "");
+                             " -NoAsk -Cleanup" + (opt.Pgo ? " -Pgo" : "");
                 Log("optimise for this PC: " + (opt.Pgo ? "yes (--pgo)" : "no"));
                 if (opt.DryRun)
                 {
@@ -2601,8 +2677,25 @@ namespace Inf2Setup
         // Started by RecompLauncher (it sets RECOMPLAUNCHER=1 for the game and its setup step)
         public static bool ByLauncher() { return Environment.GetEnvironmentVariable("RECOMPLAUNCHER") == "1"; }
 
+        // null: this is the system software the port is made with (the size and SHA-256 tools\sony_files.py has); else why not
+        static string FirmwareWhy(string dir, string file)
+        {
+            try
+            {
+                if (!File.Exists(file)) return "That file isn't there any more.";
+                string py = File.ReadAllText(Path.Combine(dir, "tools\\sony_files.py"));
+                string size = System.Text.RegularExpressions.Regex.Match(py, @"(?m)^FW_SIZE = (\d+)").Groups[1].Value, sha = System.Text.RegularExpressions.Regex.Match(py, "(?m)^FW_SHA256 = \"([0-9a-f]{64})\"").Groups[1].Value;
+                if (new FileInfo(file).Length.ToString() != size) return "That isn't version 4.93, or the file is damaged.";
+                using (System.Security.Cryptography.SHA256 h = System.Security.Cryptography.SHA256.Create())
+                using (FileStream f = File.OpenRead(file))
+                    return string.Equals(BitConverter.ToString(h.ComputeHash(f)).Replace("-", ""), sha, StringComparison.OrdinalIgnoreCase)
+                        ? null : "That isn't version 4.93, or the file is damaged.";
+            }
+            catch (Exception ex) { return "That file could not be read (" + ex.Message + ")."; }
+        }
+
         // A file the player picked is wrong: "wrong-input <id> <reason>" sends RecompLauncher's Easy Setup back to that
-        // row (the ids are recomplauncher.json's inputs: game, rap, disckey). Other launchers show it as a plain line.
+        // row (the ids are recomplauncher.json's inputs: game, rap, firmware). Other launchers show it as a plain line.
         static int Wrong(string id, int code, string reason)
         {
             Say("wrong-input " + id + " " + reason);
@@ -2708,6 +2801,7 @@ namespace Inf2Setup
                 if (File.Exists(pv)) File.Copy(pv, st, true);
                 else if (File.Exists(st)) File.Delete(st);
                 File.WriteAllText(BuiltWithFile(dir), with + "\n");
+                Util.NoteBuiltVersion(dir, false);
             }
             catch (Exception) { }
             Log("== ready to play");
@@ -2727,7 +2821,7 @@ namespace Inf2Setup
             static readonly string[] StepText = { "", "Checking your PC and your game", "Downloading the port's tools",
                 "Copying your game in; getting its update and the firmware files", "Unlocking your game", "Getting ready",
                 "Getting ready", "Making the shortcut's icon from your copy",
-                "Translating and compiling the game (about 10 minutes)", "Almost done", "Cleaning up" };
+                "Translating and compiling the game", "Almost done", "Cleaning up" };
             static readonly string[] StepTextPgo = { "", "Checking your PC and your game", "Downloading the port's tools",
                 "Copying your game in; getting its update and the firmware files", "Unlocking your game", "Getting ready",
                 "Getting ready", "Making the shortcut's icon from your copy",
@@ -3267,7 +3361,7 @@ namespace Inf2Setup
         // the frame (design px): the sidebar on the left (the name, the notes, the main button), the page on the right
         public const int BaseW = 840, BaseH = 640, LogH = 200, SideW = 340;
         const string UpdateIntro = "Update gets the newest version and builds the game again. Your saves and settings stay.";
-        const string Intro = "Builds the game from your copy in about 15 minutes. Nothing is installed on Windows.";
+        const string Intro = "Builds the game from your copy. Nothing is installed on Windows.";
 
         enum State { Start, Working, Failed, Done }
         enum JobKind { None, Download, Build }
@@ -3304,6 +3398,7 @@ namespace Inf2Setup
         bool hdBusy; int hdPct;          //   its zip being unpacked
         // (fob) no HD texture pack for Festival of Blood: its rows are hidden (UpdateState)
         static string HdUrl { get { return Util.Repo.Length > 0 ? "https://github.com/" + Util.Repo : null; } }
+        readonly CheckBox deskBox;      // "Put a shortcut on the desktop": off, unless this install has one
         readonly CheckBox dcBox;        // (privacy) "Show what I'm playing on Discord": PS3_DISCORD in settings.ini
         readonly CheckBox upBox;         // (privacy) "Check GitHub for updates": PS3_UPDATE_CHECK in settings.ini
         readonly TextBox logBox;
@@ -3461,6 +3556,9 @@ namespace Inf2Setup
             dcBox.Location = new Point(S(px0 + 14), S(488));
             upBox.Location = new Point(S(px0 + 14), S(516));
 
+            deskBox = PrivacyBox("Put a shortcut on the desktop", !o.NoShortcut && (o.DesktopShortcut || repo != null && Util.HasDesktopShortcut(repo)));
+            deskBox.Location = new Point(S(px0 + 14), S(386));
+
             details = Theme.Link("Details", Theme.Small);
             details.Location = new Point(S(px0), S(BaseH) - S(30));
             details.LinkClicked += delegate { ToggleLog(); };
@@ -3487,7 +3585,7 @@ namespace Inf2Setup
             logBox.Location = new Point(S(14), S(BaseH) + S(10));
             logBox.Size = new Size(cw - S(28), S(LogH) - S(24));
 
-            Controls.AddRange(new Control[] { side, pickHead, pickLine, pickFolder, pickFile, optHead, pgoBox, pgoNote, hdBox, hdNote, hdPack, dcBox, upBox, license, details, copyLog, again, langBtn, langNote, logBox });
+            Controls.AddRange(new Control[] { side, pickHead, pickLine, pickFolder, pickFile, optHead, pgoBox, pgoNote, deskBox, hdBox, hdNote, hdPack, dcBox, upBox, license, details, copyLog, again, langBtn, langNote, logBox });
             AcceptButton = big;
             // dropped anywhere on the window (each control takes it, not only the bare form; the art's too)
             AllowDrop = true;
@@ -3578,15 +3676,15 @@ namespace Inf2Setup
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
             if (showLog) using (SolidBrush lb = new SolidBrush(Theme.LogBg)) g.FillRectangle(lb, 0, S(BaseH), ClientSize.Width, ClientSize.Height - S(BaseH));
             Rule(g, pickHead, pickLine, pickFolder, pickFile);
-            Rule(g, optHead, pgoBox, pgoNote, hdBox, hdNote, hdPack, dcBox, upBox);
+            Rule(g, optHead, pgoBox, pgoNote, deskBox, hdBox, hdNote, hdPack, dcBox, upBox);
             using (SolidBrush tb = new SolidBrush(Theme.Text))
                 Lang.DrawFit(g, Lang.T(state == State.Done ? "Ready to play" : state == State.Working ? "Building your game" :
                                        repo != null && Util.HasPort(repo) ? "Update" : "Built from your own game"),
                              Theme.H1, tb, S(SideW + 30), S(48), S(BaseW - SideW - 60));
             if (state == State.Done)
                 using (SolidBrush db = new SolidBrush(Theme.Dim))
-                    g.DrawString(Lang.T("Later, start it with the desktop shortcut (it opens the game's settings and Play) or with the " +
-                                        "\"Festival of Blood\" shortcut in the port's folder."),
+                    g.DrawString(Lang.T("Later, open \"Festival of Blood\" in the port's folder to play, or \"Festival of Blood Launcher\" " +
+                                        "to change settings first."),
                                  Theme.Body, db, new RectangleF(S(SideW + 46), S(124), S(BaseW - SideW - 92), S(110)));
         }
 
@@ -3670,7 +3768,7 @@ namespace Inf2Setup
             }
             license.Visible = s == State.Start || s == State.Failed;
             pgoBox.Visible = false;   // (2026-12-07) always on: no box
-            pgoNote.Visible = s == State.Start || s == State.Failed;
+            pgoNote.Visible = deskBox.Visible = s == State.Start || s == State.Failed;
             hdBox.Visible = hdNote.Visible = hdPack.Visible = false;   // (fob) no HD texture pack for Festival of Blood
             HdShow();
             dcBox.Visible = upBox.Visible = false;   // (fob) Discord is shelved; no online repository to check for updates
@@ -4136,7 +4234,7 @@ namespace Inf2Setup
             RememberPgo(pgo);
             string cmd = Util.PowerShellFile(script, false) + " -Source " + Util.Arg(disc) + (rpcs3 != null ? " -Rpcs3 " + Util.Arg(rpcs3) : "") +
                          (discKey != null ? " -DiscKey " + Util.Arg(discKey) : "") + (rap != null ? " -Rap " + Util.Arg(rap) : "") +
-                         (opt.NoShortcut ? " -NoShortcut" : "") + (opt.NoCleanup ? "" : " -Cleanup") + (pgo ? " -Pgo" : "");
+                         (deskBox.Checked ? " -DesktopShortcut" : "") + (opt.NoCleanup ? "" : " -Cleanup") + (pgo ? " -Pgo" : "");
             if (opt.TestFailBuild)
             {
                 // test: the port's tools can't be downloaded (an address nothing answers), so the build stops at step 2
@@ -4173,7 +4271,7 @@ namespace Inf2Setup
         // tools\rebuild_win.py's own steps inside step 8 ("[ppu]", ...), and their share of it.
         static readonly string[] SubNames = { "inputs", "port", "firmware", "ppu", "spu", "jobs", "compile" };
         static readonly double[] SubWeight = { 0.5, 0.5, 5, 55, 1, 7, 31 };
-        // What moves while a long step runs (tools/rebuild_win.py): "  step: <plain words> (about N minutes)" when one of
+        // What moves while a long step runs (tools/rebuild_win.py): "  step: <plain words>" when one of
         // its steps starts, then every 5 seconds "  progress: <n>% <plain words>: <k of N ...>, <m:ss> so far".
         string stepText, subDetail;      // the running step in plain words; its last heartbeat's detail
         double subFrac;                  // how far that step is (its heartbeat's percentage)
@@ -4323,7 +4421,7 @@ namespace Inf2Setup
             return (done + w[st] * Math.Min(1, f)) / 100.0;
         }
 
-        // The running step in plain words, without its "(about N minutes)"
+        // The running step in plain words (an older script adds "(about N minutes)": left out)
         string StepName()
         {
             if (stepText == null) return null;

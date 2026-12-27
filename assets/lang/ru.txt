@@ -189,11 +189,8 @@ PS3
 = Window size at start
 Размер окна при запуске
 
-= Takes effect the next time the game starts. The window can still be resized while playing.
-Сработает при следующем запуске игры. Размер окна по-прежнему можно менять во время игры.
-
-= Game default
-Как в игре
+= Automatic: 1920 x 1080, or as large as your screen allows. Takes effect the next time the game starts. The window can still be resized while playing.
+Автоматически: 1920 x 1080 или сколько позволяет экран. Сработает при следующем запуске игры. Размер окна по-прежнему можно менять во время игры.
 
 = Maximized
 Развёрнуто
@@ -1209,8 +1206,14 @@ CPU: ядер {0}
 = New versions
 Новые версии
 
-= Install the newest release into a new folder with its Setup.exe, then copy game\gamedata (your saves) and settings.ini from this port folder into the new one. The GitHub repository button below opens the page.
-Установите новую версию в новую папку с помощью её Setup.exe, затем скопируйте туда game\gamedata (ваши сохранения) и settings.ini из этой папки. Кнопка «Репозиторий GitHub» ниже открывает страницу.
+= To update, quit the game, open Festival of Blood Launcher in the port folder and choose Repair / update. If that does not work, get the newest installer with the GitHub repository button below and open it in the port folder. Your saves and settings stay.
+Чтобы обновить, выйдите из игры, откройте Festival of Blood Launcher в папке порта и выберите «Исправить / обновить». Если это не поможет, скачайте новый установщик по кнопке «Репозиторий GitHub» ниже и откройте его в папке порта. Сохранения и настройки останутся.
+
+= This copy was installed with RecompLauncher, which updates it. The GitHub repository button below shows what is new.
+Эта копия установлена через RecompLauncher, он её и обновляет. Кнопка «Репозиторий GitHub» ниже показывает, что нового.
+
+= In RecompLauncher
+В RecompLauncher
 
 = On the GitHub page
 На странице GitHub
@@ -1652,35 +1655,8 @@ F2: настройки    F1: производительность
 
 # ---- Only in the launcher ----
 
-= Map speed (controller)
-Скорость карты (геймпад)
-
-= How fast the World Map pans with a controller's stick. 100% is the game's.
-Как быстро двигается карта мира от стика. 100% — как в игре.
-
-= Map speed (WASD)
-Скорость карты (WASD)
-
-= How fast the World Map pans with the movement keys. Hold Shift for double speed.
-Как быстро двигается карта мира от клавиш движения. Удерживайте Shift для двойной скорости.
-
-= Alternate Mouse & Keyboard Map Panning
-Другое управление картой мышью и клавиатурой
-
-= On the World Map: the mouse and WASD pan, the scroll wheel zooms.
-На карте мира: мышь и WASD двигают карту, колесо меняет масштаб.
-
-= Map speed (mouse)
-Скорость карты (мышь)
-
-= How fast the World Map pans with the mouse (alternate panning).
-Как быстро двигается карта мира от мыши (другое управление).
-
 = Controllers
 Геймпады
-
-= Blue or red menu colours.
-Синие или красные цвета меню.
 
 # ---- Setup.exe ----
 
@@ -1693,8 +1669,8 @@ F2: настройки    F1: производительность
 = Festival of Blood PC port - Setup
 ПК-порт Festival of Blood - Установка
 
-= Builds the game from your copy in about 15 minutes. Nothing is installed on Windows.
-Собирает игру из вашей копии примерно за 15 минут. В Windows ничего не устанавливается.
+= Builds the game from your copy. Nothing is installed on Windows.
+Собирает игру из вашей копии. В Windows ничего не устанавливается.
 
 = Update gets the newest version and builds the game again. Your saves and settings stay.
 «Обновить» загружает новейшую версию и собирает игру заново. Ваши сохранения и настройки останутся.
@@ -1753,8 +1729,11 @@ F2: настройки    F1: производительность
 = Built from your own game
 Собрано из вашей копии игры
 
-= Later, start it with the desktop shortcut (it opens the game's settings and Play) or with the "Festival of Blood" shortcut in the port's folder.
-Потом запускайте игру ярлыком на рабочем столе (он открывает настройки игры и «Играть») или ярлыком «Festival of Blood» в папке порта.
+= Later, open "Festival of Blood" in the port's folder to play, or "Festival of Blood Launcher" to change settings first.
+Потом открывайте «Festival of Blood» в папке порта, чтобы играть, или «Festival of Blood Launcher», чтобы сначала изменить настройки.
+
+= Put a shortcut on the desktop
+Поместить ярлык на рабочий стол
 
 = Ready to play, optimised.
 Можно играть, сборка оптимизирована.

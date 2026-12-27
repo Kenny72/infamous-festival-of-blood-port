@@ -220,7 +220,7 @@ function Update-Checks {
         $status.Text = if (-not $g) { "Choose your game to start." }
                        elseif ($script:blocked) { "$($pb.Name): $($pb.Detail)" }
                        elseif (Test-Built) { "The game is built. Press Play, or Install to build it again." }
-                       else { "Ready. Press Install: it takes about 10 to 40 minutes, once. You can use your PC meanwhile." }
+                       else { "Ready. Press Install: it builds the game once. You can use your PC meanwhile." }
     } catch { $script:blocked = $true; $status.Text = "The checks did not work: $($_.Exception.Message)" }
     finally { $list.EndUpdate(); $f.UseWaitCursor = $false; Update-Buttons }
 }
@@ -304,7 +304,7 @@ $timer.Add_Tick({
     if ($script:proc.ExitCode -eq 0 -and (Test-Built)) {
         $bar.Value = 1000
         Update-Buttons
-        $status.Text = "Done. Press Play$(if (-not $Update) { ", or use the shortcut on your desktop" })."
+        $status.Text = "Done. Press Play$(if (-not $Update) { ", or open Festival of Blood in this folder" })."
         $status.ForeColor = [System.Drawing.Color]::DarkGreen
         $bPlay.Focus() | Out-Null
         return

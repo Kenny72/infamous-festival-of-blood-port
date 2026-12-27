@@ -25,7 +25,7 @@ What it gets, all checked before use:
             translates those three, and the game itself opens nothing else in dev_flash while it runs.
             When Sony no longer serves 4.93, the newest one from Sony's update list is used (its MD5 is in
             its address); the build then says the modules differ from the tested ones.
-  ps3tool   tools/ps3tool.py (in the port's public repository, never in a release zip):
+  ps3tool   tools/ps3tool.py, when the port's folder lacks it (RecompLauncher's zip has it):
             from GitHub at the port's own commit (port-version.txt), else from main.
 ps3tool is used as a program only: python tools/ps3tool.py pkg|pup <in> <out>.
 The digital (PSN) versions are not covered: their update is part of the game, installed in RPCS3.
@@ -403,8 +403,14 @@ def get_firmware(root, py, ps3tool, dl, prog):
     if fw_ok(root):
         say("  the firmware modules: already in game/dev_flash/sys/external")
         return 0
+    # (fob 1.3) the player's own PS3UPDAT.PUP (Setup.exe --prepare --firmware=<file>, RecompLauncher's firmware row)
     pup = None
-    for url in FW_URLS:
+    own = os.environ.get("PORT_PS3_FIRMWARE")
+    if own and os.path.isfile(own) and os.path.getsize(own) == FW_SIZE and file_hash(own, "sha256") == FW_SHA256:
+        say("  the PS3 system software 4.93: your own file, checked")
+        prog.add(FW_SIZE, "the PS3 system software 4.93")
+        pup = own
+    for url in () if pup else FW_URLS:
         try:
             pup = obtain(root, dl, url, FW_SIZE, "the PS3 system software 4.93", prog,
                          lambda p: None if file_hash(p, "sha256") == FW_SHA256 else "PS3UPDAT.PUP has the wrong SHA-256")

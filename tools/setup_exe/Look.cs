@@ -378,9 +378,12 @@ namespace Inf2Setup
     }
 
     // A check box: a rounded square, red with a white tick when on.
-    sealed class CheckRow : CheckBox
+    sealed class CheckRow : CheckBox, ITranslated
     {
         bool hover;
+        string en = "";
+        public override string Text { get { return base.Text; } set { en = value ?? ""; base.Text = Lang.T(en); } }
+        public void LangChanged() { Text = en; }
 
         public CheckRow()
         {

@@ -1,8 +1,8 @@
 {
  "format": 1,
  "made": "2026-12-26 22:21:47",
- "release": "v1.2",
- "engine_kit": "03c762873927+",
+ "release": "v1.3",
+ "engine_kit": "1c7238932669+",
  "module": {
   "abi": 3,
   "layout": [
@@ -25,11 +25,11 @@
   "built_by": "tools/rebuild_win.py with PORT_ENGINE_EXE=<engine exe> PORT_LLVM=<toolchain> (steps inputs..compile; compile = tools/build_module.py)",
   "sample_build": "clang 22.1.8 (https://github.com/llvm/llvm-project ca7933e47d3a3451d81e72ac174dcb5aa28b59d1), PGO-optimised"
  },
- "total_download_bytes": 52215507,
+ "total_download_bytes": 52216109,
  "assets": [
   {
    "role": "engine",
-   "name": "FestivalOfBlood-engine-win-x64.zip",
+   "name": "FestivalOfBlood-engine-tools.zip",
    "unpack": "zip",
    "into": "tools-cache\\slim\\engine",
    "contents": [
@@ -38,13 +38,13 @@
     "FestivalOfBloodGame.proftext"
    ],
    "files_sha256": {
-    "FestivalOfBlood.exe": "CC9F503A97E9E82A985879E889AC6D72B3291703728129F19CA762A489AD1351",
+    "FestivalOfBlood.exe": "ED7BE8B2036B2A4BD443371EFB614749B82675631D86F127EBB5C14429DA9EEC",
     "SDL3.dll": "6CFFCF8ABEA2D0368AC7685E1E9BDF02A4F8D02BC33F623801F5898DE70C9AA1",
     "FestivalOfBloodGame.proftext": "C31DF34CC32A370ED2295BB9EE2B4946CC55E6995EBAB2634689184A50ACF62D"
    },
-   "release": "v1.2",
-   "size": 7060496,
-   "sha256": "5117E86C9D68C25AEAFCFA07FC9CE15BAC848E19B7148B21FCF2F35AF4D739C7"
+   "release": "v1.3",
+   "size": 7061098,
+   "sha256": "662EE395F45B943CC3C706DDD63FB37DDD687FF2246E9D9BFCFBA8BFDC057706"
   },
   {
    "role": "toolchain",
@@ -87,11 +87,11 @@
   "release": "v1.0"
  },
  "setup": {
-  "name": "Setup.exe",
-  "version": "1.2.0.0",
-  "release": "v1.2",
-  "size": 1971712,
-  "sha256": "C6717289F63D8E9E24185EAF61B8AC25AFB8DA27A85E9738FE5F00387D0A774B",
-  "use": "tools/slim_tools.ps1 Update-SetupExe: a newer Setup.exe for an updated install"
+  "name": "FestivalOfBlood-Installer.exe",
+  "version": "1.3.0.0",
+  "release": "v1.3",
+  "size": 1973760,
+  "sha256": "5FEE74B71A072B2090EB1A512732820A7F8466516B88F1FF95332FA6BE98AA18",
+  "use": "tools/slim_tools.ps1 Update-SetupExe: a newer installer for an updated install"
  }
 }

@@ -2,7 +2,7 @@
 #
 # Festival of Blood's own start script (inFAMOUS 2's tools\play.ps1, with its disc layout, psarc checks and default
 # hooks, is gone): Setup.exe --play / --launcher (the desktop shortcut) start it, and FestivalOfBlood.exe started with no
-# arguments (a double-click, the port folder's "Festival of Blood" shortcut, Steam, Playnite) runs it hidden as
+# arguments (a double-click, the port folder's Festival of Blood.exe, Steam, Playnite) runs it hidden as
 # -Attach <its pid> -EnvFile <file> (patches/port 0024, main.cpp bare_start): everything below runs the same, but the
 # game is not started here: its variables, the ELF and its log files go to the file, it takes them, and this script
 # watches it as it watches a game it starts (threads.tsv, memory.tsv, summary.txt). It passes the engine's generic settings plus the two SPU jobs moved to the GPU, retargeted
@@ -73,8 +73,6 @@ foreach ($p in $Exe, $elf, (Join-Path $game "dev_hdd0\game\NPUA80657\USRDIR\EBOO
 }
 # a folder Setup made: the desktop shortcut again when the folder was moved (tools\shortcut.ps1, work\shortcut.txt)
 if (Test-Path -LiteralPath (Join-Path $root "work\shortcut.txt")) { try { . (Join-Path $PSScriptRoot "shortcut.ps1"); Update-PortShortcut $root } catch {} }
-# the port folder's "Festival of Blood" shortcut (to the exe) again when the folder was moved
-if (Test-Path -LiteralPath (Join-Path $root "Festival of Blood.lnk")) { try { . (Join-Path $PSScriptRoot "shortcut.ps1"); Update-PortFolderShortcut $root } catch {} }
 $out = Join-Path $root ($(if ($portable) { "logs\" } else { "work\boot\" }) + (Get-Date -Format "yyyyMMdd-HHmmss"))
 New-Item -ItemType Directory -Force $out | Out-Null
 
@@ -93,6 +91,9 @@ $vars = @{
     # the settings file: settings-fob.ini where there is one (the project, the portable folder), else settings.ini (a
     # folder Setup made: the launcher, Setup.exe --launcher, edits that one)
     PS3_OVERLAY_INI             = $(if (Test-Path -LiteralPath (Join-Path $root "settings-fob.ini")) { Join-Path $root "settings-fob.ini" } else { Join-Path $root "settings.ini" })
+    # the port's own defaults, below the settings file: 1080p (the engine's is 720p). The engine still starts small
+    # graphics cards at 720p by itself (vk_overlay_lowend.inc). tools\check_settings_parity.py reads this line.
+    PS3_OVERLAY_DEFAULTS        = ("PS3RECOMP_RENDER_SCALE=1.5")
     SDL_GAMECONTROLLER_USE_BUTTON_LABELS = "0"
     # the game's own last image on request (tools\window_shot.ps1), test runs only: it makes the swapchain readable
     # (TRANSFER_SRC), and with that usage AMD's Windows driver shows a black window (2026-12-19, RX 580, 26.11.2)
@@ -112,6 +113,37 @@ $vars = @{
 }
 
 if ($Fullscreen) { $vars["PS3RECOMP_VK_FULLSCREEN"] = "1" }
+# RecompLauncher: a game writes only in its own folder, caches under recompdata\cache (its backups leave those out).
+# Everywhere else the shader cache stays in %LOCALAPPDATA%\ps3recomp.
+if ($env:RECOMPLAUNCHER -eq "1" -and -not $env:PS3RECOMP_VK_SHADER_CACHE) {
+    $vars["PS3RECOMP_VK_SHADER_CACHE"] = Join-Path $(if ($env:RECOMPLAUNCHER_DATA) { $env:RECOMPLAUNCHER_DATA } else { Join-Path $root "recompdata" }) "cache\shader_cache"
+}
+
+# (1.3) A language chosen outside the game (RecompLauncher's settings, settings.ini by hand) also turns the game's own
+# "only English audio" option off, as the F2 menu and our launcher do (PS3_ENGLISH_AUDIO_OFF, engine
+# fob_english_audio.c). Chosen = other than at the end of the last session (work\language.txt), so turning the option
+# on again in the game holds.
+$langNote = Join-Path $root "work\language.txt"
+function Get-ChosenLanguage {
+    $f = [Environment]::GetEnvironmentVariable("PS3_OVERLAY_INI"); if (-not $f) { $f = $vars.PS3_OVERLAY_INI }
+    $v = @{ PS3_LANG = "auto"; PS3_VOICE_LANG = "same"; PS3_ENGLISH_AUDIO_OFF = "" }
+    if (Test-Path -LiteralPath $f) {
+        foreach ($l in [IO.File]::ReadAllLines($f)) { if ($l -match '^\s*(PS3_LANG|PS3_VOICE_LANG|PS3_ENGLISH_AUDIO_OFF)\s*=\s*"?([^"]*?)"?\s*$') { $v[$Matches[1]] = $Matches[2] } }
+    }
+    @{ File = $f; Now = "$($v.PS3_LANG) $($v.PS3_VOICE_LANG)"; Off = $v.PS3_ENGLISH_AUDIO_OFF }
+}
+if (-not $portable) {
+    try {
+        $c = Get-ChosenLanguage
+        $was = $(if (Test-Path -LiteralPath $langNote) { [IO.File]::ReadAllText($langNote).Trim() } else { $(if ($c.Off) { $c.Now } else { "auto same" }) })
+        if ($c.Now -ne $was -and $c.Off -ne "1") {
+            $t = $(if (Test-Path -LiteralPath $c.File) { [IO.File]::ReadAllText($c.File) } else { "" })
+            $t = [regex]::Replace($t, '(?m)^\s*PS3_ENGLISH_AUDIO_OFF\s*=.*(\r?\n|$)', '')
+            if ($t -and -not $t.EndsWith("`n")) { $t += "`r`n" }
+            [IO.File]::WriteAllText($c.File, $t + "PS3_ENGLISH_AUDIO_OFF=1`r`n", (New-Object Text.UTF8Encoding $false))
+        }
+    } catch { "language note: $($_.Exception.Message)" }
+}
 
 # The game inherits these (this PowerShell's own environment: gone when it ends). Its output goes straight into the
 # two log files as it comes (Start-Process redirects to files): nothing piles up in memory over a long session.
@@ -251,6 +283,19 @@ if ($py -and (Test-Path -LiteralPath (Join-Path $out "playlog.tsv"))) {
 if ($madeLink) {   # only the link this session made, never a real folder
     $li = Get-Item -LiteralPath $madeLink -ErrorAction SilentlyContinue
     if ($li -and $li.LinkType -eq "Junction") { [System.IO.Directory]::Delete($madeLink, $false) }
+}
+if (-not $portable) { try { [IO.File]::WriteAllText($langNote, (Get-ChosenLanguage).Now + "`r`n") } catch {} }
+# The report's texts without the player's Windows user name (they go into public bug reports), as Setup's own log
+# (SetupWizard.cs NoName): both slashes, the whole folder name only.
+if ($env:USERPROFILE -and $env:USERPROFILE.Length -gt 3) {
+    $me = [regex]::Escape($env:USERPROFILE.TrimEnd('\')) -replace '\\\\', '[\\/]+'
+    foreach ($q in @(Get-ChildItem -LiteralPath $out -File | Where-Object { $_.Extension -in ".log", ".txt", ".tsv", ".ini" } | ForEach-Object { $_.FullName })) {
+        try {
+            $t = [IO.File]::ReadAllText($q)
+            $n = [regex]::Replace($t, "$me(?![\w.-])", '%USERPROFILE%', 'IgnoreCase')
+            if ($n -ne $t) { [IO.File]::WriteAllText($q, $n, (New-Object Text.UTF8Encoding $false)) }
+        } catch { }
+    }
 }
 "Session report: $out"
 # the last line, as Setup.exe --play reads it (tools\setup_exe\SetupWizard.cs: the exit code and the session folder)

@@ -1,17 +1,17 @@
 <div align="center">
 
-# inFAMOUS: Festival of Blood: native PC port
+# inFAMOUS: Festival of Blood Port
 
 **Your own PS3 copy of inFAMOUS: Festival of Blood, rebuilt as a Windows application.**<br>
 No emulator needed, native resolutions up to 4K, Ultrawide support, controller support, mouse aiming and optional cheats.
 
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)](#what-you-need)
-[![Version 1.2](https://img.shields.io/badge/version-1.2-8b0000)](../../releases/latest)
+[![Version 1.3](https://img.shields.io/badge/version-1.3-8b0000)](../../releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1baf7a)](LICENSE)
 
 </div>
 
-Version 1.2. Based on the [inFAMOUS 2 PC port](https://github.com/SamiEnazi/infamous2-port) by Sami Enazi (MIT
+Version 1.3. Based on the [inFAMOUS 2 PC port](https://github.com/SamiEnazi/infamous2-port) by Sami Enazi (MIT
 License).
 
 > **AI disclosure:** this entire port was created with Claude: I've personally tested every setting in the menu and have played a full playthrough of the game.
@@ -44,7 +44,7 @@ marks, and the one around the RecompLauncher line under "Updates", to show it)
 2. Find **inFAMOUS: Festival of Blood** in its catalog and choose **Install**.
 3. When it asks for your game, pick the **`.pkg`** or the **`NPUA80657` folder**. If it asks for your license,
    pick the **`.rap`** file.
-4. Wait while it builds the game from your copy: about 15 minutes. Nothing is installed into Windows.
+4. Wait while it builds the game from your copy. Nothing is installed into Windows.
 5. Press **Play**.
 
 RecompLauncher also keeps the port up to date.
@@ -53,16 +53,23 @@ RecompLauncher also keeps the port up to date.
 
 ## Install
 
-1. Download **`Setup.exe`** from the [latest release](../../releases/latest) and put it in a new, empty folder of its
-   own, for example `C:\Games\FestivalOfBlood`. Don't use Program Files or a network drive.
-2. Run **Setup.exe**. Windows may say it doesn't know this program: it is new and not code-signed. If you got it from
-   this page, click *More info*, then *Run anyway*.
+1. Download **`FestivalOfBlood-Installer.exe`** from the [latest release](../../releases/latest) and put it in a new,
+   empty folder of its own, for example `C:\Games\FestivalOfBlood`. Don't use Program Files or a network drive.
+2. Run it. Windows may say it doesn't know this program: it is new and not code-signed. If you got it from this page,
+   click *More info*, then *Run anyway*.
 3. Pick **your game** (the `.pkg` or the `NPUA80657` folder) and, if Setup asks, your **`.rap`**. Press **Install**.
 4. Setup downloads the port and its tools, gets the PS3 system software from Sony, copies your game into the port's
-   folder and builds it once. That takes about 15 minutes.
-5. Press **Play**. Later, start the desktop shortcut or the **Festival of Blood** shortcut in the port's folder. If you
-   move the folder, start `work\port\build\FestivalOfBlood.exe` once: it fixes both shortcuts. You can also add that
-   exe to Steam or Playnite as it is.
+   folder and builds it once. The window shows about how long is left.
+5. Press **Play**.
+
+Afterwards, the port's folder has three programs:
+
+- **Festival of Blood** starts the game.
+- **Festival of Blood Launcher** opens the settings first, with a Play button.
+- **Festival of Blood Installer** updates or repairs the port.
+
+For a shortcut to the launcher on your desktop, tick **Put a shortcut on the desktop** in Setup. If you move the
+folder, start the game once from there and that shortcut works again.
 
 Your game is only read, never changed, and the port's folder holds everything afterwards: your copy of the game,
 the build, your saves and settings. You can move the folder to another drive or PC.
@@ -76,9 +83,12 @@ the build, your saves and settings. You can move the folder to another drive or 
   F2 → Controls.
 - **Mouse Aiming:** the mouse turns the camera directly.
 - **A frame rate cap and an fps counter (F1 Menu).**
-- **Eight menu languages:** Setup, the launcher and the F2 menu in English, French, Spanish (Latin America), Portuguese
-  (Brazil), Russian, Korean, Japanese and Simplified Chinese. The translations are made by a machine: corrections are
-  welcome ([how](assets/lang/README.md)). The game's own voices and text come in the languages of your copy.
+- **The game in four languages:** English, French, Spanish (Latin America) and Portuguese (Brazil), for both voices and
+  text. These are the only languages on the USA copy, and the port doesn't add any to the game itself.
+- **The port's own menus in eight languages:** Setup, the launcher and the F2 menu also come in Russian, Korean, Japanese
+  and Simplified Chinese. Choosing one of those translates **only these menus**: the game's voices, subtitles and menus
+  stay in one of the four languages above. The menu translations are made by a machine, and corrections are welcome
+  ([how](assets/lang/README.md)).
 
 ## Playing
 
@@ -94,7 +104,7 @@ Keyboard and mouse: WASD to move, mouse for the camera, right button to aim, lef
 Shift = ○, F = □, Q = △, Esc = pause. A click in the game holds the mouse; F2 or Alt+Tab frees it. Remap anything in
 F2 → Controls → *Buttons and keys*.
 
-For Steam, Playnite and other launchers, add `work\port\build\FestivalOfBlood.exe` from the port's folder.
+For Steam, Playnite and other launchers, add `Festival of Blood.exe` from the port's folder.
 
 **Rewards from user-made missions:** on the PS3, Sticky Rockets, Cluster Grenades, and the Full Vampire
 costume were rewards for playing user-generated (UGC) missions. Those servers are gone, so the port lets you unlock
@@ -104,11 +114,11 @@ your game.
 ## Updates
 
 <!-- - A copy installed by RecompLauncher is updated by RecompLauncher. -->
-1. Download the newest `Setup.exe` and put it where your old one is, replacing it.
+1. Download the newest `FestivalOfBlood-Installer.exe` and put it in the port's folder.
 2. Open it and press **Update**. It keeps your saves, settings and controls, and backs them up first
    (`saves-backup` in the port's folder). You don't need your game's files again.
 
-From version 1.2 on, **Repair / update** in the launcher does the same without downloading `Setup.exe` first.
+From version 1.2 on, **Repair / update** in the launcher does the same without a download first.
 
 ## Video Showcase
 A video showcasing the port and its features is viewable here: https://www.youtube.com/watch?v=xNOyvFWLTtU
@@ -123,8 +133,8 @@ and your `.rap` there, and that is all it is used for.
 It is your license for the game, from the PS3 or the PSN account that bought it. If your copy plays in RPCS3, it is
 in RPCS3's `dev_hdd0\home\00000001\exdata` folder. The port can't play without it, and none is included.
 
-**Windows or my antivirus warns about Setup.exe.**
-`Setup.exe` is not code-signed, and it downloads tools and starts scripts, which looks suspicious to an antivirus.
+**Windows or my antivirus warns about the installer.**
+The installer is not code-signed, and it downloads tools and starts scripts, which looks suspicious to an antivirus.
 Its source is in this repository (`tools/setup_exe/`, and the scripts it runs in `tools/`). If Windows, your browser
 or your antivirus stops it and you are not sure, don't go on, and [tell us](../../issues) the name it shows.
 
@@ -144,14 +154,14 @@ All in the port's folder. Saves: `game\gamedata\dev_hdd0\home\00000001\savedata`
 controls in `input.toml`.
 
 **How do I uninstall?**
-Delete the port's folder and the desktop shortcut (copy your saves out first). Nothing was installed into Windows,
-and your original game is never touched.
+Delete the port's folder, and the desktop shortcut if you made one (copy your saves out first). Nothing was installed
+into Windows, and your original game is never touched.
 
 ## Bug Reports
 
 Found a bug, a freeze, a visual glitch or a stutter? Please [open an issue](../../issues) and include:
 
-- **The session's log folder:** the newest folder in the port's `play\` folder. It holds the frame times and every
+- **The session's log folder:** the newest folder in the port's `work\boot\` folder. It holds the frame times and every
   long frame with what the game was doing. Press **F9** in the game the moment something goes wrong: the mark shows
   up in that log.
 - **What happened and where:** the mission or the place in the city, and what you were doing.

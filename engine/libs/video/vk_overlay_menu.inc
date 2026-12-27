@@ -444,17 +444,17 @@ static void page_display(Rows& R)
         .d("Borderless. Also Alt+Enter or F11.").c(0).live(V_FULLSCREEN);
     /* (fob) the window's size when the game opens (PS3RECOMP_VK_WINDOW_SIZE; a 3440x1440 screen opened small). Read
      * at start only: the window can still be dragged to any size while playing. */
-    { static const char* const kWs[] = { "", "max", "1920x1080", "2560x1080", "2560x1440", "3440x1440", "3840x2160", "5120x1440" };
+    { static const char* const kWs[] = { "", "max", "1280x720", "1920x1080", "2560x1080", "2560x1440", "3440x1440", "3840x2160", "5120x1440" };
       const char* e = getenv("PS3RECOMP_VK_WINDOW_SIZE");
       int cur = -1;
       static int s_pick = -1;   /* picked this run (the variable itself changes at the next start) */
-      for (int i = 0; i < 8; i++) if (!SDL_strcasecmp(e ? e : "", kWs[i])) cur = i;
+      for (int i = 0; i < 9; i++) if (!SDL_strcasecmp(e ? e : "", kWs[i])) cur = i;
       if (s_pick >= 0) cur = s_pick;
       MRow& r = mrow_choice(R, "winsize", "Window size at start",
-                            vs({ "Game default", "Maximized", "1920 x 1080", "2560 x 1080", "2560 x 1440", "3440 x 1440", "3840 x 2160", "5120 x 1440" }),
+                            vs({ "Automatic", "Maximized", "1280 x 720", "1920 x 1080", "2560 x 1080", "2560 x 1440", "3440 x 1440", "3840 x 2160", "5120 x 1440" }),
                             cur, [](int i) { s_pick = i; extra_set("PS3RECOMP_VK_WINDOW_SIZE", kWs[i]); });
       if (cur < 0 && e) r.vtext = e;
-      r.d("Takes effect the next time the game starts. The window can still be resized while playing.").c(0).ex("PS3RECOMP_VK_WINDOW_SIZE"); }
+      r.d("Automatic: 1920 x 1080, or as large as your screen allows. Takes effect the next time the game starts. The window can still be resized while playing.").c(0).ex("PS3RECOMP_VK_WINDOW_SIZE"); }
     mrow_toggle(R, "capture", "Capture-friendly window", s_ui.capture, [](bool on) { s_ui.capture = on; apply_setting(V_CAPTURE, on ? "1" : "0"); })
         .d("Lets Lossless Scaling and OBS grab the game.").c(0).live(V_CAPTURE);
     { MRow& r = mrow_choice(R, "aspect", "Aspect ratio", vs({ "16:9", "Auto", "21:9", "32:9", "16:10", "4:3" }), s_ui.aspect,
@@ -1256,9 +1256,15 @@ static void page_zip(Rows& R)
 static void page_update(Rows& R)
 {
     if (!s_upd_dir[0] && !s_census) {   /* (fob) no in-game updater (vk_overlay_update.inc FOB_INGAME_UPDATES): how to update */
-        mrow_info(R, "howupd", "New versions", "On the GitHub page")
-            .d("Install the newest release into a new folder with its Setup.exe, then copy game\\gamedata (your saves) "
-               "and settings.ini from this port folder into the new one. The GitHub repository button below opens the page.");
+        const char* rl = getenv("RECOMPLAUNCHER");   /* started by RecompLauncher: it installs the updates itself */
+        if (rl && rl[0] == '1' && !rl[1])
+            mrow_info(R, "howupd", "New versions", "In RecompLauncher")
+                .d("This copy was installed with RecompLauncher, which updates it. The GitHub repository button below shows what is new.");
+        else
+            mrow_info(R, "howupd", "New versions", "On the GitHub page")
+                .d("To update, quit the game, open Festival of Blood Launcher in the port folder and choose Repair / update. "
+                   "If that does not work, get the newest installer with the GitHub repository button below and open it in the port folder. "
+                   "Your saves and settings stay.");
         return;
     }
     static UpdateStatus v;
@@ -1285,7 +1291,7 @@ static void page_update(Rows& R)
             .d("Setup updates the game after you quit. Saves, settings and mods stay.");
         mrow_action(R, "updnow", "Quit and update now", "Update", [] { s_upd_ask = 1; })
             .d("Quits now; Setup updates in its own window (a few minutes).");
-    } else if (avail) mrow_head(R, "#setup", "Run Setup.exe and choose \"Update to the latest version\"", C_AMBER);
+    } else if (avail) mrow_head(R, "#setup", "Run the installer and choose \"Update to the latest version\"", C_AMBER);
     if (avail && !v.notes.empty())
         mrow_action(R, "notes", sfmt("What's new in %s", v.latest[0] ? v.latest : "it"), "Read", [] { s_sub_want = SUB_NOTES; })
             .d(v.title[0] ? std::string(v.title) : std::string("The release notes."));

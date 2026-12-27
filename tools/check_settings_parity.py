@@ -61,11 +61,14 @@ INI = {
     "fps":       dict(ini="PS3RECOMP_FPS_CAP", values=("array", "kCap"), default="60"),
     "present":   dict(ini="PS3RECOMP_VK_PRESENT", values=("array", "kPresent"), default="mailbox"),
     "full":      dict(ini="PS3RECOMP_VK_FULLSCREEN", values=("toggle", "1", "0"), default="0"),
+    "winsize":   dict(ini="PS3RECOMP_VK_WINDOW_SIZE", values=("array", "kWs"), default=""),
     "capture":   dict(ini="PS3RECOMP_VK_CAPTURE_FRIENDLY", values=("toggle", "1", "0"), default="0"),
     "aspect":    dict(ini="PS3RECOMP_ASPECT", values=("array", "kAspect"), default="16:9"),
     "fov":       dict(ini="PS3_FOV", values=("slider", 1, "%d"), default="100"),
     "theme":     dict(ini="PS3_OVERLAY_THEME", values=("list", ["hero", "infamous", "bloodstained"]), default="bloodstained"),
     "hudscale":  dict(ini="PS3RECOMP_HUD_SCALE", values=("slider", 1, "%d"), default="100"),
+    "hudedges":  dict(ini="PS3RECOMP_HUD_EDGES", values=("toggle", "1", "0"), default="0"),
+    "intro":     dict(ini="PS3_INTRO_FASTFWD", values=("list", ["0", "4", "8"]), default="0"),
     # Quality
     "preset":    dict(ini="PS3_QUALITY_PRESET", values=("array", "kQualityVal"), default=None),
     "res":       dict(ini="PS3RECOMP_RENDER_SCALE", values=("array", "kScale"), default="1"),
@@ -110,16 +113,13 @@ INI = {
     "icons":     dict(ini="PS3_BUTTON_ICONS", values=("list", ["auto", "playstation", "xbox", "keyboard"]), default="auto"),
     "rumble":    dict(ini="PS3_RUMBLE", values=("toggle", "1", "0"), default="1"),
     "rumbleS":   dict(ini="PS3_RUMBLE_STRENGTH", values=("slider", 1, "%d"), default="100"),
-    "mouse":     dict(ini="PS3_MOUSE_MODE", values=("list", ["stick", "direct"]), default="stick"),
+    "mouse":     dict(ini="PS3_MOUSE_MODE", values=("list", ["stick", "direct"]), default="direct"),
     "sens":      dict(ini="PS3_MOUSE_SENS", values=("slider", 0.01, "%.2f"), default="1.00"),
+    "invx":      dict(ini="PS3_MOUSE_INVERT_X", values=("toggle", "1", "0"), default="0"),
     "invy":      dict(ini="PS3_MOUSE_INVERT_Y", values=("toggle", "1", "0"), default="0"),
     "aim":       dict(ini="PS3_MOUSE_AIM_SENS", values=("slider", 0.01, "%.2f"), default="1.00"),
     "remap":     dict(ini=None, values=("action", None), default=None, game_only=True,
                       note="Writes input.toml (PS3_INPUT_MAP), not settings.ini."),
-    "mapspd":    dict(ini="PS3_MAP_SPEED", values=("slider", 0.01, "%.2f"), default="1.00"),
-    "mapkey":    dict(ini="PS3_MAP_KEY_SPEED", values=("slider", 0.01, "%.2f"), default="1.00"),
-    "mapalt":    dict(ini="PS3_MAP_ALT_MK", values=("toggle", "1", "0"), default="0"),
-    "mapmouse":  dict(ini="PS3_MAP_MOUSE_SPEED", values=("slider", 0.01, "%.2f"), default="1.00"),
     # Audio and language
     "vol":       dict(ini="PS3_AUDIO_VOLUME", values=("slider", 1, "%d"), default="100"),
     "musicvol":  dict(ini="PS3_MUSIC_VOLUME", values=("slider", 1, "%d"), default="100"),
@@ -154,6 +154,7 @@ INI = {
     "by":        dict(ini=None, values=("info",), default=None),
     "dlss":      dict(ini=None, values=("info",), default=None),
     "fsr":       dict(ini=None, values=("info",), default=None),
+    "repo":      dict(ini=None, values=("action", None), default=None),
     "page":      dict(ini=None, values=("action", None), default=None),
     "support":   dict(ini=None, values=("action", None), default=None),
     # Cheats (page 10) and Trophies (page 9): game only
@@ -544,7 +545,35 @@ def compare(menu, launcher):
 TEMPORAL_UPSCALERS = False
 
 
+# What the launchers show differently from F2: the Mods page is hidden in F2 too (PS3_MENU_MODS), the update rows
+# are the launcher's own "Repair / update", and the last page is About. F2's invert rows set the game's own option,
+# which lives in the save; a settings file holds the port's mouse invert, F2's other form of the same rows.
+ABOUT_ROWS = ["port", "by"]
+FILE_FORM = {"invx": ("Invert mouse left / right", "Moving the mouse right looks left."),
+             "invy": ("Invert mouse up / down", "Moving the mouse up looks down.")}
+
+
 def fob_trim(table):
+    pages = []
+    for p in table["pages"]:
+        if p["name"] == "Mods":
+            continue
+        if p["name"] == "Updates and About":
+            p = dict(p, name="About", sections=[dict(heading=None, rows=list(ABOUT_ROWS))])
+        pages.append(p)
+    table["pages"] = pages
+    rows = []
+    for r in table["rows"]:
+        if r["page"] == "Updates and About":
+            if r["key"] not in ABOUT_ROWS:
+                continue
+            r = dict(r, page="About", section=None)
+        elif r["page"] == "Mods":
+            continue
+        if r["key"] in FILE_FORM:
+            r["label"], r["hint"] = FILE_FORM[r["key"]]
+        rows.append(r)
+    table["rows"] = rows
     if TEMPORAL_UPSCALERS:
         return table
     table["rows"] = [r for r in table["rows"] if r.get("key") != "uptech"]

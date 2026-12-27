@@ -32,6 +32,9 @@ __pycache__/
 /config.local.json
 /tools-cache/
 /Setup.exe
+/Festival of Blood Installer.exe
+/Festival of Blood.exe
+/Festival of Blood Launcher.exe
 /mods/
 # portable.txt (tools\play.ps1): the menu's files in the project folder
 /portable.txt

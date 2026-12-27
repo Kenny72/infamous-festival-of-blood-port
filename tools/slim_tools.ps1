@@ -5,7 +5,7 @@
 # Dot-sourced by tools\setup_build.ps1:
 #   Install-SlimTools        each asset downloaded (unless its folder already holds that SHA-256), checked, unpacked
 #                            into tools-cache\slim\<engine|llvm|python>; prints Setup's "  progress:" lines
-#   Update-SetupExe <root>   a newer Setup.exe into the port's folder, after an update
+#   Update-SetupExe <root>   a newer installer into the port's folder, after an update
 #   Get-SlimPaths            @{ Engine = <exe>; Llvm = <dir>; Python = <exe>; Profdata = <exe> } (or $null each)
 # Where from: https://github.com/<SlimRepo>/releases/download/<release>/<name> (fob: no repository yet), or for tests and offline
 # installs PORT_SETUP_RELEASES=<base url> (http://127.0.0.1:8765/releases/download), or PORT_SLIM_ASSETS=<folder
@@ -21,7 +21,7 @@ $script:SlimRepo = if ($env:PORT_REPO) { $env:PORT_REPO } else { "Kenny72/infamo
 function Get-SlimManifest {
     $root = Split-Path -Parent $PSScriptRoot
     $p = Join-Path $root "tools\slim_assets.json"
-    if (-not (Test-Path -LiteralPath $p)) { throw "tools\slim_assets.json is missing: download the port again with Setup.exe" }
+    if (-not (Test-Path -LiteralPath $p)) { throw "tools\slim_assets.json is missing: download the port again with the installer" }
     Get-Content -LiteralPath $p -Raw | ConvertFrom-Json
 }
 
@@ -264,19 +264,33 @@ function Remove-OldBuildTools {
     if ($gone.Count) { "  the old build tools are not needed any more (the engine comes prebuilt): deleted {0} ({1:N1} GB)" -f ($gone -join ", "), ($freed / 1GB) }
 }
 
-# Setup.exe in the port's folder, when the manifest names a newer one ("setup": its version, size and SHA-256; the
-# release's own Setup.exe). An update brings the port's files but not the program that ran it, which is open while this
-# runs: Windows lets an open program be renamed, not replaced, so it becomes Setup.old.exe (the next start deletes it).
+# "Festival of Blood Installer.exe" (Setup.exe up to 1.2) in the port's folder, when the manifest names a newer one
+# ("setup": its version, size and SHA-256; the release's own). An update brings the port's files but not the program that
+# ran it, which is open while this runs: Windows lets an open program be renamed, not replaced, so it becomes *.old.exe
+# (the next start deletes it). A Setup.exe of 1.2 goes the same way once the new one is there.
 # Not in a git clone, nor for RecompLauncher (it brings its own). Never a reason to stop: one line says what happened.
 function Update-SetupExe([string]$Root) {
     $a = (Get-SlimManifest).setup
     if (-not $a -or $env:RECOMPLAUNCHER -eq "1" -or (Test-Path -LiteralPath (Join-Path $Root ".git"))) { return }
-    $exe = Join-Path $Root "Setup.exe"; $old = Join-Path $Root "Setup.old.exe"
+    $name = "Festival of Blood Installer"
+    $exe = Join-Path $Root "$name.exe"; $old = Join-Path $Root "$name.old.exe"
+    Update-InstallerFile $a $Root $exe $old
+    $was = Join-Path $Root "Setup.exe"; $wasOld = Join-Path $Root "Setup.old.exe"
+    if ((Test-Path -LiteralPath $exe) -and (Test-Path -LiteralPath $was)) {
+        try {
+            if (Test-Path -LiteralPath $wasOld) { Remove-Item -LiteralPath $wasOld -Force -ErrorAction Stop }
+            Move-Item -LiteralPath $was -Destination $wasOld -ErrorAction Stop
+            "  Setup.exe is $name.exe now"
+            try { Remove-Item -LiteralPath $wasOld -Force -ErrorAction Stop } catch { }
+        } catch { "  the old Setup.exe stays ($($_.Exception.Message))" }
+    }
+}
+function Update-InstallerFile($a, [string]$Root, [string]$exe, [string]$old) {
     try {
         if (Test-Path -LiteralPath $exe) {
             $have = New-Object Version 0, 0
             [void][Version]::TryParse([string][Diagnostics.FileVersionInfo]::GetVersionInfo($exe).FileVersion, [ref]$have)
-            if ($have -ge [Version]$a.version) { "  Setup.exe: $have, up to date"; return }
+            if ($have -ge [Version]$a.version) { "  the installer: $have, up to date"; return }
         }
         $dl = Join-Path $Root "tools-cache\slim\dl"
         New-Item -ItemType Directory -Force $dl | Out-Null
@@ -288,7 +302,7 @@ function Update-SetupExe([string]$Root) {
         }
         try { Move-Item -LiteralPath $new -Destination $exe -ErrorAction Stop }
         catch { if (Test-Path -LiteralPath $old) { Move-Item -LiteralPath $old -Destination $exe -ErrorAction SilentlyContinue }; throw }
-        "  Setup.exe: now $($a.version)"
+        "  the installer: now $($a.version)"
         try { Remove-Item -LiteralPath $old -Force -ErrorAction Stop } catch { }   # still open: the next start of Setup does it
-    } catch { "  Setup.exe was not replaced ($($_.Exception.Message)): the newest one is on the port's GitHub page" }
+    } catch { "  the installer was not replaced ($($_.Exception.Message)): the newest one is on the port's GitHub page" }
 }

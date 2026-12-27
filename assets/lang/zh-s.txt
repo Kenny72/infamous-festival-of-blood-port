@@ -189,11 +189,8 @@ PS3
 = Window size at start
 启动时的窗口大小
 
-= Takes effect the next time the game starts. The window can still be resized while playing.
-下次启动游戏时生效。游戏中仍可调整窗口大小。
-
-= Game default
-游戏默认
+= Automatic: 1920 x 1080, or as large as your screen allows. Takes effect the next time the game starts. The window can still be resized while playing.
+自动：1920 x 1080，或屏幕能显示的大小。下次启动游戏时生效。游戏中仍可调整窗口大小。
 
 = Maximized
 最大化
@@ -1176,8 +1173,14 @@ Festival of Blood 没有能力菜单：获得的升级会永久取代 rocket。�
 = New versions
 新版本
 
-= Install the newest release into a new folder with its Setup.exe, then copy game\gamedata (your saves) and settings.ini from this port folder into the new one. The GitHub repository button below opens the page.
-用最新版本的 Setup.exe 安装到新文件夹，然后把此文件夹中的 game\gamedata（你的存档）和 settings.ini 复制过去。下面的“GitHub 仓库”按钮可打开页面。
+= To update, quit the game, open Festival of Blood Launcher in the port folder and choose Repair / update. If that does not work, get the newest installer with the GitHub repository button below and open it in the port folder. Your saves and settings stay.
+要更新，请退出游戏，打开移植版文件夹中的 Festival of Blood Launcher，然后选择“修复 / 更新”。如果不行，请用下面的“GitHub 仓库”按钮下载最新的安装程序，并在移植版文件夹中打开。存档和设置会保留。
+
+= This copy was installed with RecompLauncher, which updates it. The GitHub repository button below shows what is new.
+此游戏由 RecompLauncher 安装和更新。下面的“GitHub 仓库”按钮可查看新内容。
+
+= In RecompLauncher
+在 RecompLauncher 中
 
 = On the GitHub page
 在 GitHub 页面上
@@ -1619,35 +1622,8 @@ PS3 画面：光照与特效（F3 = 你的设置）
 
 # ---- Only in the launcher ----
 
-= Map speed (controller)
-地图速度（手柄）
-
-= How fast the World Map pans with a controller's stick. 100% is the game's.
-用手柄摇杆移动世界地图的速度。100% 为游戏的值。
-
-= Map speed (WASD)
-地图速度（WASD）
-
-= How fast the World Map pans with the movement keys. Hold Shift for double speed.
-用移动键移动世界地图的速度。按住 Shift 速度加倍。
-
-= Alternate Mouse & Keyboard Map Panning
-另一种键鼠地图操作
-
-= On the World Map: the mouse and WASD pan, the scroll wheel zooms.
-在世界地图上：鼠标和 WASD 移动，滚轮缩放。
-
-= Map speed (mouse)
-地图速度（鼠标）
-
-= How fast the World Map pans with the mouse (alternate panning).
-用鼠标移动世界地图的速度（另一种操作）。
-
 = Controllers
 手柄
-
-= Blue or red menu colours.
-蓝色或红色的菜单颜色。
 
 # ---- Setup.exe ----
 
@@ -1660,8 +1636,8 @@ PC 移植版
 = Festival of Blood PC port - Setup
 Festival of Blood PC 移植版 - 安装程序
 
-= Builds the game from your copy in about 15 minutes. Nothing is installed on Windows.
-用你自己的游戏制作，约 15 分钟。不会在 Windows 中安装任何东西。
+= Builds the game from your copy. Nothing is installed on Windows.
+用你自己的游戏制作。不会在 Windows 中安装任何东西。
 
 = Update gets the newest version and builds the game again. Your saves and settings stay.
 “更新”会获取最新版本并重新制作游戏。你的存档和设置会保留。
@@ -1720,8 +1696,11 @@ Festival of Blood PC 移植版 - 安装程序
 = Built from your own game
 用你自己的游戏制作
 
-= Later, start it with the desktop shortcut (it opens the game's settings and Play) or with the "Festival of Blood" shortcut in the port's folder.
-以后可用桌面快捷方式启动（会打开游戏设置和“开始游戏”），或用移植版文件夹中的“Festival of Blood”快捷方式启动。
+= Later, open "Festival of Blood" in the port's folder to play, or "Festival of Blood Launcher" to change settings first.
+以后打开移植版文件夹中的“Festival of Blood”即可开始游戏；要先更改设置，请打开“Festival of Blood Launcher”。
+
+= Put a shortcut on the desktop
+在桌面上创建快捷方式
 
 = Ready to play, optimised.
 已优化，可以开始游戏了。

@@ -11,8 +11,8 @@ in the menu's order: the page is its group (a named sub-heading such as "Perform
 the rows under a page's "Advanced" heading are "advanced" (hidden until Show Advanced Options). Left out, because only
 the running game can do them: buttons (actions), information lines, game-only rows, the lists the game makes (mods,
 cheats, trophies), the texture pack row (its choices are the folders in the player's mods folder) and the update rows
-(RecompLauncher installs updates itself). The language rows list every language the game was released in: a copy
-that lacks one ignores it (engine/runtime/ppu/ppu_fs_lang.h), as F2 lists only the copy's own.
+(RecompLauncher installs updates itself). The language rows list the USA version's four languages, the only copy the
+port supports, as F2 does.
 
 What a table cannot say is kept here: the Quality preset as one choice per level writing every row it sets (the
 launcher shows a choice when all of its keys match the file), the rows greyed while another is off (Setup.exe's
@@ -28,20 +28,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # engine/libs/video/vk_overlay.cpp kLang (as Setup.exe's LauncherSettings.cs Langs): the archive name
 # (PS3_VOICE_LANG / PS3_TEXT_LANG), PS3_LANG's code, the menu's word
-LANGS = [
-    ("english", "en", "English"), ("british", "en-gb", "UK English"), ("french", "fr", "French"),
-    ("german", "de", "German"), ("italian", "it", "Italian"), ("spanish", "es-es", "Spanish (Spain)"),
-    ("latino", "es-419", "Latin-American Spanish"), ("portuguese", "pt-pt", "Portuguese (Portugal)"),
-    ("brazilian", "pt-br", "Brazilian Portuguese"), ("dutch", "nl", "Dutch"), ("polish", "pl", "Polish"),
-    ("russian", "ru", "Russian"), ("turkish", "tr", "Turkish"), ("finnish", "fi", "Finnish"),
-    ("swedish", "sv", "Swedish"), ("danish", "da", "Danish"), ("norwegian", "no", "Norwegian"),
-    ("japanese", "ja", "Japanese"), ("korean", "ko", "Korean"), ("chinese", "zh-t", "Chinese (traditional)"),
-    ("chinese_s", "zh-s", "Chinese (simplified)"),
+LANGS = [   # (fob) the USA version's four
+    ("english", "en", "English"), ("french", "fr", "French"), ("latino", "es-419", "Latin-American Spanish"),
+    ("brazilian", "pt-br", "Brazilian Portuguese"),
 ]
-LANG_HELP = {
-    "PS3_LANG": " Languages your copy doesn't have play in English.",
-    "PS3_VOICE_LANG": " A dub your copy doesn't have is ignored.",
-    "PS3_TEXT_LANG": " A language your copy doesn't have is ignored.",
+# engine/libs/video/vk_overlay_lang.cpp kMenuLang: the F2 menu's own languages
+MENU_LANGS = [("en", "English"), ("fr", "Fran\u00e7ais"), ("es-419", "Espa\u00f1ol (Latinoam\u00e9rica)"),
+              ("pt-br", "Portugu\u00eas (Brasil)"), ("ru", "\u0420\u0443\u0441\u0441\u043a\u0438\u0439"),
+              ("ko", "\ud55c\uad6d\uc5b4"), ("ja", "\u65e5\u672c\u8a9e"), ("zh-s", "\u7b80\u4f53\u4e2d\u6587")]
+HELP = {
+    "PS3_MENU_LANG": "The language of the port's own F2 menu. Automatic follows Windows. The game's own language is set below.",
+    "PS3_LANG": "Menus, subtitles and voices follow it.",
+    "PS3_VOICE_LANG": "Dialogue and movie voices.",
 }
 
 # Greyed unless another row has this value (LauncherSettings.cs DimRules, written the launcher's way round: "when").
@@ -49,12 +47,11 @@ LANG_HELP = {
 WHEN = {
     "rumbleS": {"PS3_RUMBLE": "1"},
     "aim": {"PS3_MOUSE_MODE": "direct"},
-    "mapmouse": {"PS3_MAP_ALT_MK": "1"},
 }
 
 # Rows the launcher has that F2 does not: (after row key, setting)
 EXTRA = [
-    ("mapmouse", {
+    ("aim", {
         "id": "background_input", "label": "Controller in the background", "group": "Controls", "advanced": True,
         "help": "On, the game reads the controller even when its window isn't in front. Off leaves the controller "
                 "to the launcher's overlay and other apps while the game is behind them.",
@@ -64,7 +61,7 @@ EXTRA = [
     }),
 ]
 
-SKIP_PAGES = {"Cheats", "Trophies", "Updates and About"}
+SKIP_PAGES = {"Cheats", "Trophies", "About"}
 SKIP_ROWS = {"pack"}
 
 
@@ -99,19 +96,29 @@ def setting(r, group, preset):
             w[preset["ini"]] = lv
             ch.append({"label": c["label"], "set": w})
         s["choices"] = ch
-        # with no line in the file the rows are the port's defaults, which is High (SETTINGS_LAYOUT.md)
-        s["defaults"] = dict(next(c["set"] for c in ch if c["set"][preset["ini"]] == "high"))
+        # with no line in the file: every row's own default, and the level they make (F2's rule: else Custom)
+        d = {}
+        for key in preset["rows"]:
+            row = _ROWS[key]
+            d.update(kv(row["ini"], row["default"]))
+        lv = [c["set"][preset["ini"]] for c in ch if len(c["set"]) > 1 and all(d.get(k) == v for k, v in c["set"].items() if k != preset["ini"])]
+        d[preset["ini"]] = lv[0] if lv else preset["custom"]
+        s["defaults"] = d
         return s
     if kind == "toggle":
         s["choices"] = [{"label": "On", "set": dict(r["on"])}, {"label": "Off", "set": dict(r["off"])}]
         s["defaults"] = kv(ini, r["default"])
     elif kind == "choice" and r.get("dynamic"):
+        if ini == "PS3_MENU_LANG":
+            s["choices"] = [{"label": w, "set": {ini: c}} for c, w in [("", "Automatic")] + MENU_LANGS]
+            s["help"], s["defaults"] = HELP[ini], {ini: ""}
+            return s
         first = "auto" if ini == "PS3_LANG" else "same"
         ch = [{"label": "Automatic" if first == "auto" else "Same as the game language", "set": {ini: first}}]
         for name, code, word in LANGS:
             ch.append({"label": word, "set": {ini: code if ini == "PS3_LANG" else name}})
         s["choices"] = ch
-        s["help"] = s.get("help", "") + LANG_HELP.get(ini, "")
+        s["help"] = HELP.get(ini, s.get("help", ""))
         s["defaults"] = kv(ini, r["default"])
     elif kind == "choice":
         s["choices"] = [{"label": c["label"], "set": dict(c["writes"])} for c in r["choices"]]

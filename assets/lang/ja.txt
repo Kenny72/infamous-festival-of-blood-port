@@ -189,11 +189,8 @@ PS3
 = Window size at start
 起動時のウィンドウサイズ
 
-= Takes effect the next time the game starts. The window can still be resized while playing.
-次回のゲーム起動時に反映されます。プレイ中もウィンドウの大きさは変えられます。
-
-= Game default
-ゲームの標準
+= Automatic: 1920 x 1080, or as large as your screen allows. Takes effect the next time the game starts. The window can still be resized while playing.
+自動：1920 x 1080、または画面に入る大きさ。次回のゲーム起動時に反映されます。プレイ中もウィンドウの大きさは変えられます。
 
 = Maximized
 最大化
@@ -1176,8 +1173,14 @@ PS3と同じく、トロフィーのポイントで計算した割合です：�
 = New versions
 新しいバージョン
 
-= Install the newest release into a new folder with its Setup.exe, then copy game\gamedata (your saves) and settings.ini from this port folder into the new one. The GitHub repository button below opens the page.
-最新版のSetup.exeで新しいフォルダーにインストールし、このフォルダーのgame\gamedata（セーブデータ）とsettings.iniを新しいフォルダーへコピーしてください。下の「GitHubリポジトリ」でページが開きます。
+= To update, quit the game, open Festival of Blood Launcher in the port folder and choose Repair / update. If that does not work, get the newest installer with the GitHub repository button below and open it in the port folder. Your saves and settings stay.
+更新するには、ゲームを終了し、ポートのフォルダーのFestival of Blood Launcherを開いて「修復 / 更新」を選んでください。うまくいかない場合は、下の「GitHubリポジトリ」から最新のインストーラーをダウンロードし、ポートのフォルダーで開いてください。セーブデータと設定は残ります。
+
+= This copy was installed with RecompLauncher, which updates it. The GitHub repository button below shows what is new.
+このゲームはRecompLauncherでインストールされており、更新もRecompLauncherが行います。新しい内容は下の「GitHubリポジトリ」で確認できます。
+
+= In RecompLauncher
+RecompLauncherで
 
 = On the GitHub page
 GitHubのページで
@@ -1619,35 +1622,8 @@ AMDドライバーが26.6.1より古く、Radeon RX 7000/9000でシェーダー�
 
 # ---- Only in the launcher ----
 
-= Map speed (controller)
-マップの速さ（コントローラー）
-
-= How fast the World Map pans with a controller's stick. 100% is the game's.
-スティックでワールドマップを動かす速さです。100%がゲームの値です。
-
-= Map speed (WASD)
-マップの速さ（WASD）
-
-= How fast the World Map pans with the movement keys. Hold Shift for double speed.
-移動キーでワールドマップを動かす速さです。Shiftを押している間は2倍になります。
-
-= Alternate Mouse & Keyboard Map Panning
-マウスとキーボードの別のマップ操作
-
-= On the World Map: the mouse and WASD pan, the scroll wheel zooms.
-ワールドマップで、マウスとWASDで移動し、ホイールで拡大します。
-
-= Map speed (mouse)
-マップの速さ（マウス）
-
-= How fast the World Map pans with the mouse (alternate panning).
-マウスでワールドマップを動かす速さです（別のマップ操作）。
-
 = Controllers
 コントローラー
-
-= Blue or red menu colours.
-青か赤のメニューの色です。
 
 # ---- Setup.exe ----
 
@@ -1660,8 +1636,8 @@ PCポート
 = Festival of Blood PC port - Setup
 Festival of Blood PCポート - セットアップ
 
-= Builds the game from your copy in about 15 minutes. Nothing is installed on Windows.
-お持ちのゲームから約15分で作成します。Windowsには何もインストールしません。
+= Builds the game from your copy. Nothing is installed on Windows.
+お持ちのゲームから作成します。Windowsには何もインストールしません。
 
 = Update gets the newest version and builds the game again. Your saves and settings stay.
 「更新」は最新版を取得し、ゲームをもう一度作成します。セーブデータと設定はそのまま残ります。
@@ -1720,8 +1696,11 @@ GitHubからポートのツール約110 MB、Sonyからゲームのアップデ�
 = Built from your own game
 お持ちのゲームから作成
 
-= Later, start it with the desktop shortcut (it opens the game's settings and Play) or with the "Festival of Blood" shortcut in the port's folder.
-次回からは、デスクトップのショートカット（ゲームの設定とプレイが開きます）か、ポートのフォルダーの「Festival of Blood」ショートカットで起動してください。
+= Later, open "Festival of Blood" in the port's folder to play, or "Festival of Blood Launcher" to change settings first.
+次回からは、ポートのフォルダーの「Festival of Blood」でプレイできます。先に設定を変えるには「Festival of Blood Launcher」を開いてください。
+
+= Put a shortcut on the desktop
+デスクトップにショートカットを作成
 
 = Ready to play, optimised.
 最適化済み、プレイできます。

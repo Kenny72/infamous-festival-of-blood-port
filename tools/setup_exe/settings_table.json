@@ -1,7 +1,7 @@
 {
  "generated_by": "tools/check_settings_parity.py",
- "source": "engine/libs/video/vk_overlay_menu.inc + vk_overlay.cpp (kGroups); (fob) Mods, the HD pack, Discord and the updater taken out by hand, as the game's F2 menu hides them",
- "defaults_note": "default = what the row shows with no line in settings.ini when started by tools/play_fob.ps1 (its PS3_OVERLAY_DEFAULTS win over the engine's own); null = nothing written",
+ "source": "engine/libs/video/vk_overlay_menu.inc + vk_overlay.cpp (kGroups)",
+ "defaults_note": "default = what the row shows with no line in settings.ini when started by tools/play.ps1 (its PS3_OVERLAY_DEFAULTS win over the engine's own); null = nothing written",
  "pages": [
   {
    "name": "Display",
@@ -14,6 +14,7 @@
       "fps",
       "present",
       "full",
+      "winsize",
       "aspect",
       "fov"
      ]
@@ -119,18 +120,10 @@
       "rumbleS",
       "mouse",
       "sens",
+      "invx",
       "invy",
       "aim",
       "remap"
-     ]
-    },
-    {
-     "heading": "Advanced",
-     "rows": [
-      "mapspd",
-      "mapkey",
-      "mapalt",
-      "mapmouse"
      ]
     }
    ]
@@ -162,7 +155,9 @@
      "heading": null,
      "rows": [
       "theme",
-      "hudscale"
+      "hudscale",
+      "hudedges",
+      "intro"
      ]
     },
     {
@@ -329,6 +324,75 @@
     "PS3RECOMP_VK_FULLSCREEN": "0"
    },
    "default": "0"
+  },
+  {
+   "key": "winsize",
+   "page": "Display",
+   "section": null,
+   "advanced": false,
+   "label": "Window size at start",
+   "kind": "choice",
+   "hint": "Automatic: 1920 x 1080, or as large as your screen allows. Takes effect the next time the game starts. The window can still be resized while playing.",
+   "ini": "PS3RECOMP_VK_WINDOW_SIZE",
+   "game_only": false,
+   "preset": false,
+   "choices": [
+    {
+     "label": "Automatic",
+     "writes": {
+      "PS3RECOMP_VK_WINDOW_SIZE": ""
+     }
+    },
+    {
+     "label": "Maximized",
+     "writes": {
+      "PS3RECOMP_VK_WINDOW_SIZE": "max"
+     }
+    },
+    {
+     "label": "1280 x 720",
+     "writes": {
+      "PS3RECOMP_VK_WINDOW_SIZE": "1280x720"
+     }
+    },
+    {
+     "label": "1920 x 1080",
+     "writes": {
+      "PS3RECOMP_VK_WINDOW_SIZE": "1920x1080"
+     }
+    },
+    {
+     "label": "2560 x 1080",
+     "writes": {
+      "PS3RECOMP_VK_WINDOW_SIZE": "2560x1080"
+     }
+    },
+    {
+     "label": "2560 x 1440",
+     "writes": {
+      "PS3RECOMP_VK_WINDOW_SIZE": "2560x1440"
+     }
+    },
+    {
+     "label": "3440 x 1440",
+     "writes": {
+      "PS3RECOMP_VK_WINDOW_SIZE": "3440x1440"
+     }
+    },
+    {
+     "label": "3840 x 2160",
+     "writes": {
+      "PS3RECOMP_VK_WINDOW_SIZE": "3840x2160"
+     }
+    },
+    {
+     "label": "5120 x 1440",
+     "writes": {
+      "PS3RECOMP_VK_WINDOW_SIZE": "5120x1440"
+     }
+    }
+   ],
+   "default": ""
   },
   {
    "key": "aspect",
@@ -664,7 +728,7 @@
    "step": 5,
    "scale": 0.01,
    "format": "%.2f",
-   "default": "0.10"
+   "default": "0.30"
   },
   {
    "key": "up",
@@ -914,7 +978,7 @@
      }
     }
    ],
-   "default": "2"
+   "default": "0"
   },
   {
    "key": "ao",
@@ -947,7 +1011,7 @@
      }
     }
    ],
-   "default": "2"
+   "default": "0"
   },
   {
    "key": "glow",
@@ -1046,7 +1110,7 @@
      }
     }
    ],
-   "default": "full"
+   "default": "1"
   },
   {
    "key": "dofres",
@@ -1111,7 +1175,7 @@
    "off": {
     "PS3RECOMP_LIGHT_DITHER": "0"
    },
-   "default": "1"
+   "default": "0"
   },
   {
    "key": "aoS",
@@ -1129,7 +1193,7 @@
    "step": 5,
    "scale": 1,
    "format": "%d",
-   "default": "125"
+   "default": "100"
   },
   {
    "key": "tsh",
@@ -1374,7 +1438,7 @@
      }
     }
    ],
-   "default": "stick"
+   "default": "direct"
   },
   {
    "key": "sens",
@@ -1393,6 +1457,25 @@
    "scale": 0.01,
    "format": "%.2f",
    "default": "1.00"
+  },
+  {
+   "key": "invx",
+   "page": "Controls",
+   "section": null,
+   "advanced": false,
+   "label": "Invert mouse left / right",
+   "kind": "toggle",
+   "hint": "Moving the mouse right looks left.",
+   "ini": "PS3_MOUSE_INVERT_X",
+   "game_only": false,
+   "preset": false,
+   "on": {
+    "PS3_MOUSE_INVERT_X": "1"
+   },
+   "off": {
+    "PS3_MOUSE_INVERT_X": "0"
+   },
+   "default": "0"
   },
   {
    "key": "invy",
@@ -1444,79 +1527,6 @@
    "preset": false,
    "note": "Writes input.toml (PS3_INPUT_MAP), not settings.ini.",
    "default": null
-  },
-  {
-   "key": "mapspd",
-   "page": "Controls",
-   "section": "Advanced",
-   "advanced": true,
-   "label": "Map speed (controller)",
-   "kind": "slider",
-   "hint": "How fast the World Map pans with a controller's stick. 100% is the game's.",
-   "ini": "PS3_MAP_SPEED",
-   "game_only": false,
-   "preset": false,
-   "min": 5,
-   "max": 400,
-   "step": 5,
-   "scale": 0.01,
-   "format": "%.2f",
-   "default": "1.00"
-  },
-  {
-   "key": "mapkey",
-   "page": "Controls",
-   "section": "Advanced",
-   "advanced": true,
-   "label": "Map speed (WASD)",
-   "kind": "slider",
-   "hint": "How fast the World Map pans with the movement keys. Hold Shift for double speed.",
-   "ini": "PS3_MAP_KEY_SPEED",
-   "game_only": false,
-   "preset": false,
-   "min": 5,
-   "max": 400,
-   "step": 5,
-   "scale": 0.01,
-   "format": "%.2f",
-   "default": "1.00"
-  },
-  {
-   "key": "mapalt",
-   "page": "Controls",
-   "section": "Advanced",
-   "advanced": true,
-   "label": "Alternate Mouse & Keyboard Map Panning",
-   "kind": "toggle",
-   "hint": "On the World Map: the mouse and WASD pan, the scroll wheel zooms.",
-   "ini": "PS3_MAP_ALT_MK",
-   "game_only": false,
-   "preset": false,
-   "on": {
-    "PS3_MAP_ALT_MK": "1"
-   },
-   "off": {
-    "PS3_MAP_ALT_MK": "0"
-   },
-   "default": "0"
-  },
-  {
-   "key": "mapmouse",
-   "page": "Controls",
-   "section": "Advanced",
-   "advanced": true,
-   "label": "Map speed (mouse)",
-   "kind": "slider",
-   "hint": "How fast the World Map pans with the mouse (alternate panning).",
-   "ini": "PS3_MAP_MOUSE_SPEED",
-   "game_only": false,
-   "preset": false,
-   "min": 5,
-   "max": 400,
-   "step": 5,
-   "scale": 0.01,
-   "format": "%.2f",
-   "default": "1.00"
   },
   {
    "key": "vol",
@@ -1617,7 +1627,7 @@
    "advanced": false,
    "label": "Menu theme",
    "kind": "choice",
-   "hint": "Blue or red menu colours.",
+   "hint": "The menu's colours: blue, ember red, or blood red.",
    "ini": "PS3_OVERLAY_THEME",
    "game_only": false,
    "preset": false,
@@ -1633,9 +1643,15 @@
      "writes": {
       "PS3_OVERLAY_THEME": "infamous"
      }
+    },
+    {
+     "label": "Bloodstained",
+     "writes": {
+      "PS3_OVERLAY_THEME": "bloodstained"
+     }
     }
    ],
-   "default": "hero"
+   "default": "bloodstained"
   },
   {
    "key": "hudscale",
@@ -1654,6 +1670,58 @@
    "scale": 1,
    "format": "%d",
    "default": "100"
+  },
+  {
+   "key": "hudedges",
+   "page": "Interface",
+   "section": null,
+   "advanced": false,
+   "label": "HUD at the screen edges (ultrawide)",
+   "kind": "toggle",
+   "hint": "With a wide aspect ratio, moves the meters and corner pieces out to the screen's sides. Centred text stays.",
+   "ini": "PS3RECOMP_HUD_EDGES",
+   "game_only": false,
+   "preset": false,
+   "on": {
+    "PS3RECOMP_HUD_EDGES": "1"
+   },
+   "off": {
+    "PS3RECOMP_HUD_EDGES": "0"
+   },
+   "default": "0"
+  },
+  {
+   "key": "intro",
+   "page": "Interface",
+   "section": null,
+   "advanced": false,
+   "label": "Opening scenes",
+   "kind": "choice",
+   "hint": "Fast-forwards the opening cutscenes at the very start of a new save (the bar scene and the Pyre Night scene, up to the catacomb door). The game has no skip for them. The bar scene's dialogue keeps it to about 27 seconds at any speed.",
+   "ini": "PS3_INTRO_FASTFWD",
+   "game_only": false,
+   "preset": false,
+   "choices": [
+    {
+     "label": "Normal speed",
+     "writes": {
+      "PS3_INTRO_FASTFWD": "0"
+     }
+    },
+    {
+     "label": "Fast (x4)",
+     "writes": {
+      "PS3_INTRO_FASTFWD": "4"
+     }
+    },
+    {
+     "label": "Fastest (x8)",
+     "writes": {
+      "PS3_INTRO_FASTFWD": "8"
+     }
+    }
+   ],
+   "default": "0"
   },
   {
    "key": "hud",
@@ -1896,7 +1964,7 @@
    "page": "About",
    "section": null,
    "advanced": false,
-   "label": "inFAMOUS: Festival of Blood PC port",
+   "label": "inFAMOUS: Festival of Blood PC port by RedKenny",
    "kind": "info",
    "hint": null,
    "ini": null,
@@ -1909,7 +1977,7 @@
    "page": "About",
    "section": null,
    "advanced": false,
-   "label": "based on the inFAMOUS 2 PC port by Sami Enazi (MIT)",
+   "label": "Based on the inFAMOUS 2 PC port by Sami Enazi (MIT License)",
    "kind": "info",
    "hint": null,
    "ini": null,

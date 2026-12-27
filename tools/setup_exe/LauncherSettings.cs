@@ -204,7 +204,6 @@ namespace Inf2Setup
             new string[] { "uptech", "PS3RECOMP_UPSCALE_MODE", "off" },
             new string[] { "rumbleS", "PS3_RUMBLE", "0" },
             new string[] { "aim", "PS3_MOUSE_MODE", "stick" },
-            new string[] { "mapmouse", "PS3_MAP_ALT_MK", "0" },
         };
 
         void MakePages()

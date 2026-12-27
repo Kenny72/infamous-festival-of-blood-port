@@ -200,7 +200,7 @@ def rpcs3_firmware(rpcs3):
 
 
 # ---- what the player sees while a long step runs (Setup.exe, tools/setup.sh) ------------------------
-# Each step says in plain words what it is when it starts ("  step: <text> (about N minutes)"; the raw
+# Each step says in plain words what it is when it starts ("  step: <text>"; the raw
 # "[ppu]" line stays above it for support), and while one of its tools runs, a line every 5 seconds:
 # "  progress: <n>% <text>: <real progress>, <m:ss> so far". Real progress where the tool's log has it
 # (the lifter's "lifted k/N functions" and the files it wrote, a compile's "[k/N]"), else the time against
@@ -218,19 +218,10 @@ _RE_FUNCS = re.compile(rb"lifted (\d+)/(\d+) functions")
 _RE_KN = re.compile(rb"^\s*\[(\d+)/(\d+)\]", re.M)
 
 
-def step_about(sec):
-    if sec < 20:
-        return "a few seconds"
-    if sec < 50:
-        return "about half a minute"
-    m = int(round(sec / 60.0))
-    return "about a minute" if m <= 1 else f"about {m} minutes"
-
-
 def step_announce(step):
     _CUR["step"], _CUR["t0"] = step, time.time()
-    text, typ = STEP_TEXT.get(step, (step, 10))
-    print(f"  step: {text} ({step_about(typ)})", flush=True)
+    text, _ = STEP_TEXT.get(step, (step, 10))
+    print(f"  step: {text}", flush=True)
 
 
 def heartbeat(log_path, start):

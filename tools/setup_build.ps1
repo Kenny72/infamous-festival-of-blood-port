@@ -20,7 +20,7 @@
 #      a changed tool and rebuilds only what changed, in minutes. -NoBuildCache (or PORT_BUILD_CACHE=0: Setup.exe
 #      --prepare, for RecompLauncher) deletes them too.
 #   tools\setup_build.ps1 -Source <game folder | .iso | .pkg> [-DiscKey <file>] [-Rap <file>] [-Rpcs3 <RPCS3 folder>]
-#                         [-NoShortcut] [-Cleanup] [-NoBuildCache] [-Pgo] [-KeepGameLink] [-NoAsk] [-Jobs <n>]
+#                         [-DesktopShortcut] [-Cleanup] [-NoBuildCache] [-Pgo] [-KeepGameLink] [-NoAsk] [-Jobs <n>]
 # -Disc is the old name of -Source (Setup.exe 0.5.x, which runs this script when it updates an install in place, and
 # Setup.cmd); -AcceptMsvcLicense is taken and ignored (nothing of Microsoft's is downloaded any more).
 # The step numbers stay those of v0.5.x (10, or 12 with a training run), so a Setup.exe 0.5.x reads this script's progress.
@@ -49,7 +49,8 @@ param(
     [string]$DiscKey = "",
     [string]$Rap = "",
     [string]$Rpcs3 = "",          # optional: RPCS3's update, firmware and license files are used when it has them
-    [switch]$NoShortcut,
+    [switch]$DesktopShortcut,     # a shortcut on the desktop (Setup's box); without it one that is there stays as it is
+    [switch]$NoShortcut,          # (ignored: up to 1.2 the shortcut was always made)
     [switch]$AcceptMsvcLicense,   # (ignored)
     [switch]$Cleanup,
     [switch]$NoBuildCache,
@@ -70,7 +71,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $devWhy = Test-DevFolder $root
 if ($devWhy -and $env:PORT_ALLOW_DEV_SETUP -ne "1") {
     throw "this folder is a development copy of the port ($devWhy). Setup does not build, update or clean up here: it " +
-          "would delete the development tools. Use tools\rebuild_win.py here, or run Setup.exe in a new, empty folder."
+          "would delete the development tools. Use tools\rebuild_win.py here, or run the installer in a new, empty folder."
 }
 $sw = [Diagnostics.Stopwatch]::StartNew()
 # the training run on this PC only with PORT_TRAIN_PGO=1 (the old way); else the release's shipped module profile
@@ -99,7 +100,11 @@ if (-not $env:PORT_REAL_ROOT) {
         "  your port folder: $root"
         "  built through $buildRoot (a link with a plain name: the build tools can't take every folder name)"
         $env:PORT_REAL_ROOT = $root
-        try { & (Join-Path $buildRoot "tools\setup_build.ps1") @PSBoundParameters } finally { Remove-Item env:PORT_REAL_ROOT -ErrorAction SilentlyContinue }
+        try { & (Join-Path $buildRoot "tools\setup_build.ps1") @PSBoundParameters } finally {
+            Remove-Item env:PORT_REAL_ROOT -ErrorAction SilentlyContinue
+            # RecompLauncher: nothing stays outside the game's own folder, so the link goes when the build is done
+            if ($env:RECOMPLAUNCHER -eq "1") { try { Remove-Junction $buildRoot } catch {} }
+        }
         exit $LASTEXITCODE
     }
 }
@@ -158,7 +163,7 @@ $running = @(Get-Process FestivalOfBlood -ErrorAction SilentlyContinue |
 if ($running.Count) { throw "the game is still open from this folder (FestivalOfBlood.exe): close it, then press Try again" }
 foreach ($sub in @(@("engine", "CMakeLists.txt"), @("base", "infamous2-lle\CMakeLists.txt"))) {
     if (-not (Test-Path -LiteralPath (Join-Path (Join-Path $root $sub[0]) $sub[1]))) {
-        throw "$($sub[0])\$($sub[1]) is missing: download the port again with Setup.exe (or 'git clone')"
+        throw "$($sub[0])\$($sub[1]) is missing: download the port again with the installer (or 'git clone')"
     }
     "  $($sub[0]): ok"
 }
@@ -501,7 +506,7 @@ if (-not $trainPgo) {
                 Where-Object { $_.FullName -ne $pd } | Remove-Item -Force -ErrorAction SilentlyContinue
         }
     }
-    Step 8 "translating the game and compiling it (the long part: about 10 minutes)"
+    Step 8 "translating the game and compiling it (the long part)"
     "  compile log: work\logs\module.log"
     if ($usePgo) { $env:PORT_PGO = $usePgo }
     try { Invoke-Native { & $py -I -X utf8 $rebuild --only $playerSteps }; $rc = $LASTEXITCODE }
@@ -553,9 +558,9 @@ if (-not $trainPgo) {
             Remove-Item -LiteralPath $kept.FullName -Force -ErrorAction SilentlyContinue; $kept = $null
         }
     }
-    if ($kept) { Step 8 "translating the game, then compiling it with what the last training on this PC learned (about 10 minutes)" }
-    elseif ($why) { Step 8 "translating the game (about 7 minutes)" }
-    else { Step 8 "translating the game, then compiling a training build (about 10 minutes)" }
+    if ($kept) { Step 8 "translating the game, then compiling it with what the last training on this PC learned" }
+    elseif ($why) { Step 8 "translating the game" }
+    else { Step 8 "translating the game, then compiling a training build" }
     Invoke-Native { & $py -I -X utf8 $rebuild --only "inputs,port,firmware,ppu,spu,jobs" }
     if ($LASTEXITCODE) { throw $buildFailed }
     if ($kept) {
@@ -633,15 +638,15 @@ function Assert-GameFiles {
 Assert-GameFiles
 
 Step ($nSteps - 1) "desktop shortcut"
-# the port folder's own "Festival of Blood" shortcut, to the game exe (always: it is inside the folder)
-try { "  $(New-PortFolderShortcut $realRoot)" } catch { "  the port folder's shortcut was not made: $($_.Exception.Message)" }
-if (-not $NoShortcut) {
-    # tools\play_fob.ps1 makes it again at each start when the port's folder was moved or copied (work\shortcut.txt)
-    $lnkPath = New-PortShortcut $realRoot
-    "  $lnkPath"
-} else { "  skipped (-NoShortcut)" }
-
 Update-SetupExe $realRoot
+New-PortPrograms $realRoot   # "Festival of Blood.exe" (plays) and "Festival of Blood Launcher.exe", from that installer
+if ($DesktopShortcut) {
+    # tools\play_fob.ps1 makes it again at each start when the port's folder was moved or copied (work\shortcut.txt)
+    try { "  $(New-PortShortcut $realRoot)" } catch { "  the desktop shortcut was not made: $($_.Exception.Message)" }
+} else {
+    "  no new desktop shortcut (not asked for)"
+    Update-PortShortcut $realRoot   # one that is there from 1.2 pointed to Setup.exe
+}
 
 Step $nSteps "cleaning up"
 if ($Cleanup) { & (Join-Path $PSScriptRoot "setup_cleanup.ps1") -KeepBuildCache:(-not $NoBuildCache -and $env:PORT_BUILD_CACHE -ne "0") }
@@ -651,5 +656,5 @@ else { "  kept the build tools and files (no -Cleanup): tools\setup_cleanup.ps1 
 Start-Sleep -Seconds 5
 Assert-GameFiles
 "  the game: work\port\build\FestivalOfBlood.exe and its game module are there"
-"== done in $([int]$sw.Elapsed.TotalMinutes) min: play with the desktop shortcut or 'Festival of Blood' in this folder. Everything the game needs is in this folder (copy or move it anywhere)."
+"== done in $([int]$sw.Elapsed.TotalMinutes) min: play with 'Festival of Blood' in this folder ('Festival of Blood Launcher' has the settings). Everything the game needs is in this folder (copy or move it anywhere)."
 exit 0

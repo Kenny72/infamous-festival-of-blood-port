@@ -46,7 +46,7 @@ function Write-SonyLinksText([string]$Out, [string]$From = "") {
         "What to do:",
         "  1. Download the PS3 firmware (the link below).",
         "  2. Put the files in the folder ""Sony files"", next to this text file. Don't unpack them.",
-        "  3. Start Setup.exe (or Setup.cmd). It checks each file before it uses it. What is missing or damaged",
+        "  3. Start Festival of Blood Installer.exe (or Setup.cmd). It checks each file before it uses it. What is missing or damaged",
         "     comes from Sony as usual. Your files in ""Sony files"" are not changed or deleted.", "",
         "Festival of Blood (the PSN version) needs only the PS3 firmware.", "", "",
         "PS3 FIRMWARE 4.93, for every version   (PS3UPDAT.PUP, $(& $mb $all[0].Size))", "", $all[0].Url, "")
