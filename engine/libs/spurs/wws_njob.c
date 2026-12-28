@@ -81,6 +81,10 @@ static void cfg(void)
     const char* e = getenv("PS3_NATIVE_CULL");
     int mode = 1;
     memset(s_on, 1, sizeof s_on);
+    /* (fob) On by default: 210, 208 and 209 (PS3_NATIVE_CULL=2 in Festival of Blood: 155,000 jobs, 0 differ). Its 204, 213
+     * and 218 are other builds whose every job these natives decline, and 220 has no comparison: the lifted jobs run.
+     * PS3_NATIVE_CULL=2 still verifies all of them; a list names others. */
+    if (!e || !*e || !strcmp(e, "1")) s_on[204] = s_on[213] = s_on[218] = s_on[220] = 0;
     if (e && *e) {
         if (!strcmp(e, "0")) mode = 0;
         else if (!strcmp(e, "1")) mode = 1;
@@ -330,7 +334,10 @@ void wws_njob_stats_tick(void)
 extern volatile int g_spu_jobrec_mode;
 static inline uint32_t NB32(const uint8_t* p) { return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; }
 static inline uint32_t NB16(const uint8_t* p) { return (uint32_t)p[0] << 8 | p[1]; }
-int wws_njob_204_empty(const wws_job* j, wws_result* out)
+/* (fob) check = 1: only the answer, nothing written, *rec_ea = the status record the job leaves (PS3_CRIT_E204=2) */
+int wws_njob_204_empty_ex(const wws_job* j, wws_result* out, int check, uint32_t* rec_ea);
+int wws_njob_204_empty(const wws_job* j, wws_result* out) { return wws_njob_204_empty_ex(j, out, 0, NULL); }
+int wws_njob_204_empty_ex(const wws_job* j, wws_result* out, int check, uint32_t* rec_ea)
 {
     if (g_spu_jobrec_mode & 1 /* SPU_JOBREC_RECORD */) return 0;
     wws_njob nj;
@@ -379,6 +386,8 @@ int wws_njob_204_empty(const wws_job* j, wws_result* out)
         if (s != e) return 0;                          /* something to draw: the job runs */
     }
     static const uint8_t zero[32] __attribute__((aligned(16))) = { 0 };
+    if (rec_ea) *rec_ea = rec;
+    if (check) return 1;
     nj.svc = NULL;
     g_put(&nj, rec, zero, 32, NULL);
     memset(out, 0, sizeof *out);

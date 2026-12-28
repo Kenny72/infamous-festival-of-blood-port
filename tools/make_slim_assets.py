@@ -51,7 +51,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENGINE_FILES = ("FestivalOfBlood.exe", "SDL3.dll")   # (SDL2.dll until 2026-12-05)
 # NVIDIA's DLSS: NGX loads it from the exe's folder; without it DLSS and DLAA fall back to FSR 1. An engine built with
 # the DLSS SDK (deps/dlss) has it beside the exe; rebuild_win.py copies whatever of these the engine zip holds.
-ENGINE_OPTIONAL = ("nvngx_dlss.dll", "amd_fidelityfx_loader_vk.dll", "amd_fidelityfx_upscaler_vk.dll")   # DLSS; AMD FSR 3.1 / 4
+ENGINE_OPTIONAL = ("nvngx_dlss.dll", "amd_fidelityfx_loader_vk.dll", "amd_fidelityfx_upscaler_vk.dll", "libxess.dll")   # DLSS; AMD FSR 3.1 / 4; Intel XeSS
 # clang's own headers a Windows x86-64 module build reads; the rest (other CPUs, GPUs, sanitizers,
 # module maps) is left out
 HDR_SKIP = ("__clang_cuda", "__clang_hip", "__clang_spirv", "altivec", "amdgpu", "andes", "arm",
@@ -179,6 +179,15 @@ def main():
         files.append("amd_fidelityfx_LICENSE.md")
     else:
         print("make_slim_assets: WARNING: no AMD FSR 3.1 DLLs beside the engine: FSR is the built-in FSR 2.2")
+    if "libxess.dll" in files:   # Intel's Simplified Software License: its notice and the third-party notices go with the DLL
+        for src, name in (("LICENSE.txt", "libxess_LICENSE.txt"), ("third-party-programs.txt", "libxess_third-party-programs.txt")):
+            lic = os.path.join(ROOT, "deps", "xess-3.0.2", src)
+            if not os.path.isfile(lic):
+                raise SystemExit(f"make_slim_assets: libxess.dll without deps/xess-3.0.2/{src}: its license must ship with it")
+            shutil.copy2(lic, os.path.join(a.engine_dir, name))
+            files.append(name)
+    else:
+        print("make_slim_assets: WARNING: no libxess.dll beside the engine: XeSS falls back to FSR")
     paths = {n: os.path.join(a.engine_dir, n) for n in files}
     if a.module_profile:   # (2026-12-07) the release's module PGO counts: Setup's module compile uses them
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

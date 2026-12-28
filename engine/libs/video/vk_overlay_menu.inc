@@ -61,7 +61,28 @@ static std::string trophy_when(uint64_t unix_secs, bool clock);
 /* ---- rows ----------------------------------------------------------------- */
 enum { RK_CHOICE, RK_TOGGLE, RK_SLIDER, RK_ACTION, RK_HEAD, RK_INFO };   /* RK_INFO: a line to read (About), vtext at its right */
 enum { WH_NONE, WH_INSTANT, WH_RESTART, WH_PENDING };
+/* (fob) the port's version, shown in the menu's footer: raise it for every release (tools/make_release_zip.ps1 checks it) */
+#define FOB_PORT_VERSION "1.4"
 enum { CMP_NONE, CMP_SPLIT, CMP_F3 };
+/* (fob) AMD's and Intel's upscaler DLLs need Microsoft's Visual C++ runtime, which the port itself does not: a PC without it
+ * gets the port's own FSR 2.2, and the menu says why. PS3RECOMP_TEST_NO_VCRT=1 = as if missing (tests of the text) */
+static bool vcrt_missing(void)
+{
+#ifdef _WIN32
+    static int miss = -1;
+    if (miss < 0) {
+        miss = getenv("PS3RECOMP_TEST_NO_VCRT") ? 1 : 0;
+        for (const wchar_t* n : { L"msvcp140.dll", L"vcruntime140.dll", L"vcruntime140_1.dll" }) {
+            HMODULE h = LoadLibraryExW(n, NULL, LOAD_LIBRARY_AS_DATAFILE | LOAD_LIBRARY_SEARCH_SYSTEM32);
+            if (h) FreeLibrary(h); else miss = 1;
+        }
+        if (miss) fprintf(stderr, "[overlay] no Visual C++ runtime on this PC: FSR 2.2 instead of AMD's FSR, no XeSS\n");
+    }
+    return miss != 0;
+#else
+    return false;
+#endif
+}
 enum { SUB_NONE, SUB_REMAP, SUB_ZIP, SUB_NOTES };
 
 struct MRow {
@@ -542,8 +563,7 @@ static const char* const kQualityVal[QP_CUSTOM + 1]  = { "low", "medium", "high"
 static const struct { int page; const char* id; float v[QP_LEVELS]; } kPreset[] = {
     /*  page  row          Low   Medium High  Ultra */
     { 1, "res",       {   0,    1,    1,    2 } },   /* 720p, 1080p, 1080p, 1440p */
-    { 1, "uptech",    {   0,    0,    0,    0 } },   /* Auto */
-    { 1, "upmode",    {   0,    0,    0,    0 } },   /* Off: drawn at the internal resolution (upscalers add no fps when the CPU is the limit) */
+    { 1, "uptech",    {   0,    0,    0,    0 } },   /* Off: drawn at the internal resolution (upscalers add no fps when the CPU is the limit) */
     { 1, "aa",        {   1,    2,    2,    3 } },   /* FXAA, SMAA, SMAA, SMAA + MSAA 2x (kAaChoiceName) */
     { 1, "aniso",     {   2,    3,    4,    4 } },   /* 4x, 8x, 16x, 16x */
     { 1, "detail",    {  70,  100,  100,  150 } },   /* Detail distance, percent */
@@ -679,54 +699,65 @@ static void page_graphics(Rows& R)
        .st(sfmt(ps3_setting_applier(kVar[V_RENDER_SCALE]) ? "Instant (a short reload). Now %u x %u." : "Now %u x %u. A restart is needed to see a change.",
                 (unsigned)(1280.0f * rs * vk_postfx_aspect_k() + 0.5f), (unsigned)(720.0f * rs + 0.5f))); }
     /* [up] PS3RECOMP_UPSCALE_MODE (vk_upscale.inc) */
-    /* Where no temporal upscaler can run (vk_postfx_temporal_ok) FSR 1 has nothing to do at 100%: that choice (kUpMode[1])
-     * is left out and the shown index skips it (Off stays 0, the quality preset's value). */
+    /* Where no temporal upscaler can run (vk_postfx_temporal_ok) FSR 1 has nothing to do at 100%: that choice (kUpMode[0])
+     * is left out and the shown index skips it. Greyed while the Upscaler is Off. */
     { const bool tmp = s_census || vk_postfx_temporal_ok();
-      const int shown = tmp ? s_ui.upmode : s_ui.upmode <= 1 ? 0 : s_ui.upmode - 1;
-      MRow& r = mrow_choice(R, "upmode", "Upscaler quality", vs({ "Off", "DLAA / native (100%)", "Ultra Quality", "Quality", "Balanced", "Performance" }), shown,
-                            [tmp](int i) { if (!tmp && i > 0) i++; s_ui.upmode = i; apply_setting(V_UPSCALE_MODE, kUpMode[i]); });
-      if (!tmp) r.opts.erase(r.opts.begin() + 1);
+      const int shown = tmp || !s_ui.upmode ? s_ui.upmode : s_ui.upmode - 1;
+      MRow& r = mrow_choice(R, "upmode", "Upscaler quality", vs({ "DLAA / native (100%)", "Ultra Quality", "Quality", "Balanced", "Performance" }), shown,
+                            [tmp](int i) { if (!tmp) i++; s_ui.upmode = i; apply_setting(V_UPSCALE_MODE, kUpMode[i]); });
+      if (!tmp) r.opts.erase(r.opts.begin());
       const float rs = vk_postfx_render_scale();
       const bool full = vk_postfx_upscale_mode() >= 100;   /* [dlaa] GitHub #147 */
-      r.d("Draws the game smaller than the window and enlarges it (AMD FSR 1). The HUD stays sharp. Saves graphics card "
-          "work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, "
-          "Performance 50%. Off = Internal resolution.").c(3).live(V_UPSCALE_MODE)
+      r.d("Draws the game smaller than the window and enlarges it with the Upscaler above. The HUD stays sharp. "
+          "Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, "
+          "Quality 67%, Balanced 59%, Performance 50%. DLAA / native (100%) = the window's size, with smoother edges "
+          "only.").c(3).live(V_UPSCALE_MODE).off(!s_census && vk_postfx_upscaler_off())
        .st(std::string(ps3_setting_applier(kVar[V_UPSCALE_MODE]) ? "Instant (a short reload). " : "")
-           + (vk_postfx_split() ? sfmt(full ? "On: the game and the HUD at %u x %u, anti-aliased by the Upscaler below."
+           + (vk_postfx_split() ? sfmt(full ? "On: the game and the HUD at %u x %u, anti-aliased by the Upscaler."
                                             : "On: the game at %u x %u, the HUD at the window's size.",
-                                       (unsigned)(1280.0f * rs + 0.5f), (unsigned)(720.0f * rs + 0.5f))
-                                : std::string("Off now."))
+                                       (unsigned)(1280.0f * rs * vk_postfx_aspect_k() + 0.5f), (unsigned)(720.0f * rs + 0.5f))
+                                : std::string(vk_postfx_upscaler_off() ? "Off now." : "Not running now."))
            + (vk_postfx_split() && !full ? up_fps_note() : std::string())
            + (ps3_setting_applier(kVar[V_UPSCALE_MODE]) ? "" : " A restart is needed to see a change.")); }
-    /* [up] PS3RECOMP_UPSCALER: Auto (default) / FSR 1 / FSR 3.1 / DLSS (vk_upscale.inc, vk_ffxup.cpp + vk_fsr2.inc, vk_dlss.cpp).
-     * Not shown where the title names no renderer camera (vk_postfx_temporal_ok): FSR 1 is then the only one that runs. */
-    if (s_census || vk_postfx_temporal_ok()) { MRow& r = mrow_choice(R, "uptech", "Upscaler", vs({ "Auto", "FSR 1", "FSR", "DLSS" }), s_ui.uptech,
+    /* [up] PS3RECOMP_UPSCALER: Off (default) / Auto / FSR 1 / FSR 3.1 / DLSS / XeSS (vk_upscale.inc, vk_ffxup.cpp + vk_fsr2.inc, vk_dlss.cpp, vk_xess.cpp).
+     * Off, Auto and FSR 1 only where the title names no renderer camera (vk_postfx_temporal_ok): FSR 1 is what runs then. */
+    { const bool tmp = s_census || vk_postfx_temporal_ok();
+      MRow& r = mrow_choice(R, "uptech", "Upscaler", vs({ "Off", "Auto", "FSR 1", "FSR", "DLSS", "XeSS" }), s_ui.uptech,
                             [](int i) { s_ui.uptech = i; apply_setting(V_UPSCALER, kUpTech[i]); });
+      if (!tmp) r.opts.resize(3);
       const int ds = vk_dlss_state();
       const int now = vk_postfx_upscaler();
       const int is_auto = vk_postfx_upscaler_setting() == 3;
       /* the temporal FSR in use: AMD's provider name once it ran ("FSR 3.1.6", "FSR 4.1.2"), else the port's FSR 2.2 */
       const char* fv = vk_ffxup_version();
-      const std::string fsr = fv ? std::string("AMD ") + fv : vk_ffxup_ready() ? std::string("AMD FSR 3.1") : std::string("FSR 2.2");
+      const std::string fsr = fv ? std::string(SDL_strncasecmp(fv, "FSR", 3) ? "AMD FSR " : "AMD ") + fv : vk_ffxup_ready() ? std::string("AMD FSR 3.1") : std::string("FSR 2.2");
       const char* rs_ = ps3_setting_applier(kVar[V_UPSCALER]) ? "" : " A restart is needed to see a change.";   /* [live] */
       std::string st;
       /* [dlaa] at 100% the temporal ones are anti-aliasing only, and FSR 1 has nothing to enlarge */
       const bool full = vk_postfx_split() && vk_postfx_upscale_mode() >= 100;
-      const std::string f1 = full ? "Now: FSR 1, which has nothing to do at 100% (the same picture as Off): pick " + fsr + " or DLSS to smooth edges."
-                                  : std::string("Now: FSR 1.");
-      if (!vk_postfx_split()) st = std::string("Turn on Upscaler quality to use it.") + rs_;
-      else if (is_auto) st = (now == 2 ? std::string(full ? "Auto picked DLAA (DLSS at 100%, NVIDIA RTX)." : "Auto picked DLSS (NVIDIA RTX).")
-                                       : "Auto picked " + fsr + (full ? " at 100% (native anti-aliasing)" : "") + " (no DLSS on this graphics card).") + rs_;
-      else if (now == 2 && ds == 2) st = std::string(full ? "Now: DLAA (DLSS at 100%, NVIDIA), experimental." : "Now: DLSS (NVIDIA), experimental.") + rs_;
-      else if (now == 2 && ds == 0) st = "DLSS is not in this build. " + f1;
-      else if (now == 2) st = "DLSS needs an NVIDIA RTX graphics card and a recent driver. " + f1;
-      else st = (now == 1 ? "Now: " + fsr + (full ? " at 100% (native anti-aliasing)." : ".") : f1) + rs_;
-      if (!*rs_) st = "Instant. " + st;
-      r.d("How the smaller picture is enlarged. Auto (default): DLSS on NVIDIA RTX cards, else FSR. FSR 1: steady, any GPU. FSR and DLSS (DLSS on NVIDIA RTX): "
-          "sharper when the view is still, but the game has no motion data for people and effects, so those can look rougher "
-          "or trail a little while they move. None of them adds fps when the CPU is the limit. At DLAA / native (100%), FSR and "
-          "DLSS (then DLAA) only smooth jagged edges; FSR 1 does nothing there.")
-       .c(3).live(V_UPSCALER).off(s_ui.upmode == 0).st(st); }
+      const std::string f1 = full ? "FSR 1 does nothing at 100%: pick FSR, DLSS or XeSS to smooth edges." : "Now: FSR 1.";
+      const std::string at100 = full ? " at 100% (native anti-aliasing)" : "";
+      const int xs = vk_xess_state();
+      const bool xe = vk_postfx_upscaler_setting() == 4;
+      /* whole sentences, one by one: the menu languages translate them so (vk_overlay_lang.cpp) */
+      if (!vk_postfx_split()) st = std::string(vk_postfx_upscaler_off() ? "Off now." : "Not running now.") + rs_;
+      else if (!tmp) st = f1 + rs_;
+      else if (is_auto) st = (now == 2 ? std::string(full ? "Auto picked DLAA (NVIDIA)." : "Auto picked DLSS (NVIDIA).")
+                                       : "Auto picked " + fsr + at100 + " (no DLSS on this graphics card).") + rs_;
+      else if (xe && now == 4) st = std::string("Now: Intel XeSS") + (vk_xess_version() ? std::string(" ") + vk_xess_version() : std::string()) + at100 + "." + rs_;
+      else if (xe) st = std::string(xs == 1 ? "Restart the game to use XeSS." : xs == 0 ? "XeSS is not in this build." : "XeSS can't run on this graphics card or driver.")
+                        + " Now: " + fsr + at100 + ".";
+      else if (now == 2 && ds == 2) st = std::string(full ? "Now: DLAA (NVIDIA)." : "Now: DLSS (NVIDIA).") + rs_;
+      else if (now == 2) st = std::string(ds == 0 ? "DLSS is not in this build. " : "DLSS needs an NVIDIA RTX graphics card and a recent driver. ") + f1;
+      else st = (now == 1 ? "Now: " + fsr + at100 + "." : f1) + rs_;
+      if (!*rs_ && !(xe && xs == 1)) st = "Instant. " + st;
+      const bool novc = (xe ? xs == 3 : now == 1 && !fv && !vk_ffxup_ready()) && vk_postfx_split() && tmp && vcrt_missing();
+      if (novc) st = std::string(xe ? "XeSS" : "AMD FSR") + " needs Microsoft's Visual C++ Redistributable (x64). Now: " + fsr + at100 + ".";
+      r.d("How the smaller picture is enlarged. Off: the game is drawn at the Internal resolution. Auto: DLSS on NVIDIA RTX cards, else FSR. FSR 1: steady, any "
+          "graphics card. FSR, DLSS (NVIDIA RTX) and XeSS (needs a restart, slow on older cards): sharper, but "
+          "people and effects can look rougher or trail a little while they move. At DLAA / native (100%) these "
+          "three only smooth edges and FSR 1 does nothing.")
+       .c(3).live(V_UPSCALER).st(st); }
     /* [aa] feat/aa: one choice for post AA + MSAA, and the thin-lines switch (vk_overlay_aa.inc) */
     { const int a = aa_choice_get();
       MRow& r = mrow_choice(R, "aa", "Anti-aliasing", vs(kAaChoiceName, AA_CHOICES), a, [](int i) { aa_choice_set(i); });
@@ -742,7 +773,7 @@ static void page_graphics(Rows& R)
     mrow_choice(R, "aniso", "Texture filtering", vs({ "Off", "2x", "4x", "8x", "16x" }), s_ui.aniso,
                 [](int i) { s_ui.aniso = i; apply_setting(V_ANISO, kAniso[i]); })
         .d("Keeps floors and streets sharp into the distance.").c(1).live(V_ANISO);
-    { MRow& r = mrow_choice(R, "up", "Upscaling", vs({ "FSR 1", "CAS", "Bilinear" }), s_ui.upscale,
+    { MRow& r = mrow_choice(R, "up", "Window scaling", vs({ "FSR 1", "CAS", "Bilinear" }), s_ui.upscale,
                             [](int i) { s_ui.upscale = i; apply_setting(V_UPSCALE, kUp[i]); });
       int ww = 0, wh = 0;   /* the swapchain's pixels (the window's size x its scale) */
       if (!s_census) { const ImGuiIO& io = ImGui::GetIO();
@@ -754,8 +785,8 @@ static void page_graphics(Rows& R)
     { const int slot = spu_patch_find("mesh_trim");
       mrow_choice(R, "trim", "Mesh trimming", vs({ "Render res", "Off", "PS3 720p" }), s_ui.mesh_trim, [](int i) {
           s_ui.mesh_trim = i; apply_setting(V_MESH_TRIM, i == 1 ? "0" : "1"); apply_setting(V_EDGE_VP, i == 2 ? "0" : "1"); })
-          .d("Skips triangles too small to see.").c(2).live(V_MESH_TRIM).var(V_EDGE_VP).off(slot < 0)
-          .st(slot < 0 ? "Not in this build (no tools/spu_patches.txt in its lift)." : s_ui.mesh_trim == 2 ? "Leaves holes above 720p." : "", slot < 0 || s_ui.mesh_trim == 2); }
+          .d("Skips triangles too small to see. Off keeps faces whole.").c(2).live(V_MESH_TRIM).var(V_EDGE_VP).off(slot < 0)
+          .st(slot < 0 ? "Not in this build (no tools/spu_patches.txt in its lift)." : s_ui.mesh_trim != 1 ? "Leaves holes above 720p." : "", slot < 0 || s_ui.mesh_trim != 1); }   /* (fob) Render res too: MSAA and the upscalers' jitter draw off the pixel centres it culls by */
     /* (deck) the far shadow cascade's small-object cut (job 210's view block, K.y; natives/spu/job210_native.c) */
     mrow_choice(R, "shlod", "Far shadow detail", vs({ "Full", "Reduced" }), s_ui.shadow_lod, [](int i) {
         s_ui.shadow_lod = i; apply_setting(V_SHADOW_LOD, i ? "20" : "1"); })
@@ -1400,6 +1431,8 @@ static void page_about(Rows& R)
         mrow_info(R, "dlss", "Uses NVIDIA DLSS", "DLSS and DLAA on NVIDIA RTX cards");
     if (s_census || (vk_postfx_temporal_ok() && vk_ffxup_ready()))
         mrow_info(R, "fsr", "Uses AMD FidelityFX FSR", "FSR 3.1 / 4 upscaling on any graphics card");
+    if (s_census || (vk_postfx_temporal_ok() && vk_xess_state() != 0))
+        mrow_info(R, "xess", "Uses Intel XeSS", "Upscaling on recent graphics cards");
     mrow_action(R, "repo", "GitHub repository", "Open", [] { about_open_url(ABOUT_REPO_URL); })
         .d("This port's page: downloads, updates and issue reports. Opens in your browser.").st(std::string(ABOUT_REPO_URL).substr(8));
     mrow_action(R, "page", "Original project (inFAMOUS 2 port)", "Open", [] { about_open_url(ABOUT_PROJECT_URL); })
@@ -2377,6 +2410,7 @@ static void draw_menu(double now)
           keycap("L1"); keycap("R1"); label("Groups");
           keycap("Circle"); label(s_colfocus ? "Close" : "Back");
       }
+      txt(dl, f_reg(), 12, ImVec2(x + S(2), cyf - S(8)), rgba(255, 255, 255, 0.30f), "v" FOB_PORT_VERSION);   /* (fob) the port's version, quiet, on every page */
       /* Resume, Quit game */
       const float rw = tw(f_bold(), 14, "Resume") + S(40), qw = tw(f_semi(), 14, "Quit game") + S(32);
       const ImVec2 ra(cx + cw - rw, fy), rb(cx + cw, fy + S(36));

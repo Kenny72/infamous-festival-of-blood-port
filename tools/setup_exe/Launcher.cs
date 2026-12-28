@@ -124,7 +124,7 @@ namespace Inf2Setup
         public Func<string> Value;
         public Action<int> Step;          // +1 the next value, -1 the one before
         public Action Click;              // instead of Step (Mods: the folder)
-        public Func<bool> Dim;            // greyed: not used now (Upscaler while Upscaler quality is Off)
+        public Func<bool> Dim;            // greyed: not used now (Upscaler quality while the Upscaler is Off)
         public string[] Keys = new string[0];   // its settings.ini lines (Reset to defaults)
         public Func<string> HelpNow;      // help that depends on the values (the Quality preset's "Now: ...")
         public bool Heading;              // a sub-heading line ("Advanced"), not a setting

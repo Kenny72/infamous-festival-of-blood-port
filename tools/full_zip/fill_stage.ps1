@@ -64,6 +64,8 @@ function Add-FullZipFiles([string]$Stage, [string[]]$From, [bool]$NeedPs3Tool, [
     Copy-Entry $at.pycrypto "*/mlkem-native/LICENSE" "pycryptodome-mlkem-native.txt"
     Copy-Entry $at.engine "nvngx_dlss_LICENSE.txt" "NVIDIA-DLSS.txt"
     Copy-Entry $at.engine "amd_fidelityfx_LICENSE.md" "AMD-FidelityFX.txt"
+    Copy-Entry $at.engine "libxess_LICENSE.txt" "Intel-XeSS.txt"
+    Copy-Entry $at.engine "libxess_third-party-programs.txt" "Intel-XeSS-third-party.txt"
     & (Join-Path $env:WINDIR "System32\tar.exe") -xf $at.toolchain -C $lic LICENSE.TXT
     if ($LASTEXITCODE -or -not (Test-Path -LiteralPath (Join-Path $lic "LICENSE.TXT"))) { throw "no LICENSE.TXT in $(Split-Path -Leaf $at.toolchain)" }
     Move-Item -LiteralPath (Join-Path $lic "LICENSE.TXT") -Destination (Join-Path $lic "LLVM.txt") -Force

@@ -336,6 +336,20 @@ if(PS3RECOMP_RSX_VULKAN)
     else()
         message(STATUS "  FSR 3.1:      no AMD FidelityFX SDK in '${PS3RECOMP_FFX_SDK}': vk_ffxup.cpp is stubs (FSR 2.2 instead)")
     endif()
+    # [up] Intel XeSS (libs/video/vk_xess.cpp, PS3RECOMP_UPSCALER=xess): only when the XeSS SDK is in PS3RECOMP_XESS_SDK
+    # (default: deps/xess-3.0.2 beside Vulkan-Headers). Nothing is linked: libxess.dll is loaded at run time
+    # (rebuild_win.py copies it beside the exe, with Intel's licence and third-party notices).
+    target_sources(ps3recomp_runtime PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/libs/video/vk_xess.cpp")
+    if(NOT PS3RECOMP_XESS_SDK AND PS3RECOMP_VULKAN_INCLUDE_DIR)
+        get_filename_component(PS3RECOMP_XESS_SDK "${PS3RECOMP_VULKAN_INCLUDE_DIR}/../../xess-3.0.2" ABSOLUTE)
+    endif()
+    if(WIN32 AND PS3RECOMP_XESS_SDK AND EXISTS "${PS3RECOMP_XESS_SDK}/inc/xess/xess_vk.h")
+        set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/libs/video/vk_xess.cpp" APPEND PROPERTY COMPILE_DEFINITIONS PS3RECOMP_XESS=1)
+        set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/libs/video/vk_xess.cpp" APPEND PROPERTY INCLUDE_DIRECTORIES "${PS3RECOMP_XESS_SDK}/inc")
+        message(STATUS "  XeSS:         Intel XeSS SDK found (${PS3RECOMP_XESS_SDK})")
+    else()
+        message(STATUS "  XeSS:         no Intel XeSS SDK in '${PS3RECOMP_XESS_SDK}': vk_xess.cpp is stubs (FSR instead)")
+    endif()
     message(STATUS "  Vulkan:       RSX backend enabled (rsx_vulkan_backend.c, headers in ${PS3RECOMP_VULKAN_INCLUDE_DIR})")
 endif()
 

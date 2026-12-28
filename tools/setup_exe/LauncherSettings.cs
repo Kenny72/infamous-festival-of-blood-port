@@ -190,8 +190,8 @@ namespace Inf2Setup
         {
             { "PS3RECOMP_DETAIL_DISTANCE", new Dictionary<string, string> { { "low", "0.70" }, { "normal", "1.00" }, { "high", "1.50" }, { "ultra", "2.50" } } },
             { "PS3RECOMP_RENDER_SCALE", new Dictionary<string, string> { { "720p", "1" }, { "native", "1" }, { "1080p", "1.5" }, { "1440p", "2" }, { "4k", "3" }, { "2160p", "3" } } },
-            { "PS3RECOMP_UPSCALE_MODE", new Dictionary<string, string> { { "native", "100" }, { "dlaa", "100" }, { "0", "off" } } },
-            { "PS3RECOMP_UPSCALER", new Dictionary<string, string> { { "fsr", "fsr1" }, { "fsr2", "fsr3" }, { "0", "auto" }, { "1", "fsr1" }, { "2", "fsr3" }, { "3", "dlss" } } },
+            { "PS3RECOMP_UPSCALE_MODE", new Dictionary<string, string> { { "native", "100" }, { "dlaa", "100" }, { "off", "quality" }, { "0", "quality" } } },
+            { "PS3RECOMP_UPSCALER", new Dictionary<string, string> { { "fsr", "fsr1" }, { "fsr2", "fsr3" }, { "0", "auto" }, { "1", "fsr1" }, { "2", "fsr3" }, { "3", "dlss" }, { "4", "xess" } } },
             { "PS3RECOMP_AA", new Dictionary<string, string> { { "3", "smaat" }, { "2", "smaa" }, { "1", "fxaa" }, { "0", "off" }, { "", "off" } } },
             { "PS3RECOMP_MSAA", new Dictionary<string, string> { { "0", "off" }, { "", "off" }, { "2x", "2" }, { "4x", "4" } } },
             { "PS3RECOMP_DOF", new Dictionary<string, string> { { "gameplay", "play" }, { "2", "play" } } },
@@ -201,7 +201,7 @@ namespace Inf2Setup
 
         // A row that is greyed while another is off (F2's .off()): the row, the other row's key, the value(s) that turn it off
         static readonly string[][] DimRules = {
-            new string[] { "uptech", "PS3RECOMP_UPSCALE_MODE", "off" },
+            new string[] { "upmode", "PS3RECOMP_UPSCALER", "off" },
             new string[] { "rumbleS", "PS3_RUMBLE", "0" },
             new string[] { "aim", "PS3_MOUSE_MODE", "stick" },
         };
@@ -243,6 +243,12 @@ namespace Inf2Setup
         string Cur(SRow r, string key)
         {
             string v = ini.Get(key);
+            // a file of 1.3 or before: no Upscaler line, and its Upscaler quality said on or off (vk_postfx_upscaler_off)
+            if (string.IsNullOrEmpty(v) && key == "PS3RECOMP_UPSCALER")
+            {
+                string m = (ini.Get("PS3RECOMP_UPSCALE_MODE") ?? "").Trim().ToLowerInvariant();
+                if (m != "" && m != "off" && m != "0") return "auto";
+            }
             if (v == null) { string d; if (r.Default.TryGetValue(key, out d)) v = d; }
             if (v == null) v = Toml(key);
             return v;

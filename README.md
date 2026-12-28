@@ -6,14 +6,14 @@
 No emulator needed, native resolutions up to 4K, Ultrawide support, controller support, mouse aiming and optional cheats.
 
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)](#what-you-need)
-[![Version 1.3](https://img.shields.io/badge/version-1.3-8b0000)](../../releases/latest)
+[![Version 1.4](https://img.shields.io/badge/version-1.4-8b0000)](../../releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1baf7a)](LICENSE)
 
 <a href="https://recomplauncher.com/game/infamous-festival-of-blood-port"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
 </div>
 
-Version 1.3. Based on the [inFAMOUS 2 PC port](https://github.com/SamiEnazi/infamous2-port) by Sami Enazi (MIT
+Version 1.4. Based on the [inFAMOUS 2 PC port](https://github.com/SamiEnazi/infamous2-port) by Sami Enazi (MIT
 License).
 
 > **AI disclosure:** this entire port was created with Claude: I've personally tested every setting in the menu and have played a full playthrough of the game.
@@ -33,7 +33,7 @@ The port is built from **your own PSN copy** of the game, so disc images (`.iso`
 - **A PC with:** Windows 10 or 11 (64-bit), a 64-bit CPU (AVX2 recommended), a graphics card with Vulkan, 16 GB RAM,
   and about 10 GB free on a local drive (the installed port takes about 4.5 GB).
 - **Internet during the install:** about 200 MB from Sony's own servers (the PS3 system software; three of its modules
-  are used) and about 50 MB of the port's tools from this repository's releases.
+  are used) and about 175 MB of the port's tools from this repository's releases.
 
 Other regions and versions of the game are not supported yet. RPCS3 is **not** needed.
 
@@ -75,6 +75,7 @@ the build, your saves and settings. You can move the folder to another drive or 
 ## What you get
 
 - **Higher Resolutions:** 720p up to 4K, with SMAA, FXAA or MSAA anti-aliasing and sharpening.
+- **Upscaling:** DLSS (NVIDIA RTX), FSR or XeSS, also at full resolution as anti-aliasing.
 - **Widescreen Support:** 21:9, 32:9 and 16:10 without stretching, and a field of view slider.
 - **Any controller, with proper button glyphs:** Xbox, DualShock 4, Switch Pro and more (every pad in the community
   [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB)). Every button and key can be remapped in
@@ -216,6 +217,9 @@ This port stands on other people's work:
     NVIDIA DLSS SDK license (`nvngx_dlss_LICENSE.txt` next to it), not this project's license.
   - AMD FidelityFX FSR 3.1: when a release ships AMD's `amd_fidelityfx_*_vk.dll` beside the engine, they are AMD's,
     under AMD's FidelityFX SDK license (`amd_fidelityfx_LICENSE.md` next to them), not this project's license.
+  - Intel XeSS SDK: when a release ships Intel's `libxess.dll` beside the engine, it is Intel's, under the Intel
+    Simplified Software License (`libxess_LICENSE.txt` and `libxess_third-party-programs.txt` next to it), not this
+    project's license.
   - [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB) (zlib)
   - at3_standalone (LGPL-2.1)
   - [Recomp Achievements](https://github.com/elripalda/RecompAchievements) (its own license: free for games, not

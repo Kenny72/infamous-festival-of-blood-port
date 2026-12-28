@@ -200,6 +200,21 @@ extern "C" int vk_ffxup_evaluate(VkCommandBuffer cmd, const vk_dlss_image* color
             F.ctx = NULL; F.failed = 1; return 0;
         }
         F.rw = color->w; F.rh = color->h; F.dw = out->w; F.dh = out->h;
+        /* fAccumulationAddedPerFrame 0.1 (AMD's 0.333): the history is trusted again more slowly, so what a character
+         * leaves behind goes sooner (measured where one has just left: 1.24 -> 0.89 levels off this frame's picture, the
+         * rest of it 1.1); the still picture flickers no more than before. A provider without the key refuses it. */
+        { float v = 0.1f; ffxConfigureDescUpscaleKeyValue kv; memset(&kv, 0, sizeof kv);
+          kv.header.type = FFX_API_CONFIGURE_DESC_TYPE_UPSCALE_KEYVALUE;
+          kv.key = FFX_API_CONFIGURE_UPSCALE_KEY_FACCUMULATIONADDEDPERFRAME; kv.ptr = &v;
+          const ffxReturnCode_t kr = F.configure(&F.ctx, &kv.header);
+          if (kr != FFX_API_RETURN_OK) FFX_LOG("accumulation per frame not taken (%u)\n", (unsigned)kr); }
+        /* PS3RECOMP_FFX_KEYS="<key>=<value>,.." (test switch): AMD's tuning keys (FfxApiConfigureUpscaleKey) */
+        for (const char* e = getenv("PS3RECOMP_FFX_KEYS"); e && *e; ) {
+            char* q; const unsigned long key = strtoul(e, &q, 10); if (*q != '=') break;
+            float v = strtof(q + 1, &q); e = *q == ',' ? q + 1 : NULL;
+            ffxConfigureDescUpscaleKeyValue kv; memset(&kv, 0, sizeof kv);
+            kv.header.type = FFX_API_CONFIGURE_DESC_TYPE_UPSCALE_KEYVALUE; kv.key = key; kv.ptr = &v;
+            FFX_LOG("key %lu = %g: %u\n", key, (double)v, (unsigned)F.configure(&F.ctx, &kv.header)); }
         ffxQueryGetProviderVersion pv;
         memset(&pv, 0, sizeof pv);
         pv.header.type = FFX_API_QUERY_DESC_TYPE_GET_PROVIDER_VERSION;

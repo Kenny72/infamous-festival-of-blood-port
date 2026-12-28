@@ -36,6 +36,7 @@ What it does:
     file as a comment that says why, so the player can see it and put it back. Lines the in-game menu (F2) writes
     are the player's choices and are never touched; the menu writes only the settings the player changed.
  3b. (fob 1.2, once) A dub chosen before 1.2 and the game's own "only English audio" option: see chosen_language.
+ 3c. (fob 1.4, once) Upscaler = Off is a choice of its own: see upscaler_off.
  4. (GitHub #58) inFAMOUS 1's trophies in RPCS3: inFAMOUS 2's "Continue your story" bonuses come from them. When an
     RPCS3 folder (--rpcs3, the one Setup found; else RPCS3's default data folders) has a user with
     trophy/NPWR00660_00/TROPUSR.DAT, settings.ini gets PS3_TROPHY_RPCS3_READ=<that home/<user> folder>, which the game
@@ -62,8 +63,8 @@ import re
 import shutil
 import sys
 
-LEVEL = 3                         # the newest settings rule's level (bump with each new rule set; 2: the trophy step,
-                                  # 3: chosen_language)
+LEVEL = 4                         # the newest settings rule's level (bump with each new rule set; 2: the trophy step,
+                                  # 3: chosen_language, 4: upscaler_off)
 STAMP = os.path.join("work", "after-update.txt")
 LOG = os.path.join("work", "logs", "after-update.log")
 # the trees the build reads whole (see 1. above); only those .port-files names files of are cleaned
@@ -328,6 +329,43 @@ def chosen_language(root, done, dry):
         os.replace(tmp, ini)
 
 
+def upscaler_off(root, done, dry):
+    """(fob 1.4) Off moved from Upscaler quality (PS3RECOMP_UPSCALE_MODE) to the Upscaler (PS3RECOMP_UPSCALER). The game
+    reads an older file right by itself, but the launchers show each line as it is: the Upscaler that was on without a
+    line gets one, and the quality's "off" goes (Off is what no Upscaler line means)."""
+    ini = os.path.join(root, "settings.ini")
+    if done >= 4 or not os.path.isfile(ini) or is_link(ini):
+        return
+    with open(ini, "rb") as f:
+        raw = f.read()
+    lines, mode, tech = raw.splitlines(True), None, None
+    for i, b in enumerate(lines):
+        m = re.match(rb"\s*(PS3RECOMP_UPSCALE_MODE|PS3RECOMP_UPSCALER)\s*=\s*\"?([^\"\r\n]*)", b)
+        if m and m.group(1).endswith(b"MODE"):
+            mode = (i, m.group(2).strip().lower())
+        elif m:
+            tech = (i, m.group(2).strip().lower())
+    if mode is None:
+        return
+    nl = b"\r\n" if b"\r\n" in raw else b"\n"
+    if mode[1] in (b"", b"off", b"0"):
+        what = "took out PS3RECOMP_UPSCALE_MODE=off (the Upscaler is Off without it)"
+        if tech is not None and tech[1] != b"off":
+            lines[tech[0]] = b"PS3RECOMP_UPSCALER=off" + nl
+        del lines[mode[0]]
+    elif tech is None:
+        what = "added PS3RECOMP_UPSCALER=auto (an Upscaler quality is chosen)"
+        lines[mode[0]] = lines[mode[0]].rstrip(b"\r\n") + nl + b"PS3RECOMP_UPSCALER=auto" + nl
+    else:
+        return
+    say("settings.ini: %s%s" % ("would have " if dry else "", what))
+    if not dry:
+        tmp = ini + ".tmp"
+        with open(tmp, "wb") as f:
+            f.write(b"".join(lines))
+        os.replace(tmp, ini)
+
+
 IF1_SET = "NPWR00660_00"          # inFAMOUS 1's trophy set (GitHub #58)
 TROPHY_KEYS = ("PS3_TROPHY_RPCS3_READ", "PS3_TROPHY_RPCS3_DIR")
 VFS_HDD0 = re.compile(r"""^\s*["']?/?dev_hdd0/?["']?\s*:\s*(.*?)\s*$""")
@@ -467,7 +505,8 @@ def main():
              ("build left-overs", lambda: pgo_leftovers(root, a.dry_run)),
              ("moved folder", lambda: moved_build_caches(root, a.dry_run)),
              ("settings", lambda: migrate_settings(root, done, a.dry_run)),
-             ("chosen language", lambda: chosen_language(root, done, a.dry_run)))
+             ("chosen language", lambda: chosen_language(root, done, a.dry_run)),
+             ("upscaler", lambda: upscaler_off(root, done, a.dry_run)))
     # (fob) inFAMOUS 2 read inFAMOUS 1's trophies for its "Continue your story" bonuses (step 4, if1_trophies);
     # Festival of Blood has no such bonus: the step is not run.
     if a.settings_only:
@@ -479,7 +518,7 @@ def main():
         try:
             fn()
         except Exception as e:   # never a reason to stop Setup
-            ok = ok and what not in ("settings", "chosen language")
+            ok = ok and what not in ("settings", "chosen language", "upscaler")
             say("note: the %s check did not finish (%s: %s)" % (what, type(e).__name__, e))
     if not _out and not a.settings_only:
         print("  after-update: nothing left over from an earlier version", flush=True)

@@ -95,6 +95,9 @@ O 버튼
 = Instant
 즉시 적용
 
+= Instant.
+즉시 적용.
+
 = Instant · env
 즉시 적용 · env
 
@@ -278,11 +281,77 @@ PS3 화면을 표시 중입니다. F3을 누르면 내 설정으로 돌아갑니
 = Now {0} x {1}. A restart is needed to see a change.
 현재 {0} x {1}. 재시작해야 변경이 보입니다.
 
+= Upscaler
+업스케일러
+
+= How the smaller picture is enlarged. Off: the game is drawn at the Internal resolution. Auto: DLSS on NVIDIA RTX cards, else FSR. FSR 1: steady, any graphics card. FSR, DLSS (NVIDIA RTX) and XeSS (needs a restart, slow on older cards): sharper, but people and effects can look rougher or trail a little while they move. At DLAA / native (100%) these three only smooth edges and FSR 1 does nothing.
+작은 화면을 확대하는 방법입니다. 끄기: 게임을 내부 해상도로 그립니다. 자동: NVIDIA RTX 카드에서는 DLSS, 그 외에는 FSR. FSR 1: 안정적, 모든 그래픽 카드. FSR, DLSS (NVIDIA RTX), XeSS (다시 시작 필요, 오래된 카드에서는 부담이 큼): 더 선명하지만 움직이는 사람과 효과가 거칠어 보이거나 조금 끌릴 수 있습니다. DLAA / 네이티브 (100%)에서는 이 세 가지가 가장자리만 부드럽게 하고 FSR 1은 아무것도 하지 않습니다.
+
+= DLAA / native (100%)
+DLAA / 네이티브 (100%)
+
+= On: the game and the HUD at {0} x {1}, anti-aliased by the Upscaler.
+켜짐: 게임과 HUD가 {0} x {1}, 업스케일러가 가장자리를 부드럽게 합니다.
+
+= Auto picked {0}.
+자동 선택: {0}.
+
+= Auto picked {0} (no DLSS on this graphics card).
+자동 선택: {0} (이 그래픽 카드에는 DLSS가 없습니다).
+
+= {0} at 100% (native anti-aliasing)
+{0}, 100% (네이티브 안티에일리어싱)
+
+= FSR 1 does nothing at 100%: pick FSR, DLSS or XeSS to smooth edges.
+FSR 1은 100%에서 아무것도 하지 않습니다: 가장자리를 부드럽게 하려면 FSR, DLSS 또는 XeSS를 선택하세요.
+
+= Restart the game to use XeSS.
+XeSS를 사용하려면 게임을 다시 시작하세요.
+
+= XeSS is not in this build.
+이 빌드에는 XeSS가 없습니다.
+
+= XeSS can't run on this graphics card or driver.
+이 그래픽 카드나 드라이버에서는 XeSS를 사용할 수 없습니다.
+
+= {0} needs Microsoft's Visual C++ Redistributable (x64).
+{0}에는 Microsoft Visual C++ Redistributable (x64)이 필요합니다.
+
+= DLSS is not in this build.
+이 빌드에는 DLSS가 없습니다.
+
+= DLSS needs an NVIDIA RTX graphics card and a recent driver.
+DLSS에는 NVIDIA RTX 그래픽 카드와 최신 드라이버가 필요합니다.
+
+= Temporal SMAA (like MSAA)
+시간 SMAA (MSAA와 비슷함)
+
+= Not in use now (upscaling, MSAA or this PC): plain SMAA instead.
+지금은 사용되지 않음 (업스케일링, MSAA 또는 이 PC): 대신 일반 SMAA.
+
+= Uses NVIDIA DLSS
+NVIDIA DLSS 사용
+
+= DLSS and DLAA on NVIDIA RTX cards
+NVIDIA RTX 카드의 DLSS와 DLAA
+
+= Uses AMD FidelityFX FSR
+AMD FidelityFX FSR 사용
+
+= FSR 3.1 / 4 upscaling on any graphics card
+모든 그래픽 카드에서 FSR 3.1 / 4 업스케일링
+
+= Uses Intel XeSS
+Intel XeSS 사용
+
+= Upscaling on recent graphics cards
+최신 그래픽 카드의 업스케일링
+
 = Upscaler quality
 업스케일러 품질
 
-= Draws the game smaller than the window and enlarges it (AMD FSR 1). The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. Off = Internal resolution.
-게임을 창보다 작게 그린 뒤 확대합니다(AMD FSR 1). HUD는 선명하게 유지됩니다. 그래픽 카드의 부담만 줄어듭니다(CPU가 한계일 때는 fps가 오르지 않음). 울트라 품질 = 창의 77%, 품질 67%, 균형 59%, 성능 50%. 끄기 = 내부 해상도.
+= Draws the game smaller than the window and enlarges it with the Upscaler above. The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. DLAA / native (100%) = the window's size, with smoother edges only.
+게임을 창보다 작게 그린 뒤 위의 업스케일러로 확대합니다. HUD는 선명하게 유지됩니다. 그래픽 카드의 부담만 줄입니다 (CPU가 한계일 때는 fps가 오르지 않음). 울트라 품질 = 창의 77%, 품질 67%, 균형 59%, 성능 50%. DLAA / 네이티브 (100%) = 창 크기 그대로, 가장자리만 부드럽게.
 
 = Ultra Quality
 울트라 품질
@@ -302,6 +371,9 @@ PS3 화면을 표시 중입니다. F3을 누르면 내 설정으로 돌아갑니
 = Off now.
 현재 꺼져 있습니다.
 
+= Not running now.
+현재 사용할 수 없습니다.
+
 = A restart is needed to see a change.
 재시작해야 변경이 보입니다.
 
@@ -317,8 +389,8 @@ PS3 화면을 표시 중입니다. F3을 누르면 내 설정으로 돌아갑니
 = Anti-aliasing
 안티앨리어싱
 
-= SMAA: sharper edges than FXAA for a little more GPU time. MSAA costs much more GPU time and needs a restart.
-SMAA: GPU를 조금 더 쓰고 FXAA보다 가장자리가 선명합니다. MSAA는 GPU를 훨씬 많이 쓰며 재시작이 필요합니다.
+= SMAA: sharper edges than FXAA for a little more GPU time. Temporal SMAA: close to MSAA 4x at a small cost, a little softer in motion. MSAA costs much more GPU time and needs a restart.
+SMAA: GPU 시간을 조금 더 쓰고 FXAA보다 가장자리가 선명합니다. 시간 SMAA: 적은 부담으로 MSAA 4x와 비슷하고 움직일 때 조금 더 부드럽습니다. MSAA는 GPU 시간을 훨씬 더 쓰며 다시 시작해야 합니다.
 
 = FXAA (fast)
 FXAA (빠름)
@@ -338,8 +410,8 @@ SMAA (더 선명)
 = Crisper textures after scaling.
 확대한 뒤 텍스처를 더 또렷하게 합니다.
 
-= Upscaling
-확대 방식
+= Window scaling
+창 크기에 맞춘 확대
 
 = Used when the window is bigger than the game image.
 창이 게임 화면보다 클 때 사용됩니다.
@@ -400,8 +472,8 @@ SMAA (더 선명)
 = Mesh trimming
 메시 정리
 
-= Skips triangles too small to see.
-너무 작아 보이지 않는 삼각형을 건너뜁니다.
+= Skips triangles too small to see. Off keeps faces whole.
+너무 작아 보이지 않는 삼각형을 건너뜁니다. 끄면 얼굴이 온전하게 보입니다.
 
 = Not in this build (no tools/spu_patches.txt in its lift).
 이 빌드에는 없습니다(만들 때 tools/spu_patches.txt가 없었음).

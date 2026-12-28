@@ -9875,7 +9875,24 @@ void rsx_draw_engine_set_up(int composite, int temporal)
     s_up_gate_tmp = temporal != 0;
     if (!s_up_gate_tmp) s_jit_ok = 0;
 }
-static __attribute__((noinline)) void eng_composite_note(u32 target)
+/* (fob) is this surface one of the title's display buffers? -1 = none registered yet */
+static int eng_is_display(const eng_surface* sf)
+{
+    int reg = 0;
+    for (u32 b = 0; b < 8; b++) if (g.display_buffers[b].valid) {
+        reg = 1;
+        if (g.display_buffers[b].location == sf->location && g.display_buffers[b].offset == sf->offset) return 1;
+    }
+    return reg ? 0 : -1;
+}
+/* (fob) PS3RECOMP_UP_COMP_RUN=0: every composite program ends the frame by itself, as before */
+static int eng_comp_run(void)
+{
+    static int v = -1;
+    if (__builtin_expect(v < 0, 0)) { const char* e = getenv("PS3RECOMP_UP_COMP_RUN"); v = !(e && e[0] == '0'); }
+    return v;
+}
+static __attribute__((noinline)) void eng_composite_note(u32 target, u32 n_draw)
 {
     if (__builtin_expect(s_comp_n < 0, 0)) {
         s_comp_n = 0;
@@ -9899,13 +9916,7 @@ static __attribute__((noinline)) void eng_composite_note(u32 target)
         static int any = -1;
         if (any < 0) { const char* e = getenv("PS3RECOMP_UP_COMP_ANY"); any = e && e[0] == '1'; }
         if (!any) {
-            int reg = 0, is = 0;
-            for (u32 b = 0; b < 8; b++) if (g.display_buffers[b].valid) {
-                reg = 1;
-                if (g.display_buffers[b].location == g.surfaces[target].location &&
-                    g.display_buffers[b].offset == g.surfaces[target].offset) is = 1;
-            }
-            if (reg && !is) {
+            if (eng_is_display(&g.surfaces[target]) == 0) {
                 comp = 0;
                 static int said;
                 if (!said++) fprintf(stderr, "[engine] [up] a composite program into an offscreen target (0x%08X): "
@@ -9913,7 +9924,27 @@ static __attribute__((noinline)) void eng_composite_note(u32 target)
             }
         }
     }
-    if (comp != s_comp_last) { s_comp_last = comp; g.be->set_composite(g.be->user, comp); }
+    /* (fob) Festival of Blood composites twice a frame: 1fee50e6424f17f9 into the display buffer, then ~50 offscreen
+     * passes (the glow layer 0x011C0000 against the scene's depth, 160x90 and 320x180 blurs), then 556a3ac362967762
+     * over the display buffer; the HUD after that. Ended at the first, the upscaler / AA ran twice a frame, the first
+     * time for nothing, and a temporal one with the wrong history. So an offscreen draw that writes no depth leaves a
+     * composite open; the HUD's first draw, a clear of the scene's depth or the present ends it. */
+    /* A full-screen triangle over the display buffer without a depth test, while the composite is open, is one more of
+     * its passes whatever its program (the HUD is quads with the depth test on). A program not in the list had its
+     * picture drawn over the upscaled / smoothed one: Vampire Vision's last pass, 6ddf66800dc8b12f, now listed. */
+    if (!comp && s_comp_last && eng_comp_run() && target < g.n_surfaces && n_draw == 3u &&
+        !(rsx_dsp_reg(&g.rsx, M_DEPTH_TEST_ENABLE) & 1u) && eng_is_display(&g.surfaces[target]) == 1) {
+        static u64 seen[8]; static int nseen;
+        const eng_fp_memo* fm = NULL; const eng_vp_memo* vm = NULL;
+        const u64 fk = eng_guest_programs(&vm, &fm) && fm ? fm->structural : 0;
+        int k = 0; while (k < nseen && seen[k] != fk) k++;
+        if (k == nseen && nseen < 8) { seen[nseen++] = fk;
+            fprintf(stderr, "[engine] [up] program %016llx: a full-screen pass after the composite, taken as part of it\n", (unsigned long long)fk); }
+        comp = 1;
+    }
+    if (!comp && s_comp_last && eng_comp_run() && target < g.n_surfaces && !(rsx_dsp_reg(&g.rsx, M_DEPTH_WRITE) & 1u) &&
+        eng_is_display(&g.surfaces[target]) == 0) return;
+    if (comp != s_comp_last || (comp && eng_comp_run())) { s_comp_last = comp; g.be->set_composite(g.be->user, comp); }
 }
 /* [up] PS3RECOMP_UP_JLOG=<sec>[,<frames>] (diagnostic, upscale.md section 8): from <sec> seconds after
  * the first draw, every draw of <frames> frames (default 3) on one line -- its target (offset, size,
@@ -10103,8 +10134,11 @@ static __attribute__((noinline)) void eng_jitter_xf(float* xf, const rsx_be_rend
         const u64 fk = eng_guest_programs(&vm, &fm) && fm ? fm->structural : 0;
         int comp = 0;
         for (int k = 0; k < s_comp_n && fk; k++) if (fk == s_comp_fp[k]) comp = 1;
+        /* (fob) into a display buffer only, as eng_composite_note's: the constant-colour program also fades offscreen masks */
+        if (comp && eng_comp_run() && n_targets && eng_is_display(&g.surfaces[targets[0]]) == 0) comp = 0;
         if (comp) {
-            if (!s_gf_comp) { s_gf_comp = 1; s_gf++; s_jit_comp_frame = g.frames; }
+            if (eng_comp_run()) { s_gf_comp = 1; s_jit_comp_frame = g.frames; }   /* (fob) s_gf moves at the next frame's first draw, below */
+            else if (!s_gf_comp) { s_gf_comp = 1; s_gf++; s_jit_comp_frame = g.frames; }
             s_jit_hud_frame = g.frames;   /* (GitHub #178) the buffer the HUD goes to until it is presented */
             s_jit_hud_off = n_targets ? g.surfaces[targets[0]].offset : ~0u;
             return;
@@ -10123,6 +10157,12 @@ static __attribute__((noinline)) void eng_jitter_xf(float* xf, const rsx_be_rend
         static int old = -1;
         if (old < 0) { const char* e = getenv("PS3RECOMP_UP_HUD_JITTER"); old = e && *e == '1'; }
         if (!old) { s_jit_hud_n++; return; }
+    }
+    /* (fob) After a composite, a draw that only tests the scene's depth is still this frame's (the glow layer between the
+     * two composites): this frame's jitter and camera. The next frame starts with a depth write, or after the present. */
+    if (s_gf_comp && eng_comp_run()) {
+        if (!rs->depth_write && s_jit_comp_frame == g.frames) { s_jit_ok = 1; eng_jitter_add(xf); return; }
+        s_gf++;
     }
     s_gf_comp = 0;
     if (s_jit_comp_frame == g.frames && s_gf_late_at != s_gf) { s_gf_late_at = s_gf; s_gf_late++; }
@@ -11798,7 +11838,7 @@ static void sink_end_body(void* user, const rsx_dispatch* r)
         }
         eng_fd_hud_note();   /* (deck) PS3RECOMP_ENG_FASTDRAW_HUD: the short tail's HUD verdict */
     }
-    if (g.be->set_composite && s_up_gate_comp) eng_composite_note(target);   /* [up] the title's composite (vk_upscale.inc) */
+    if (g.be->set_composite && s_up_gate_comp) eng_composite_note(target, n_draw);   /* [up] the title's composite (vk_upscale.inc) */
     /* PS3RECOMP_FX_RES: the same picture over the scaled target's pixels. */
     const float fxk = tkq > 4u ? (float)tkq * 0.25f : 1.0f;
     const float hsk = hs_draw ? (float)s_hs_pct * 0.01f : 1.0f;   /* (GitHub #174) */

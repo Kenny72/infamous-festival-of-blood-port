@@ -202,12 +202,14 @@ enum {
     ARR_BASE = 0, ARR_CAP = 4, ARR_WIDX = 8, ARR_SEQ = 20,
     MGR_CELLS = 280,
 };
-#define HOOK_FLUSH      0x0038AC78u
-#define HOOK_TOKEN_WAIT 0x0038B43Cu
-#define HOOK_ARRAY_WAIT 0x0038AA14u
-#define HOOK_ARENA_WAIT 0x0038AAB8u
-#define HOOK_TOKEN_TEST 0x0038ABF8u
-#define HOOK_DRAIN      0x0029A8ECu
+/* (fob) Festival of Blood's addresses (fob/hooks.txt [jobs]); inFAMOUS 2's in brackets, as the comments here name them.
+ * The manager's code is the same, 0x1F270 / 0x1F40C higher, on the same object. */
+#define HOOK_FLUSH      0x003A9EE8u    /* 0x38AC78 */
+#define HOOK_TOKEN_WAIT 0x003AA848u    /* 0x38B43C */
+#define HOOK_ARRAY_WAIT 0x003A9C84u    /* 0x38AA14 */
+#define HOOK_ARENA_WAIT 0x003A9D28u    /* 0x38AAB8 */
+#define HOOK_TOKEN_TEST 0x003A9E68u    /* 0x38ABF8 */
+#define HOOK_DRAIN      0x002B0B74u    /* 0x29A8EC */
 
 /* ---- configuration ------------------------------------------------------------------------- */
 static int s_on, s_all, s_threads, s_wait, s_stats, s_log, s_waitstat, s_help, s_sticky, s_stats_sec = 10;
@@ -615,6 +617,23 @@ static mgr_state* mgr_find(uint32_t ea)
 /* the module of a job: its descriptor's code buffer (UseBuffer of set 0 with load), by its signature */
 static uint32_t s_img_ea[64]; static int s_img_mod[64]; static volatile long s_nimg;
 static SRWLOCK s_img_lock = SRWLOCK_INIT;
+/* (fob) The lifted job modules are numbered from 200 in their files' order, so Festival of Blood's numbers are not
+ * inFAMOUS 2's, which the native jobs (native_jobs/) and the rules by module here go by: its image 210 is the narrowphase
+ * (their 213), and their 210 is its image 216. This gives inFAMOUS 2's number where the counterpart is known (the same file, or
+ * the same size and use); the others get numbers of their own, 230 up, that no native job and no rule names. */
+static int mod_number(int image)
+{
+    static const unsigned char to[27] = {
+        /* 200 00ebe36d */ 230, /* 201 019347b4 */ 201, /* 202 0e07aaa4 */ 232, /* 203 19c5402d */ 233,
+        /* 204 2374ab7a */ 234, /* 205 3e2905d4 */ 235, /* 206 43398b96 */ 208, /* 207 4d8d664d */ 204,
+        /* 208 524cae39 */ 220, /* 209 63609c09 */ 209, /* 210 6438a56f */ 213, /* 211 74219ef2 */ 223,
+        /* 212 74aad00c */ 242, /* 213 75ab7eb3 */ 243, /* 214 77e6c994 */ 244, /* 215 846f85bc */ 245,
+        /* 216 867e5d23, the same file */ 210, /* 217 87926738, the same file */ 211, /* 218 87c8e5f6, the same file */ 212,
+        /* 219 95691793 */ 249, /* 220 b6c13116 */ 250, /* 221 b7507967 */ 251, /* 222 d208a775 */ 252,
+        /* 223 d9cb9d84 */ 253, /* 224 db1f4c51 */ 218, /* 225 e6fe7490, the same file */ 226, /* 226 faff3c1d */ 219,
+    };
+    return image >= 200 && image < 227 ? to[image - 200] : image;
+}
 static int module_of_desc(uint32_t desc, uint32_t len)
 {
     for (uint32_t o = 0; o + 8 <= len; o += 8) {
@@ -625,7 +644,7 @@ static int module_of_desc(uint32_t desc, uint32_t len)
         const uint32_t ea = D & ~15u;
         const long n = __atomic_load_n(&s_nimg, __ATOMIC_ACQUIRE);
         for (long i = 0; i < n; i++) if (s_img_ea[i] == ea) return s_img_mod[i];
-        const int m = spu_overlay_match_sig(vm_base + ea);
+        const int m = mod_number(spu_overlay_match_sig(vm_base + ea));
         AcquireSRWLockExclusive(&s_img_lock);      /* not s_mgr_lock: mgr_get holds that one when it asks */
         if (s_nimg < 64) { s_img_ea[s_nimg] = ea; s_img_mod[s_nimg] = m; __atomic_store_n(&s_nimg, s_nimg + 1, __ATOMIC_RELEASE); }
         ReleaseSRWLockExclusive(&s_img_lock);
@@ -1633,6 +1652,18 @@ static void cp_job_end(mgr_state* m, const qjob* q, uint64_t t0, uint64_t t1)
     const int pi = g_cp_npass ? cp_pass_of(m->ea) : -1;
     if (pi >= 0) cp_pass_job(pi, q, t0, t1, ql);
 }
+int wws_njob_204_empty_ex(const wws_job* j, wws_result* out, int check, uint32_t* rec_ea);
+/* (fob) PS3_CRIT_E204=2: 204 jobs the empty test takes, run lifted: the 32 bytes at the record must be zero */
+static __attribute__((noinline)) void e204_check(uint32_t rec, uint32_t desc)
+{
+    static volatile uint64_t n, bad;
+    static const uint8_t zero[32];
+    const uint64_t k = __atomic_add_fetch(&n, 1, __ATOMIC_RELAXED);
+    if (memcmp(vm_base + rec, zero, 32) != 0 && __atomic_add_fetch(&bad, 1, __ATOMIC_RELAXED) <= 10)
+        fprintf(stderr, "[ncull] VERIFY 204 empty: desc %08X record %08X is not zero: %08X %08X %08X %08X\n", desc, rec,
+                G32(rec), G32(rec + 4), G32(rec + 8), G32(rec + 12));
+    if (k % 100000u == 0) fprintf(stderr, "[ncull] 204 empty test: %llu compared, %llu differ\n", (unsigned long long)k, (unsigned long long)bad);
+}
 
 /* ---- running a job ----------------------------------------------------------------------------- */
 /* (s1) PRIO 1 / 4: a job's run time for its manager's mean (m->job_ns = all its measured jobs' time / their number),
@@ -1702,7 +1733,9 @@ static void run_one(wset* ws, uint32_t own_spu, mgr_state* m, const qjob* q)
 #endif
     int nat = 0;
     const uint64_t jp0 = q->module == 204 ? j4p_tsc() : 0;
-    if (s_cut_e204 && q->module == 204) {
+    uint32_t e4rec = 0;   /* (fob) PS3_CRIT_E204=2: the lifted job runs and its record is compared */
+    if (s_cut_e204 == 2 && q->module == 204) { if (!wws_njob_204_empty_ex(&j, &r, 1, &e4rec)) e4rec = 0; }
+    else if (s_cut_e204 && q->module == 204) {
         if (wws_njob_204_empty(&j, &r)) { nat = 1; __atomic_add_fetch(&s_cut_e204_n, 1, __ATOMIC_RELAXED); }
         if (jp0) { const uint64_t d = j4p_tsc() - jp0; if (nat) { J4P_ADD(empty_n, 1); J4P_ADD(empty_cyc, d); } else J4P_ADD(miss_cyc, d); }
     }
@@ -1710,9 +1743,10 @@ static void run_one(wset* ws, uint32_t own_spu, mgr_state* m, const qjob* q)
     if (!nat) {
         if (!w) { w = wset_pick(ws, own_spu, q->module); wws_worker_set_spu_num(w, own_spu); }
         const uint64_t js0 = jp0 ? j4p_tsc() : 0;
-        wws_native_run(w, &j, &r);
+        wws_native_run(w, &j, &r); r.module = mod_number(r.module);
         if (js0) wws_j4p_lifted(&j, j4p_tsc() - js0);
     }
+    if (e4rec) e204_check(e4rec, q->lo);
     if (tc0) phys_cost_note(q->lo, now_ns() - tc0);
 #ifdef CP1_DIAG
     { extern void cp1_job_end(void); cp1_job_end(); }
@@ -1874,7 +1908,7 @@ static void b204_run(wset* ws, uint32_t own_spu, mgr_state* m, const qjob* q)
             wws_worker* w = wset_pick(ws, own_spu, 204);
             wws_worker_set_spu_num(w, own_spu);
             const uint64_t js0 = p0 ? j4p_tsc() : 0;
-            wws_native_run(w, &j, &r);
+            wws_native_run(w, &j, &r); r.module = mod_number(r.module);
             if (js0) wws_j4p_lifted(&j, j4p_tsc() - js0);
             wws_204_checked(e);
             if (!r.ok) {
@@ -2519,7 +2553,7 @@ static void hook_token_wait(ppu_context* ctx, ppu_hook_body body)
     }
     /* (j201e) the particle getters 0x2D1E64 (ribbons, lr 0x2D1EB4) and 0x2C3C0C (emitters, lr 0x2C3C5C) */
     const uint32_t lr = (uint32_t)ctx->lr;
-    const int j2 = lr == 0x002D1EB4u ? 0 : lr == 0x002C3C5Cu ? 1 : -1;
+    const int j2 = -1; (void)lr;   /* (fob) the particle getters (inFAMOUS 2 lr 0x2D1EB4, 0x2C3C5C) are not located: PS3_PC_J201_EARLY has no effect */
     if (j2 >= 0 && s >= 0) {
         if (!s_main_thread && ctx->thread_id == 1)
             DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &s_main_thread, 0, FALSE, DUPLICATE_SAME_ACCESS);
@@ -2682,7 +2716,7 @@ static void hook_token_test_cp(ppu_context* ctx, ppu_hook_body body)
 {
     if (ctx->thread_id != 1) { hook_token_test_inner(ctx, body); return; }
     const uint32_t lr = (uint32_t)ctx->lr;
-    const int site = lr == 0x00032FFCu ? CPS_ANIM : t_cp_in_drain ? CPS_DRAIN : CPS_TEST_OTHER;
+    const int site = lr == 0x000336D4u ? CPS_ANIM : t_cp_in_drain ? CPS_DRAIN : CPS_TEST_OTHER;
     const uint64_t now = cp_tsc();
     if (t_cp_pcls >= 0) { if (t_cp_psite == site) cp_poll_close(now); else t_cp_pcls = -1; }
     if (site == CPS_ANIM && s_cp_want_poll) { s_cp_first_poll = now; s_cp_want_poll = 0; }
@@ -2961,10 +2995,10 @@ static DWORD WINAPI stats_main(LPVOID arg)
  *   PS3_KICK_WAKE=0|1   (default 1, Windows) the above; 0 = the guest's sleeps as before
  * PS3_NATIVE_JOBS_WAITSTAT=1 also times 0x350CE0, the RSX reference wait 0x13ACE8 and the stream handshake 0x1E485C
  * (the main thread's other waits; hooks that only time) and counts the kicker's sleeps. */
-#define HOOK_LIGHT_KICKER 0x00350C2Cu   /* the kicker thread's entry (never returns while the game runs) */
-#define HOOK_LIGHT_WAIT   0x00350CE0u   /* wait until job 1's state u32[obj+792] == 4, then reset its manager */
-#define HOOK_RSX_REF_WAIT 0x0013ACE8u   /* end_frame: the GPU at most one frame behind (CellGcmControl.ref) */
-#define HOOK_STREAM_HS    0x001E485Cu   /* end_frame: the streaming handshake, <= 250 ms on a condition */
+#define HOOK_LIGHT_KICKER 0x0036B4F0u   /* the kicker thread's entry (never returns while the game runs) */
+#define HOOK_LIGHT_WAIT   0x0036B5A4u   /* wait until job 1's state u32[obj+792] == 4, then reset its manager */
+#define HOOK_RSX_REF_WAIT 0x0014237Cu   /* end_frame: the GPU at most one frame behind (CellGcmControl.ref) */
+#define HOOK_STREAM_HS    0x00000000u   /* end_frame: the streaming handshake, <= 250 ms on a condition (fob: not located; timing only) */
 extern int (*volatile g_ps3_usleep_hook)(ppu_context* ctx, uint64_t usec);   /* runtime/syscalls/sys_timer.c */
 static int s_kwake;
 static SPU_THREAD_LOCAL int t_light_kicker, t_in_light_wait;
@@ -2989,8 +3023,8 @@ static void hook_light_kicker(ppu_context* ctx, ppu_hook_body body)
  * may). Only the poll timing changes; the states and their order are the game's (frame-time.md §7 E1).
  *   PS3_EDGE_TIMER=0|1   (default 0, Windows) 1 = the above; measured +10-13% 1% low on a 14-core PC, neutral on
  *   4 cores / 8 threads (frame-time.md §7 E1), so off until a play test decides */
-#define HOOK_EDGE_KICKER 0x003524ECu    /* the Edge kicker thread's entry (job 2's run loop; returns at shutdown) */
-#define HOOK_EDGE_WAIT   0x00351644u    /* wait until job 2's state u32[obj+1696] == 3 (usleep(100) polls): WAITSTAT */
+#define HOOK_EDGE_KICKER 0x0036CD7Cu    /* the Edge kicker thread's entry (job 2's run loop; returns at shutdown) */
+#define HOOK_EDGE_WAIT   0x0036BEE4u    /* wait until job 2's state u32[obj+1696] == 3 (usleep(100) polls): WAITSTAT */
 static int s_etimer;
 static SPU_THREAD_LOCAL int t_edge_kicker;
 static volatile uint32_t s_edge_obj;
@@ -3074,7 +3108,7 @@ static int main_ref_wait(void)
  * Now the end of a manager's last job (run_one) and the RSX's labels wake the kicker, and the kicker wakes main once job 1
  * reaches state 4 (hook_light_poll). State 3 (the Edge-post workload) has no such signal: the kicker polls it every ~20 us
  * while main waits. 500 us timers on both sides are the safety net. Same switch as above (PS3_MAIN_WAIT=0 = as before). */
-#define HOOK_LIGHT_POLL 0x00350864u    /* job 1's state machine, the kicker's only */
+#define HOOK_LIGHT_POLL 0x0036B128u    /* job 1's state machine, the kicker's only */
 static void light_wake_kicker(void)
 {
 #ifdef _WIN32
@@ -3118,7 +3152,7 @@ static int main_light_wait(void)
 static int kick_usleep(ppu_context* ctx, uint64_t usec)
 {
 #ifdef _WIN32
-    if (usec <= 10 && (uint32_t)ctx->lr == 0x0013C280u && ctx->thread_id == 1) return main_ref_wait();
+    if (usec <= 10 && (uint32_t)ctx->lr == 0x00143914u && ctx->thread_id == 1) return main_ref_wait();
 #endif
     if (t_in_light_wait) {             /* the main thread's usleep(10) inside 0x350CE0: wake the kicker, then sleep as before */
         if (s_waitstat) lw_tick();
@@ -3171,8 +3205,8 @@ static int s_lwdefer = -1; static volatile uint64_t s_lwd_skips;
 static void hook_light_wait(ppu_context* ctx, ppu_hook_body body)
 {
     if (s_lwdefer < 0) s_lwdefer = env_int("PS3_PC_LIGHTWAIT_DEFER", 0);
-    if (s_lwdefer && (uint32_t)ctx->lr == 0x001EF2A0u) { __atomic_add_fetch(&s_lwd_skips, 1, __ATOMIC_RELAXED); return; }
-    if (g_crit_probe && ctx->thread_id == 1 && (uint32_t)ctx->lr == 0x001EF2A0u) cp_fe_stamp(2, cp_tsc());
+    if (s_lwdefer && (uint32_t)ctx->lr == 0x001FFADCu) { __atomic_add_fetch(&s_lwd_skips, 1, __ATOMIC_RELAXED); return; }
+    if (g_crit_probe && ctx->thread_id == 1 && (uint32_t)ctx->lr == 0x001FFADCu) cp_fe_stamp(2, cp_tsc());
     if (s_waitstat) { s_lw_obj = (uint32_t)ctx->gpr[3]; s_lw_t = now_ns(); uint32_t st = G32(s_lw_obj + 792); if (st > 4) st = 4;
                       __atomic_add_fetch(&s_lw_entry_state[st], 1, __ATOMIC_RELAXED); }
     if (s_kwake && G32((uint32_t)ctx->gpr[3] + 792) != 4) {

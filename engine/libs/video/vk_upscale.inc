@@ -14,7 +14,8 @@
  *                      the [res] scale (twelfths of 720p: 1080p at 67 % =
  *                      720p, at 50 % = 540p; 1440p at 67 % = 960p).
  *
- * How (16:9 only; with PS3RECOMP_ASPECT wide the scale is set, the split is not):
+ * How (at any PS3RECOMP_ASPECT since fob 1.4: the picture is then the cameras' shape, the HUD pinned to its 16:9
+ * in the twin as in any wide target; PS3RECOMP_UP_WIDE=0 = as before, wide sets the scale only):
  *   - In this game the display buffers are also the scene's colour target
  *     (cutscene characters, forward draws and the GPU light pass write into
  *     them before the composite: PS3RECOMP_UP_LOG, upscale.md section 6), so
@@ -38,7 +39,9 @@
  * on it, PS3RECOMP_VK_BT), or after a drain with s_tq.direct set.
  */
 
-/* the window's 16:9 rectangle at the engine's init */
+/* the picture's width in guest pixels: the cameras' while it is wide ([wide]), else the guest's 1280 */
+static u32 vk_up_gw(void) { return s_wide.on ? s_wide.cw : s_vk.width; }
+/* the picture's rectangle in the window (16:9, or the wide shape) */
 static int vk_up_window(u32* ww, u32* wh)
 {
     u32 w = s_vk.sc_extent.width, h = s_vk.sc_extent.height;
@@ -48,11 +51,12 @@ static int vk_up_window(u32* ww, u32* wh)
         if (a > 0 && b > 0) { w = (u32)a; h = (u32)b; }
     }
     if (!w || !h || !s_vk.width || !s_vk.height) return 0;
-    /* the guest's shape (16:9) fitted into the window */
-    if ((u64)w * s_vk.height >= (u64)h * s_vk.width) {
-        *wh = h; *ww = (u32)(((u64)h * s_vk.width + s_vk.height / 2u) / s_vk.height);
+    /* the picture's shape fitted into the window */
+    const u32 gw = vk_up_gw();
+    if ((u64)w * s_vk.height >= (u64)h * gw) {
+        *wh = h; *ww = (u32)(((u64)h * gw + s_vk.height / 2u) / s_vk.height);
     } else {
-        *ww = w; *wh = (u32)(((u64)w * s_vk.height + s_vk.width / 2u) / s_vk.width);
+        *ww = w; *wh = (u32)(((u64)w * s_vk.height + gw / 2u) / gw);
     }
     *ww &= ~1u; *wh &= ~1u;
     return *ww >= 64u && *wh >= 64u;
@@ -74,17 +78,19 @@ static u32 vk_up_init_scale(u32 q)
     u32 nq = (u32)(((double)wh * pct / 100.0) * 12.0 / (double)s_vk.height + 0.5);
     if (nq < 6u) nq = 6u;
     if (nq > 48u) nq = 48u;
-    if (s_wide.on) {
+    { const char* e = getenv("PS3RECOMP_UP_WIDE");
+      if (s_wide.on && e && *e == '0') {
         VK_LOG("[up] upscaling mode %d%%: internal %u%% of 720p; wide picture: the HUD is scaled with it (no split)\n",
                pct, (nq * 100u + 6u) / 12u);
         return nq;
-    }
+      } }
+    const u32 gw = vk_up_gw();
     /* [dlaa] 100 % (GitHub #147): FSR 2 / DLSS as anti-aliasing only (DLSS's DLAA). The twins take the
      * internal size itself, so the upscaler's input and output are the same size even when the window's
      * height is not a whole number of twelfths of 720 (1600p: 1620); the present's blit fits that to the
      * window as it fits any frame. 1080p, 1440p, 4K: the window's size exactly. */
     if (pct >= 100) {
-        const u32 iw = (s_vk.width * nq + 6u) / 12u, ih = (s_vk.height * nq + 6u) / 12u;
+        const u32 iw = (gw * nq + 6u) / 12u, ih = (s_vk.height * nq + 6u) / 12u;
         if (iw != ww || ih != wh)
             VK_LOG("[up] 100%%: the window's %ux%u is not a twelfth step of 720p: the game and the HUD at %ux%u, fitted at the present\n",
                    ww, wh, iw, ih);
@@ -103,7 +109,7 @@ static u32 vk_up_init_scale(u32 q)
       e = getenv("PS3RECOMP_UP_HUDZ"); s_up.hudz = !(e && *e == '0'); }
     VK_LOG("[up] upscaling mode %d%%: the game at %ux%u (%u%% of 720p), FSR at its composite up to %ux%u, "
            "the HUD after it at %ux%u; HUD depth: %s\n",
-           pct, (s_vk.width * nq + 6u) / 12u, (s_vk.height * nq + 6u) / 12u, (nq * 100u + 6u) / 12u, ww, wh, ww, wh,
+           pct, (gw * nq + 6u) / 12u, (s_vk.height * nq + 6u) / 12u, (nq * 100u + 6u) / 12u, ww, wh, ww, wh,
            s_up.dblit ? "the scene's, copied up"
            : !s_up.hudz ? "the scratch depth (the depth format does not blit; PS3RECOMP_UP_HUDZ=0)"
            : pct >= 100 ? "the scene's, copied (the depth format does not blit, the same size copies)"
@@ -283,6 +289,49 @@ static void vk_aat_finish(void)
     if (!s_batch.recording) vk_submit_and_wait();
 }
 
+/* The HUD's own depth at the twin's size, from the depth target `from`: its copy where the format blits (or the
+ * sizes match), else the far plane (vk_up_finish). s = the display buffer, d = its twin. */
+static void vk_up_hud_depth(u32 from, const vk_eng_obj* s, const vk_eng_obj* d)
+{
+    vk_eng_obj* z = from ? vk_eng_get(from, VK_ENG_DEPTH) : NULL;
+    if (z && (s_up.dblit || s_up.hudz) && z->scaled == 1 && z->gw == s->gw && z->gh == s->gh) {
+        if (!s_up.dh.img) {
+            if (vk_create_image(&s_up.dh, s_vk.depth_format, d->w, d->h,
+                                VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+                                VK_DS_ASPECT)) {
+                vk_destroy_image(&s_up.dh); s_up.dblit = 0; s_up.hudz = 0;
+            } else {
+                vk_barrier_image(s_up.dh.img, VK_DS_ASPECT, VK_IMAGE_LAYOUT_UNDEFINED);
+            }
+        }
+        if (s_up.dh.img) {
+            vk_barrier_all();
+            const VkImageSubresourceLayers dl = { VK_DS_ASPECT, 0, 0, 1 };
+            if (s_up.dblit) {
+                VkImageBlit b;
+                memset(&b, 0, sizeof b);
+                b.srcSubresource = dl; b.dstSubresource = dl;
+                b.srcOffsets[1].x = (int32_t)z->w; b.srcOffsets[1].y = (int32_t)z->h; b.srcOffsets[1].z = 1;
+                b.dstOffsets[1].x = (int32_t)d->w; b.dstOffsets[1].y = (int32_t)d->h; b.dstOffsets[1].z = 1;
+                pvkCmdBlitImage(s_vk.cmd, z->im.img, VK_IMAGE_LAYOUT_GENERAL, s_up.dh.img, VK_IMAGE_LAYOUT_GENERAL, 1, &b, VK_FILTER_NEAREST);
+            } else if (z->w == d->w && z->h == d->h) {   /* the same size: a copy needs no blit support */
+                VkImageCopy c;
+                memset(&c, 0, sizeof c);
+                c.srcSubresource = dl; c.dstSubresource = dl;
+                c.extent.width = d->w; c.extent.height = d->h; c.extent.depth = 1;
+                pvkCmdCopyImage(s_vk.cmd, z->im.img, VK_IMAGE_LAYOUT_GENERAL, s_up.dh.img, VK_IMAGE_LAYOUT_GENERAL, 1, &c);
+            } else {
+                const VkClearDepthStencilValue far_plane = { 1.0f, 0 };
+                const VkImageSubresourceRange r = { VK_DS_ASPECT, 0, 1, 0, 1 };
+                pvkCmdClearDepthStencilImage(s_vk.cmd, s_up.dh.img, VK_IMAGE_LAYOUT_GENERAL, &far_plane, 1, &r);
+            }
+            vk_bb_forget();
+            s_up.dsrc = from; s_up.dh_ok = 1;
+        }
+    }
+}
+
+static void vk_up_hud_depth_follow(void);
 static void vk_up_finish(void)
 {
     if (!s_up.on) { vk_aat_finish(); return; }
@@ -316,14 +365,17 @@ static void vk_up_finish(void)
     /* [up] PS3RECOMP_UP_FSR2=1: FSR 2 (vk_fsr2.inc) from this colour, the scene depth and the vectors; the
      * post chain (AA + FSR 1) when it cannot run (no camera yet, no depth view, a device without its formats) */
     int chain = 0;
+    float own_sharp = 0.0f;                           /* XeSS's own sharpening (vk_xess_sharp), for its frames only */
     /* [up] the reactive mask both temporal upscalers read (characters + particle layer, vk_postfx_reactive) */
     VkImage rimg = VK_NULL_HANDLE; VkImageView rview = VK_NULL_HANDLE;
-    if ((vk_dlss_active() || vk_postfx_upscaler() == 1) && s_cam.view && s_cam.n_prev) {
+    if ((vk_dlss_active() || vk_xess_active() || vk_postfx_upscaler() == 1) && s_cam.view && s_cam.n_prev) {
         vk_eng_obj* z = s_up.cdepth ? vk_eng_get(s_up.cdepth, VK_ENG_DEPTH) : NULL;
         const vk_eng_obj* pt = s_up.ptex && s_up.ptex < VK_ENG_MAX_OBJ ? &s_eobj[s_up.ptex] : NULL;
         if (z && z->sv.view && z->w == s->w && z->h == s->h) {
             vk_barrier_all();
-            vk_postfx_reactive(s_vk.cmd, z->sv.view, pt && pt->im.view ? pt->im.view : VK_NULL_HANDLE, s->w, s->h, &rimg, &rview);
+            vk_postfx_reactive(s_vk.cmd, z->sv.view, pt && pt->im.view ? pt->im.view : VK_NULL_HANDLE, s->w, s->h,
+                               vk_dlss_active() ? 0u : vk_xess_active() ? 1u : 3u,   /* (DLSS: good without its characters marked) */
+                               &rimg, &rview);
             vk_bb_forget();
             vk_barrier_all();
         }
@@ -367,6 +419,42 @@ static void vk_up_finish(void)
             vk_bb_forget();
             vk_barrier_all();
             if (chain) { out = dl_out.img; ow = d->w; oh = d->h; s_up_reset = 0; }
+        }
+    }
+    /* [up] Intel XeSS (vk_xess.cpp, PS3RECOMP_UPSCALER=xess): the same inputs again. Its jitter is the clip-space
+     * offset in render pixels, signs below; PS3RECOMP_UP_XESS_JSIGN=<sx>,<sy> to test. */
+    if (!chain && vk_xess_active() && s_cam.view && s_cam.n_prev) {
+        static vk_image xe_out;
+        static float xsx = 0.0f, xsy = -1.0f;
+        if (xsx == 0.0f) { xsx = 1.0f; const char* js = getenv("PS3RECOMP_UP_XESS_JSIGN");
+                           if (js && *js) { char* e2; xsx = strtof(js, &e2); if (*e2 == ',') xsy = strtof(e2 + 1, NULL); } }
+        vk_eng_obj* z = s_up.cdepth ? vk_eng_get(s_up.cdepth, VK_ENG_DEPTH) : NULL;
+        if (xe_out.img && (xe_out.w != d->w || xe_out.h != d->h)) vk_destroy_image(&xe_out);
+        if (!xe_out.img) {
+            if (vk_create_image(&xe_out, VK_FORMAT_R8G8B8A8_UNORM, d->w, d->h,
+                                VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
+                                VK_IMAGE_ASPECT_COLOR_BIT)) vk_destroy_image(&xe_out);
+            else vk_barrier_image(xe_out.img, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED);
+        }
+        const VkImage mvi = vk_postfx_motion_image();
+        if (z && z->zv.view && z->w == s->w && z->h == s->h && xe_out.img && mvi) {
+            const vk_dlss_image ci = { s_up.lo.img, s_up.lo.view, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_ASPECT_COLOR_BIT,
+                                       VK_IMAGE_ASPECT_COLOR_BIT, s->w, s->h };
+            const vk_dlss_image zi = { z->im.img, z->zv.view, s_vk.depth_format, VK_IMAGE_ASPECT_DEPTH_BIT,
+                                       VK_DS_ASPECT, s->w, s->h };
+            const vk_dlss_image mi = { mvi, s_cam.view, VK_FORMAT_R16G16_SFLOAT, VK_IMAGE_ASPECT_COLOR_BIT,
+                                       VK_IMAGE_ASPECT_COLOR_BIT, s->w, s->h };
+            const vk_dlss_image ri = { rimg, rview, VK_FORMAT_R8_UNORM, VK_IMAGE_ASPECT_COLOR_BIT,
+                                       VK_IMAGE_ASPECT_COLOR_BIT, s->w, s->h };
+            const vk_dlss_image oi = { xe_out.img, xe_out.view, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_ASPECT_COLOR_BIT,
+                                       VK_IMAGE_ASPECT_COLOR_BIT, d->w, d->h };
+            vk_barrier_all();
+            chain = vk_xess_evaluate(s_vk.cmd, pvkCmdPipelineBarrier, &ci, &zi, &mi, rimg ? &ri : NULL, &oi,
+                                     xsx * s_cam.cur[24] * (float)s->w * 0.5f, xsy * s_cam.cur[25] * (float)s->h * 0.5f,
+                                     s_cam.cur[26] > 0.5f || s_up_reset);
+            vk_bb_forget();
+            vk_barrier_all();
+            if (chain) { out = xe_out.img; ow = d->w; oh = d->h; s_up_reset = 0; own_sharp = vk_xess_sharp(); }
         }
     }
     if (!chain && vk_postfx_upscaler() == 1 && s_cam.view && s_cam.n_prev) {   /* [live] the choice now */
@@ -426,7 +514,7 @@ static void vk_up_finish(void)
                                                        * Sharpen setting (they had none after them; FSR 1 has RCAS) */
         VkImage so = VK_NULL_HANDLE;
         vk_barrier_all();
-        if (vk_postfx_sharpen_after(s_vk.cmd, out, ow, oh, &so)) out = so;
+        if (vk_postfx_sharpen_after(s_vk.cmd, out, ow, oh, own_sharp, &so)) out = so;
         vk_bb_forget();
     }
     if (!chain)
@@ -456,48 +544,14 @@ static void vk_up_finish(void)
      * stencil) stayed from frame to frame and later frames' HUD failed against it. Now such a GPU gets the HUD
      * its own depth too: copied when the sizes match (100 %), else cleared to the far plane here; the game's
      * clear before the HUD clears it as before (vk_up_clear_depth). */
-    vk_eng_obj* z = s_up.cdepth ? vk_eng_get(s_up.cdepth, VK_ENG_DEPTH) : NULL;
-    if (z && (s_up.dblit || s_up.hudz) && z->scaled == 1 && z->gw == s->gw && z->gh == s->gh) {
-        if (!s_up.dh.img) {
-            if (vk_create_image(&s_up.dh, s_vk.depth_format, d->w, d->h,
-                                VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
-                                VK_DS_ASPECT)) {
-                vk_destroy_image(&s_up.dh); s_up.dblit = 0; s_up.hudz = 0;
-            } else {
-                vk_barrier_image(s_up.dh.img, VK_DS_ASPECT, VK_IMAGE_LAYOUT_UNDEFINED);
-            }
-        }
-        if (s_up.dh.img) {
-            vk_barrier_all();
-            const VkImageSubresourceLayers dl = { VK_DS_ASPECT, 0, 0, 1 };
-            if (s_up.dblit) {
-                VkImageBlit b;
-                memset(&b, 0, sizeof b);
-                b.srcSubresource = dl; b.dstSubresource = dl;
-                b.srcOffsets[1].x = (int32_t)z->w; b.srcOffsets[1].y = (int32_t)z->h; b.srcOffsets[1].z = 1;
-                b.dstOffsets[1].x = (int32_t)d->w; b.dstOffsets[1].y = (int32_t)d->h; b.dstOffsets[1].z = 1;
-                pvkCmdBlitImage(s_vk.cmd, z->im.img, VK_IMAGE_LAYOUT_GENERAL, s_up.dh.img, VK_IMAGE_LAYOUT_GENERAL, 1, &b, VK_FILTER_NEAREST);
-            } else if (z->w == d->w && z->h == d->h) {   /* the same size: a copy needs no blit support */
-                VkImageCopy c;
-                memset(&c, 0, sizeof c);
-                c.srcSubresource = dl; c.dstSubresource = dl;
-                c.extent.width = d->w; c.extent.height = d->h; c.extent.depth = 1;
-                pvkCmdCopyImage(s_vk.cmd, z->im.img, VK_IMAGE_LAYOUT_GENERAL, s_up.dh.img, VK_IMAGE_LAYOUT_GENERAL, 1, &c);
-            } else {
-                const VkClearDepthStencilValue far_plane = { 1.0f, 0 };
-                const VkImageSubresourceRange r = { VK_DS_ASPECT, 0, 1, 0, 1 };
-                pvkCmdClearDepthStencilImage(s_vk.cmd, s_up.dh.img, VK_IMAGE_LAYOUT_GENERAL, &far_plane, 1, &r);
-            }
-            vk_bb_forget();
-            s_up.dsrc = s_up.cdepth; s_up.dh_ok = 1;
-        }
-    }
+    vk_up_hud_depth(s_up.cdepth, s, d);
     vk_barrier_all();
     if (!s_batch.recording) vk_submit_and_wait();
     /* from now until the buffer is shown, its draws go to the twin */
     s_up.src = src; s_up.hi = (u32)(d - s_eobj);
     for (u32 i = 0; i < s_eng_bound.nrt && i < RSX_BE_MAX_COLOR_TARGETS; i++)
         if (s_eng_bound.rt[i] == src) s_eng_bound.rt[i] = s_up.hi;
+    vk_up_hud_depth_follow();                         /* (bound already for the HUD) */
     VK_FD_BUMP(1);
     if (s_up.n_fin++ == 0u)
         VK_LOG("[up] first composite: %ux%u -> %ux%u (%s), depth %s\n", s->w, s->h, d->w, d->h,
@@ -507,12 +561,33 @@ static void vk_up_finish(void)
 }
 static void vk_up_finish_any(void) { if (s_up.pending) vk_up_direct(vk_up_finish); }
 
+/* (fob) The title may give the HUD a depth target of its own: Festival of Blood's scene is on one, its HUD and minimap
+ * on another. The twin's depth was then the shared scratch, which nothing clears, and what the HUD drew behind an
+ * earlier element of an earlier frame was lost (the minimap's map, the lightning between the health dots). So the
+ * twin's depth follows the depth bound with it. PS3RECOMP_UP_HUDZ_FOLLOW=0 = as before. */
+static void vk_up_hud_depth_follow(void)
+{
+    const u32 z = s_eng_bound.depth;
+    if (!s_up.src || !s_up.hi || !z || (s_up.dh_ok && z == s_up.dsrc) || s_eng_bound.nrt != 1u || s_eng_bound.rt[0] != s_up.hi) return;
+    static int on = -1;
+    if (on < 0) { const char* e = getenv("PS3RECOMP_UP_HUDZ_FOLLOW"); on = !(e && *e == '0'); }
+    if (!on) return;
+    const vk_eng_obj* s = vk_eng_get(s_up.src, VK_ENG_COLOR);
+    const vk_eng_obj* d = vk_eng_get(s_up.hi, VK_ENG_COLOR);
+    if (!s || !d || vk_begin()) return;
+    const u32 was = s_up.dsrc;
+    vk_up_hud_depth(z, s, d);
+    if (!s_batch.recording) vk_submit_and_wait();
+    static int said;
+    if (s_up.dsrc == z && !said++) VK_LOG("[up] the HUD is on a depth target of its own (%u, the scene's %u): its copy follows\n", z, was);
+}
 /* bind_targets: a display buffer after its composite is drawn as its twin */
 static void vk_up_bind(void)
 {
     if (!s_up.src) return;
     for (u32 i = 0; i < s_eng_bound.nrt && i < RSX_BE_MAX_COLOR_TARGETS; i++)
         if (s_eng_bound.rt[i] == s_up.src) s_eng_bound.rt[i] = s_up.hi;
+    vk_up_hud_depth_follow();
 }
 /* the present of `surface`: its twin when the frame went through the split */
 static u32 vk_up_present_surface(u32 surface)
@@ -554,8 +629,14 @@ static VkImageView vk_up_depth_view(void)
 static u32 vk_up_bound_tex(u32 u);   /* rsx_vulkan_backend.c, after s_e2 */
 static u32 vk_up_find_particles(void)
 {
-    { static int said;   /* once: what the composite reads, per unit (for the particle layer's unit) */
-      if (!said) { said = 1;
+    { static int said;   /* the first ones that read a texture: what the composite reads, per unit (for the particle layer's unit) */
+      u32 any = 0;
+      for (u32 u = 0; u < RSX_BE_MAX_TEXTURES; u++) {   /* (a drawn target: not a movie's planes) */
+          const u32 h = vk_up_bound_tex(u);
+          const vk_eng_obj* o = h && h < VK_ENG_MAX_OBJ ? &s_eobj[h] : NULL;
+          any |= o && (o->scaled || (o->kind == VK_ENG_VIEW && o->surface && o->surface < VK_ENG_MAX_OBJ));
+      }
+      if (any && said < 8) { said++;
           for (u32 u = 0; u < RSX_BE_MAX_TEXTURES; u++) {
               const u32 h = vk_up_bound_tex(u);
               if (!h || h >= VK_ENG_MAX_OBJ) continue;
@@ -647,6 +728,19 @@ static void vk_up_composite_at(void)
     if (!s || (s->scaled != 1 && !(s_aat.on && !s_res.on)) || s->gw != s_res.gw || s->gh != s_res.gh) return;
     s_up.pending = rt;
     s_up.cdepth = s_eng_bound.depth;
+    /* (fob) Festival of Blood binds another depth buffer of the same size at its composite, one nothing is drawn
+     * into: every pixel at one distance (motion vectors right for camera turns only: smeared when moving) and no
+     * characters in its stencil (an empty reactive mask: they trailed), for FSR, DLSS, XeSS and SMAA T2x alike.
+     * The scene's depth is the G-buffer's. PS3RECOMP_UP_GDEPTH=0: the bound one, as before (A/B). */
+    static int gd = -1;
+    if (gd < 0) { const char* e = getenv("PS3RECOMP_UP_GDEPTH"); gd = !(e && *e == '0'); }
+    const vk_eng_obj* gz = gd && s_up.gdepth ? vk_eng_get(s_up.gdepth, VK_ENG_DEPTH) : NULL;
+    if (gz && gz->w == s->w && gz->h == s->h) {
+        static int said;
+        if (s_up.cdepth != s_up.gdepth && !said++)
+            VK_LOG("[up] the composite has another depth bound (%u): the G-buffer's (%u) is the scene's\n", s_up.cdepth, s_up.gdepth);
+        s_up.cdepth = s_up.gdepth;
+    }
     s_up.ptex = vk_up_find_particles();   /* (its textures are bound before the flag is sent) */
     s_up.n_comp++;
 }
@@ -666,7 +760,8 @@ static void vk_eng_set_composite(void* user, int on)
         return;
     }
     if (!on) { vk_up_finish_any(); return; }
-    if (!s_up.pending) vk_up_composite_at();          /* (a second composite draw in a row: nothing) */
+    if (!s_up.pending) vk_up_composite_at();
+    else if (!s_up.ptex) s_up.ptex = vk_up_find_particles();   /* (fob) a later composite pass of the same frame: maybe the one that reads them */
 }
 /* a released target the split names */
 static void vk_up_forget(u32 handle)
@@ -687,6 +782,7 @@ static void vk_up_forget(u32 handle)
     }
     if (s_up.dsrc == handle) { s_up.dsrc = 0; s_up.dh_ok = 0; }
     if (s_up.cdepth == handle) s_up.cdepth = 0;
+    if (s_up.gdepth == handle) s_up.gdepth = 0;
     if (s_up.ptex == handle) s_up.ptex = 0;
 }
 
@@ -707,7 +803,7 @@ static u32 s_jit_phases, s_jit_rw, s_jit_rh;
 static int vk_up_jitter_env(void)
 {
     if (s_jit_env < 0) { const char* e = getenv("PS3RECOMP_UP_JITTER");
-                         s_jit_env = (e && *e == '1') || !s_wide.on || vk_live_wanted() || vk_postfx_aa() == VK_POSTFX_AA_SMAAT; }   /* FSR 2 / DLSS need it ([live] any time at 16:9), [smaat] at any shape */
+                         s_jit_env = (e && *e == '1') || 1; }   /* FSR 2 / DLSS / XeSS and [smaat] need it, at any shape */
     return s_jit_env;
 }
 static void vk_eng_get_jitter(void* user, u32 frame, float out[2])
@@ -729,7 +825,7 @@ static void vk_eng_get_jitter(void* user, u32 frame, float out[2])
     }
     if (!vk_live_jitter_on()) return;                  /* [live] FSR 2 / DLSS not running now */
     if (!s_jit_phases) {                               /* once: s_res / s_up are set at init */
-        s_jit_rw = vk_res_px(s_res.gw ? s_res.gw : 1280u);
+        s_jit_rw = vk_res_px_x(s_res.gw ? s_res.gw : 1280u);   /* [wide] x apart */
         s_jit_rh = vk_res_px(s_res.gh ? s_res.gh : 720u);
         const double k = s_up.on && s_jit_rw ? (double)s_up.w / (double)s_jit_rw : 1.0;
         u32 n = (u32)(8.0 * k * k);                    /* ffxFsr2GetJitterPhaseCount */

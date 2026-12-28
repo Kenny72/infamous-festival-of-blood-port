@@ -95,6 +95,9 @@ PS3 画面
 = Instant
 立即生效
 
+= Instant.
+立即生效。
+
 = Instant · env
 立即生效 · env
 
@@ -278,11 +281,77 @@ PS3
 = Now {0} x {1}. A restart is needed to see a change.
 当前 {0} x {1}。需要重启才能看到变化。
 
+= Upscaler
+超分方式
+
+= How the smaller picture is enlarged. Off: the game is drawn at the Internal resolution. Auto: DLSS on NVIDIA RTX cards, else FSR. FSR 1: steady, any graphics card. FSR, DLSS (NVIDIA RTX) and XeSS (needs a restart, slow on older cards): sharper, but people and effects can look rougher or trail a little while they move. At DLAA / native (100%) these three only smooth edges and FSR 1 does nothing.
+较小的画面如何放大。关闭：游戏以内部分辨率绘制。自动：NVIDIA RTX 显卡用 DLSS，其他用 FSR。FSR 1：任何显卡都可用。FSR、DLSS（NVIDIA RTX）和 XeSS（需要重启，在较早的显卡上较慢）：更清晰，但移动中的人物和效果可能不够平滑或有一点拖影。在 DLAA / 原生（100%）下，这三种只让边缘平滑，FSR 1 没有作用。
+
+= DLAA / native (100%)
+DLAA / 原生（100%）
+
+= On: the game and the HUD at {0} x {1}, anti-aliased by the Upscaler.
+开：游戏和界面为 {0} x {1}，边缘由超分方式平滑。
+
+= Auto picked {0}.
+自动选择了 {0}。
+
+= Auto picked {0} (no DLSS on this graphics card).
+自动选择了 {0}（此显卡没有 DLSS）。
+
+= {0} at 100% (native anti-aliasing)
+{0}，100%（原生抗锯齿）
+
+= FSR 1 does nothing at 100%: pick FSR, DLSS or XeSS to smooth edges.
+FSR 1 在 100% 时没有作用：选择 FSR、DLSS 或 XeSS 来平滑边缘。
+
+= Restart the game to use XeSS.
+重启游戏后才能使用 XeSS。
+
+= XeSS is not in this build.
+此版本没有 XeSS。
+
+= XeSS can't run on this graphics card or driver.
+此显卡或驱动不能使用 XeSS。
+
+= {0} needs Microsoft's Visual C++ Redistributable (x64).
+{0} 需要 Microsoft Visual C++ Redistributable (x64)。
+
+= DLSS is not in this build.
+此版本没有 DLSS。
+
+= DLSS needs an NVIDIA RTX graphics card and a recent driver.
+DLSS 需要 NVIDIA RTX 显卡和较新的驱动。
+
+= Temporal SMAA (like MSAA)
+时间 SMAA（接近 MSAA）
+
+= Not in use now (upscaling, MSAA or this PC): plain SMAA instead.
+现在没有使用（超分、MSAA 或此电脑）：改用普通 SMAA。
+
+= Uses NVIDIA DLSS
+使用 NVIDIA DLSS
+
+= DLSS and DLAA on NVIDIA RTX cards
+NVIDIA RTX 显卡上的 DLSS 和 DLAA
+
+= Uses AMD FidelityFX FSR
+使用 AMD FidelityFX FSR
+
+= FSR 3.1 / 4 upscaling on any graphics card
+任何显卡都可用的 FSR 3.1 / 4 超分
+
+= Uses Intel XeSS
+使用 Intel XeSS
+
+= Upscaling on recent graphics cards
+较新显卡上的超分
+
 = Upscaler quality
 超分质量
 
-= Draws the game smaller than the window and enlarges it (AMD FSR 1). The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. Off = Internal resolution.
-以小于窗口的尺寸绘制游戏，再放大（AMD FSR 1）。界面保持清晰。只减轻显卡负担（瓶颈在处理器时不会提高帧率）。超高质量 = 窗口的 77%，质量 67%，平衡 59%，性能 50%。关 = 内部分辨率。
+= Draws the game smaller than the window and enlarges it with the Upscaler above. The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. DLAA / native (100%) = the window's size, with smoother edges only.
+以小于窗口的尺寸绘制游戏，再用上面的超分方式放大。界面保持清晰。只减轻显卡负担（瓶颈在处理器时不会提高帧率）。超高质量 = 窗口的 77%，质量 67%，平衡 59%，性能 50%。DLAA / 原生（100%）= 窗口大小，只让边缘更平滑。
 
 = Ultra Quality
 超高质量
@@ -302,6 +371,9 @@ PS3
 = Off now.
 当前已关闭。
 
+= Not running now.
+当前不能使用。
+
 = A restart is needed to see a change.
 需要重启才能看到变化。
 
@@ -317,8 +389,8 @@ PS3
 = Anti-aliasing
 抗锯齿
 
-= SMAA: sharper edges than FXAA for a little more GPU time. MSAA costs much more GPU time and needs a restart.
-SMAA：多用一点 GPU，边缘比 FXAA 更清晰。MSAA 占用 GPU 多得多，并且需要重启。
+= SMAA: sharper edges than FXAA for a little more GPU time. Temporal SMAA: close to MSAA 4x at a small cost, a little softer in motion. MSAA costs much more GPU time and needs a restart.
+SMAA：比 FXAA 边缘更清晰，多用一点 GPU。时间 SMAA：负担小，接近 MSAA 4x，移动时柔和一点。MSAA 多用很多 GPU，需要重启。
 
 = FXAA (fast)
 FXAA（快）
@@ -338,8 +410,8 @@ SMAA（更清晰）
 = Crisper textures after scaling.
 缩放后的纹理更清晰。
 
-= Upscaling
-放大方式
+= Window scaling
+窗口缩放
 
 = Used when the window is bigger than the game image.
 窗口大于游戏画面时使用。
@@ -400,8 +472,8 @@ SMAA（更清晰）
 = Mesh trimming
 网格精简
 
-= Skips triangles too small to see.
-跳过小到看不见的三角形。
+= Skips triangles too small to see. Off keeps faces whole.
+跳过小到看不见的三角形。关闭可保持面部完整。
 
 = Not in this build (no tools/spu_patches.txt in its lift).
 此版本没有（制作时缺少 tools/spu_patches.txt）。

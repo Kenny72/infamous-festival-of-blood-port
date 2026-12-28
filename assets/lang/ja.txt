@@ -95,6 +95,9 @@ PS3の見た目
 = Instant
 すぐに反映
 
+= Instant.
+すぐに反映。
+
 = Instant · env
 すぐに反映 · env
 
@@ -278,11 +281,77 @@ PS3の見た目を表示中です。F3で自分の設定に戻ります。
 = Now {0} x {1}. A restart is needed to see a change.
 現在{0} x {1}。変更を見るには再起動が必要です。
 
+= Upscaler
+アップスケーラー
+
+= How the smaller picture is enlarged. Off: the game is drawn at the Internal resolution. Auto: DLSS on NVIDIA RTX cards, else FSR. FSR 1: steady, any graphics card. FSR, DLSS (NVIDIA RTX) and XeSS (needs a restart, slow on older cards): sharper, but people and effects can look rougher or trail a little while they move. At DLAA / native (100%) these three only smooth edges and FSR 1 does nothing.
+小さい画像を拡大する方法です。オフ：ゲームを内部解像度で描画します。自動：NVIDIA RTXカードではDLSS、それ以外はFSR。FSR 1：どのグラフィックカードでも使えます。FSR、DLSS（NVIDIA RTX）、XeSS（再起動が必要、古いカードでは遅い）：よりくっきりしますが、動いている人やエフェクトがなめらかに見えなかったり、残像が出ることがあります。DLAA / ネイティブ（100%）ではこの3つは輪郭をなめらかにするだけで、FSR 1は何もしません。
+
+= DLAA / native (100%)
+DLAA / ネイティブ（100%）
+
+= On: the game and the HUD at {0} x {1}, anti-aliased by the Upscaler.
+オン：ゲームとHUDは {0} x {1}、輪郭はアップスケーラーがなめらかにします。
+
+= Auto picked {0}.
+自動の選択：{0}。
+
+= Auto picked {0} (no DLSS on this graphics card).
+自動の選択：{0}（このグラフィックカードではDLSSは使えません）。
+
+= {0} at 100% (native anti-aliasing)
+{0} 100%（ネイティブのアンチエイリアス）
+
+= FSR 1 does nothing at 100%: pick FSR, DLSS or XeSS to smooth edges.
+FSR 1は100%では何もしません。輪郭をなめらかにするにはFSR、DLSS、XeSSを選んでください。
+
+= Restart the game to use XeSS.
+XeSSを使うにはゲームを再起動してください。
+
+= XeSS is not in this build.
+このビルドにXeSSはありません。
+
+= XeSS can't run on this graphics card or driver.
+このグラフィックカードかドライバーではXeSSは使えません。
+
+= {0} needs Microsoft's Visual C++ Redistributable (x64).
+{0}にはMicrosoft Visual C++ Redistributable (x64)が必要です。
+
+= DLSS is not in this build.
+このビルドにDLSSはありません。
+
+= DLSS needs an NVIDIA RTX graphics card and a recent driver.
+DLSSにはNVIDIA RTXグラフィックカードと新しいドライバーが必要です。
+
+= Temporal SMAA (like MSAA)
+テンポラルSMAA（MSAAに近い）
+
+= Not in use now (upscaling, MSAA or this PC): plain SMAA instead.
+今は使われていません（アップスケール、MSAA、またはこのPC）：代わりに通常のSMAA。
+
+= Uses NVIDIA DLSS
+NVIDIA DLSSを使用
+
+= DLSS and DLAA on NVIDIA RTX cards
+NVIDIA RTXカードのDLSSとDLAA
+
+= Uses AMD FidelityFX FSR
+AMD FidelityFX FSRを使用
+
+= FSR 3.1 / 4 upscaling on any graphics card
+どのグラフィックカードでも使えるFSR 3.1 / 4
+
+= Uses Intel XeSS
+Intel XeSSを使用
+
+= Upscaling on recent graphics cards
+新しいグラフィックカードで使えるアップスケール
+
 = Upscaler quality
 アップスケーラーの品質
 
-= Draws the game smaller than the window and enlarges it (AMD FSR 1). The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. Off = Internal resolution.
-ゲームをウィンドウより小さく描き、拡大します（AMD FSR 1）。HUDはくっきりしたままです。軽くなるのはグラフィックカードだけです（CPUが限界のときはfpsは上がりません）。ウルトラ品質＝ウィンドウの77%、品質67%、バランス59%、パフォーマンス50%。オフ＝内部解像度。
+= Draws the game smaller than the window and enlarges it with the Upscaler above. The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. DLAA / native (100%) = the window's size, with smoother edges only.
+ゲームをウィンドウより小さく描画し、上のアップスケーラーで拡大します。HUDはくっきりしたままです。グラフィックカードの負荷だけを減らします（CPUが限界のときはfpsは上がりません）。ウルトラ品質 = ウィンドウの77%、品質 67%、バランス 59%、パフォーマンス 50%。DLAA / ネイティブ（100%）= ウィンドウと同じ大きさで、輪郭だけをなめらかにします。
 
 = Ultra Quality
 ウルトラ品質
@@ -302,6 +371,9 @@ PS3の見た目を表示中です。F3で自分の設定に戻ります。
 = Off now.
 現在はオフです。
 
+= Not running now.
+現在は使えません。
+
 = A restart is needed to see a change.
 変更を見るには再起動が必要です。
 
@@ -317,8 +389,8 @@ fpsが上がるのは、グラフィックカードが限界のときだけで�
 = Anti-aliasing
 アンチエイリアス
 
-= SMAA: sharper edges than FXAA for a little more GPU time. MSAA costs much more GPU time and needs a restart.
-SMAA：GPUを少し多く使い、FXAAより輪郭がくっきりします。MSAAはGPUをずっと多く使い、再起動が必要です。
+= SMAA: sharper edges than FXAA for a little more GPU time. Temporal SMAA: close to MSAA 4x at a small cost, a little softer in motion. MSAA costs much more GPU time and needs a restart.
+SMAA：少し多いGPU時間でFXAAより輪郭がくっきりします。テンポラルSMAA：小さい負荷でMSAA 4xに近く、動いているときは少しやわらかくなります。MSAAはGPU時間をずっと多く使い、再起動が必要です。
 
 = FXAA (fast)
 FXAA（高速）
@@ -338,8 +410,8 @@ SMAA（くっきり）
 = Crisper textures after scaling.
 拡大後のテクスチャをはっきりさせます。
 
-= Upscaling
-拡大方法
+= Window scaling
+ウィンドウへの拡大
 
 = Used when the window is bigger than the game image.
 ウィンドウがゲーム画面より大きいときに使われます。
@@ -400,8 +472,8 @@ SMAA（くっきり）
 = Mesh trimming
 メッシュの間引き
 
-= Skips triangles too small to see.
-小さすぎて見えない三角形を省きます。
+= Skips triangles too small to see. Off keeps faces whole.
+小さすぎて見えない三角形を省きます。オフにすると顔が欠けません。
 
 = Not in this build (no tools/spu_patches.txt in its lift).
 このビルドにはありません（作成時にtools/spu_patches.txtがありませんでした）。

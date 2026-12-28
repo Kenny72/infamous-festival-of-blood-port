@@ -37,6 +37,7 @@
      "rows": [
       "preset",
       "res",
+      "uptech",
       "upmode",
       "aa",
       "aniso",
@@ -215,7 +216,10 @@
      "heading": null,
      "rows": [
       "port",
-      "by"
+      "by",
+      "dlss",
+      "fsr",
+      "xess"
      ]
     }
    ]
@@ -567,21 +571,72 @@
    "default": "1.5"
   },
   {
-   "key": "upmode",
+   "key": "uptech",
    "page": "Quality",
    "section": null,
    "advanced": false,
-   "label": "Upscaler quality",
+   "label": "Upscaler",
    "kind": "choice",
-   "hint": "Draws the game smaller than the window and enlarges it (AMD FSR 1). The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. Off = Internal resolution.",
-   "ini": "PS3RECOMP_UPSCALE_MODE",
+   "hint": "How the smaller picture is enlarged. Off: the game is drawn at the Internal resolution. Auto: DLSS on NVIDIA RTX cards, else FSR. FSR 1: steady, any graphics card. FSR, DLSS (NVIDIA RTX) and XeSS (needs a restart, slow on older cards): sharper, but people and effects can look rougher or trail a little while they move. At DLAA / native (100%) these three only smooth edges and FSR 1 does nothing.",
+   "ini": "PS3RECOMP_UPSCALER",
    "game_only": false,
    "preset": true,
    "choices": [
     {
      "label": "Off",
      "writes": {
-      "PS3RECOMP_UPSCALE_MODE": "off"
+      "PS3RECOMP_UPSCALER": "off"
+     }
+    },
+    {
+     "label": "Auto",
+     "writes": {
+      "PS3RECOMP_UPSCALER": "auto"
+     }
+    },
+    {
+     "label": "FSR 1",
+     "writes": {
+      "PS3RECOMP_UPSCALER": "fsr1"
+     }
+    },
+    {
+     "label": "FSR",
+     "writes": {
+      "PS3RECOMP_UPSCALER": "fsr3"
+     }
+    },
+    {
+     "label": "DLSS",
+     "writes": {
+      "PS3RECOMP_UPSCALER": "dlss"
+     }
+    },
+    {
+     "label": "XeSS",
+     "writes": {
+      "PS3RECOMP_UPSCALER": "xess"
+     }
+    }
+   ],
+   "default": "off"
+  },
+  {
+   "key": "upmode",
+   "page": "Quality",
+   "section": null,
+   "advanced": false,
+   "label": "Upscaler quality",
+   "kind": "choice",
+   "hint": "Draws the game smaller than the window and enlarges it with the Upscaler above. The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. DLAA / native (100%) = the window's size, with smoother edges only.",
+   "ini": "PS3RECOMP_UPSCALE_MODE",
+   "game_only": false,
+   "preset": false,
+   "choices": [
+    {
+     "label": "DLAA / native (100%)",
+     "writes": {
+      "PS3RECOMP_UPSCALE_MODE": "100"
      }
     },
     {
@@ -609,7 +664,7 @@
      }
     }
    ],
-   "default": "off"
+   "default": "quality"
   },
   {
    "key": "aa",
@@ -618,7 +673,7 @@
    "advanced": false,
    "label": "Anti-aliasing",
    "kind": "choice",
-   "hint": "SMAA: sharper edges than FXAA for a little more GPU time. MSAA costs much more GPU time and needs a restart.",
+   "hint": "SMAA: sharper edges than FXAA for a little more GPU time. Temporal SMAA: close to MSAA 4x at a small cost, a little softer in motion. MSAA costs much more GPU time and needs a restart.",
    "ini": [
     "PS3RECOMP_AA",
     "PS3RECOMP_MSAA"
@@ -659,6 +714,13 @@
      "writes": {
       "PS3RECOMP_AA": "smaa",
       "PS3RECOMP_MSAA": "4"
+     }
+    },
+    {
+     "label": "Temporal SMAA (like MSAA)",
+     "writes": {
+      "PS3RECOMP_AA": "smaat",
+      "PS3RECOMP_MSAA": "off"
      }
     }
    ],
@@ -735,7 +797,7 @@
    "page": "Quality",
    "section": "Advanced",
    "advanced": true,
-   "label": "Upscaling",
+   "label": "Window scaling",
    "kind": "choice",
    "hint": "Used when the window is bigger than the game image.",
    "ini": "PS3RECOMP_UPSCALE",
@@ -873,7 +935,7 @@
    "advanced": true,
    "label": "Mesh trimming",
    "kind": "choice",
-   "hint": "Skips triangles too small to see.",
+   "hint": "Skips triangles too small to see. Off keeps faces whole.",
    "ini": [
     "PS3RECOMP_MESH_TRIM",
     "PS3RECOMP_EDGE_VP"
@@ -1984,6 +2046,45 @@
    "game_only": false,
    "preset": false,
    "default": null
+  },
+  {
+   "key": "dlss",
+   "page": "About",
+   "section": null,
+   "advanced": false,
+   "label": "Uses NVIDIA DLSS",
+   "kind": "info",
+   "hint": null,
+   "ini": null,
+   "game_only": false,
+   "preset": false,
+   "default": null
+  },
+  {
+   "key": "fsr",
+   "page": "About",
+   "section": null,
+   "advanced": false,
+   "label": "Uses AMD FidelityFX FSR",
+   "kind": "info",
+   "hint": null,
+   "ini": null,
+   "game_only": false,
+   "preset": false,
+   "default": null
+  },
+  {
+   "key": "xess",
+   "page": "About",
+   "section": null,
+   "advanced": false,
+   "label": "Uses Intel XeSS",
+   "kind": "info",
+   "hint": null,
+   "ini": null,
+   "game_only": false,
+   "preset": false,
+   "default": null
   }
  ],
  "preset": {
@@ -2015,21 +2116,21 @@
      "label": "1440p"
     }
    },
-   "upmode": {
+   "uptech": {
     "low": {
-     "PS3RECOMP_UPSCALE_MODE": "off",
+     "PS3RECOMP_UPSCALER": "off",
      "label": "Off"
     },
     "medium": {
-     "PS3RECOMP_UPSCALE_MODE": "off",
+     "PS3RECOMP_UPSCALER": "off",
      "label": "Off"
     },
     "high": {
-     "PS3RECOMP_UPSCALE_MODE": "off",
+     "PS3RECOMP_UPSCALER": "off",
      "label": "Off"
     },
     "ultra": {
-     "PS3RECOMP_UPSCALE_MODE": "off",
+     "PS3RECOMP_UPSCALER": "off",
      "label": "Off"
     }
    },

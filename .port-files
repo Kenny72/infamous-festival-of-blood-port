@@ -587,6 +587,8 @@ engine/libs/video/vk_dmerge.inc
 engine/libs/video/vk_drawrun.inc
 engine/libs/video/vk_ffxup.cpp
 engine/libs/video/vk_ffxup.h
+engine/libs/video/vk_xess.cpp
+engine/libs/video/vk_xess.h
 engine/libs/video/vk_fsr2.inc
 engine/libs/video/vk_gdi_present.inc
 engine/libs/video/vk_motion.inc
@@ -1388,6 +1390,6 @@ patches/port/0019-fob-light-job-addresses.patch
 patches/port/0020-fob-ssao-pass-table-log.patch
 patches/port/0021-fob-aspect-addresses.patch
 patches/port/0022-fob-composite-programs.patch
-patches/port/0023-fob-no-renderer-camera.patch
+patches/port/0023-fob-renderer-camera.patch
 patches/port/0024-fob-start-without-arguments.patch
 port_src/sha1_portable.h

@@ -219,7 +219,7 @@
           "label": "Low",
           "set": {
             "PS3RECOMP_RENDER_SCALE": "1",
-            "PS3RECOMP_UPSCALE_MODE": "off",
+            "PS3RECOMP_UPSCALER": "off",
             "PS3RECOMP_AA": "fxaa",
             "PS3RECOMP_MSAA": "off",
             "PS3RECOMP_ANISO": "4",
@@ -236,7 +236,7 @@
           "label": "Medium",
           "set": {
             "PS3RECOMP_RENDER_SCALE": "1.5",
-            "PS3RECOMP_UPSCALE_MODE": "off",
+            "PS3RECOMP_UPSCALER": "off",
             "PS3RECOMP_AA": "smaa",
             "PS3RECOMP_MSAA": "off",
             "PS3RECOMP_ANISO": "8",
@@ -253,7 +253,7 @@
           "label": "High",
           "set": {
             "PS3RECOMP_RENDER_SCALE": "1.5",
-            "PS3RECOMP_UPSCALE_MODE": "off",
+            "PS3RECOMP_UPSCALER": "off",
             "PS3RECOMP_AA": "smaa",
             "PS3RECOMP_MSAA": "off",
             "PS3RECOMP_ANISO": "16",
@@ -270,7 +270,7 @@
           "label": "Ultra",
           "set": {
             "PS3RECOMP_RENDER_SCALE": "2",
-            "PS3RECOMP_UPSCALE_MODE": "off",
+            "PS3RECOMP_UPSCALER": "off",
             "PS3RECOMP_AA": "smaa",
             "PS3RECOMP_MSAA": "2",
             "PS3RECOMP_ANISO": "16",
@@ -287,7 +287,7 @@
       ],
       "defaults": {
         "PS3RECOMP_RENDER_SCALE": "1.5",
-        "PS3RECOMP_UPSCALE_MODE": "off",
+        "PS3RECOMP_UPSCALER": "off",
         "PS3RECOMP_AA": "smaa",
         "PS3RECOMP_MSAA": "off",
         "PS3RECOMP_ANISO": "16",
@@ -314,30 +314,46 @@
       "defaults": {"PS3RECOMP_RENDER_SCALE": "1.5"}
     },
     {
+      "id": "uptech",
+      "label": "Upscaler",
+      "group": "Quality",
+      "help": "How the smaller picture is enlarged. Off: the game is drawn at the Internal resolution. Auto: DLSS on NVIDIA RTX cards, else FSR. FSR 1: steady, any graphics card. FSR, DLSS (NVIDIA RTX) and XeSS (needs a restart, slow on older cards): sharper, but people and effects can look rougher or trail a little while they move. At DLAA / native (100%) these three only smooth edges and FSR 1 does nothing.",
+      "choices": [
+        {"label": "Off", "set": {"PS3RECOMP_UPSCALER": "off"}},
+        {"label": "Auto", "set": {"PS3RECOMP_UPSCALER": "auto"}},
+        {"label": "FSR 1", "set": {"PS3RECOMP_UPSCALER": "fsr1"}},
+        {"label": "FSR", "set": {"PS3RECOMP_UPSCALER": "fsr3"}},
+        {"label": "DLSS", "set": {"PS3RECOMP_UPSCALER": "dlss"}},
+        {"label": "XeSS", "set": {"PS3RECOMP_UPSCALER": "xess"}}
+      ],
+      "defaults": {"PS3RECOMP_UPSCALER": "off"}
+    },
+    {
       "id": "upmode",
       "label": "Upscaler quality",
       "group": "Quality",
-      "help": "Draws the game smaller than the window and enlarges it (AMD FSR 1). The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. Off = Internal resolution.",
+      "help": "Draws the game smaller than the window and enlarges it with the Upscaler above. The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. DLAA / native (100%) = the window's size, with smoother edges only.",
       "choices": [
-        {"label": "Off", "set": {"PS3RECOMP_UPSCALE_MODE": "off"}},
+        {"label": "DLAA / native (100%)", "set": {"PS3RECOMP_UPSCALE_MODE": "100"}},
         {"label": "Ultra Quality", "set": {"PS3RECOMP_UPSCALE_MODE": "ultra"}},
         {"label": "Quality", "set": {"PS3RECOMP_UPSCALE_MODE": "quality"}},
         {"label": "Balanced", "set": {"PS3RECOMP_UPSCALE_MODE": "balanced"}},
         {"label": "Performance", "set": {"PS3RECOMP_UPSCALE_MODE": "performance"}}
       ],
-      "defaults": {"PS3RECOMP_UPSCALE_MODE": "off"}
+      "defaults": {"PS3RECOMP_UPSCALE_MODE": "quality"}
     },
     {
       "id": "aa",
       "label": "Anti-aliasing",
       "group": "Quality",
-      "help": "SMAA: sharper edges than FXAA for a little more GPU time. MSAA costs much more GPU time and needs a restart.",
+      "help": "SMAA: sharper edges than FXAA for a little more GPU time. Temporal SMAA: close to MSAA 4x at a small cost, a little softer in motion. MSAA costs much more GPU time and needs a restart.",
       "choices": [
         {"label": "Off", "set": {"PS3RECOMP_AA": "off", "PS3RECOMP_MSAA": "off"}},
         {"label": "FXAA (fast)", "set": {"PS3RECOMP_AA": "fxaa", "PS3RECOMP_MSAA": "off"}},
         {"label": "SMAA (sharper)", "set": {"PS3RECOMP_AA": "smaa", "PS3RECOMP_MSAA": "off"}},
         {"label": "SMAA + MSAA 2x", "set": {"PS3RECOMP_AA": "smaa", "PS3RECOMP_MSAA": "2"}},
-        {"label": "SMAA + MSAA 4x", "set": {"PS3RECOMP_AA": "smaa", "PS3RECOMP_MSAA": "4"}}
+        {"label": "SMAA + MSAA 4x", "set": {"PS3RECOMP_AA": "smaa", "PS3RECOMP_MSAA": "4"}},
+        {"label": "Temporal SMAA (like MSAA)", "set": {"PS3RECOMP_AA": "smaat", "PS3RECOMP_MSAA": "off"}}
       ],
       "defaults": {"PS3RECOMP_AA": "smaa", "PS3RECOMP_MSAA": "off"}
     },
@@ -365,7 +381,7 @@
     },
     {
       "id": "up",
-      "label": "Upscaling",
+      "label": "Window scaling",
       "group": "Quality",
       "advanced": true,
       "help": "Used when the window is bigger than the game image.",
@@ -422,7 +438,7 @@
       "label": "Mesh trimming",
       "group": "World",
       "advanced": true,
-      "help": "Skips triangles too small to see.",
+      "help": "Skips triangles too small to see. Off keeps faces whole.",
       "choices": [
         {"label": "Render res", "set": {"PS3RECOMP_MESH_TRIM": "1", "PS3RECOMP_EDGE_VP": "1"}},
         {"label": "Off", "set": {"PS3RECOMP_MESH_TRIM": "0", "PS3RECOMP_EDGE_VP": "1"}},

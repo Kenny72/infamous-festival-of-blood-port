@@ -33,6 +33,7 @@
 #include "mod_preview.h"                        /* [modsui] a mod's preview picture, decoded and shrunk */
 #include "vk_dlss.h"   /* [up] the Upscaler row: DLSS state */
 #include "vk_ffxup.h"  /* [up] the Upscaler row: the FSR version in use */
+#include "vk_xess.h"   /* [up] the Upscaler row: XeSS state */
 #include "vk_postfx.h"
 #include "rsx_hdtex.h"   /* (hdtex) the HD texture pack */
 #include "vk_overlay_lang.h"    /* the menu's own language: ov_tr */
@@ -1574,9 +1575,9 @@ static const char* const kAniso[] = { "1", "2", "4", "8", "16" };
 static const char* const kAspect[] = { "16:9", "auto", "21:9", "32:9", "16:10", "4:3" };   /* 4:3: GitHub #164 */
 static const char* const kUp[] = { "fsr", "cas", "bilinear" };   /* VK_POSTFX_UP_* order */
 /* [up] PS3RECOMP_UPSCALE_MODE (vk_postfx.c): the share of the window's height the game is drawn at */
-static const char* const kUpMode[] = { "off", "100", "ultra", "quality", "balanced", "performance" };   /* [dlaa] "100": older builds read it too */
+static const char* const kUpMode[] = { "100", "ultra", "quality", "balanced", "performance" };   /* [dlaa] "100": older builds read it too; "off" = 1.3 and before */
 /* [up] PS3RECOMP_UPSCALER (vk_postfx_upscaler) */
-static const char* const kUpTech[] = { "auto", "fsr1", "fsr3", "dlss" };   /* menu index i = setting (i + 3) % 4 */
+static const char* const kUpTech[] = { "off", "auto", "fsr1", "fsr3", "dlss", "xess" };   /* off; settings 3, 0, 1, 2, 4 */
 /* (dofov) PS3RECOMP_DOF (rsx_draw_engine.c): the game's depth of field */
 static const char* const kDof[] = { "1", "play", "0" };
 /* (dofov) PS3_FOV: the field of view, percent of the game's own (the title's cheats.cpp; 100 = the game's) */
@@ -1640,9 +1641,9 @@ static void ui_load(void)
       s_ui.aa = a >= VK_POSTFX_AA_SMAA ? 2 : a == VK_POSTFX_AA_FXAA ? 1 : 0; }
     s_ui.sharpen = vk_postfx_sharpen();
     s_ui.upscale = vk_postfx_upscale();
-    { const int p = vk_postfx_upscale_mode();   /* [up] */
-      s_ui.upmode = !p ? 0 : p >= 100 ? 1 : p >= 77 ? 2 : p >= 67 ? 3 : p >= 59 ? 4 : 5; }
-    s_ui.uptech = (vk_postfx_upscaler_setting() + 1) % 4;   /* [up] setting 3 (Auto) = row 0 */
+    { const int p = vk_postfx_upscale_quality();   /* [up] */
+      s_ui.upmode = p >= 100 ? 0 : p >= 77 ? 1 : p >= 67 ? 2 : p >= 59 ? 3 : 4; }
+    { const int u = vk_postfx_upscaler_setting(); s_ui.uptech = vk_postfx_upscaler_off() ? 0 : u == 4 ? 5 : (u + 1) % 4 + 1; }   /* [up] Off = row 0, setting 3 (Auto) = row 1, 4 (XeSS) = row 5 */
     { const char* e = getenv(kVar[V_DOF]);   /* (dofov) 1/unset on, play = off in gameplay, 0 off */
       s_ui.dof = !e || !*e ? 0 : !strcmp(e, "0") ? 2 : (!strcmp(e, "play") || !strcmp(e, "gameplay") || !strcmp(e, "2")) ? 1 : 0; }
     { const char* e = getenv(kVar[V_FOV]);   /* (dofov) */

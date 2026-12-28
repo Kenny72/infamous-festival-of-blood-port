@@ -26,7 +26,8 @@
  *   - The upscaler alone needs no images: the hooks the engine calls are
  *     installed for the whole session at 16:9 and gated here
  *     (rsx_draw_engine_set_up); DLSS only where NGX was set up at start
- *     (vk_dlss_wanted: an NVIDIA GPU, a build with NVIDIA's SDK).
+ *     (vk_dlss_wanted: an NVIDIA GPU, a build with NVIDIA's SDK), XeSS only when it
+ *     was the choice at start (vk_xess_wanted), else the temporal FSR runs.
  * A session that starts at 720p (no scaling at all) keeps the old path
  * exactly until a change asks for scaling; from then on it stays "on", at 1x
  * when set back to 720p (the same pixels: vk_res_px(v) = v at q = 12).
@@ -35,7 +36,7 @@
 static volatile int s_live_req;   /* a change is waiting for the next frame boundary */
 static u32 s_live_n;
 
-static int vk_live_temporal(void) { return s_up.on && (vk_postfx_upscaler() == 1 || vk_dlss_active()); }
+static int vk_live_temporal(void) { return s_up.on && (vk_postfx_upscaler() == 1 || vk_dlss_active() || vk_xess_active()); }
 static int vk_live_jitter_on(void)
 {
     static int force = -1;
@@ -310,7 +311,7 @@ static void vk_live_rebuild(void)
            (was_q * 100u + 6u) / 12u, (q * 100u + 6u) / 12u, vk_res_px_x(s_res.gw), vk_res_px(s_res.gh), s_res.dw, s_res.dh,
            was_split ? "on" : "off", s_up.on ? "on" : "off",
            !s_up.on ? "none (no split)" : vk_postfx_upscaler_setting() == 3 ? (vk_dlss_active() ? "Auto: DLSS" : "Auto: FSR 3.1 (else 2.2)") :
-           vk_postfx_upscaler() == 1 ? "FSR 3.1 (else 2.2)" : vk_dlss_active() ? "DLSS" :
+           vk_postfx_upscaler() == 1 ? "FSR 3.1 (else 2.2)" : vk_dlss_active() ? "DLSS" : vk_xess_active() ? "XeSS" :
            vk_postfx_upscaler() == 2 ? "FSR 1 (DLSS unavailable)" : "FSR 1",
            nmade, nfail ? " (some FAILED: out of video memory?)" : "", disp_bad ? " (no display image!)" : "",
            ((double)clock() / (double)CLOCKS_PER_SEC - t0) * 1000.0);

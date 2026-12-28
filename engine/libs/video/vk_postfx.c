@@ -68,6 +68,7 @@
 
 #include "vk_postfx.h"
 int vk_dlss_ready(void);   /* vk_dlss.cpp: NGX ready (the Auto upscaler picks DLSS) */
+int vk_xess_ready(void);   /* vk_xess.cpp: XeSS set up at start */
 #include "rsx_shader_spirv.h"
 #include "../../include/ps3emu/ps3_settings.h"
 
@@ -156,6 +157,17 @@ static int pfx_parse_num(const char* v, double* out)
     return 0;
 }
 
+/* [up] PS3RECOMP_UPSCALER's names (the menu's), or 0 (auto) / 1 / 2 / 3 / 4: 0 FSR 1, 1 FSR, 2 DLSS, 3 Auto, 4 XeSS,
+ * 5 = off; -1 = not understood */
+static int pfx_parse_upscaler(const char* v)
+{
+    return !strcmp(v, "off") || !strcmp(v, "OFF") ? 5
+         : !strcmp(v, "auto") || !strcmp(v, "0") ? 3
+         : !strcmp(v, "fsr1") || !strcmp(v, "fsr") || !strcmp(v, "1") ? 0
+         : !strcmp(v, "fsr3") || !strcmp(v, "fsr2") || !strcmp(v, "2") ? 1
+         : !strcmp(v, "dlss") || !strcmp(v, "3") ? 2
+         : !strcmp(v, "xess") || !strcmp(v, "4") ? 4 : -1;
+}
 static void pfx_env(void);
 static int pfx_set_one(const char* name, const char* value, int from_env)
 {
@@ -201,11 +213,7 @@ static int pfx_set_one(const char* name, const char* value, int from_env)
         if (pct < 0) goto bad;
         vk_postfx_set_upscale_mode(pct);
     } else if (!strcmp(name, "PS3RECOMP_UPSCALER")) {
-        /* [live] auto | fsr1 | fsr2 | dlss (the menu's names), or 0 (auto) / 1 / 2 / 3 */
-        const int u = (!*value || !strcmp(value, "auto") || !strcmp(value, "0")) ? 3
-                    : (!strcmp(value, "fsr1") || !strcmp(value, "fsr") || !strcmp(value, "1")) ? 0
-                    : (!strcmp(value, "fsr3") || !strcmp(value, "fsr2") || !strcmp(value, "2")) ? 1
-                    : (!strcmp(value, "dlss") || !strcmp(value, "3")) ? 2 : -1;
+        const int u = !*value ? 5 : pfx_parse_upscaler(value);   /* [live] */
         if (u < 0) goto bad;
         vk_postfx_set_upscaler(u);
     } else {
@@ -244,6 +252,7 @@ static void pfx_env(void)
     ps3_setting_register("PS3RECOMP_SHARPEN", pfx_apply_sharpen);
     ps3_setting_register("PS3RECOMP_ANISO", pfx_apply_aniso);
     ps3_setting_register("PS3RECOMP_UPSCALE", pfx_apply_upscale);
+    (void)vk_postfx_upscaler_off();   /* decided from the values the session starts with */
 }
 
 void vk_postfx_set_aa(int mode)
@@ -295,15 +304,39 @@ void vk_postfx_set_upscale_mode(int pct)
     pfx_env();
     PFX_STORE(s_set_mode, pct <= 0 ? 0 : pct < 50 ? 50 : pct > 100 ? 100 : pct);
 }
-int vk_postfx_upscale_mode(void) { pfx_env(); return PFX_LOAD(s_set_mode); }
-/* [up] PS3RECOMP_UPSCALER=auto|fsr1|fsr3|dlss (the F2 menu's "Upscaler"; fsr2 = fsr3): which upscaler runs at the
+/* the size chosen, also while the Upscaler is Off (the menu shows it greyed); none, or the "off" of 1.3 and before =
+ * Quality. The one in effect: 0 while the Upscaler is Off. */
+int vk_postfx_upscale_quality(void) { pfx_env(); const int m = PFX_LOAD(s_set_mode); return m ? m : 67; }
+int vk_postfx_upscale_mode(void) { return vk_postfx_upscaler_off() ? 0 : vk_postfx_upscale_quality(); }
+/* [up] PS3RECOMP_UPSCALER=off|auto|fsr1|fsr3|dlss|xess (the F2 menu's "Upscaler"; fsr2 = fsr3): which upscaler runs at the
  * composite when the render size is below the window. The older test switches PS3RECOMP_UP_FSR2=1 /
  * PS3RECOMP_UP_DLSS=1 still work. The setting: 0 = FSR 1 (the post chain), 1 = FSR 2, 2 = DLSS, 3 = Auto
  * (the default, 2026-11-30, request: "leave it at auto and leave people to choose"): DLSS when NGX is ready
  * (an NVIDIA RTX card), else the temporal FSR (1: AMD's FSR 3.1 / 4 through vk_ffxup.cpp, else FSR 2.2.1); the temporal paths fall back to FSR 1 by themselves when
- * they cannot run (no camera yet, no depth view, a device without their formats: vk_upscale.inc). */
+ * they cannot run (no camera yet, no depth view, a device without their formats: vk_upscale.inc).
+ * 4 = Intel XeSS (vk_xess.cpp), only by choice and only when it was the choice at start; else the temporal FSR. */
 static int s_set_upscaler = -1;      /* [live] -1 = not read yet */
-void vk_postfx_set_upscaler(int u) { PFX_STORE(s_set_upscaler, u < 0 || u > 3 ? 3 : u); }
+/* Off (the default) is kept apart: everything that asks which upscaler (what is set up at start, so that one can be
+ * turned on while playing) sees Auto then, and the split does not run (vk_postfx_upscale_mode = 0). A settings file of
+ * 1.3 or before has no PS3RECOMP_UPSCALER line: it is on when its PS3RECOMP_UPSCALE_MODE was. */
+static int s_set_up_off = -1;        /* -1 = not read yet */
+int vk_postfx_upscaler_off(void)
+{
+    pfx_env();
+    int o = PFX_LOAD(s_set_up_off);
+    if (o < 0) {
+        const char* e = getenv("PS3RECOMP_UPSCALER");
+        const int u = e && *e ? pfx_parse_upscaler(e) : -1;
+        o = u >= 0 ? u == 5 : PFX_LOAD(s_set_mode) == 0;
+        PFX_STORE(s_set_up_off, o);
+    }
+    return o;
+}
+void vk_postfx_set_upscaler(int u)
+{
+    PFX_STORE(s_set_upscaler, u < 0 || u > 4 ? 3 : u);
+    PFX_STORE(s_set_up_off, u == 5);
+}
 int vk_postfx_upscaler_setting(void)
 {
     int u = PFX_LOAD(s_set_upscaler);
@@ -312,9 +345,7 @@ int vk_postfx_upscaler_setting(void)
         const char* f2 = getenv("PS3RECOMP_UP_FSR2");
         const char* dl = getenv("PS3RECOMP_UP_DLSS");
         u = 3;
-        if (e && *e) u = (!strcmp(e, "fsr1") || !strcmp(e, "fsr") || !strcmp(e, "1")) ? 0
-                       : (!strcmp(e, "fsr3") || !strcmp(e, "fsr2") || !strcmp(e, "2")) ? 1
-                       : (!strcmp(e, "dlss") || !strcmp(e, "3")) ? 2 : 3;
+        if (e && *e) { u = pfx_parse_upscaler(e); if (u < 0 || u > 4) u = 3; }
         else if (dl && *dl == '1') u = 2;
         else if (f2 && *f2 == '1') u = 1;
         PFX_STORE(s_set_upscaler, u);
@@ -326,14 +357,20 @@ int vk_postfx_upscaler_setting(void)
  * FSR 1 only: no jitter, no mip bias, no history, and the menu offers no more than runs. */
 int vk_postfx_temporal_ok(void)
 {
+    /* asked at every draw (the jitter): getenv there took half of the render thread. The title sets it once,
+     * maybe after the first question, so only a yes is kept. */
+    static int s_ok;
+    if (PFX_LOAD(s_ok)) return 1;
     const char* e = getenv("PS3_UP_CAMERA");
-    return e && *e && strtoul(e, NULL, 0) != 0ul;
+    if (!(e && *e && strtoul(e, NULL, 0) != 0ul)) return 0;
+    PFX_STORE(s_ok, 1);
+    return 1;
 }
 int vk_postfx_upscaler(void)
 {
     if (!vk_postfx_temporal_ok()) return 0;
     const int u = vk_postfx_upscaler_setting();
-    return u == 3 ? (vk_dlss_ready() ? 2 : 1) : u;
+    return u == 3 ? (vk_dlss_ready() ? 2 : 1) : u == 4 && !vk_xess_ready() ? 1 : u;
 }
 void vk_postfx_split_active(int on) { PFX_STORE(s_split, on ? 1 : 0); }
 int vk_postfx_split(void) { return PFX_LOAD(s_split); }
@@ -1498,9 +1535,10 @@ int vk_postfx_apply(VkCommandBuffer cmd, VkImage src, VkImageView src_view, uint
  * jittered frames a picture softer than native, and they had no sharpening after them: only FSR 1 ran RCAS.
  * `src` (w x h, RGBA8, layout GENERAL, TRANSFER_SRC) is copied into the RCAS input and sharpened into the
  * chain's output image. 1 with *out = that image; 0 = nothing done (keep src). */
-int vk_postfx_sharpen_after(VkCommandBuffer cmd, VkImage src, uint32_t w, uint32_t h, VkImage* out)
+int vk_postfx_sharpen_after(VkCommandBuffer cmd, VkImage src, uint32_t w, uint32_t h, float own, VkImage* out)
 {
-    const float sharp = vk_postfx_sharpen();
+    /* own: what this upscaler needs by itself (XeSS has no sharpening in it, FSR 3 has); the setting goes on from there */
+    const float sharp = own + (1.0f - own) * vk_postfx_sharpen();
     if (!P.ok || !(sharp > 0.0f) || !src || !w || !h || !pfx_pipeline(PS_RCAS)) return 0;
     if (pfx_out_target(cmd, w, h, 1)) return 0;
     pfx_barrier(cmd);

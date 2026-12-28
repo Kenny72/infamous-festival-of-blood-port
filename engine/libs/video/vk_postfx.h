@@ -70,7 +70,9 @@ void  vk_postfx_render_scale_active(float s);
  * window's height (77 / 67 / 59 / 50 %), FSR 1 (or the Upscaling choice) up to
  * the window at the game's final composite, the HUD and menus drawn after it
  * at the window's size. Off (the default) = PS3RECOMP_RENDER_SCALE as before. */
-int   vk_postfx_upscale_mode(void);          /* the setting: 0 = off, else the percent */
+int   vk_postfx_upscale_mode(void);          /* in effect: 0 = the Upscaler is Off, else the percent */
+int   vk_postfx_upscale_quality(void);       /* the percent chosen, also while the Upscaler is Off */
+int   vk_postfx_upscaler_off(void);          /* PS3RECOMP_UPSCALER=off (the default) */
 void  vk_postfx_set_upscale_mode(int pct);
 /* [up] the backend runs the post chain (AA, FSR / CAS) at the composite: the
  * present's own pass of a frame of the window's size is then nothing. */
@@ -150,16 +152,18 @@ int   vk_postfx_motion(VkCommandBuffer cmd, VkImageView depth, VkImage color, Vk
 /* [up] FSR 2.2.1 (vk_fsr2.inc): colour, depth and vectors at rw x rh (views, GENERAL) up to
  * dw x dh. cam = (near, far, tan half-angle x, tan half-angle y, jitter x, jitter y in
  * render pixels). 1 with *out (RGBA8, GENERAL) on success, 0 when it cannot run. */
-int   vk_postfx_upscaler(void);   /* [up] the upscaler in use: 0 FSR 1, 1 FSR 2, 2 DLSS (Auto resolved) */
+int   vk_postfx_upscaler(void);   /* [up] the upscaler in use: 0 FSR 1, 1 FSR 2, 2 DLSS, 4 XeSS (Auto resolved) */
 int   vk_postfx_upscaler_setting(void);
 int   vk_postfx_temporal_ok(void);   /* [up] a renderer camera named (PS3_UP_CAMERA): FSR 2 / DLSS / temporal SMAA can run */   /* [up] PS3RECOMP_UPSCALER as chosen: 0 FSR 1, 1 FSR 2, 2 DLSS, 3 Auto */
 void  vk_postfx_set_upscaler(int u);   /* [live] the setting (0..3), while the game runs */
 int   vk_postfx_set_named(const char* name, const char* value);   /* [live] parse + store one setting; 0 = taken */
 VkImage vk_postfx_motion_image(void);   /* [up] vk_motion.inc: the RG16F vectors image */
 /* [up] the temporal upscalers' reactive mask (vk_fsr2.inc) at rw x rh, R8 in GENERAL: characters from the
- * stencil, particles from the particle layer's alpha (`particles` may be 0). 1 with *img / *view. */
+ * stencil, particles from the particle layer's alpha (`particles` may be 0), parts: bit 0 characters, bit 1 the places they have just left (after
+ * vk_postfx_motion).
+ * 1 with *img / *view. */
 int   vk_postfx_reactive(VkCommandBuffer cmd, VkImageView stencil, VkImageView particles, uint32_t rw, uint32_t rh,
-                         VkImage* img, VkImageView* view);
+                         unsigned parts, VkImage* img, VkImageView* view);
 int   vk_postfx_fsr2(VkCommandBuffer cmd, VkImageView color, VkImageView depth, VkImageView mv, VkImageView react,
                      uint32_t rw, uint32_t rh, uint32_t dw, uint32_t dh, const float cam[6], int reset,
                      VkImage* out, uint32_t* ow, uint32_t* oh);
@@ -178,7 +182,7 @@ typedef struct {
 } vk_smaat_in;
 int   vk_postfx_smaat(VkCommandBuffer cmd, const vk_smaat_in* in);
 void  vk_postfx_set_resolved(int on);  /* the frame about to be presented went through it: no second SMAA */
-int   vk_postfx_sharpen_after(VkCommandBuffer cmd, VkImage src, uint32_t w, uint32_t h, VkImage* out);
+int   vk_postfx_sharpen_after(VkCommandBuffer cmd, VkImage src, uint32_t w, uint32_t h, float own, VkImage* out);
 int   vk_postfx_apply_split(VkCommandBuffer cmd, VkImage src, VkImageView src_view, uint32_t w, uint32_t h,
                             uint32_t dst_w, uint32_t dst_h, VkImage* out, uint32_t* out_w, uint32_t* out_h);
 #endif

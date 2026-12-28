@@ -15,8 +15,9 @@ static void vk_up_log_draw(const vk_eng_obj* rt0, const vk_eng_pipe* P, u32 draw
         if (!t) t = vk_eng_get(s_e2.tex[u], VK_ENG_TEXTURE);
         n += snprintf(tx + n, sizeof tx - (size_t)n, " u%u=%u:%ux%u/s%u", u, s_e2.tex[u], t ? t->w : 0u, t ? t->h : 0u, t ? (u32)t->scaled : 9u);
     }
-    VK_LOG("[uplog] comp %u pend %u rt %u (%ux%u s%u) fb %ux%u depth %u fs %016llx vp %s %.0f,%.0f %.0fx%.0f sc %s %u,%u %ux%u wpos %u fbf 0x%X%s\n",
+    VK_LOG("[uplog] comp %u pend %u rt %u (%ux%u s%u) fb %ux%u depth %u fs %016llx vp %s %.0f,%.0f %.0fx%.0f sc %s %u,%u %ux%u wpos %u fbf 0x%X zt %u zw %u zf %X hudz %u/%u%s\n",
            s_up.n_comp, s_up.pending, s_eng_bound.rt[0], rt0->w, rt0->h, (u32)rt0->scaled, draw_w, draw_h, s_eng_bound.depth,
            (unsigned long long)P->key[1].a, s_e2.have_vp ? "on" : "off", (double)s_e2.vp[0], (double)s_e2.vp[1], (double)s_e2.vp[2], (double)s_e2.vp[3],
-           s_e2.have_sc ? "on" : "off", s_e2.sc[0], s_e2.sc[1], s_e2.sc[2], s_e2.sc[3], (u32)P->res_wpos, P->fbf_mask, tx);
+           s_e2.have_sc ? "on" : "off", s_e2.sc[0], s_e2.sc[1], s_e2.sc[2], s_e2.sc[3], (u32)P->res_wpos, P->fbf_mask,
+           (u32)P->rs.depth_test, (u32)P->rs.depth_write, (u32)P->rs.depth_func, (u32)s_up.dh_ok, s_up.dsrc, tx);
 }

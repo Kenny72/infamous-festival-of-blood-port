@@ -15,7 +15,7 @@
 static const char* const kAaChoiceName[] = { "Off", "FXAA (fast)", "SMAA (sharper)", "SMAA + MSAA 2x", "SMAA + MSAA 4x", "Temporal SMAA (like MSAA)" };
 enum { AA_CHOICES = 6, AA_TEMPORAL = 5 };
 static int aa_choices_shown(void) { return vk_postfx_temporal_ok() ? AA_CHOICES : AA_TEMPORAL; }   /* (vk_overlay_menu.inc's kPreset names them by index) */
-static const char kAaChoiceHint[] = "SMAA: sharper edges than FXAA for a little more GPU time. MSAA costs much more GPU time and needs a restart.";
+static const char kAaChoiceHint[] = "SMAA: sharper edges than FXAA for a little more GPU time. Temporal SMAA: close to MSAA 4x at a small cost, a little softer in motion. MSAA costs much more GPU time and needs a restart.";
 static const char kThinLinesHint[] = "Keeps ropes, wires and fences whole at a distance (restart).";
 
 /* The choice in effect: post AA as it runs now, MSAA as the next start reads it. */

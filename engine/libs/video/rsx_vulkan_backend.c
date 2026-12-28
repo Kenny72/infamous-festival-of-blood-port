@@ -49,6 +49,7 @@
 #include <vulkan/vulkan.h>
 #include "vk_dlss.h"   /* [up] NVIDIA DLSS (stubs without the SDK) */
 #include "vk_ffxup.h"  /* [up] AMD FSR 3.1 / 4 through AMD's FSR API (stubs without the SDK) */
+#include "vk_xess.h"   /* [up] Intel XeSS (stubs without the SDK) */
 
 #include "rsx_vulkan_backend.h"
 #include "rsx_vertex_fetch.h"
@@ -589,7 +590,8 @@ static struct {
     struct { u32 src, hi; } tw[4];   /* the window-size twins, per display buffer */
     u32      tw_next;
     vk_image lo;               /* one fixed copy of the buffer: the post chain's source (its sets name one view) */
-    u32      cdepth;           /* the depth bound at that composite              */
+    u32      cdepth;           /* the scene's depth at that composite            */
+    u32      gdepth;           /* (fob) the depth of the last G-buffer pass      */
     u32      ptex;             /* the particle layer the composite blends in (a texture handle), 0 none */
     vk_image dh;               /* the depth for draws after it (w x h)           */
     u32      dsrc;             /* ... a copy of this depth target                */
@@ -638,14 +640,15 @@ static struct {
  * y's when the picture is wider than 16:9 (1: centred across), x's when it is
  * narrower (2: centred top to bottom) -- so the HUD keeps its shape. */
 static int s_wide_pin_edge;   /* (fob) PS3RECOMP_HUD_EDGES: this HUD draw at the left (1) or right (2) edge */
-static int vk_wide_pin_rect(u32 gw, u32 gh, u32 w, u32 h, u32* ox, u32* oy)
+/* up: the target is at the window's scale (`scaled` 2, or the display image while the split runs) */
+static int vk_wide_pin_rect(u32 gw, u32 gh, u32 w, u32 h, u32* ox, u32* oy, int up)
 {
     if (s_res.sx >= s_res.s) {
-        const u32 pw = vk_res_px(gw);
+        const u32 pw = up ? vk_up_px(gw) : vk_res_px(gw);
         *ox = w > pw ? (s_wide_pin_edge == 1 ? 0u : s_wide_pin_edge == 2 ? w - pw : (w - pw) / 2u) : 0u; *oy = 0u;
         return 1;
     }
-    const u32 ph = vk_res_px_x(gh);
+    const u32 ph = up ? vk_up_px_x(gh) : vk_res_px_x(gh);
     *ox = 0u; *oy = h > ph ? (h - ph) / 2u : 0u;
     return 2;
 }
@@ -7173,6 +7176,7 @@ static void vk_eng_bind_targets(void* user, const u32* surfaces, u32 count, u32 
         s_eng_bound.rt[i] = (i < count && surfaces) ? surfaces[i] : 0;
     s_eng_bound.nrt = count;
     s_eng_bound.depth = depth;
+    if (count >= 3u && depth) s_up.gdepth = depth;   /* (fob) the scene's: its G-buffer passes */
     vk_up_bind();   /* [up] a display buffer after its composite: its twin */
 }
 
@@ -7519,7 +7523,7 @@ static void vk_wide_bars(const vk_image* di, u32 w, u32 h)
 {
     if (!s_wide.on || !s_wide.bars || !s_wide.black.img || !di || !di->img) return;
     u32 ox = 0u, oy = 0u;
-    const int axis = vk_wide_pin_rect(s_vk.width, s_vk.height, w, h, &ox, &oy);
+    const int axis = vk_wide_pin_rect(s_vk.width, s_vk.height, w, h, &ox, &oy, s_up.on);
     const VkImageSubresourceLayers sl = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1 };
     VkImageBlit b[2];
     memset(b, 0, sizeof b);
@@ -7529,13 +7533,13 @@ static void vk_wide_bars(const vk_image* di, u32 w, u32 h)
         b[k].dstOffsets[1].z = 1;
     }
     if (axis == 1 && ox) {                      /* left and right */
-        const u32 pw = vk_res_px(s_vk.width);
+        const u32 pw = s_up.on ? vk_up_px(s_vk.width) : vk_res_px(s_vk.width);
         if (ox + pw >= w) return;
         b[0].dstOffsets[1].x = (int32_t)ox;      b[0].dstOffsets[1].y = (int32_t)h;
         b[1].dstOffsets[0].x = (int32_t)(ox + pw);
         b[1].dstOffsets[1].x = (int32_t)w;       b[1].dstOffsets[1].y = (int32_t)h;
     } else if (axis == 2 && oy) {               /* top and bottom */
-        const u32 ph = vk_res_px_x(s_vk.height);
+        const u32 ph = s_up.on ? vk_up_px_x(s_vk.height) : vk_res_px_x(s_vk.height);
         if (oy + ph >= h) return;
         b[0].dstOffsets[1].x = (int32_t)w;       b[0].dstOffsets[1].y = (int32_t)oy;
         b[1].dstOffsets[0].y = (int32_t)(oy + ph);
@@ -9928,10 +9932,10 @@ static VkSampler vk_eng_sampler(const rsx_be_sampler_desc* d)
     static float ub;
     if (__builtin_expect(!s_ub_init, 0)) {         /* [live] s_ub_init = 0 after a change */
         s_ub_init = 1; ub = 0.0f;
-        const int temporal = s_up.on && (vk_postfx_upscaler() == 1 || vk_dlss_active());
+        const int temporal = s_up.on && (vk_postfx_upscaler() == 1 || vk_dlss_active() || vk_xess_active());
         const char* o = getenv("PS3RECOMP_UP_MIP_BIAS");
         if (temporal && s_up.w) {
-            const double rw = (double)vk_res_px(s_res.gw ? s_res.gw : 1280u);
+            const double rw = (double)vk_res_px_x(s_res.gw ? s_res.gw : 1280u);
             ub = (float)(log2(rw / (double)s_up.w) - 1.0);
         }
         if (s_aat.on) ub = -0.5f;   /* [smaat] four samples a pixel would carry -1; half of it: sharp without shimmer */
@@ -11762,12 +11766,12 @@ static void vk_eng_draw_ex_body(rsx_topology topology, const void* vertices, VkB
      * pixels at one scale in the target's 16:9 rectangle (vk_wide_pin_rect),
      * 1 = y's scale, 2 = x's; 0 = x and y at their own scales */
     u32 pin_ox = 0u, pin_oy = 0u;
-    const int pin = (s_wide.pin && rt0->scaled) ? vk_wide_pin_rect(rt0->gw, rt0->gh, rt0->w, rt0->h, &pin_ox, &pin_oy) : 0;
+    const int pin = (s_wide.pin && rt0->scaled) ? vk_wide_pin_rect(rt0->gw, rt0->gh, rt0->w, rt0->h, &pin_ox, &pin_oy, rt0->scaled == 2) : 0;
     if (s_e2.have_vp && s_e2.vp[2] > 0.0f && s_e2.vp[3] > 0.0f) {
         const float k = rt0->scaled == 2 ? s_up.ky : rt0->scaled ? s_res.s : 1.0f;   /* [res] the guest's pixels in the target's ([up]) */
         const float kx = rt0->scaled == 2 ? s_up.kx : rt0->scaled ? s_res.sx : 1.0f;   /* [wide] == k at 16:9 */
         if (pin) {
-            const float kp = pin == 1 ? s_res.s : s_res.sx;
+            const float kp = pin == 1 ? k : kx;
             vp.x = (float)pin_ox + s_e2.vp[0] * kp; vp.y = (float)pin_oy + s_e2.vp[1] * kp;
             vp.width = s_e2.vp[2] * kp; vp.height = s_e2.vp[3] * kp;
         } else {
@@ -11781,7 +11785,7 @@ static void vk_eng_draw_ex_body(rsx_topology topology, const void* vertices, VkB
          * eng_set_scissor); an empty one stays empty */
         u32 sx = s_e2.sc[0], sy = s_e2.sc[1], sx1 = s_e2.sc[0] + s_e2.sc[2], sy1 = s_e2.sc[1] + s_e2.sc[3];
         if (pin) {   /* [wide] the HUD: both axes at the pin's scale, offset into its rectangle */
-            u32 (*const px)(u32) = pin == 1 ? vk_res_px : vk_res_px_x;
+            u32 (*const px)(u32) = rt0->scaled == 2 ? (pin == 1 ? vk_up_px : vk_up_px_x) : pin == 1 ? vk_res_px : vk_res_px_x;
             sx1 = pin_ox + (s_e2.sc[2] ? px(sx1) : px(sx));
             sy1 = pin_oy + (s_e2.sc[3] ? px(sy1) : px(sy));
             sx = pin_ox + px(sx); sy = pin_oy + px(sy);
@@ -14198,11 +14202,28 @@ static int vk_init_all(u32 width, u32 height, const char* title)
             }
         free(e);
     }
+    /* [up] XeSS chosen (vk_xess.cpp): the instance extensions it asks for (it names only those the loader has) */
+    if (vk_xess_wanted()) {
+        const char* want[16];
+        unsigned api = 0;
+        const int nw = vk_xess_instance_exts(want, 16, &api);
+        if (vk_xess_wanted() && s_vk.inst_api < VK_API_VERSION_1_2) { VK_LOG("[xess] not on a Vulkan 1.0 instance: off\n"); vk_xess_drop(); }
+        if (vk_xess_wanted() && api > s_vk.inst_api) {   /* it asks for 1.3 where the loader has it; other sessions stay at 1.2 */
+            s_vk.inst_api = app.apiVersion = VK_MAKE_API_VERSION(0, VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api), 0);
+            VK_LOG("[xess] a Vulkan %u.%u instance\n", VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api));
+        }
+        for (int w = 0; w < nw && niext < 32u && vk_xess_wanted(); w++) {
+            int dup = 0;
+            for (u32 k = 0; k < niext; k++) dup |= !strcmp(iexts[k], want[w]);
+            if (!dup) iexts[niext++] = want[w];
+        }
+    }
     ci.enabledExtensionCount   = niext;
     ci.ppEnabledExtensionNames = niext ? iexts : NULL;
     VkResult ir = pvkCreateInstance(&ci, NULL, &s_vk.instance);
     if (ir != VK_SUCCESS && s_vk.inst_api != VK_API_VERSION_1_0) {   /* [up] never fail over 1.2 */
-        VK_LOG("vkCreateInstance at Vulkan 1.2 failed (VkResult %d): 1.0\n", (int)ir);
+        VK_LOG("vkCreateInstance at Vulkan 1.%u failed (VkResult %d): 1.0\n", VK_API_VERSION_MINOR(s_vk.inst_api), (int)ir);
+        vk_xess_drop();
         s_vk.inst_api = app.apiVersion = VK_API_VERSION_1_0;
         ir = pvkCreateInstance(&ci, NULL, &s_vk.instance);
     }
@@ -14461,7 +14482,64 @@ static int vk_init_all(u32 width, u32 height, const char* title)
     /* [up] FSR's features first; the fallbacks below then change the rest of the chain through *chain_rest */
     const void** chain_rest = &dci.pNext;
     if (ffx_head) { *ffx_tail = (void*)dci.pNext; dci.pNext = ffx_head; chain_rest = (const void**)ffx_tail; }
-    VkResult dr_ = vk_create_device_with(&dci, sbl);
+    /* [up] XeSS chosen: one try with its extensions and features, before every other; when the device will not take
+     * it everything is as it was (FSR then). XeSS adds VkPhysicalDeviceVulkan12Features / 13Features to the chain on a
+     * 1.3 device: Vulkan does not allow those beside the single structures they replace, so ours (fp16, scalar block
+     * layout, subgroup size control, draw indirect count) go into them there, and stay single where it adds none. */
+    VkResult dr_ = VK_ERROR_FEATURE_NOT_PRESENT;
+    int xess_dev = 0;
+    if (vk_xess_wanted()) {
+        const char* xe[80];
+        u32 nx = ndext;
+        memcpy(xe, dev_exts, ndext * sizeof xe[0]);
+        const char* need[32];
+        const int nw = vk_xess_device_exts(s_vk.instance, s_vk.phys, need, 32);
+        for (int w = 0; w < nw && nx < 80u; w++) {
+            int dup = 0;
+            for (u32 k = 0; k < nx; k++) dup |= !strcmp(xe[k], need[w]);
+            if (!dup) xe[nx++] = need[w];
+        }
+        VkPhysicalDeviceFeatures2 xf2 = { .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, .pNext = (void*)*chain_rest, .features = want };
+        VkBaseOutStructure* tail = (VkBaseOutStructure*)&xf2;
+        while (tail->pNext) tail = tail->pNext;
+        void* chain = &xf2;
+        if (nw >= 0 && vk_xess_device_features(s_vk.instance, s_vk.phys, &chain)) {
+            VkPhysicalDeviceVulkan12Features* v12 = NULL;
+            VkPhysicalDeviceVulkan13Features* v13 = NULL;
+            char add[160]; int al = 0; add[0] = 0;
+            for (VkBaseOutStructure* b = tail->pNext; b; b = b->pNext) {
+                if (b->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES) v12 = (VkPhysicalDeviceVulkan12Features*)b;
+                if (b->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES) v13 = (VkPhysicalDeviceVulkan13Features*)b;
+                if (al < 140) al += snprintf(add + al, sizeof add - (size_t)al, " %d", (int)b->sType);
+            }
+            /* copies: the originals stay for the tries without XeSS */
+            VkPhysicalDeviceShaderFloat16Int8Features xf16 = ffx_f16;
+            VkPhysicalDeviceSubgroupSizeControlFeaturesEXT xssc = ffx_ssc;
+            VkPhysicalDeviceScalarBlockLayoutFeatures xsbl = sbl_f;
+            if (v12) {
+                if (xf16.shaderFloat16) v12->shaderFloat16 = VK_TRUE;
+                if (sbl) v12->scalarBlockLayout = VK_TRUE;
+                if (dmg_dic) v12->drawIndirectCount = VK_TRUE;
+            } else {
+                if (xf16.shaderFloat16) { xf16.pNext = chain; chain = &xf16; }
+                if (sbl) { xsbl.pNext = chain; chain = &xsbl; }
+            }
+            if (xssc.subgroupSizeControl) {
+                if (v13) { v13->subgroupSizeControl = VK_TRUE; v13->computeFullSubgroups = xssc.computeFullSubgroups; }
+                else { xssc.pNext = chain; chain = &xssc; }
+            }
+            VkDeviceCreateInfo xci = dci;
+            xci.pNext = chain; xci.pEnabledFeatures = NULL;   /* the features are in xf2 */
+            xci.enabledExtensionCount = nx; xci.ppEnabledExtensionNames = nx ? xe : NULL;
+            dr_ = pvkCreateDevice(s_vk.phys, &xci, NULL, &s_vk.device);
+            VK_LOG("[xess] device with %u more extensions, feature structures%s: %s (%d)\n", nx - ndext, al ? add : " none added",
+                   dr_ == VK_SUCCESS ? "ok" : "refused, FSR instead", (int)dr_);
+            xess_dev = dr_ == VK_SUCCESS;
+        }
+        if (!xess_dev) vk_xess_drop();
+        tail->pNext = NULL;   /* what XeSS added is its own; ours may be the engine's structures */
+    }
+    if (!xess_dev) dr_ = vk_create_device_with(&dci, sbl);
     if (dr_ != VK_SUCCESS && n_ilp_ext) {  /* (input064) never fail over the probe (added after DLSS's: drop it first) */
         memmove(dev_exts + ilp_ext_at, dev_exts + ilp_ext_at + 2, (ndext - ilp_ext_at - 2) * sizeof dev_exts[0]);
         ndext -= 2; n_ilp_ext = 0;
@@ -14526,6 +14604,7 @@ static int vk_init_all(u32 width, u32 height, const char* title)
     VK_CHECK(dr_, "vkCreateDevice");
     if (n_dlss) vk_dlss_init(s_vk.instance, s_vk.phys, s_vk.device, pvkGetInstanceProcAddr, pvkGetDeviceProcAddr);   /* [up] */
     if (vk_ffxup_wanted()) vk_ffxup_init(s_vk.phys, s_vk.device, pvkGetDeviceProcAddr);   /* [up] AMD FSR 3.1 / 4 */
+    if (xess_dev) vk_xess_init(s_vk.instance, s_vk.phys, s_vk.device, pvkGetDeviceProcAddr);   /* [up] Intel XeSS */
     { VkPhysicalDeviceProperties dp;   /* [up] the version the device may use */
       pvkGetPhysicalDeviceProperties(s_vk.phys, &dp);
       const u32 dv = VK_MAKE_API_VERSION(0, VK_API_VERSION_MAJOR(dp.apiVersion), VK_API_VERSION_MINOR(dp.apiVersion), 0);
@@ -14778,9 +14857,9 @@ int rsx_vulkan_backend_init(u32 width, u32 height, const char* title)
       /* [wide] the HUD flags only while the picture is wide: at 16:9 the
        * engine skips its PS3_ASPECT_HUD_AFTER work entirely (no set_hud) */
       if (s_wide.on) { wide = *base; wide.set_hud = vk_eng_set_hud; base = &wide; }
-      /* [up] PS3RECOMP_UPSCALE_MODE at 16:9: the composite flag (vk_upscale.inc; nothing
+      /* [up] PS3RECOMP_UPSCALE_MODE: the composite flag (vk_upscale.inc; nothing
        * happens when the engine's init finds no window size) */
-      if (((vk_postfx_upscale_mode() || vk_live_wanted()) && !s_wide.on) || vk_live_wanted() || vk_ip_wanted() ||
+      if (vk_postfx_upscale_mode() || vk_live_wanted() || vk_ip_wanted() ||
           vk_postfx_aa() == VK_POSTFX_AA_SMAAT) {   /* [live] any time: the mode may change */
           up = *base; up.set_composite = vk_eng_set_composite; base = &up;
       }
@@ -14791,7 +14870,7 @@ int rsx_vulkan_backend_init(u32 width, u32 height, const char* title)
        * temporal upscaler reads them yet */
       { const char* ce = getenv("PS3_UP_CAMERA");
         const char* mv = getenv("PS3RECOMP_UP_MV"); const char* md = getenv("PS3RECOMP_UP_MV_DEBUG");
-        if (ce && *ce && ((mv && *mv == '1') || (md && *md && *md != '0') || vk_postfx_upscaler() == 1 || vk_dlss_wanted() ||
+        if (ce && *ce && ((mv && *mv == '1') || (md && *md && *md != '0') || vk_postfx_upscaler() == 1 || vk_dlss_wanted() || vk_xess_wanted() ||
                           vk_live_wanted() || vk_postfx_aa() == VK_POSTFX_AA_SMAAT)) {   /* [live] FSR 2 / DLSS may be chosen in the game */ if (base != &jit) { jit = *base; base = &jit; } jit.set_camera = vk_eng_set_camera; } }
       base = vk_sz2_install(base);   /* (sz2) PS3_DBG_VK_SKIP named: a mutable copy of what the engine gets (else base) */
       const rsx_draw_backend* bt = vk_bt_install(base);   /* (rsx-par) PS3RECOMP_VK_BT */
@@ -14838,6 +14917,7 @@ void rsx_vulkan_backend_shutdown(void)
         vk_postfx_shutdown();            /* [postfx] */
         vk_dlss_shutdown();              /* [up] */
         vk_ffxup_shutdown();             /* [up] */
+        vk_xess_shutdown();              /* [up] */
         vk_guest_shutdown();
         for (int i = 0; i < VK_PIPELINE_SLOTS; i++)
             if (s_vk.pipelines[i]) pvkDestroyPipeline(s_vk.device, s_vk.pipelines[i], NULL);

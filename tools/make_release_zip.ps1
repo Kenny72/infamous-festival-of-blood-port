@@ -77,6 +77,9 @@ foreach ($f in "recomplauncher.json", "tools/setup_common.ps1", "tools/setup_che
     try { & git -C $Repo cat-file -e "$($script:sha):$f" 2>$null } finally { $ErrorActionPreference = $eap }
     if ($LASTEXITCODE) { throw "$f is not in $($script:sha)" }
 }
+# (fob 1.4) the version F2's footer shows is built into the engine: it must be this release's
+$shown = [regex]::Match(((GitOut $Repo @("show", "$($script:sha):engine/libs/video/vk_overlay_menu.inc")) -join "`n"), '#define FOB_PORT_VERSION "([^"]+)"').Groups[1].Value
+if (($shown -replace '(\.0)+$', '') -ne ($Version -replace '(\.0)+$', '')) { throw "F2 shows version '$shown', this release is $Version`: set FOB_PORT_VERSION in engine\libs\video\vk_overlay_menu.inc and rebuild the engine" }
 New-Item -ItemType Directory -Force $Out | Out-Null
 $stage = Join-Path $Out $name
 if (Test-Path $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }

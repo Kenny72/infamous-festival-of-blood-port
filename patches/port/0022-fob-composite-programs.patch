@@ -4,6 +4,7 @@ Subject: [PATCH] (fob) aspect: Festival of Blood's composite programs
 Festival of Blood draws four full-screen passes into the display buffer after the composite inFAMOUS 2 ends
 with (136d0d1989147bd8): 556a3ac362967762, 1fee50e6424f17f9, 49e3754ee5f98516, 5645f413bc50e132. They are
 composites too for this EBOOT, so a wide picture fills with them; only the draws after them keep 16:9.
+In Vampire Vision the last one is 6ddf66800dc8b12f.
 ---
 --- a/game_patches.cpp
 +++ b/game_patches.cpp
@@ -14,10 +15,10 @@ composites too for this EBOOT, so a wide picture fills with them; only the draws
 +    /* (fob) Festival of Blood's frame goes on after that composite: four full-screen passes into the display
 +     * buffer (two triangles, two quads; found 2026-12-20 with PS3RECOMP_WIDE_LOG) that must fill the wide
 +     * picture like it, so they are composites too and only the draws after them keep 16:9. Not 5f740845528b0e62
-+     * (a multiply pass earlier in the frame: the hair and glass after it were pinned). */
++     * (a multiply pass earlier in the frame: the hair and glass after it were pinned). 6ddf66800dc8b12f: Vampire Vision's last. */
 +    char hud_hash[41] = {0};
 +    const char* kHud = (ppu_hash(elf_path, hud_hash) && !strcmp(hud_hash, "4f5ef92b0175310104dc0c1dd7f9d0f387c818ea"))
-+        ? "136d0d1989147bd8,556a3ac362967762,1fee50e6424f17f9,49e3754ee5f98516,5645f413bc50e132"
++        ? "136d0d1989147bd8,556a3ac362967762,1fee50e6424f17f9,49e3754ee5f98516,5645f413bc50e132,6ddf66800dc8b12f"
 +        : "136d0d1989147bd8";
      if (!getenv("PS3_ASPECT_HUD_AFTER")) {
  #if defined(_WIN32)

@@ -95,6 +95,9 @@ checked: no
 = Instant
 Сразу
 
+= Instant.
+Сразу.
+
 = Instant · env
 Сразу · env
 
@@ -278,11 +281,77 @@ PS3
 = Now {0} x {1}. A restart is needed to see a change.
 Сейчас {0} x {1}. Чтобы увидеть изменение, нужен перезапуск.
 
+= Upscaler
+Апскейлер
+
+= How the smaller picture is enlarged. Off: the game is drawn at the Internal resolution. Auto: DLSS on NVIDIA RTX cards, else FSR. FSR 1: steady, any graphics card. FSR, DLSS (NVIDIA RTX) and XeSS (needs a restart, slow on older cards): sharper, but people and effects can look rougher or trail a little while they move. At DLAA / native (100%) these three only smooth edges and FSR 1 does nothing.
+Как увеличивается уменьшенная картинка. Выкл.: игра рисуется во внутреннем разрешении. Авто: DLSS на картах NVIDIA RTX, иначе FSR. FSR 1: стабильно, любая видеокарта. FSR, DLSS (NVIDIA RTX) и XeSS (нужен перезапуск, медленно на старых картах): чётче, но люди и эффекты в движении могут выглядеть грубее или оставлять лёгкий след. При DLAA / исходном (100%) эти три только сглаживают края, а FSR 1 ничего не делает.
+
+= DLAA / native (100%)
+DLAA / исходное (100%)
+
+= On: the game and the HUD at {0} x {1}, anti-aliased by the Upscaler.
+Вкл.: игра и интерфейс в {0} x {1}, края сглаживает апскейлер.
+
+= Auto picked {0}.
+Авто выбрало {0}.
+
+= Auto picked {0} (no DLSS on this graphics card).
+Авто выбрало {0} (на этой видеокарте нет DLSS).
+
+= {0} at 100% (native anti-aliasing)
+{0} при 100% (сглаживание без увеличения)
+
+= FSR 1 does nothing at 100%: pick FSR, DLSS or XeSS to smooth edges.
+FSR 1 ничего не делает при 100%: выберите FSR, DLSS или XeSS, чтобы сгладить края.
+
+= Restart the game to use XeSS.
+Перезапустите игру, чтобы использовать XeSS.
+
+= XeSS is not in this build.
+XeSS нет в этой сборке.
+
+= XeSS can't run on this graphics card or driver.
+XeSS не работает с этой видеокартой или этим драйвером.
+
+= {0} needs Microsoft's Visual C++ Redistributable (x64).
+Для {0} нужен Microsoft Visual C++ Redistributable (x64).
+
+= DLSS is not in this build.
+DLSS нет в этой сборке.
+
+= DLSS needs an NVIDIA RTX graphics card and a recent driver.
+Для DLSS нужны видеокарта NVIDIA RTX и свежий драйвер.
+
+= Temporal SMAA (like MSAA)
+Временное SMAA (как MSAA)
+
+= Not in use now (upscaling, MSAA or this PC): plain SMAA instead.
+Сейчас не используется (апскейлинг, MSAA или этот ПК): вместо него обычное SMAA.
+
+= Uses NVIDIA DLSS
+Использует NVIDIA DLSS
+
+= DLSS and DLAA on NVIDIA RTX cards
+DLSS и DLAA на картах NVIDIA RTX
+
+= Uses AMD FidelityFX FSR
+Использует AMD FidelityFX FSR
+
+= FSR 3.1 / 4 upscaling on any graphics card
+Апскейлинг FSR 3.1 / 4 на любой видеокарте
+
+= Uses Intel XeSS
+Использует Intel XeSS
+
+= Upscaling on recent graphics cards
+Апскейлинг на современных видеокартах
+
 = Upscaler quality
 Качество апскейлера
 
-= Draws the game smaller than the window and enlarges it (AMD FSR 1). The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. Off = Internal resolution.
-Рисует игру меньше окна и увеличивает её (AMD FSR 1). Интерфейс остаётся чётким. Разгружает только видеокарту (кадров не прибавит, если предел — процессор). Ультракачество = 77% окна, Качество 67%, Баланс 59%, Скорость 50%. Выкл. = Внутреннее разрешение.
+= Draws the game smaller than the window and enlarges it with the Upscaler above. The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. DLAA / native (100%) = the window's size, with smoother edges only.
+Рисует игру меньше окна и увеличивает её апскейлером, выбранным выше. Интерфейс остаётся чётким. Разгружает только видеокарту (без прироста fps, если предел — процессор). Ультракачество = 77% окна, Качество 67%, Баланс 59%, Производительность 50%. DLAA / исходное (100%) = размер окна, только края глаже. Выкл.
 
 = Ultra Quality
 Ультракачество
@@ -302,6 +371,9 @@ PS3
 = Off now.
 Сейчас выключено.
 
+= Not running now.
+Сейчас не работает.
+
 = A restart is needed to see a change.
 Чтобы увидеть изменение, нужен перезапуск.
 
@@ -317,8 +389,8 @@ PS3
 = Anti-aliasing
 Сглаживание
 
-= SMAA: sharper edges than FXAA for a little more GPU time. MSAA costs much more GPU time and needs a restart.
-SMAA: края чётче, чем с FXAA, за чуть большую нагрузку на GPU. MSAA нагружает GPU намного сильнее и требует перезапуска.
+= SMAA: sharper edges than FXAA for a little more GPU time. Temporal SMAA: close to MSAA 4x at a small cost, a little softer in motion. MSAA costs much more GPU time and needs a restart.
+SMAA: края чётче, чем у FXAA, за чуть большую нагрузку на видеокарту. Временное SMAA: близко к MSAA 4x при малой нагрузке, чуть мягче в движении. MSAA нагружает намного сильнее и требует перезапуска.
 
 = FXAA (fast)
 FXAA (быстро)
@@ -338,8 +410,8 @@ SMAA (чётче)
 = Crisper textures after scaling.
 Более чёткие текстуры после масштабирования.
 
-= Upscaling
-Увеличение
+= Window scaling
+Масштабирование под окно
 
 = Used when the window is bigger than the game image.
 Работает, когда окно больше картинки игры.
@@ -400,8 +472,8 @@ SMAA (чётче)
 = Mesh trimming
 Отсев треугольников
 
-= Skips triangles too small to see.
-Пропускает слишком мелкие, незаметные треугольники.
+= Skips triangles too small to see. Off keeps faces whole.
+Пропускает слишком мелкие, незаметные треугольники. «Выкл.» сохраняет лица целыми.
 
 = Not in this build (no tools/spu_patches.txt in its lift).
 Нет в этой сборке (при создании не было tools/spu_patches.txt).

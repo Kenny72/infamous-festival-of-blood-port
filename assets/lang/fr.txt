@@ -95,6 +95,9 @@ Rond
 = Instant
 Immédiat
 
+= Instant.
+Immédiat.
+
 = Instant · env
 Immédiat · env
 
@@ -278,11 +281,77 @@ Immédiat (bref rechargement). Actuellement {0} x {1}.
 = Now {0} x {1}. A restart is needed to see a change.
 Actuellement {0} x {1}. Un redémarrage est nécessaire pour voir un changement.
 
+= Upscaler
+Upscaler
+
+= How the smaller picture is enlarged. Off: the game is drawn at the Internal resolution. Auto: DLSS on NVIDIA RTX cards, else FSR. FSR 1: steady, any graphics card. FSR, DLSS (NVIDIA RTX) and XeSS (needs a restart, slow on older cards): sharper, but people and effects can look rougher or trail a little while they move. At DLAA / native (100%) these three only smooth edges and FSR 1 does nothing.
+Comment l'image réduite est agrandie. Désactivé : le jeu est dessiné à la résolution interne. Auto : DLSS sur les cartes NVIDIA RTX, sinon FSR. FSR 1 : stable, toute carte graphique. FSR, DLSS (NVIDIA RTX) et XeSS (demande un redémarrage, lent sur les cartes anciennes) : plus nets, mais les personnages et les effets peuvent paraître moins lisses ou laisser une légère traînée en mouvement. En DLAA / natif (100 %), ces trois-là lissent seulement les contours et FSR 1 ne fait rien.
+
+= DLAA / native (100%)
+DLAA / natif (100 %)
+
+= On: the game and the HUD at {0} x {1}, anti-aliased by the Upscaler.
+Activé : le jeu et l'interface en {0} x {1}, contours lissés par l'upscaler.
+
+= Auto picked {0}.
+Auto a choisi {0}.
+
+= Auto picked {0} (no DLSS on this graphics card).
+Auto a choisi {0} (pas de DLSS sur cette carte graphique).
+
+= {0} at 100% (native anti-aliasing)
+{0} à 100 % (anticrénelage natif)
+
+= FSR 1 does nothing at 100%: pick FSR, DLSS or XeSS to smooth edges.
+FSR 1 ne fait rien à 100 % : choisissez FSR, DLSS ou XeSS pour lisser les contours.
+
+= Restart the game to use XeSS.
+Redémarrez le jeu pour utiliser XeSS.
+
+= XeSS is not in this build.
+XeSS n'est pas dans cette version.
+
+= XeSS can't run on this graphics card or driver.
+XeSS ne peut pas fonctionner avec cette carte graphique ou ce pilote.
+
+= {0} needs Microsoft's Visual C++ Redistributable (x64).
+{0} a besoin de Microsoft Visual C++ Redistributable (x64).
+
+= DLSS is not in this build.
+DLSS n'est pas dans cette version.
+
+= DLSS needs an NVIDIA RTX graphics card and a recent driver.
+DLSS demande une carte graphique NVIDIA RTX et un pilote récent.
+
+= Temporal SMAA (like MSAA)
+SMAA temporel (proche du MSAA)
+
+= Not in use now (upscaling, MSAA or this PC): plain SMAA instead.
+Non utilisé actuellement (upscaling, MSAA ou ce PC) : SMAA simple à la place.
+
+= Uses NVIDIA DLSS
+Utilise NVIDIA DLSS
+
+= DLSS and DLAA on NVIDIA RTX cards
+DLSS et DLAA sur les cartes NVIDIA RTX
+
+= Uses AMD FidelityFX FSR
+Utilise AMD FidelityFX FSR
+
+= FSR 3.1 / 4 upscaling on any graphics card
+Upscaling FSR 3.1 / 4 sur toute carte graphique
+
+= Uses Intel XeSS
+Utilise Intel XeSS
+
+= Upscaling on recent graphics cards
+Upscaling sur les cartes graphiques récentes
+
 = Upscaler quality
 Qualité de l'upscaler
 
-= Draws the game smaller than the window and enlarges it (AMD FSR 1). The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. Off = Internal resolution.
-Dessine le jeu plus petit que la fenêtre puis l'agrandit (AMD FSR 1). L'interface reste nette. N'allège que la carte graphique (aucun gain si le processeur est la limite). Ultra Qualité = 77 % de la fenêtre, Qualité 67 %, Équilibré 59 %, Performance 50 %. Désactivé = Résolution interne.
+= Draws the game smaller than the window and enlarges it with the Upscaler above. The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. DLAA / native (100%) = the window's size, with smoother edges only.
+Dessine le jeu plus petit que la fenêtre puis l'agrandit avec l'upscaler ci-dessus. L'interface reste nette. N'allège que la carte graphique (aucun gain si le processeur est la limite). Ultra Qualité = 77 % de la fenêtre, Qualité 67 %, Équilibré 59 %, Performance 50 %. DLAA / natif (100 %) = la taille de la fenêtre, avec seulement des contours plus lisses.
 
 = Ultra Quality
 Ultra Qualité
@@ -302,6 +371,9 @@ Activé : le jeu en {0} x {1}, l'interface à la taille de la fenêtre.
 = Off now.
 Désactivé actuellement.
 
+= Not running now.
+Inactif actuellement.
+
 = A restart is needed to see a change.
 Un redémarrage est nécessaire pour voir un changement.
 
@@ -317,8 +389,8 @@ N'allège que la carte graphique : aucun gain d'images par seconde quand le proc
 = Anti-aliasing
 Anticrénelage
 
-= SMAA: sharper edges than FXAA for a little more GPU time. MSAA costs much more GPU time and needs a restart.
-SMAA : contours plus nets que FXAA pour un peu plus de GPU. MSAA coûte beaucoup plus et demande un redémarrage.
+= SMAA: sharper edges than FXAA for a little more GPU time. Temporal SMAA: close to MSAA 4x at a small cost, a little softer in motion. MSAA costs much more GPU time and needs a restart.
+SMAA : contours plus nets que FXAA pour un peu plus de GPU. SMAA temporel : proche du MSAA 4x pour un faible coût, un peu plus doux en mouvement. MSAA coûte beaucoup plus et demande un redémarrage.
 
 = FXAA (fast)
 FXAA (rapide)
@@ -338,8 +410,8 @@ Netteté
 = Crisper textures after scaling.
 Textures plus nettes après la mise à l'échelle.
 
-= Upscaling
-Agrandissement
+= Window scaling
+Agrandissement à la fenêtre
 
 = Used when the window is bigger than the game image.
 Utilisé quand la fenêtre est plus grande que l'image du jeu.
@@ -400,8 +472,8 @@ Absent de cette version (sans accès à la population).
 = Mesh trimming
 Tri des triangles
 
-= Skips triangles too small to see.
-Ignore les triangles trop petits pour être vus.
+= Skips triangles too small to see. Off keeps faces whole.
+Ignore les triangles trop petits pour être vus. Désactivé garde les visages entiers.
 
 = Not in this build (no tools/spu_patches.txt in its lift).
 Absent de cette version (tools/spu_patches.txt manquait à sa création).

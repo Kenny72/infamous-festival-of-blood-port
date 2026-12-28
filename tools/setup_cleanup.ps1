@@ -72,7 +72,8 @@ foreach ($l in Get-ChildItem -LiteralPath (Join-Path $root "work\logs") -Filter 
     try { Remove-Item -LiteralPath $l.FullName -Force -ErrorAction Stop } catch { "  could not delete $($l.Name)" }
 }
 $game = @("FestivalOfBlood.exe", "SDL3.dll", "SDL2.dll", "FestivalOfBloodGame.dll", "FestivalOfBlood.pdb", "FestivalOfBloodGame.pdb", "FestivalOfBloodGame_v2.dll", "FestivalOfBloodGame_v2.pdb",
-          "nvngx_dlss.dll", "nvngx_dlss_LICENSE.txt", "amd_fidelityfx_loader_vk.dll", "amd_fidelityfx_upscaler_vk.dll", "amd_fidelityfx_LICENSE.md")   # DLSS / FSR beside the exe
+          "nvngx_dlss.dll", "nvngx_dlss_LICENSE.txt", "amd_fidelityfx_loader_vk.dll", "amd_fidelityfx_upscaler_vk.dll", "amd_fidelityfx_LICENSE.md",
+          "libxess.dll", "libxess_LICENSE.txt", "libxess_third-party-programs.txt")   # DLSS / FSR / XeSS beside the exe
 if ($KeepBuildCache) {
     "  cleaning up: logs and leftovers; the port's tools and the build files stay for quick updates"
     $kept = 0L

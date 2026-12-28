@@ -13,11 +13,12 @@
 #   powershell -File tools\make_portable.ps1                 (to .\portable)
 #   powershell -File tools\make_portable.ps1 -Out D:\FoB     (anywhere)
 #   ... -NoSaves                                             (without game\gamedata: a new game on the other PC)
-param([string]$Out = "", [switch]$NoSaves)
+#   ... -Build work\port\build-cpu                          (another build than work\port\build)
+param([string]$Out = "", [switch]$NoSaves, [string]$Build = "")
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Out) { $Out = Join-Path $root "portable" }
-$build = Join-Path $root "work\port\build"
+$build = $(if ($Build) { (Resolve-Path -LiteralPath $Build).Path } else { Join-Path $root "work\port\build" })
 $need = @((Join-Path $build "FestivalOfBlood.exe"), (Join-Path $build "FestivalOfBloodGame.dll"), (Join-Path $build "SDL3.dll"),
           (Join-Path $root "work\EBOOT.elf"), (Join-Path $root "game\disc\PS3_GAME\USRDIR"))
 foreach ($p in $need) { if (-not (Test-Path -LiteralPath $p)) { throw "missing: $p (build first: tools\rebuild_win.py)" } }
@@ -36,6 +37,11 @@ $bin = Join-Path $Out "bin"
 New-Item -ItemType Directory -Force $bin | Out-Null
 # (the .pdb files: tools\hitch_stacks.py names the functions in the session report's worst freezes)
 foreach ($f in "FestivalOfBlood.exe", "FestivalOfBloodGame.dll", "SDL3.dll", "FestivalOfBlood.pdb", "FestivalOfBloodGame.pdb") { Copy-Item -LiteralPath (Join-Path $build $f) -Destination $bin -Force }
+# the upscalers beside the exe, each with its license (rebuild_win.py ENGINE_FILES), where the build has them
+foreach ($f in "nvngx_dlss.dll", "nvngx_dlss_LICENSE.txt", "amd_fidelityfx_loader_vk.dll", "amd_fidelityfx_upscaler_vk.dll", "amd_fidelityfx_LICENSE.md",
+               "libxess.dll", "libxess_LICENSE.txt", "libxess_third-party-programs.txt") {
+    if (Test-Path -LiteralPath (Join-Path $build $f)) { Copy-Item -LiteralPath (Join-Path $build $f) -Destination $bin -Force }
+}
 Copy-Item -LiteralPath (Join-Path $root "work\EBOOT.elf") -Destination $bin -Force
 "  bin: the build"
 

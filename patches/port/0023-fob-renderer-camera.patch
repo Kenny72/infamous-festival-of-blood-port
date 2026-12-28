@@ -1,0 +1,21 @@
+From: Festival of Blood port
+Subject: [PATCH] (fob) upscale: Festival of Blood's renderer camera
+
+The port base sets PS3_UP_CAMERA to inFAMOUS 2's renderer camera (0x00A94600). Festival of Blood's is at
+0x00AE3400, the same layout (near 10, far 1000000; checked against the camera matrix its shaders get). The
+temporal upscalers (FSR 2.2, FSR 3.1, DLSS) and temporal SMAA read it.
+---
+--- a/game_patches.cpp
++++ b/game_patches.cpp
+@@ -239,9 +239,9 @@
+      * toolkit's camera motion vectors read it when asked (PS3RECOMP_UP_MV) */
+     if (!getenv("PS3_UP_CAMERA")) {
+ #if defined(_WIN32)
+-        _putenv_s("PS3_UP_CAMERA", "0x00A94600");
++        _putenv_s("PS3_UP_CAMERA", "0x00AE3400");   /* (fob) */
+ #else
+-        setenv("PS3_UP_CAMERA", "0x00A94600", 0);
++        setenv("PS3_UP_CAMERA", "0x00AE3400", 0);
+ #endif
+     }
+     unsigned n = 16u, d = 9u;

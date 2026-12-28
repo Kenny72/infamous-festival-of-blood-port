@@ -172,14 +172,21 @@ static VkRenderPass vk_ms_render_pass(u32 n)
     }
     for (u32 i = 0; i < n; i++) {
         cref[i] = (VkAttachmentReference2){ .sType = VK_STRUCTURE_TYPE_ATTACHMENT_REFERENCE_2,
-                                            .attachment = i, .layout = VK_IMAGE_LAYOUT_GENERAL };
+                                            .attachment = i, .layout = VK_IMAGE_LAYOUT_GENERAL,
+                                            .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT };
         rref[i] = (VkAttachmentReference2){ .sType = VK_STRUCTURE_TYPE_ATTACHMENT_REFERENCE_2,
-                                            .attachment = n + 1u + i, .layout = VK_IMAGE_LAYOUT_GENERAL };
+                                            .attachment = n + 1u + i, .layout = VK_IMAGE_LAYOUT_GENERAL,
+                                            .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT };
     }
+    /* (fob) aspectMask: Vulkan only defines it for input attachments, but AMD's Windows driver (RX 580) takes the
+     * depth resolve's aspects from it: with 0 it resolved nothing, and every reader of the scene depth (light, fog,
+     * SSAO) saw the far plane. */
     dref  = (VkAttachmentReference2){ .sType = VK_STRUCTURE_TYPE_ATTACHMENT_REFERENCE_2,
-                                      .attachment = n, .layout = VK_IMAGE_LAYOUT_GENERAL };
+                                      .attachment = n, .layout = VK_IMAGE_LAYOUT_GENERAL,
+                                      .aspectMask = VK_DS_ASPECT };
     drref = (VkAttachmentReference2){ .sType = VK_STRUCTURE_TYPE_ATTACHMENT_REFERENCE_2,
-                                      .attachment = 2u * n + 1u, .layout = VK_IMAGE_LAYOUT_GENERAL };
+                                      .attachment = 2u * n + 1u, .layout = VK_IMAGE_LAYOUT_GENERAL,
+                                      .aspectMask = VK_DS_ASPECT };
     const VkSubpassDescriptionDepthStencilResolve dsr = {
         .sType = VK_STRUCTURE_TYPE_SUBPASS_DESCRIPTION_DEPTH_STENCIL_RESOLVE,
         .depthResolveMode = vk_ms_zresolve(),

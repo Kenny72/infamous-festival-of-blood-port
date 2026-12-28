@@ -15,6 +15,7 @@ setup-files\Infamous2-engine-win-x64.zip
   SDL3.dll                SDL 3 (zlib license): SDL3.txt. https://libsdl.org
   nvngx_dlss.dll          NVIDIA DLSS, signed by NVIDIA, unchanged: NVIDIA-DLSS.txt
   amd_fidelityfx_*.dll    AMD FidelityFX, signed by AMD, unchanged: AMD-FidelityFX.txt
+  libxess.dll             Intel XeSS, signed by Intel, unchanged: Intel-XeSS.txt, Intel-XeSS-third-party.txt
 setup-files\llvm-*.tar.xz
   clang, lld, llvm-profdata and clang's headers, from the official LLVM release, unchanged (Apache License 2.0 with
   LLVM exceptions): LLVM.txt. https://github.com/llvm/llvm-project

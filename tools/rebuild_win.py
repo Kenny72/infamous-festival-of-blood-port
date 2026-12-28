@@ -893,9 +893,11 @@ def engine_build_dir():
 # (Linux: libSDL3.so.0 = the SDL3 setup built or found, PORT_SDL3_RUNTIME, beside the engine: its RUNPATH is $ORIGIN)
 # (nvngx_dlss.dll: NVIDIA's DLSS, copied beside the engine by step_engine when deps/dlss has it; the copy loop skips it when absent)
 # (amd_fidelityfx_*_vk.dll: AMD's FSR 3.1 / 4 upscaler, copied by step_engine when deps/fidelityfx-sdk-2.4.0 has them)
+# (libxess.dll: Intel's XeSS upscaler, copied by step_engine when deps/xess-3.0.2 has it)
 # (fob) inFAMOUS 2: Infamous2Recomp.exe
 ENGINE_FILES = ("FestivalOfBlood.exe", "FestivalOfBlood.pdb", "SDL3.dll", "nvngx_dlss.dll", "nvngx_dlss_LICENSE.txt",
-                "amd_fidelityfx_loader_vk.dll", "amd_fidelityfx_upscaler_vk.dll", "amd_fidelityfx_LICENSE.md") if IS_WIN else ("FestivalOfBlood", "libSDL3.so.0")
+                "amd_fidelityfx_loader_vk.dll", "amd_fidelityfx_upscaler_vk.dll", "amd_fidelityfx_LICENSE.md",
+                "libxess.dll", "libxess_LICENSE.txt", "libxess_third-party-programs.txt") if IS_WIN else ("FestivalOfBlood", "libSDL3.so.0")
 SDL3_VER = "3.4.22"   # deps/SDL3-<ver> (Windows: the VC developer kit; tools/fetch_deps.ps1), tools/setup.sh's SDL3
 
 
@@ -1124,7 +1126,8 @@ def step_engine():
     # (2026-11-30) AMD FSR 3.1 / 4: the FSR API's signed loader + upscaler DLLs (vk_ffxup.cpp loads them at run time)
     ffx = os.path.join(DEPS, "fidelityfx-sdk-2.4.0", "Kits", "FidelityFX", "signedbin")
     for runtime in (os.path.join(DEPS, "dlss", "lib", "win", "nvngx_dlss.dll"),
-                    os.path.join(ffx, "amd_fidelityfx_loader_vk.dll"), os.path.join(ffx, "amd_fidelityfx_upscaler_vk.dll")):
+                    os.path.join(ffx, "amd_fidelityfx_loader_vk.dll"), os.path.join(ffx, "amd_fidelityfx_upscaler_vk.dll"),
+                    os.path.join(DEPS, "xess-3.0.2", "bin", "libxess.dll")):
         if not os.path.isfile(runtime):
             continue
         dst = os.path.join(build, os.path.basename(runtime))
@@ -1135,10 +1138,12 @@ def step_engine():
             except PermissionError:   # a running game holds it open
                 if not os.path.exists(dst):
                     raise
-    # their licenses beside them (NVIDIA's DLSS SDK license 2c, AMD's FidelityFX license: the notice goes with the files)
+    # their licenses beside them (NVIDIA's DLSS SDK license 2c, AMD's FidelityFX license, Intel's XeSS license: the notice goes with the files)
     for lic, name, dll in ((os.path.join(DEPS, "dlss", "LICENSE.txt"), "nvngx_dlss_LICENSE.txt", "nvngx_dlss.dll"),
                            (os.path.join(DEPS, "fidelityfx-sdk-2.4.0", "docs", "license.md"), "amd_fidelityfx_LICENSE.md",
-                            "amd_fidelityfx_upscaler_vk.dll")):
+                            "amd_fidelityfx_upscaler_vk.dll"),
+                           (os.path.join(DEPS, "xess-3.0.2", "LICENSE.txt"), "libxess_LICENSE.txt", "libxess.dll"),
+                           (os.path.join(DEPS, "xess-3.0.2", "third-party-programs.txt"), "libxess_third-party-programs.txt", "libxess.dll")):
         if os.path.isfile(lic) and os.path.isfile(os.path.join(build, dll)):
             try:
                 shutil.copyfile(lic, os.path.join(build, name))

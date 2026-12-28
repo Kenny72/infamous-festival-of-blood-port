@@ -43,7 +43,7 @@ HELP = {
 }
 
 # Greyed unless another row has this value (LauncherSettings.cs DimRules, written the launcher's way round: "when").
-# uptech's rule ("greyed while Upscaler quality is Off") has no positive form, so it is not here.
+# upmode's rule ("greyed while the Upscaler is Off") has no positive form, so it is not here.
 WHEN = {
     "rumbleS": {"PS3_RUMBLE": "1"},
     "aim": {"PS3_MOUSE_MODE": "direct"},

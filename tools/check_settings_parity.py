@@ -72,8 +72,8 @@ INI = {
     # Quality
     "preset":    dict(ini="PS3_QUALITY_PRESET", values=("array", "kQualityVal"), default=None),
     "res":       dict(ini="PS3RECOMP_RENDER_SCALE", values=("array", "kScale"), default="1"),
-    "upmode":    dict(ini="PS3RECOMP_UPSCALE_MODE", values=("array", "kUpMode"), default="off"),
-    "uptech":    dict(ini="PS3RECOMP_UPSCALER", values=("array", "kUpTech"), default="auto"),
+    "upmode":    dict(ini="PS3RECOMP_UPSCALE_MODE", values=("array", "kUpMode"), default="quality"),
+    "uptech":    dict(ini="PS3RECOMP_UPSCALER", values=("array", "kUpTech"), default="off"),
     "aa":        dict(ini=["PS3RECOMP_AA", "PS3RECOMP_MSAA"], values=("multi", {"PS3RECOMP_AA": ("array", "post"), "PS3RECOMP_MSAA": ("array", "ms")}),
                       default={"PS3RECOMP_AA": "smaa", "PS3RECOMP_MSAA": "off"}),
     "thin":      dict(ini="PS3RECOMP_ALPHA_AA", values=("toggle", "on", "off"), default="off"),
@@ -154,6 +154,7 @@ INI = {
     "by":        dict(ini=None, values=("info",), default=None),
     "dlss":      dict(ini=None, values=("info",), default=None),
     "fsr":       dict(ini=None, values=("info",), default=None),
+    "xess":      dict(ini=None, values=("info",), default=None),
     "repo":      dict(ini=None, values=("action", None), default=None),
     "page":      dict(ini=None, values=("action", None), default=None),
     "support":   dict(ini=None, values=("action", None), default=None),
@@ -539,16 +540,16 @@ def compare(menu, launcher):
     return diffs
 
 
-# (fob) Festival of Blood names no renderer camera (patches/port/0023, 2026-12-22): the engine runs FSR 1
-# only, and F2 hides what cannot run (vk_postfx_temporal_ok): the Upscaler row, Upscaler quality's "DLAA / native
-# (100%)" and Temporal SMAA. The launchers' table leaves out the same. True again once FoB's camera is found.
-TEMPORAL_UPSCALERS = False
+# (fob) Festival of Blood names its renderer camera since 1.4 (patches/port/0023): the temporal upscalers run. A
+# title without one gets FSR 1 only, F2 hides what cannot run (vk_postfx_temporal_ok): the Upscaler row, Upscaler
+# quality's "DLAA / native (100%)" and Temporal SMAA; False leaves the same out of the launchers' table.
+TEMPORAL_UPSCALERS = True
 
 
 # What the launchers show differently from F2: the Mods page is hidden in F2 too (PS3_MENU_MODS), the update rows
 # are the launcher's own "Repair / update", and the last page is About. F2's invert rows set the game's own option,
 # which lives in the save; a settings file holds the port's mouse invert, F2's other form of the same rows.
-ABOUT_ROWS = ["port", "by"]
+ABOUT_ROWS = ["port", "by", "dlss", "fsr", "xess"]
 FILE_FORM = {"invx": ("Invert mouse left / right", "Moving the mouse right looks left."),
              "invy": ("Invert mouse up / down", "Moving the mouse up looks down.")}
 

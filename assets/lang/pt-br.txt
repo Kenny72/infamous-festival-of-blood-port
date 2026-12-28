@@ -95,6 +95,9 @@ Círculo
 = Instant
 Imediato
 
+= Instant.
+Imediato.
+
 = Instant · env
 Imediato · env
 
@@ -278,11 +281,77 @@ Imediato (uma recarga rápida). Agora {0} x {1}.
 = Now {0} x {1}. A restart is needed to see a change.
 Agora {0} x {1}. É preciso reiniciar para ver a mudança.
 
+= Upscaler
+Upscaler
+
+= How the smaller picture is enlarged. Off: the game is drawn at the Internal resolution. Auto: DLSS on NVIDIA RTX cards, else FSR. FSR 1: steady, any graphics card. FSR, DLSS (NVIDIA RTX) and XeSS (needs a restart, slow on older cards): sharper, but people and effects can look rougher or trail a little while they move. At DLAA / native (100%) these three only smooth edges and FSR 1 does nothing.
+Como a imagem menor é ampliada. Desligado: o jogo é desenhado na resolução interna. Auto: DLSS em placas NVIDIA RTX, senão FSR. FSR 1: estável, qualquer placa de vídeo. FSR, DLSS (NVIDIA RTX) e XeSS (exige reiniciar, lento em placas antigas): mais nítidos, mas pessoas e efeitos podem parecer menos suaves ou deixar um leve rastro ao se mover. Em DLAA / nativo (100%) esses três só suavizam as bordas e FSR 1 não faz nada.
+
+= DLAA / native (100%)
+DLAA / nativo (100%)
+
+= On: the game and the HUD at {0} x {1}, anti-aliased by the Upscaler.
+Ligado: o jogo e a interface em {0} x {1}, bordas suavizadas pelo upscaler.
+
+= Auto picked {0}.
+Auto escolheu {0}.
+
+= Auto picked {0} (no DLSS on this graphics card).
+Auto escolheu {0} (sem DLSS nesta placa de vídeo).
+
+= {0} at 100% (native anti-aliasing)
+{0} a 100% (antisserrilhado nativo)
+
+= FSR 1 does nothing at 100%: pick FSR, DLSS or XeSS to smooth edges.
+FSR 1 não faz nada a 100%: escolha FSR, DLSS ou XeSS para suavizar as bordas.
+
+= Restart the game to use XeSS.
+Reinicie o jogo para usar XeSS.
+
+= XeSS is not in this build.
+XeSS não está nesta versão.
+
+= XeSS can't run on this graphics card or driver.
+XeSS não funciona com esta placa de vídeo ou este driver.
+
+= {0} needs Microsoft's Visual C++ Redistributable (x64).
+{0} precisa do Microsoft Visual C++ Redistributable (x64).
+
+= DLSS is not in this build.
+DLSS não está nesta versão.
+
+= DLSS needs an NVIDIA RTX graphics card and a recent driver.
+DLSS precisa de uma placa de vídeo NVIDIA RTX e um driver recente.
+
+= Temporal SMAA (like MSAA)
+SMAA temporal (como MSAA)
+
+= Not in use now (upscaling, MSAA or this PC): plain SMAA instead.
+Não está em uso agora (upscaling, MSAA ou este PC): SMAA simples no lugar.
+
+= Uses NVIDIA DLSS
+Usa NVIDIA DLSS
+
+= DLSS and DLAA on NVIDIA RTX cards
+DLSS e DLAA em placas NVIDIA RTX
+
+= Uses AMD FidelityFX FSR
+Usa AMD FidelityFX FSR
+
+= FSR 3.1 / 4 upscaling on any graphics card
+Upscaling FSR 3.1 / 4 em qualquer placa de vídeo
+
+= Uses Intel XeSS
+Usa Intel XeSS
+
+= Upscaling on recent graphics cards
+Upscaling em placas de vídeo recentes
+
 = Upscaler quality
 Qualidade do upscaler
 
-= Draws the game smaller than the window and enlarges it (AMD FSR 1). The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. Off = Internal resolution.
-Desenha o jogo menor que a janela e o amplia (AMD FSR 1). A interface continua nítida. Só alivia a placa de vídeo (não dá fps quando o limite é o processador). Ultra Qualidade = 77% da janela, Qualidade 67%, Equilibrado 59%, Desempenho 50%. Desligado = Resolução interna.
+= Draws the game smaller than the window and enlarges it with the Upscaler above. The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. DLAA / native (100%) = the window's size, with smoother edges only.
+Desenha o jogo menor que a janela e o amplia com o upscaler acima. A interface continua nítida. Alivia só a placa de vídeo (sem mais fps se o limite for o processador). Ultra Qualidade = 77% da janela, Qualidade 67%, Equilibrado 59%, Desempenho 50%. DLAA / nativo (100%) = o tamanho da janela, só com bordas mais suaves.
 
 = Ultra Quality
 Ultra Qualidade
@@ -302,6 +371,9 @@ Ligado: o jogo em {0} x {1}, a interface no tamanho da janela.
 = Off now.
 Desligado agora.
 
+= Not running now.
+Não está em uso agora.
+
 = A restart is needed to see a change.
 É preciso reiniciar para ver a mudança.
 
@@ -317,8 +389,8 @@ Só alivia a placa de vídeo: não dá fps quando o limite é o processador.
 = Anti-aliasing
 Antisserrilhado
 
-= SMAA: sharper edges than FXAA for a little more GPU time. MSAA costs much more GPU time and needs a restart.
-SMAA: bordas mais nítidas que o FXAA por um pouco mais de GPU. O MSAA custa bem mais GPU e requer reinício.
+= SMAA: sharper edges than FXAA for a little more GPU time. Temporal SMAA: close to MSAA 4x at a small cost, a little softer in motion. MSAA costs much more GPU time and needs a restart.
+SMAA: bordas mais nítidas que FXAA por um pouco mais de GPU. SMAA temporal: perto do MSAA 4x com baixo custo, um pouco mais suave em movimento. MSAA custa muito mais GPU e exige reiniciar.
 
 = FXAA (fast)
 FXAA (rápido)
@@ -338,8 +410,8 @@ Nitidez
 = Crisper textures after scaling.
 Texturas mais definidas após a ampliação.
 
-= Upscaling
-Ampliação
+= Window scaling
+Ampliação para a janela
 
 = Used when the window is bigger than the game image.
 Usada quando a janela é maior que a imagem do jogo.
@@ -400,8 +472,8 @@ Não está nesta versão (sem acesso à população).
 = Mesh trimming
 Corte de malhas
 
-= Skips triangles too small to see.
-Pula triângulos pequenos demais para ver.
+= Skips triangles too small to see. Off keeps faces whole.
+Pula triângulos pequenos demais para ver. Desligado mantém os rostos inteiros.
 
 = Not in this build (no tools/spu_patches.txt in its lift).
 Não está nesta versão (faltava tools/spu_patches.txt na criação).
