@@ -42,6 +42,10 @@
  *             progress block 0x00A64E20 (karma/XP/powers), as hashes.
  *   PS3_D_STATS=<s>          the counters line every <s> seconds (default 5, 0 = never)
  */
+/* (fob) Festival of Blood runs the same code at other addresses: the numbers in the code below are this game's, those in
+ * the comments and the F_ names are inFAMOUS 2's. World offsets are 0x180 higher (entity lists 51600, physics 51648). The
+ * tick's 23 calls, its frame, the token test and the comparator were compared instruction by instruction. Off here: the
+ * far walkers' half rate (PS3_CRIT_HALFANIM; no hook slot 0xF3DE8 in fob/hooks.txt, and it changes the picture). */
 #include "../../runtime/ppu/ppu_context.h"
 #include "../../include/ps3emu/ppu_hooks.h"
 #include "../../include/ps3emu/crit_probe.h"   /* (critprobe) PS3_CRIT_PROBE: the tick loop's anim probes */
@@ -74,7 +78,7 @@ void ppu_lean_st64(uint32_t ea, uint64_t v);
 int ppu_native_memcpy(ppu_context* ctx);
 int ppu_native_memset(ppu_context* ctx);
 
-#define TOC 0x009DB730u
+#define TOC 0x00A27440u
 
 /* ---- guest memory (big-endian). A store is the lean lift's own store (vm_write32_mm, PPU_ST_PMAP):
  * the page-map byte 1 = a plain store and its re-check, else the careful store out of line (the SPU
@@ -166,11 +170,11 @@ static gfn gfn_get(uint32_t a)
     return f;
 }
 #define GFN_DECL(name, a) static gfn name(void) { static gfn f; if (!f) f = gfn_get(a); return f; }
-GFN_DECL(F_29C23C, 0x0029C23Cu) GFN_DECL(F_4B902C, 0x004B902Cu) GFN_DECL(F_7A1AC, 0x0007A1ACu)
-GFN_DECL(F_1DFE78, 0x001DFE78u) GFN_DECL(F_4BB070, 0x004BB070u) GFN_DECL(F_D0F14, 0x000D0F14u)
-GFN_DECL(F_30756C, 0x0030756Cu) GFN_DECL(F_4CF5A4, 0x004CF5A4u) GFN_DECL(F_4CF884, 0x004CF884u)
-GFN_DECL(F_6AB340, 0x006AB340u) GFN_DECL(F_64C7F0, 0x0064C7F0u) GFN_DECL(F_6AB3E4, 0x006AB3E4u)
-GFN_DECL(F_64E2B4, 0x0064E2B4u) GFN_DECL(F_38ABF8, 0x0038ABF8u)
+GFN_DECL(F_29C23C, 0x002B24C8u) GFN_DECL(F_4B902C, 0x004E97E0u) GFN_DECL(F_7A1AC, 0x0007BA68u)
+GFN_DECL(F_1DFE78, 0x001F0640u) GFN_DECL(F_4BB070, 0x004EB828u) GFN_DECL(F_D0F14, 0x000D5A64u)
+GFN_DECL(F_30756C, 0x0031F338u) GFN_DECL(F_4CF5A4, 0x0050076Cu) GFN_DECL(F_4CF884, 0x00500A4Cu)
+GFN_DECL(F_6AB340, 0x006E26E8u) GFN_DECL(F_64C7F0, 0x00680B48u) GFN_DECL(F_6AB3E4, 0x006E278Cu)
+GFN_DECL(F_64E2B4, 0x0068260Cu) GFN_DECL(F_38ABF8, 0x003A9E68u)
 
 /* a direct call (bl): TOC in r2, the return address the game's call site has */
 static inline void gcall(ppu_context* c, gfn f, uint32_t lr)
@@ -233,7 +237,7 @@ static void digest_frame(uint32_t a1)
     if (!s_digest) return;
     uint64_t hl = 0;
     for (int v6 = 0; v6 <= 1; v6++) {
-        const uint32_t L = a1 + 51216 + 20 * v6;
+        const uint32_t L = a1 + 51600 + 20 * v6;
         const int32_t n = (int32_t)R32(L + 8);
         const uint32_t p = R32(L + 4);
         hl = mix(hl, (uint32_t)n);
@@ -243,7 +247,7 @@ static void digest_frame(uint32_t a1)
         }
     }
     fprintf(s_digest, "%llu lists %016llx qsort %016llx prog %016llx\n", (unsigned long long)S.frames,
-            (unsigned long long)hl, (unsigned long long)s_dg_q, (unsigned long long)hash_mem(0x00A64E20u, 0x400));
+            (unsigned long long)hl, (unsigned long long)s_dg_q, (unsigned long long)hash_mem(0x00AB3A70u, 0x400));
     s_dg_q = 0;
 }
 
@@ -267,9 +271,9 @@ static int32_t gp_kind(uint32_t vt)
         /* (phys) the world tick's getParent for all of its ~650 objects a frame: the thunk 0x6E3248 (addi r3,r3,-0xA0;
          * b 0x4A9980), 0x4A9980 = { p = [r3+0x1C]; return p && [p+0xA8] != -1 ? p + 0xA0 : 0 } (13 instructions,
          * no stores; r0/r9/r11/cr7 scratch). Checked word for word before it is read natively (PS3_D_GP=0: called). */
-        else if (s_gp_native && code == 0x006E3248u && w0 == 0x3863FF60u && w1 == 0x4BDC6734u &&
-                 R32(0x4A9980u) == 0x8123001Cu && R32(0x4A9984u) == 0x2F890000u && R32(0x4A998Cu) == 0x386900A0u &&
-                 R32(0x4A99A0u) == 0x800B00A8u && R32(0x4A99A4u) == 0x2F80FFFFu)
+        else if (s_gp_native && code == 0x0071ECF8u && w0 == 0x3863FF60u && w1 == 0x4BDBB440u &&
+                 R32(0x004DA13Cu) == 0x8123001Cu && R32(0x004DA140u) == 0x2F890000u && R32(0x004DA148u) == 0x386900A0u &&
+                 R32(0x004DA15Cu) == 0x800B00A8u && R32(0x004DA160u) == 0x2F80FFFFu)
             d = GP_4A9980;
     }
     if (d == INT32_MIN) first_warn("getParent is not a plain field load (called)", vt, code);
@@ -297,7 +301,7 @@ static inline uint32_t get_parent(ppu_context* c, uint32_t obj, uint32_t lr)
  * waiting for a job. Per vtable: the tick's code, which of the two it reaches (0 = neither) and the adjustment. */
 #define VT8_SLOTS 256
 static struct { uint32_t vt; uint32_t code; int32_t adj; int kind; } s_vt8[VT8_SLOTS];
-static inline int tick_kind(uint32_t a) { return a == 0x00323D8Cu ? 1 : a == 0x00462F38u ? 2 : 0; }
+static inline int tick_kind(uint32_t a) { return a == 0x0033C188u ? 1 : a == 0x00485848u ? 2 : 0; }
 static inline int vt8_slot(uint32_t vt)
 {
     const uint32_t k = (vt >> 3) & (VT8_SLOTS - 1);
@@ -349,11 +353,11 @@ static int poll_not_done(ppu_context* c, uint32_t item, uint32_t vt)
     if (!a || !R8(a + 1644)) return 0;                     /* no job pending: the real update runs */
     const int8_t slot = (int8_t)R8(a + 1552);
     if (slot == -1) return 0;                              /* 32F24 clears the flag and says 2 */
-    const uint32_t mgr = (uint32_t)(384 * (int32_t)slot + R32(0x0099F698u)), tok = a + 1552;
+    const uint32_t mgr = (uint32_t)(384 * (int32_t)slot + R32(0x009E90A0u)), tok = a + 1552;
     c->gpr[3] = mgr;
     c->gpr[4] = tok;
     const uint64_t t0 = s_timing ? tsc() : 0;
-    gcall(c, F_38ABF8(), 0x00032FFCu);                    /* the token test, as 32F24 calls it */
+    gcall(c, F_38ABF8(), 0x000336D4u);                    /* the token test, as 32F24 calls it */
     if (s_timing) S.t_poll += tsc() - t0;
     if ((uint8_t)c->gpr[3] != 0) return 0;
     /* not done: the main thread would only spin here. A native job runner can register inf2_dlogic_help to
@@ -522,7 +526,7 @@ static void hook_F3DE8(ppu_context* c, ppu_hook_body body)
     inf2_farwork_poll();
     /* the frame after a kick (and, past the far distance, the 2nd and 3rd after it): limbs re-rooted, no job */
     if (since >= 1u && since <= 3u && gok(owner) && owner == (uint32_t)c->gpr[28]) {
-        const uint32_t cole = R32(0x00A6E9E4u);
+        const uint32_t cole = R32(0x00ABD644u);
         if (gok(cole) && cole != e && cole != item) {
             double d2 = 0;
             for (int k = 0; k < 3; k++) { const double d = RFd(owner + 176u + 48u + 4u * k) - RFd(cole + 0x1560u + 4u * k); d2 += d * d; }
@@ -576,7 +580,7 @@ static int oc_try(ppu_context* c, ocache_t* oc, uint32_t L, int32_t n)
     }
     for (int32_t k = 0; k < n; k++) {
         const uint32_t p = oc->par[k];
-        if (get_parent(c, oc->items[k], 0x0032E464u) != p || (p && (int32_t)R32(p + 4) != oc->opos[k])) {
+        if (get_parent(c, oc->items[k], 0x00346C64u) != p || (p && (int32_t)R32(p + 4) != oc->opos[k])) {
             S.oc_miss_par++; oc->valid = 0; return 0;
         }
     }
@@ -645,9 +649,9 @@ static void tick_list(ppu_context* c, uint32_t L, int32_t n, uint32_t sp)
 {
     if (__builtin_expect(s_chg < 0, 0)) { const char* e = getenv("PS3_D_CHANGE"); s_chg = e && e[0] == '1'; }
     if (__builtin_expect(s_chg, 0)) chg_print();
-    const uint32_t alloc0 = R32(0x009AB1F4u);
-    c->gpr[3] = alloc0; gcall(c, F_4CF5A4(), 0x0032E1E8u);           /* push */
-    const uint32_t al = R32(0x009AB1F4u);
+    const uint32_t alloc0 = R32(0x009F5054u);
+    c->gpr[3] = alloc0; gcall(c, F_4CF5A4(), 0x003469E8u);           /* push */
+    const uint32_t al = R32(0x009F5054u);
     const uint64_t t_o = tsc();
     ocache_t* const ocp = oc_for(L);
     const int32_t* Oh = NULL;   /* (D_ORDER) a hit: phase 2's parent slots from the cache, phase 1 skipped */
@@ -665,13 +669,13 @@ static void tick_list(ppu_context* c, uint32_t L, int32_t n, uint32_t sp)
     W32(sp + 0x10C, 0); W32(sp + 0x7C, 0); W32(sp + 0x80, 0); W32(sp + 0x108, 1); W32(sp + 0x84, 5);
     W32(sp + 0x88, (uint32_t)n); W32(sp + 0x110, al); W32(sp + 0x118, 16); W32(sp + 0x114, n4);
     W64(sp + 0x28, TOC);
-    c->gpr[3] = al; c->gpr[4] = sp + 0x114; gvcall(c, R32(R32(al)), 0x0032E248u);
+    c->gpr[3] = al; c->gpr[4] = sp + 0x114; gvcall(c, R32(R32(al)), 0x00346A48u);
     W32(sp + 0x7C, (uint32_t)c->gpr[3]);
-    c->gpr[3] = alloc0; gcall(c, F_4CF5A4(), 0x0032E258u);           /* push */
+    c->gpr[3] = alloc0; gcall(c, F_4CF5A4(), 0x00346A58u);           /* push */
     /* v73: each entity's new position ("pos"), -1 = not placed */
     W32(sp + 0xCC, 1); W32(sp + 0xD0, 0); W32(sp + 0xAC, 0); W32(sp + 0xB0, 0); W32(sp + 0xB4, 5);
     W32(sp + 0xB8, (uint32_t)n); W32(sp + 0xD4, al); W32(sp + 0xDC, 16); W32(sp + 0xD8, n4);
-    c->gpr[3] = al; c->gpr[4] = sp + 0xD8; gvcall(c, R32(R32(al)), 0x0032E2A8u);
+    c->gpr[3] = al; c->gpr[4] = sp + 0xD8; gvcall(c, R32(R32(al)), 0x00346AA8u);
     W32(sp + 0xAC, (uint32_t)c->gpr[3]);
     W32(sp + 0x78, 0xFFFFFFFFu);
     if (n > 0) {   /* 0x68A670(&v73, n, &-1) */
@@ -682,12 +686,12 @@ static void tick_list(ppu_context* c, uint32_t L, int32_t n, uint32_t sp)
     /* v69: the output list */
     W32(sp + 0xF4, 1); W32(sp + 0xF8, 0); W32(sp + 0x9C, 0); W32(sp + 0xA0, 0); W32(sp + 0x100, n4);
     W32(sp + 0xA4, 5); W32(sp + 0xA8, (uint32_t)n); W32(sp + 0xFC, al); W32(sp + 0x104, 16);
-    c->gpr[3] = al; c->gpr[4] = sp + 0x100; gvcall(c, R32(R32(al)), 0x0032E318u);
+    c->gpr[3] = al; c->gpr[4] = sp + 0x100; gvcall(c, R32(R32(al)), 0x00346B18u);
     W32(sp + 0x9C, (uint32_t)c->gpr[3]);
     /* v65: the DFS stack (32 entries; the game never grows it) */
     W32(sp + 0x98, 0x20); W32(sp + 0xE4, 0); W32(sp + 0xE0, 1); W32(sp + 0x8C, 0); W32(sp + 0x94, 5);
     W32(sp + 0xF0, 16); W32(sp + 0xEC, 0x80); W32(sp + 0x90, 0); W32(sp + 0xE8, al);
-    c->gpr[3] = al; c->gpr[4] = sp + 0xEC; gvcall(c, R32(R32(al)), 0x0032E378u);
+    c->gpr[3] = al; c->gpr[4] = sp + 0xEC; gvcall(c, R32(R32(al)), 0x00346B78u);
     W32(sp + 0x8C, (uint32_t)c->gpr[3]);
 
     const uint64_t t1 = tsc();
@@ -708,7 +712,7 @@ static void tick_list(ppu_context* c, uint32_t L, int32_t n, uint32_t sp)
             i_ = (uint32_t)r23;
             uint32_t cur = item;
             for (;;) {
-                const uint32_t parent = get_parent(c, cur, 0x0032E464u);
+                const uint32_t parent = get_parent(c, cur, 0x00346C64u);
                 if (s_rec_on) { if (s_rec_n < OC_CAP) { s_rec_cur[s_rec_n] = cur; s_rec_par[s_rec_n] = parent; } s_rec_n++; }
                 if (parent == 0) break;
                 const uint32_t pidx = R32(parent + 4);
@@ -763,7 +767,7 @@ static void tick_list(ppu_context* c, uint32_t L, int32_t n, uint32_t sp)
         }
         W32(sp + 0x74, i_); W32(sp + 0x80, oc); W32(sp + 0x90, sc); W32(sp + 0xA0, uc);
     }
-    c->gpr[3] = L + 4; c->gpr[4] = sp + 0x9C; gcall(c, F_6AB340(), 0x0032E5C0u);   /* the list = the output */
+    c->gpr[3] = L + 4; c->gpr[4] = sp + 0x9C; gcall(c, F_6AB340(), 0x00346DC0u);   /* the list = the output */
     {   /* each entity's +4 = its index (only stores that change something) */
         const uint32_t p = R32(L + 4);
         for (uint32_t k = 0; (int32_t)R32(L + 8) > (int32_t)k; k++) {
@@ -787,10 +791,10 @@ static void tick_list(ppu_context* c, uint32_t L, int32_t n, uint32_t sp)
         }
         oc_record(ocp, L, n, ident, R32(sp + 0x7C));
     }
-    c->gpr[3] = sp + 0x8C; gcall(c, F_64C7F0(), 0x0032E604u);
-    c->gpr[3] = sp + 0x9C; gcall(c, F_6AB3E4(), 0x0032E610u);
-    c->gpr[3] = sp + 0xAC; gcall(c, F_64C7F0(), 0x0032E61Cu);
-    c->gpr[3] = alloc0; gcall(c, F_4CF884(), 0x0032E628u);           /* pop */
+    c->gpr[3] = sp + 0x8C; gcall(c, F_64C7F0(), 0x00346E04u);
+    c->gpr[3] = sp + 0x9C; gcall(c, F_6AB3E4(), 0x00346E10u);
+    c->gpr[3] = sp + 0xAC; gcall(c, F_64C7F0(), 0x00346E1Cu);
+    c->gpr[3] = alloc0; gcall(c, F_4CF884(), 0x00346E28u);           /* pop */
     }   /* (D_ORDER) end of phase 1 */
     S.t_ord += tsc() - t_o;
 
@@ -798,7 +802,7 @@ static void tick_list(ppu_context* c, uint32_t L, int32_t n, uint32_t sp)
     const int32_t n2 = (int32_t)R32(L + 8);
     W32(sp + 0x11C, 1); W32(sp + 0xC4, 5); W32(sp + 0x120, 0); W32(sp + 0x124, al); W32(sp + 0x12C, 16);
     W32(sp + 0xBC, 0); W32(sp + 0xC0, 0); W32(sp + 0xC8, (uint32_t)n2); W32(sp + 0x128, (uint32_t)n2);
-    c->gpr[3] = al; c->gpr[4] = sp + 0x128; gvcall(c, R32(R32(al)), 0x0032E688u);
+    c->gpr[3] = al; c->gpr[4] = sp + 0x128; gvcall(c, R32(R32(al)), 0x00346E88u);
     W32(sp + 0xBC, (uint32_t)c->gpr[3]);
     W8(sp + 0x70, 0);
     if (n2 > 0) {   /* 0x64E2EC(&v74, n2, &0) */
@@ -839,7 +843,7 @@ static void tick_list(ppu_context* c, uint32_t L, int32_t n, uint32_t sp)
                     skipped = 1;
                     if (s_poll_chk) {   /* the game's own tick anyway: 1 (or 2: the job finished meanwhile) */
                         c->gpr[3] = item;
-                        gvcall(c, R32(vt + 8), 0x0032E764u);
+                        gvcall(c, R32(vt + 8), 0x00347098u);
                         res = (int32_t)(uint32_t)c->gpr[3];
                         if (res == 2) S.poll_raced++;
                         else if (res != 1) {
@@ -866,7 +870,7 @@ static void tick_list(ppu_context* c, uint32_t L, int32_t n, uint32_t sp)
                     }
                     const uint64_t tch = __builtin_expect(s_chg, 0) ? tsc() : 0;
                     c->gpr[3] = item;
-                    gvcall(c, R32(vt + 8), 0x0032E764u);
+                    gvcall(c, R32(vt + 8), 0x00347098u);
                     if (__builtin_expect(s_chg, 0) && (uint32_t)c->gpr[3] == 2u) chg_note(item, !s_vt8[vt8_slot(vt)].kind, tsc() - tch);
                     t_half_e = 0;
                     if (s_timing) tcalls += tsc() - tc;
@@ -921,9 +925,9 @@ static void tick_list(ppu_context* c, uint32_t L, int32_t n, uint32_t sp)
     S.t_p2 += tsc() - t2;
     S.t_p2_calls += tcalls;
     S.items += (uint32_t)(n2 > 0 ? n2 : 0);
-    c->gpr[3] = sp + 0xBC; gcall(c, F_64E2B4(), 0x0032E814u);
-    if (!Oh) { c->gpr[3] = sp + 0x7C; gcall(c, F_64C7F0(), 0x0032E820u); }   /* (D_ORDER: not allocated on a hit) */
-    c->gpr[3] = alloc0; gcall(c, F_4CF884(), 0x0032E82Cu);           /* pop */
+    c->gpr[3] = sp + 0xBC; gcall(c, F_64E2B4(), 0x00346F5Cu);
+    if (!Oh) { c->gpr[3] = sp + 0x7C; gcall(c, F_64C7F0(), 0x00346F68u); }   /* (D_ORDER: not allocated on a hit) */
+    c->gpr[3] = alloc0; gcall(c, F_4CF884(), 0x00346F74u);           /* pop */
 }
 
 static void tick_native(ppu_context* c)
@@ -942,33 +946,33 @@ static void tick_native(ppu_context* c)
     int v6 = 1;
     if (a2 != 0) {
         v6 = 0;
-        const uint32_t w = a1 + 51264;
-        c->gpr[3] = w; gcall(c, F_29C23C(), 0x0032E864u);
+        const uint32_t w = a1 + 51648;
+        c->gpr[3] = w; gcall(c, F_29C23C(), 0x00347174u);
         __atomic_store_n(&g_wws_crit_window, 2, __ATOMIC_RELAXED);   /* (critcuts) PS3_CRIT_PHYS's span */
-        c->gpr[3] = w; gcall(c, F_4B902C(), 0x0032E870u);
+        c->gpr[3] = w; gcall(c, F_4B902C(), 0x00347180u);
         __atomic_store_n(&g_wws_crit_window, 0, __ATOMIC_RELAXED);
-        c->gpr[3] = a1; gcall(c, F_7A1AC(), 0x0032E87Cu);
-        c->gpr[3] = R32(0x009AB1FCu); gcall(c, F_1DFE78(), 0x0032E888u);
+        c->gpr[3] = a1; gcall(c, F_7A1AC(), 0x0034718Cu);
+        c->gpr[3] = R32(0x009F505Cu); gcall(c, F_1DFE78(), 0x00347198u);
     }
     for (; v6 <= 1; v6++) {
-        const uint32_t L = a1 + 51216 + 20 * (uint32_t)v6;
+        const uint32_t L = a1 + 51600 + 20 * (uint32_t)v6;
         const int32_t n = (int32_t)R32(L + 8);
         if (n != 0) tick_list(c, L, n, sp);
     }
-    c->gpr[3] = a1; gcall(c, F_7A1AC(), 0x0032E0E4u);
+    c->gpr[3] = a1; gcall(c, F_7A1AC(), 0x00346F88u);
     if (a2 != 0) {
-        const uint32_t w = a1 + 51264;
+        const uint32_t w = a1 + 51648;
         if (g_crit_probe) inf2_cp_solver1(w);   /* (critprobe) B5: H1's room and safety */
-        c->gpr[3] = w; c->gpr[4] = 1; gcall(c, F_4BB070(), 0x0032E10Cu);
-        c->gpr[3] = w; gcall(c, F_29C23C(), 0x0032E118u);
+        c->gpr[3] = w; c->gpr[4] = 1; gcall(c, F_4BB070(), 0x00346FB0u);
+        c->gpr[3] = w; gcall(c, F_29C23C(), 0x00346FBCu);
         __atomic_store_n(&g_wws_crit_window, 2, __ATOMIC_RELAXED);
-        c->gpr[3] = w; gcall(c, F_4B902C(), 0x0032E124u);
+        c->gpr[3] = w; gcall(c, F_4B902C(), 0x00346FC8u);
         __atomic_store_n(&g_wws_crit_window, 0, __ATOMIC_RELAXED);
-        c->gpr[3] = a1; gcall(c, F_7A1AC(), 0x0032E130u);
-        c->gpr[3] = w; c->gpr[4] = 6; gcall(c, F_4BB070(), 0x0032E140u);
-        c->gpr[3] = a1 + 444992; gcall(c, F_D0F14(), 0x0032E154u);
-        c->gpr[3] = a1 + 445080; gcall(c, F_30756C(), 0x0032E160u);
-        c->gpr[3] = a1; gcall(c, F_7A1AC(), 0x0032E16Cu);
+        c->gpr[3] = a1; gcall(c, F_7A1AC(), 0x00346FD4u);
+        c->gpr[3] = w; c->gpr[4] = 6; gcall(c, F_4BB070(), 0x00346FE4u);
+        c->gpr[3] = a1 + 445376; gcall(c, F_D0F14(), 0x00346FF8u);
+        c->gpr[3] = a1 + 445464; gcall(c, F_30756C(), 0x00347004u);
+        c->gpr[3] = a1; gcall(c, F_7A1AC(), 0x00347010u);
     }
     c->gpr[1] = r1;
     c->gpr[2] = TOC;
@@ -996,7 +1000,7 @@ static void hook_tick(ppu_context* c, ppu_hook_body body)
  * (independent, host-array) parent-before-child order of the same list ---- */
 static void hook_copy_resize(ppu_context* c, ppu_hook_body body)
 {
-    if (!s_tick_chk || (uint32_t)c->lr != 0x0032E5C0u) { ppu_hook_call(c, body); return; }
+    if (!s_tick_chk || (uint32_t)c->lr != 0x00346DC0u) { ppu_hook_call(c, body); return; }
     const uint32_t L = (uint32_t)c->gpr[3] - 4, uh = (uint32_t)c->gpr[4], sp = (uint32_t)c->gpr[1];
     static ppu_context saved;          /* the getParent calls below use the registers: the call's own back after */
     memcpy(&saved, c, sizeof saved);
@@ -1016,7 +1020,7 @@ static void hook_copy_resize(ppu_context* c, ppu_hook_body body)
             int32_t sn = 0, cur = i, par = -1;
             uint32_t o = it;
             for (;;) {
-                const uint32_t p = get_parent(c, o, 0x0032E464u);
+                const uint32_t p = get_parent(c, o, 0x00346C64u);
                 if (!p) break;
                 const uint32_t pi = R32(p + 4);
                 if (pi >= (uint32_t)n) { anomaly = 1; break; }
@@ -1236,7 +1240,7 @@ static void hook_qsort(ppu_context* c, ppu_hook_body body)
     static uintptr_t s_q_tid;              /* the thread: the address of a thread-local (unique per thread) */
     static _Thread_local char t_me;
     int other = 0;
-    if (size == 4 && R32(cd) == 0x000CD174u) {
+    if (size == 4 && R32(cd) == 0x000D1E0Cu) {
         const uintptr_t me = (uintptr_t)&t_me;
         uintptr_t z = 0;
         __atomic_compare_exchange_n(&s_q_tid, &z, me, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
@@ -1244,7 +1248,7 @@ static void hook_qsort(ppu_context* c, ppu_hook_body body)
             other = 1; first_warn("QSORT: a CD174 sort on a second thread (the game's sort runs there)", (uint32_t)me, 0);
         }
     }
-    if (!(s_qsort || s_qsort_chk) || other || size != 4 || R32(cd) != 0x000CD174u || n >= 0x01000000u ||
+    if (!(s_qsort || s_qsort_chk) || other || size != 4 || R32(cd) != 0x000D1E0Cu || n >= 0x01000000u ||
         (uint64_t)c->gpr[4] != n || base < 0x10000u) {
         S.q_pass++;
         ppu_hook_call(c, body);
@@ -1408,7 +1412,9 @@ void inf2_dlogic_install(void)
     inf2_music_install();
     { void fob_mouse_install(void); fob_mouse_install(); }
     { void fob_fov_install(void); fob_fov_install(); }   /* fob_mouse.c: the mouse camera's direct mode (fob/hooks.txt) */
-    const int all = env_flag("PS3_D", 1);
+    /* (fob) Off by default: right (0 of millions of comparisons differ), but it saves nothing in Festival of Blood
+     * (2026-12-27, a street at a fixed 60 fps: the main thread works 11.7 ms a frame without it, 11.9-12.2 with it). */
+    const int all = env_flag("PS3_D", 0);
     const int chk = env_flag("PS3_D_CHECK", 0);
     s_tick = all && env_flag("PS3_D_TICK", 1);
     s_poll = s_tick && env_flag("PS3_D_POLL", 1);
@@ -1433,16 +1439,16 @@ void inf2_dlogic_install(void)
     }
     tsc_calibrate();
     /* a part that is off leaves its slot empty (the lifted function, one never-taken branch) */
-    if (s_tick || s_tick_chk || s_digest || inf2_rthread_overlap()) ppu_hook_set(0x0032E030u, hook_tick);
-    if (inf2_dlogic_half_on() && s_tick && !s_tick_chk) {   /* (critcuts) PS3_CRIT_HALFANIM (needs the native tick loop) */
+    if (s_tick || s_tick_chk || s_digest || inf2_rthread_overlap()) ppu_hook_set(0x00346920u, hook_tick);
+    if (ppu_hook_exists(0x000F3DE8u) && inf2_dlogic_half_on() && s_tick && !s_tick_chk) {   /* (critcuts) PS3_CRIT_HALFANIM (needs the native tick loop) */
         ppu_hook_set(0x000F3DE8u, hook_F3DE8);
         fprintf(stderr, "[critcuts] far walkers posed every second frame beyond %.0f m%s (PS3_CRIT_HALFANIM)%s\n",
                 sqrt((double)s_half_cm2) / 100.0, s_half4_cm2 < 1.0e38f ? ", every 4th beyond PS3_FAR_WORK_M's far distance" : "",
                 ppu_hook_exists(0x000F3DE8u) ? "" : " -- NOT applied: this lift has no hook slot 0x000F3DE8");
     }
-    if (s_tick_chk) ppu_hook_set(0x006AB340u, hook_copy_resize);
-    if (s_qsort || s_qsort_chk) ppu_hook_set(0x00629138u, hook_qsort);
-    if (s_memcpy) { ppu_hook_set(0x00626900u, hook_memcpy); ppu_hook_set(0x00630538u, hook_memset); }
+    if (s_tick_chk) ppu_hook_set(0x006E26E8u, hook_copy_resize);
+    if (s_qsort || s_qsort_chk) ppu_hook_set(0x0065D448u, hook_qsort);
+    if (s_memcpy) { ppu_hook_set(0x0065AC10u, hook_memcpy); ppu_hook_set(0x00664848u, hook_memset); }
     inf2_frame_install();       /* (spoons2) the frame clock + the loader slice (inf2_frame.c); the other spoons2 parts chain after it */
     { void inf2_iowait_install(void); inf2_iowait_install(); }   /* (native/main) PS3_IO_WAIT: stream-queue polls wait on the file thread (inf2_iowait.c) */
     { void inf2_lights_install(void); inf2_lights_install(); }   /* (spoons2) item 7: each lit object its 48 nearest lights + counter (inf2_lights.c) */
@@ -1451,6 +1457,7 @@ void inf2_dlogic_install(void)
     inf2_farwork_install();     /* (spoons2 item 9) far work at a lower rate on small CPUs (inf2_farwork.c) */
     inf2_critprobe_install();   /* (critprobe) after the others: its hooks win the shared slots */
     { void inf2_shadowcache_install(void); inf2_shadowcache_install(); }   /* (native/shadow) the far sun-shadow cascade kept in VRAM (inf2_shadowcache.c); after critprobe: it checks the 0xCDE2C slot is free */
+    { void fob_city_install(void); fob_city_install(); }   /* (city) PS3_PC_CITY: the static city drawn by the graphics card (fob_city.c) */
     fprintf(stderr, "[dlogic] track D: TICK %s, ORDER %s (PS3_D_ORDER_CACHE), POLL %s, HELP %s, QSORT %s, MEMCPY %s%s%s (PS3_D=0: all off)\n",
             s_tick_chk ? "check" : s_tick ? "on" : "off",
             !(s_tick && !s_tick_chk) ? "-" : s_ocache == 2 ? "check" : s_ocache ? "kept across frames" : "every frame",

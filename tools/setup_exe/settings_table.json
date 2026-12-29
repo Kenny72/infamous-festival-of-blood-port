@@ -36,6 +36,7 @@
      "heading": null,
      "rows": [
       "preset",
+      "autopreset",
       "res",
       "uptech",
       "upmode",
@@ -63,7 +64,8 @@
      "rows": [
       "detail",
       "shlod",
-      "crowd"
+      "crowd",
+      "city"
      ]
     },
     {
@@ -124,6 +126,7 @@
       "invx",
       "invy",
       "aim",
+      "menupad",
       "remap"
      ]
     }
@@ -532,6 +535,19 @@
    "default": null
   },
   {
+   "key": "autopreset",
+   "page": "Quality",
+   "section": null,
+   "advanced": false,
+   "label": "Match this PC",
+   "kind": "action",
+   "hint": "Measures the frame rate during a few seconds of play and picks Low, Medium or High, and whether the graphics card draws the city. Run it again after changing your PC.",
+   "ini": null,
+   "game_only": true,
+   "preset": false,
+   "default": null
+  },
+  {
    "key": "res",
    "page": "Quality",
    "section": null,
@@ -927,6 +943,25 @@
     }
    ],
    "default": "100"
+  },
+  {
+   "key": "city",
+   "page": "World",
+   "section": null,
+   "advanced": false,
+   "label": "(Experimental) Render city on GPU",
+   "kind": "toggle",
+   "hint": "The PS3 usually left this job to its CPU. Faster when the CPU is the limit; costs the GPU a little.",
+   "ini": "PS3_PC_CITY",
+   "game_only": false,
+   "preset": false,
+   "on": {
+    "PS3_PC_CITY": "1"
+   },
+   "off": {
+    "PS3_PC_CITY": "0"
+   },
+   "default": "0"
   },
   {
    "key": "trim",
@@ -1575,6 +1610,20 @@
    "scale": 0.01,
    "format": "%.2f",
    "default": "1.00"
+  },
+  {
+   "key": "menupad",
+   "page": "Controls",
+   "section": null,
+   "advanced": false,
+   "label": "Menu Controller Shortcut",
+   "kind": "action",
+   "hint": "Hold these buttons for a second to open or close this menu. Press to pick others.",
+   "ini": null,
+   "game_only": true,
+   "preset": false,
+   "note": "Writes PS3_MENU_COMBO (\"l3+r3\"): the buttons are picked on the controller, in the game.",
+   "default": null
   },
   {
    "key": "remap",

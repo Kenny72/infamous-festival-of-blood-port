@@ -1014,9 +1014,8 @@ void rsx_pcr_native_capture(u32 ix_off, u32 ix_fmt, u32 nidx)
 }
 
 /* The scissor as the tail makes it (fd_scissor, on the list's pass). */
-static void np_scissor(u32 h, u32 v, u32 out[4])
+static void np_scissor_of(u32 h, u32 v, u32 target, u32 tkq, u32 out[4])
 {
-    const u32 target = s_np.targets[0], tkq = s_np.tkq;
     u32 sx = 0, sy = 0, sw = g.surfaces[target].w, sh = g.surfaces[target].h;
     const u32 gx = h & 0xFFFFu, gw = h >> 16, gy = v & 0xFFFFu, gh = v >> 16;
     if (gw > 0 && gh > 0) {
@@ -1033,6 +1032,7 @@ static void np_scissor(u32 h, u32 v, u32 out[4])
     }
     out[0] = sx; out[1] = sy; out[2] = sw; out[3] = sh;
 }
+static void np_scissor(u32 h, u32 v, u32 out[4]) { np_scissor_of(h, v, s_np.targets[0], s_np.tkq, out); }
 
 /* A material from another frame (or after an event / table change): good again when the live switches are the
  * same, its programs are still the memo entries it names with the same content, and binding its texture units
@@ -1602,9 +1602,10 @@ static int np_draw_common(int skin, u32 ix_off, u32 ix_fmt, u32 nidx)
     else g.be->draw_vbuf_ib(g.be->user, RSX_TOPOLOGY_TRIANGLES, me->vbuf, me->vcount, me->stride, me->ibuf, me->icount);
     NPT(6);
 np_drawn:
+    ENG_CITY_DREW();
     if (!m->pipe_fixed) g.guest_draws++;
     if (zslot != ENG_INVALID && m->rs.depth_test && m->rs.depth_write) {
-        g.zdepths[zslot].had_write = 1; g.zdepths[zslot].stamp = ++s_surf_clock; g.zdepths[zslot].kq = (u8)s_np.tkq;
+        g.zdepths[zslot].had_write = 1; g.zdepths[zslot].ndraw++; g.zdepths[zslot].stamp = ++s_surf_clock; g.zdepths[zslot].kq = (u8)s_np.tkq;
         eng_shres_note_draw(s_np.tkq, s_np.targets[0]);
         g.zdepths[zslot].snapshot_valid = 0; g.zdepths[zslot].crop_z_valid = 0;
         g.zdepths[zslot].snapshot_rgba_valid = 0; g.zdepths[zslot].crop_valid = 0;

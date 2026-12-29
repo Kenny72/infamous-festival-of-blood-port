@@ -24,6 +24,9 @@
  * PS3_STDERR_RELAY=0: off (stderr as before). A console stderr is left alone.
  * PS3_STDERR_RELAY_TEST_STALL=<s>:<ms> (test aid): <s> seconds after the start the
  * relay's writer stops for <ms> ms, as a stuck reader of the log would.
+ *
+ * (fob) PS3_STDERR_MAX_MB=<n> (default 200, 0 = no limit): what is written after that many MB is left out, after one line
+ * that says so. A frozen game filled a player's disk with 25 GB of one line (2026-12-28); an hour of play is a few MB.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -58,6 +61,7 @@ static struct {
     volatile LONG said_end;          /* the totals line was queued (ps3_stderr_relay_flush) */
     volatile LONG in_read;           /* the reader is inside ReadFile (blocked there = the pipe is empty) */
     volatile LONG reads;             /* ReadFiles that returned bytes */
+    unsigned long long max, total;   /* PS3_STDERR_MAX_MB in bytes; written so far (the writer thread's) */
     int dead;                        /* the real stderr refused a write: what follows is dropped */
     size_t held_max;                 /* most bytes ever held */
     unsigned long long write_ns_max; /* longest WriteFile on the real stderr (what a game thread would have waited) */
@@ -143,6 +147,16 @@ static DWORD WINAPI rl_writer(LPVOID unused)
         }
         const unsigned long long t0 = rl_now_ns();
         size_t off = 0;
+        if (s_rl.max && !s_rl.dead && s_rl.total + len > s_rl.max) {   /* full: whole lines up to here, the note, then nothing */
+            size_t end = 0;
+            for (size_t k = 0; k < len && s_rl.total + k < s_rl.max; k++) if (mine[k] == '\n') end = k + 1;
+            char line[160]; DWORD w = 0;
+            const int k = snprintf(line, sizeof line, "[stderr] this log reached %llu MB (PS3_STDERR_MAX_MB): nothing more is written to it\n", s_rl.max >> 20);
+            if (end) WriteFile(s_rl.orig, mine, (DWORD)end, &w, NULL);
+            if (k > 0) WriteFile(s_rl.orig, line, (DWORD)k, &w, NULL);
+            s_rl.dead = 1;
+        }
+        s_rl.total += len;
         while (off < len && !s_rl.dead) {
             DWORD w = 0;
             const DWORD part = (DWORD)((len - off) > (1u << 30) ? (1u << 30) : (len - off));
@@ -193,6 +207,7 @@ void ps3_stderr_relay_start(void)
     InitializeConditionVariable(&s_rl.cv_data);
     InitializeConditionVariable(&s_rl.cv_room);
     s_rl.t0_ms = GetTickCount64();
+    { const char* m = getenv("PS3_STDERR_MAX_MB"); s_rl.max = (m && *m ? strtoull(m, NULL, 10) : 200ull) << 20; }
     const char* st = getenv("PS3_STDERR_RELAY_TEST_STALL");
     if (st && *st) {
         const char* c = strchr(st, ':');

@@ -31,6 +31,7 @@ typedef struct J {
     wws_njob* nj;
     uint32_t fallback;
     cull_view V;
+    wws_owned_fn owned; uint32_t okey;   /* the draws the renderer makes by itself (cull_core.h cull_owned_for) */
     cull_out out;
 } J;
 
@@ -55,6 +56,7 @@ static const uint8_t* get_block(J* j, uint32_t ea, uint32_t sz)
 
 static inline void emit(J* j, uint32_t bucket, uint32_t w2, uint32_t w3)
 {
+    if (j->owned && j->owned(w2, j->okey)) return;
     cull_out* o = &j->out;
     o->ib[o->n] = (uint8_t)bucket; o->iw2[o->n] = w2; o->iw3[o->n] = w3;
     o->n++;
@@ -164,6 +166,7 @@ static int run208(wws_njob* nj)
     if (!bsp || !ents) { nj->fallback = CF_EA; nj->bad_ea = bsp ? eea[2] : eea[1]; nj->bad_size = bsp ? esz[2] : esz[1]; return 0; }
     const F4 cam = LQ(H), h30 = LQ(H + 0x30), h40 = LQ(H + 0x40);
     if (FBAD(cam, 7) || FBAD(h30, 12) || FBAD(h40, 3)) { nj->fallback = CF_FLOAT; return 0; }
+    j->owned = cull_owned_for(nj, R32(H + 0x1C), &j->okey);
     j->V.cam = cam; j->V.minsize2 = FLANE(h30, 2); j->V.ratio = FLANE(h30, 3);
     j->V.hscale = FLANE(h40, 0); j->V.cliph = FLANE(h40, 1); j->V.clip = H[0x48] != 0;
     j->V.bsp.p = bsp; j->V.bsp.nbytes = esz[1]; j->V.bsp.n = nplanes;

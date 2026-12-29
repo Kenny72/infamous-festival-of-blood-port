@@ -10,7 +10,7 @@
  *   F2           settings menu open/close (Esc closes it too; with the menu
  *                closed Esc is the game's START, the pause menu)
  *   Alt+Enter, F11  fullscreen on/off
- * Controller: hold L3+R3 together for 1 s (any controller) to open/close the
+ * Controller: hold L3+R3 (PS3_MENU_COMBO) together for 1 s (any controller) to open/close the
  * menu; in it the D-pad / left stick move between rows and change values,
  * Cross picks, Circle goes back or closes, L1/R1 switch pages, L2/R2 move the
  * compare line, Triangle asks to quit. The menu's look is design "E"
@@ -36,7 +36,8 @@
  *   variable. Headless runs (no PS3RECOMP_VK_WINDOW) read no file.
  *   PS3_OVERLAY=0            no overlay at all (no HUD, no menu, no file)
  *   PS3_OVERLAY_HUD=0|1      HUD at start (default 1); _CORNER 0..3, _OPACITY, _GRAPH, _CPU
- *   PS3_OVERLAY_PAD=0        no L3+R3 chord
+ *   PS3_MENU_COMBO=l3+r3     the controller buttons that open the menu, held for 1 s (pad_menu_combo.h; off = none)
+ *   PS3_OVERLAY_PAD=0        no such shortcut unless PS3_MENU_COMBO names one
  *   PS3_LANG / PS3_VOICE_LANG / PS3_TEXT_LANG   Audio page > Language, saved for the next
  *                            start (the game reads them once): auto = the Windows display
  *                            language, same = follow the game's (cellSysutil.c, ppu_fs_lang.h)
@@ -108,6 +109,7 @@ int vk_overlay_draw(VkCommandBuffer cmd, uint32_t index, VkImage image, VkExtent
  * took the event (F1/F2/Alt+Enter, and every key and mouse event while the
  * menu is open): the pump must not act on it. */
 void vk_overlay_poll(void);
+void vk_overlay_hold_poll(void);   /* the controller shortcut's hold alone: after every picture */
 int  vk_overlay_event(const void* sdl_event);
 
 /* A notice in a corner for a few seconds (any thread). */

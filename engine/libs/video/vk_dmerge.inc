@@ -323,7 +323,7 @@ static VkPipeline vk_dmg_twin(vk_eng_pipe* P, u32 topo_idx, u32 vk_idx)
         vk_sc_key key; u8 kok = 0;
         if (!t || vk_eng_translate(t, RSX_SHADER_STAGE_VERTEX, &P->dm_vs, &key, &kok, 1u, NULL) || !P->dm_vs) {
             free(t); P->dm_state = -1; s_dmg.n_fail++;
-            free(P->dm_text); P->dm_text = NULL;
+            if (!P->dm_fs_text) { free(P->dm_text); P->dm_text = NULL; }      /* (city) kept with the other one */
             return VK_NULL_HANDLE;
         }
         free(t);
@@ -347,6 +347,7 @@ static void vk_dmg_release(vk_eng_pipe* P)
             if (P->variant_dm[t][k]) pvkDestroyPipeline(s_vk.device, P->variant_dm[t][k], NULL);
     if (P->dm_vs) pvkDestroyShaderModule(s_vk.device, P->dm_vs, NULL);
     free(P->dm_text);
+    free(P->dm_fs_text);                       /* (city) */
 }
 
 static void vk_dmg_frame(void)

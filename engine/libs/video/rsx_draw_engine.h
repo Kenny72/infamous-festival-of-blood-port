@@ -230,6 +230,8 @@ extern volatile long g_rsx_hudlog_key;
 /* ---- the backend interface ---------------------------------------------- */
 
 struct rsx_be_raw_attr;   /* (pcr) draw_raw's slots, defined after the backend table */
+struct city_cull_view;    /* (city) pc_city_cull.h */
+struct pc_city_ahead;     /* (city) pc_city.h */
 typedef struct rsx_draw_backend {
     void* user;
 
@@ -507,6 +509,19 @@ typedef struct rsx_draw_backend {
      * depth_snapshot of it from an earlier frame) back as its depth, at this point in the stream: the far shadow
      * cascade's kept map under the casters a reused frame still draws. 0 = done. */
     int (*depth_restore)(void* user, u32 depth, u32 tex);
+    /* Optional (city, PS3_PC_CITY): draw the city registry's objects of the pass that is bound now (targets, viewport,
+     * scissor, stencil reference, depth bias, clamp), now: no draw has to follow (rsx_city_mark.inc). What the
+     * engine bound stays bound. */
+    void (*city_draw)(void* user, const struct city_cull_view* v);
+    /* city_learn: the draw made last is one the registry wants to know the material of (its number, the pass): the backend
+     * hands what is bound to pc_city_learned. city_stale: a texture's entry got another picture or left the engine's cache
+     * without a release; with bit 31 (PS3_PC_CITY_KEEP) the same bytes are shown with another picture from now on (a texture
+     * pack, HD textures), ~0: any of them. city_holds (any thread): 1 = a registered material draws with this texture. */
+    void (*city_learn)(void* user, u32 material, u32 pass);
+    void (*city_stale)(void* user, u32 texture);
+    int  (*city_holds)(void* user, u32 texture);
+    /* city_ahead: a material learned without a draw of its own (pc_city.h, AHEAD): what it would bind in units a->mask */
+    void (*city_ahead)(void* user, const struct pc_city_ahead* a, const u32 tex[RSX_BE_MAX_TEXTURES], const rsx_be_sampler_desc samp[RSX_BE_MAX_TEXTURES]);
 } rsx_draw_backend;
 
 /* (pcr) one layout slot of a draw_raw: `type` RSX_VTX_TYPE_* (1 snorm16, 2 float32, 3 half, 4 unorm8, 5 sint16,

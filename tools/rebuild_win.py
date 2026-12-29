@@ -78,13 +78,16 @@ _DEV_REWRITES = os.path.join(WORK, "rewrites", "spu")
 SPU_REWRITES = os.path.abspath(os.environ.get("PORT_SPU_REWRITES") or
                                (_DEV_REWRITES if os.path.isfile(os.path.join(_DEV_REWRITES, "natives.txt"))
                                 else os.path.join(ROOT, "natives", "spu")))
-SPU_NATIVES = os.path.abspath(os.environ.get("PORT_SPU_NATIVES_FILE") or os.path.join(SPU_REWRITES, "natives.txt"))
+# (fob) the hooks at this game's addresses; the routines' files are converted for it by tools/fob_natives.py (spu_rewrites)
+FOB_NATIVES = os.path.join(ROOT, "fob", "natives.txt")
+SPU_NATIVES = os.path.abspath(os.environ.get("PORT_SPU_NATIVES_FILE") or
+                              (os.path.join(SPU_REWRITES, "natives.txt") if os.environ.get("PORT_SPU_REWRITES") else FOB_NATIVES))
 # Run-time SPU instruction alternatives (trim, 2026-11-10): RPCS3-style SPU patches as switches the
 # game flips while it runs (tools/spu_patches.txt; toolkit spu_lifter.py SPU_PATCH_FILE).
 SPU_PATCHES = os.path.join(ROOT, "tools", "spu_patches.txt")
-# (fob) The native SPU rewrites (natives/spu) are inFAMOUS 2 v1.04 job modules' functions by name: none exists in
-# Festival of Blood, so they stay out (the lifted jobs run) until they are matched to its modules. PORT_SPU_NATIVES=1 = in.
-SPU_NATIVES_DEFAULT = "0"
+# (fob) The native SPU rewrites (natives/spu) that fob/natives.txt lists: the same code in this game, at other addresses.
+# PORT_SPU_NATIVES=0 = a lift without the hooks and a build without the routines.
+SPU_NATIVES_DEFAULT = "1"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import port_paths   # RPCS3 / Visual Studio / LLVM / Ninja on this PC (config.local.json, Setup.cmd)
 
@@ -319,7 +322,8 @@ def run(step, cmd, cwd=PORT, env_defaults=None):
             # jw1 (2026-12-01): job 216 (jobmod_9cb47b0cc0eb_e60c0) without the entries: it gains nothing from them (its
             # indirect branches land on a function start) and their code cost it ~18 us a job (cp1). Its lift is then
             # SPU_LIFT_GROUP_ENTRY=0's byte for byte. SPU_LIFT_GROUP_ENTRY_SKIP= (empty) = every image with entries.
-            env.setdefault("SPU_LIFT_GROUP_ENTRY_SKIP", "jobmod_9cb47b0cc0eb_e60c0")
+            # (fob) the same job is jobmod_d208a7759a00_e60c0 here.
+            env.setdefault("SPU_LIFT_GROUP_ENTRY_SKIP", "jobmod_d208a7759a00_e60c0")
             # jw3 (2026-12-01): a job module's indirect calls (`bisl`: the job-manager API's GetBufferInfo / AllocTag /
             # FreeTag / LoadNextJob, 9-14 a job) go straight to the API function the per-context memo holds when its keys
             # and the resolver's run-time checks hold (spu_lifter.py SPU_LIFT_API_DIRECT, spu_helpers.h spu_bisl_ib; run
@@ -449,6 +453,7 @@ def fingerprint(step):
     if step == "ppu":
         for f in ("hooks.txt", "patches.txt"):
             _hash_file(h, f, os.path.join(CHEATS, f))
+            _hash_file(h, "fob/" + f, os.path.join(ROOT, "fob", f))   # (fob) the files its lift reads (step_ppu)
         _hash_file(h, "static_pgo.py", os.path.join(ROOT, "tools", "static_pgo.py"))
     if step in ("spu", "jobs"):
         _hash_file(h, "natives", SPU_NATIVES)
@@ -804,6 +809,14 @@ def spu_rewrites():
                 if "if (spu_native_entry(ctx," in f.read():
                     hooked = True
                     break
+    if hooked and not os.environ.get("PORT_SPU_REWRITES") and SPU_NATIVES == os.path.abspath(FOB_NATIVES):
+        # (fob) this game's copies, from the lift just made
+        out = os.path.join(WORK, "natives-fob")
+        p = subprocess.run([PY, "-E", "-s", os.path.join(ROOT, "tools", "fob_natives.py"), src, spu, out, SPU_NATIVES])
+        if p.returncode:
+            raise StepError("tools/fob_natives.py could not convert the native SPU routines (see above); "
+                            "PORT_SPU_NATIVES=0 builds without them")
+        src = out
     cs = sorted(f for f in os.listdir(src) if f.endswith(".c")) if os.path.isdir(src) else []
     if IS_WIN and not os.environ.get("PORT_SPU_NATIVES_ALL"):
         cs = [f for f in cs if f not in LINUX_ONLY_REWRITES]   # their hooks fall back to the lifted job

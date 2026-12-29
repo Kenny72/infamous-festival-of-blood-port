@@ -71,6 +71,7 @@ INI = {
     "intro":     dict(ini="PS3_INTRO_FASTFWD", values=("list", ["0", "4", "8"]), default="0"),
     # Quality
     "preset":    dict(ini="PS3_QUALITY_PRESET", values=("array", "kQualityVal"), default=None),
+    "autopreset": dict(ini=None, values=("action", None), default=None, game_only=True),   # (fob) measures while you play
     "res":       dict(ini="PS3RECOMP_RENDER_SCALE", values=("array", "kScale"), default="1"),
     "upmode":    dict(ini="PS3RECOMP_UPSCALE_MODE", values=("array", "kUpMode"), default="quality"),
     "uptech":    dict(ini="PS3RECOMP_UPSCALER", values=("array", "kUpTech"), default="off"),
@@ -84,6 +85,7 @@ INI = {
     # World
     "detail":    dict(ini="PS3RECOMP_DETAIL_DISTANCE", values=("slider", 0.01, "%.2f"), default="1.00"),
     "shlod":     dict(ini="PS3RECOMP_SHADOW_LOD", values=("list", ["1", "20"]), default="1"),
+    "city":      dict(ini="PS3_PC_CITY", values=("toggle", "1", "0"), default="0"),
     "crowd":     dict(ini="PS3_CROWD_DENSITY", values=("array", "kCrowdPct"), default="100"),
     "trim":      dict(ini=["PS3RECOMP_MESH_TRIM", "PS3RECOMP_EDGE_VP"],
                       values=("multi", {"PS3RECOMP_MESH_TRIM": ("list", ["1", "0", "1"]), "PS3RECOMP_EDGE_VP": ("list", ["1", "1", "0"])}),
@@ -118,6 +120,8 @@ INI = {
     "invx":      dict(ini="PS3_MOUSE_INVERT_X", values=("toggle", "1", "0"), default="0"),
     "invy":      dict(ini="PS3_MOUSE_INVERT_Y", values=("toggle", "1", "0"), default="0"),
     "aim":       dict(ini="PS3_MOUSE_AIM_SENS", values=("slider", 0.01, "%.2f"), default="1.00"),
+    "menupad":   dict(ini=None, values=("action", None), default=None, game_only=True,
+                      note="Writes PS3_MENU_COMBO (\"l3+r3\"): the buttons are picked on the controller, in the game."),
     "remap":     dict(ini=None, values=("action", None), default=None, game_only=True,
                       note="Writes input.toml (PS3_INPUT_MAP), not settings.ini."),
     # Audio and language

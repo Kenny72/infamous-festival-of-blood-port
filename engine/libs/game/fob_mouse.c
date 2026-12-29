@@ -27,7 +27,7 @@
  * differently. Checked at install: the two tables' values and the G pointer; any mismatch = off, logged.
  *
  * Switches: PS3_MOUSE_CAM_HOOK=0 off (the mouse is a stick, as before); PS3_MOUSE_VIEW_LIMIT=1 the game's view
- * speed (the carried turn); PS3_MOUSE_LOG=1 a "[mouse] log" line per camera frame the mouse moved.
+ * speed (the carried turn); PS3_MOUSE_TUTORIAL_INVERT=1 (invert_guard); PS3_MOUSE_LOG=1 a "[mouse] log" line per camera frame the mouse moved.
  * Hook slots: fob/hooks.txt (the five functions above).
  */
 #include "../../include/ps3emu/ppu_hooks.h"
@@ -103,6 +103,34 @@ static double now_s(void)
 #endif
 }
 
+/* The opening's "look left" prompt takes the way the player pushes for his idea of left: pushed right, the game turns its
+ * own left/right invert option on (a script calls 0x4F7F8). Made for a stick; with a mouse any swipe to the right did it,
+ * and the camera stayed inverted from then on. So a left/right option that goes on while the player's camera runs without
+ * a break and the mouse moves sideways goes off again. Not touched: up / down, a controller, the game's Options menu (the
+ * camera stands still while it is open), this port's menu (fob_mouse_set_game_invert) and what a save brings with it.
+ * PS3_MOUSE_TUTORIAL_INVERT=1: the game's way. Called at the start of every free camera frame. */
+static volatile int s_inv_known = -1;   /* the option as last seen, or set by the port's menu */
+static double s_mouse_x_t = -100.0;     /* when the mouse last moved the camera sideways */
+static void invert_guard(void)
+{
+    static double last;
+    static int run, off = -1;
+    if (off < 0) { const char* e = getenv("PS3_MOUSE_TUTORIAL_INVERT"); off = e && e[0] == '1'; }
+    const double t = now_s();
+    run = t - last < 0.25 ? run + 1 : 0;
+    last = t;
+    if (cellPad_host_mouse_stick_axes() & 1) s_mouse_x_t = t;
+    const uint32_t g = rd32(G_PTR_WORD);
+    if (off || !gptr(g)) return;
+    int x = rd8(g + 0x640u) != 0;
+    if (x && s_inv_known == 0 && run >= 30 && t - s_mouse_x_t < 3.0) {
+        vm_base[g + 0x640u] = 0;
+        x = 0;
+        fprintf(stderr, "[mouse] the \"look left\" prompt turned the camera's left / right invert on after a swipe of the mouse: off again\n");
+    }
+    s_inv_known = x;
+}
+
 /* this camera frame's motion (the player's invert settings, then the game's own); 0 = not the camera's now */
 static int mouse_take(float* sens, float* aim)
 {
@@ -139,6 +167,7 @@ static void hook_free_cam(ppu_context* ctx, ppu_hook_body body)
     const uint32_t d = (uint32_t)ctx->gpr[3];
     ps3_title_view_mark(1, ps3_ms_now());   /* the player's camera runs (cutscenes run neither of these) */
     float sens = 1.0f, aim = 1.0f;
+    invert_guard();
     const int on = gptr(d) && mouse_take(&sens, &aim);
     const int moved = on && (s_mt_dx != 0.0f || s_mt_dy != 0.0f);
     const float vy0 = gptr(d) ? rdf(d + D_VIEW_YAW) : 0.0f, vp0 = gptr(d) ? rdf(d + D_VIEW_PITCH) : 0.0f;
@@ -372,7 +401,7 @@ int fob_mouse_set_game_invert(int x, int y)
     if (!s_on || !vm_base) return 0;
     const uint32_t g = rd32(G_PTR_WORD);
     if (!gptr(g)) return 0;
-    if (x >= 0) vm_base[g + 0x640u] = x ? 1 : 0;
+    if (x >= 0) { s_inv_known = x != 0; vm_base[g + 0x640u] = x ? 1 : 0; }   /* (known first: invert_guard leaves it) */
     if (y >= 0) vm_base[g + 0x641u] = y ? 1 : 0;
     return 1;
 }

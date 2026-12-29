@@ -31,7 +31,7 @@
 #pragma once
 #include <stdint.h>
 
-#define PS3_MODULE_ABI 3   /* 2: track A (the lean-memory imports, g_ppu_icall_tbl); 3: pcr_mesh has refs / uid (skin-store) */
+#define PS3_MODULE_ABI 4   /* 2: track A (the lean-memory imports, g_ppu_icall_tbl); 3: pcr_mesh has refs / uid (skin-store); 4: (fob) ppu_hook_set for fob/main */
 
 /* File names, next to the engine exe (PS3_GAME_MODULE=<path> overrides). */
 #if defined(_WIN32)
@@ -110,7 +110,7 @@ typedef int  (*ps3_mv_put_rsx_hook_fn)(uint32_t ea, uint32_t size);  /* g_spu_pu
  * engine hands it its own). F(name). */
 #define PS3_MODULE_IMPORTS(F) \
     F(lv2_syscall) F(ps3_hle_call) F(ps3_indirect_call) F(ps3_ms_now) \
-    F(ppu_hook_register) F(ppu_patch_register) F(ppu_resv_line_note) F(ppu_stdcx64) F(ppu_stwcx32) \
+    F(ppu_hook_register) F(ppu_hook_set) /* fob/main */ F(ppu_patch_register) F(ppu_resv_line_note) F(ppu_stdcx64) F(ppu_stwcx32) \
     F(ppu_store_coh_notify) F(ppu_store_pm_recheck) F(ppu_timebase_now) F(ppu_toc_fold_register) \
     F(ppu_toc_write_hit) F(prx_static_register) \
     F(ppu_lean_mem_register) F(ppu_lean_st8) F(ppu_lean_st16) F(ppu_lean_st32) F(ppu_lean_st64) \

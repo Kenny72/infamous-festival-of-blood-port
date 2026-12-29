@@ -1841,8 +1841,11 @@ static inline void ppu_null_read_report(uint32_t a, int width, void* ra)
     static std::atomic<int> s_on = -1;
     if (s_on < 0) { const char* e = getenv("PS3_NULL_READ"); s_on = (e && *e == '0') ? 0 : 1; }
     if (!s_on) return;
+    /* (fob) Stops counting at the limit: a frozen game read address 0 more than 2^31 times, `long` has 32 bits on Windows,
+     * the count became negative and every further read was logged: a 25 GB stderr.log (2026-12-28). */
     static long s_n = 0;
-    if (s_n++ >= 16) return;
+    if (s_n >= 16) return;
+    s_n++;
     fprintf(stderr, "[null-read] guest read%d from 0x%08X (NULL+0x%X) by guest-fn=0x%08X%s" "\n",
             width * 8, a, a, ppu_prof_resolve_host(ra),
             s_n == 16 ? "  [further NULL reads not reported]" : "");

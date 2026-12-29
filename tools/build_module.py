@@ -90,6 +90,9 @@ def sources(port, tk, host, isa="v3"):
         out.append(("ppu", f))
     for f in sorted(glob.glob(os.path.join(port, "lle", "*", "*.cpp"))):
         out.append(("ppu", f))
+    # (fob) the game's main-thread functions written as PC code (fob/main), for the hook slots [main] of fob/hooks.txt
+    for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(tk)), "fob", "main", "*.cpp"))):
+        out.append(("pc", f))
     spu = os.path.join(port, "spu")
     for f in sorted(glob.glob(os.path.join(spu, "*", "spu_recomp.c"))):
         d = os.path.basename(os.path.dirname(f))
@@ -149,11 +152,13 @@ def win_flags(group, port, tk, a):
         pre = ["/X", "-I" + shim, "/FI" + os.path.join(shim, "slim_prelude.h")]
     common = ["-Wall", "-Wextra", "-Wno-unused-parameter", "-fno-strict-aliasing", "-fwrapv"]
     defs = ["-DPS3RECOMP_RSX_VULKAN", "-DSDL_MAIN_HANDLED", "-DPS3_GAME_MODULE=1"]
-    if group == "ppu" and not a.no_direct:
+    if group in ("ppu", "pc") and not a.no_direct:
         pre = pre + ["/FI" + eng("runtime", "game_module", "ps3_module_direct.h")]
-    if group == "ppu":
+    if group in ("ppu", "pc"):
         f = ["/DWIN32", "/D_WINDOWS", "/EHsc", "/O2", "/Ob2", "/DNDEBUG", "-std:c++20", "-MD"] + common
         f += quiet(a, "/w") + ["/bigobj", "/clang:-ffp-contract=off"] + [x for x in a.lift_opt.split(";") if x]
+        if group == "pc":                  # no C++ library in the module: destructors need no unwind tables
+            f.append("/EHs-c-")
     else:
         f = ["/DWIN32", "/D_WINDOWS", "/O2", "/Ob2", "/DNDEBUG", "/std:c17", "-MD"] + common
         f += ["-O2", "/clang:-ffp-contract=off"] + [x for x in a.spu_arch.split(";") if x] + quiet(a, "/w")
@@ -184,9 +189,9 @@ def linux_flags(group, port, tk, a, src=""):
     common = ["-Wall", "-Wextra", "-Wno-unused-parameter", "-fno-strict-aliasing", "-fwrapv",
               "-fPIC", "-fvisibility=hidden", "-fno-plt"] + tls
     defs = ["-DPS3RECOMP_RSX_VULKAN", "-DSDL_MAIN_HANDLED", "-DPS3_GAME_MODULE=1"]
-    if group == "ppu":
+    if group in ("ppu", "pc"):
         f = ["-x", "c++", "-std=gnu++20", "-O2", "-DNDEBUG"] + common + quiet(a, "-w") + ["-ffp-contract=off"]
-        f += [x for x in a.lift_opt.split(";") if x]
+        f += [x for x in a.lift_opt.split(";") if x] + (["-fno-exceptions"] if group == "pc" else [])
         # the import slots, as on Windows (2026-12-07): the same IR, so the Windows-trained module profile matches
         direct = eng("runtime", "game_module", "ps3_module_direct.h")
         if not getattr(a, "no_direct", False) and os.path.isfile(os.path.join(eng("runtime", "game_module"), "ps3_module_slots_linux.c")):

@@ -624,16 +624,17 @@ static SRWLOCK s_img_lock = SRWLOCK_INIT;
 static int mod_number(int image)
 {
     static const unsigned char to[27] = {
-        /* 200 00ebe36d */ 230, /* 201 019347b4 */ 201, /* 202 0e07aaa4 */ 232, /* 203 19c5402d */ 233,
+        /* 200 00ebe36d */ 230, /* 201 019347b4 */ 201, /* 202 0e07aaa4 */ 232, /* 203 19c5402d */ 217,
         /* 204 2374ab7a */ 234, /* 205 3e2905d4 */ 235, /* 206 43398b96 */ 208, /* 207 4d8d664d */ 204,
         /* 208 524cae39 */ 220, /* 209 63609c09 */ 209, /* 210 6438a56f */ 213, /* 211 74219ef2 */ 223,
         /* 212 74aad00c */ 242, /* 213 75ab7eb3 */ 243, /* 214 77e6c994 */ 244, /* 215 846f85bc */ 245,
         /* 216 867e5d23, the same file */ 210, /* 217 87926738, the same file */ 211, /* 218 87c8e5f6, the same file */ 212,
-        /* 219 95691793 */ 249, /* 220 b6c13116 */ 250, /* 221 b7507967 */ 251, /* 222 d208a775 */ 252,
+        /* 219 95691793 */ 249, /* 220 b6c13116 */ 250, /* 221 b7507967 */ 251, /* 222 d208a775 */ 216,
         /* 223 d9cb9d84 */ 253, /* 224 db1f4c51 */ 218, /* 225 e6fe7490, the same file */ 226, /* 226 faff3c1d */ 219,
     };
     return image >= 200 && image < 227 ? to[image - 200] : image;
 }
+int wws_mod_number(int image) { return mod_number(image); }   /* spu_jobrec.c: the replay's native pass */
 static int module_of_desc(uint32_t desc, uint32_t len)
 {
     for (uint32_t o = 0; o + 8 <= len; o += 8) {

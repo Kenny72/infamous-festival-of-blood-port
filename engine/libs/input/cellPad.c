@@ -25,6 +25,7 @@
 #include "../../runtime/platform/win32_compat.h"   /* GetTickCount64 on POSIX */
 #include "../../runtime/ppu/ppu_memory.h"   /* GUEST_PTR, vm_write*: guest EA -> host */
 #include "pad_input_map.h"                  /* PS3_INPUT_MAP: keyboard/mouse/controller bindings */
+#include "pad_menu_combo.h"                 /* the controller shortcut that opens the F2 menu (PS3_MENU_COMBO) */
 #include "pad_stick.h"                      /* dead zones, anti-dead zone, saturation, squircle */
 #include "pad_mouse_direct.h"               /* [mouse] direct mode's claim, PS3_MOUSE_SCRIPT */
 #include "../../include/ps3emu/ps3_pad_icons.h"   /* the last device used, for the prompt glyphs */
@@ -437,6 +438,20 @@ static int  s_virt_on;
  * triggers, as in pad_input_map.h), before the map: what the in-game menu
  * binds when the player presses a button to rebind. */
 volatile uint32_t g_pad_overlay_raw;
+/* [menupad] The buttons that open the F2 menu when held together (pad_menu_combo.h), as the menu changes them; the
+ * menu times the hold itself. While all of them are down they are kept from the game, per controller (s_menu_held). */
+static volatile uint32_t s_menu_combo;
+static volatile int      s_menu_combo_read;
+static uint32_t          s_menu_held[PAD_MAX_HOST_PORTS];
+uint32_t cellPad_host_menu_combo(void)
+{
+    if (!s_menu_combo_read) {
+        s_menu_combo = pmc_at_start(getenv("PS3_MENU_COMBO"), getenv("PS3_OVERLAY_PAD"));
+        s_menu_combo_read = 1;
+    }
+    return s_menu_combo;
+}
+void cellPad_host_set_menu_combo(uint32_t bits) { s_menu_combo = bits & PMC_MASK; s_menu_combo_read = 1; }
 
 /* One poll at a time: the guest polls from several threads, and a poll that
  * opens or closes a controller must not race another one using it.
@@ -1262,7 +1277,7 @@ static void pad_poll_sdl(void)
         uint32_t bind[PIM_N_CONTROLS];
         pim_pad_resolve(map, pim_family_of_sdl_type(rw->type - 1), bind);
         const int* ax = rw->ax;
-        const int lt = ax[SDL_GAMEPAD_AXIS_LEFT_TRIGGER], rt = ax[SDL_GAMEPAD_AXIS_RIGHT_TRIGGER];
+        int lt = ax[SDL_GAMEPAD_AXIS_LEFT_TRIGGER], rt = ax[SDL_GAMEPAD_AXIS_RIGHT_TRIGGER];
         uint32_t in = rw->buttons;
         const int trig_on = (int)(s_ctl.trig_threshold * 32767.0f);
         if (lt > trig_on) in |= 1u << PIM_PAD_TRIGGER_LEFT;
@@ -1278,6 +1293,10 @@ static void pad_poll_sdl(void)
         if (in)
             if (g_ps3_pad_icons.source != rw->type && cellPad_host_input_mode() != 2 /* keyboard only */)
                 g_ps3_pad_icons.source = rw->type;
+        /* [menupad] the menu's shortcut, held: not the game's (nor the menu's own navigation) */
+        in = pmc_hide(in, cellPad_host_menu_combo(), &s_menu_held[i]);
+        if (s_menu_held[i] >> PIM_PAD_TRIGGER_LEFT & 1u) lt = 0;
+        if (s_menu_held[i] >> PIM_PAD_TRIGGER_RIGHT & 1u) rt = 0;
         uint32_t ctl = 0;
         for (int c = 0; c < PIM_N_CONTROLS; c++)
             if (bind[c] & in) ctl |= 1u << c;
@@ -2663,7 +2682,8 @@ static void pad_poll_keys(int merge)
  *   g_pad_overlay_open     set by the menu while it is open: every port is
  *                          held neutral (connected, nothing pressed)
  *   g_pad_overlay_toggle   counted up here when L3+R3 go down together on a
- *                          controller (PS3_OVERLAY_PAD=0: never); the menu
+ *                          controller (PS3_OVERLAY_PAD=0 or another
+ *                          PS3_MENU_COMBO: never); the menu
  *                          opens or closes on each change. While both are
  *                          held neither reaches the title.
  *   g_pad_overlay_nav      port 0's controller before it is held neutral
@@ -2679,14 +2699,16 @@ volatile uint32_t g_pad_overlay_nav, g_pad_overlay_nav2;
 volatile uint32_t g_pad_overlay_inject;
 static void pad_overlay_gate(void)
 {
-    static int combo_on = -1, held;
-    if (combo_on < 0) { const char* e = getenv("PS3_OVERLAY_PAD"); combo_on = !(e && e[0] == '0'); }
+    static int held;
+    /* (the PS3's L3 and R3, wherever the player bound them: the default shortcut's other way; a shortcut of the player's own is
+     * the controller's buttons only, pmc_hide) */
+    const int combo_on = cellPad_host_menu_combo() == PMC_DEFAULT;
     const u16 both = CELL_PAD_CTRL_L3 | CELL_PAD_CTRL_R3;
     int down = 0;
     for (int i = 0; i < PAD_MAX_HOST_PORTS; i++)
         if (s_host_state[i].connected && (s_host_state[i].buttons & both) == both) down = 1;
     if (combo_on && down && !held) __atomic_add_fetch(&g_pad_overlay_toggle, 1, __ATOMIC_RELEASE);
-    if (combo_on) held = down ? 1 : (held && (s_host_state[0].buttons & both)) ? 1 : 0;
+    held = !combo_on ? 0 : down ? 1 : (held && (s_host_state[0].buttons & both)) ? 1 : 0;
     const PadHostState* p = &s_host_state[0];
     if (p->connected) {
         g_pad_overlay_nav  = p->buttons | ((uint32_t)p->analog_lx << 16) | ((uint32_t)p->analog_ly << 24);

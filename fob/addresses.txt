@@ -1,0 +1,363 @@
+# Every address of the USA program (NPUA80657 01.00, PPU-4f5ef92b0175310104dc0c1dd7f9d0f387c818ea) that the port names, and
+# everything else tied to that version: the to-do list for another version of the game, first the European one (NPEA00322).
+# Keep it complete: a change that adds or drops an address changes this file too. tools/fob_addresses.py check finds what is missing;
+# tools/fob_addresses.py find <other unlocked program> looks each one up in another version.
+#
+# <address> <kind> <need> <files that name it>   # what it is; how to find it again where the tool cannot
+#   kind  func   a function's start          code  a place inside a function (a return address, one instruction)
+#         data   a variable, constant or table entry      toc  an entry of the table of contents, given as an offset in the code
+#         lib    a job module (SPU), known by its bytes   build  a number of the build scripts      other  not an address
+#         if2    inFAMOUS 2's address in a file that is used: it does nothing here (see the note)
+#         not    looks like an address, is none           skip  a whole file: inFAMOUS 2's, not active in this game
+#   need  core   the game does not run without it         play  a setting, cheat or fix needs it
+#         speed  only makes it faster (can stay off)      test  test and check modes only
+# Upper case hex without 0x, as in hooks.txt. The (inFAMOUS 2: ...) numbers are v1.04's, a third version to compare with.
+
+# 1. Music volume (engine/libs/game/inf2_music.c): Wwise, the sound library
+005F0864 func  play  hooks.txt,inf2_music.c   # Wwise loads the full bus definition (inFAMOUS 2: 005BC554)
+005F15EC func  play  hooks.txt,inf2_music.c   # Wwise destroys the bus under the index mutex (inFAMOUS 2: 005BD2DC; bus vtable 0x9E5718 slot 0)
+005AE0A4 func  play  hooks.txt,inf2_music.c   # Wwise EventManager tick: locks 0xBDA5E8 first (inFAMOUS 2: 00579D94)
+005ECE24 func  play  inf2_music.c   # set a bus volume, called by the port (inFAMOUS 2: 005B8B14)
+005D2C80 func  play  inf2_music.c   # release a bus reference (0059E970)
+00781580 func  play  inf2_music.c   # import stub: lock the light mutex (007428F8)
+007815A0 func  play  inf2_music.c   # import stub: unlock it (00742918)
+009E5718 data  play  inf2_music.c   # the bus class's vtable; [0] = the destroy function above (0099BD30)
+00A27440 data  core  inf2_dlogic.c,inf2_music.c   # the table of contents (r2 of all code): the second word of the entry descriptor (009DB730)
+00BDA540 data  play  inf2_music.c   # Wwise's object index (00B8B240)
+00BDA5E8 data  play  inf2_music.c   # its render mutex, the first thing the EventManager tick locks (00B8B2E8)
+
+# 2. Mouse camera (engine/libs/game/fob_mouse.c)
+0007F954 func  play  fob_mouse.c,hooks.txt   # free camera input step, r3 = driver D (inFAMOUS 2: 0007E0A4; +0x18B0 throughout this function)
+00084214 func  play  fob_mouse.c,hooks.txt   # free camera driver frame: step, solver, view (inFAMOUS 2: 00082964)
+0009A374 func  play  fob_mouse.c,hooks.txt   # aim camera step, r3 = aim camera A (inFAMOUS 2: 00098A00)
+0008F2E8 func  play  fob_mouse.c,hooks.txt   # stick -> target turn rates, called by the cameras' manual paths (inFAMOUS 2: 0008D7C8)
+001A6008 func  play  fob_mouse.c,hooks.txt   # the pad's camera stick, vtable +0x38 (inFAMOUS 2: 0019609C)
+0007FFC8 code  play  fob_mouse.c   # return address: the free camera calls the turn rates
+0009AD60 code  play  fob_mouse.c   # return address: the aim camera calls the turn rates
+0007FDEC code  play  fob_mouse.c   # return address: the free camera reads the right stick
+0009A624 code  play  fob_mouse.c   # return address: the aim camera reads a stick
+00782F40 data  play  fob_mouse.c   # free camera pitch limits -1.4137, 1.4137: in the tuning table (its start + 0xA0) (007442B0)
+00783040 data  play  fob_mouse.c   # view speed limits 5, 5, 1000 (rad/s, rad/s, units/s): the same table + 0x1A0 (007443B0)
+009EE9A8 data  play  fob_english_audio.c,fob_mouse.c   # table entry holding G; the camera stick function loads it
+00AB3A70 data  play  cheats.cpp,fob_english_audio.c,fob_mouse.c,inf2_dlogic.c   # G, the progress and options block: invert +0x640 / +0x641, English audio +0x958, powers +0x40, meter +0x97C (00A64E20)
+
+# 3. Field of view (engine/libs/game/fob_fov.c)
+004ADB9C func  play  fob_fov.c,hooks.txt   # SetFovNow(C, f1): C+0x2CC = f1, then SetFov (inFAMOUS 2: 0047D8D8; the camera code +0x302C4)
+004AD2DC func  play  fob_fov.c,hooks.txt   # SetFovTarget(C, f1 fov, f2 rate) (inFAMOUS 2: 0047D018)
+0009B4DC func  play  fob_fov.c,hooks.txt   # the aim camera's start: A+0x25C = C+0x29C (inFAMOUS 2: 00099B68)
+
+# 4. Cheats and options (fob/cheats/cheats.cpp, fob/patches.txt)
+0015FBE8 func  play  cheats.cpp,hooks.txt   # Cole's per-frame character update, r3 = character (thunk 0x006A54CC, this -= 0x314) (001578F8)
+0037D400 func  play  cheats.cpp,hooks.txt   # SetHealth(r3 character, f1 new health) (00363904)
+0037DBD0 func  play  cheats.cpp,hooks.txt   # TakeDamage(r3 character, r4 damage: +0x7C amount, +0x64 source) (00364044)
+004ADBB0 func  play  cheats.cpp,hooks.txt   # the camera's LOD factor C+0x2B0 (r3 = camera C; its only caller the camera's update 0x004B0584): Detail distance (0047D8EC)
+002FAA84 func  play  cheats.cpp,hooks.txt   # pedestrian spawn update (li r0,384 then its frame; r3 manager; list +0x180 / +0x184 of 48-byte entries, +0x20 walker, +0x10 skip): Crowd density (002E3D98)
+001A6474 func  play  cheats.cpp,hooks.txt   # the pad ring's max within a window: an endless loop when all 30 samples are newer than the cut (00196508)
+001A6514 func  play  cheats.cpp,hooks.txt   # the pad ring's push (001965A8)
+0037D9E0 func  play  cheats.cpp   # ApplyHealthDelta(character, f1, damage) (00363E54)
+001324A8 func  play  cheats.cpp   # SetMeter(G, f1): the blood meter
+0013759C func  play  cheats.cpp   # SetSlot(G, slot, power): equip
+00137F18 func  play  cheats.cpp   # power flag 1 "unlocked" (G, power, on)
+00137EB0 func  play  cheats.cpp   # power flag 2 "requirement met"
+00137E48 func  play  cheats.cpp   # power flag 4 "bought"
+00232F78 code  play  patches.txt   # one instruction, jump height: lis r0,1.0f; four alike nearby, this one is in the vector code (0022A104)
+001EA0F4 code  play  patches.txt   # one instruction, AI movement speed: lis r6,1.0f in the movement block's initializer 001EA0C4 (001D99BC)
+001F8DFC code  play  patches.txt   # one instruction, enemies never attack: lis r0,-1.0f (001F4764)
+00ABD644 data  play  cheats.cpp,inf2_dlogic.c   # pointer to Cole's character, null outside play (00A6E9E4); the HUD check 000C58BC reads it
+00B52218 data  play  cheats.cpp   # locked skins list {data, count}; the skin test 0016EFB0 reads it
+00ABCE70 data  play  cheats.cpp   # graphics command ring: first half's start (quality block 00ABCE50 + 0x20; 00A6E1F0 + 0x20)
+00ABCE74 data  play  cheats.cpp   # ... second half's start
+00ABCE84 data  play  cheats.cpp   # ... write position
+00A1F718 toc   play  cheats.cpp   # r2 - 0x7D28 (kRingConstsToc): the pad ring's constants; loaded at the start of 001A6474
+00A7AF20 data  play  inf2_movie_skip.c,scene_nodes.h   # the game clock: +0 frame time, +8 scaled, +0x10 / +0x20 speed; also read by fob/main (tick 0008AEC0; 00A2C500)
+009F0060 data  play  inf2_movie_skip.c   # pointer to the movie manager: requests at +0xA0, count +0xA4; cancel_request 001F3070 loads it (0099FE4C)
+
+# 5. Job runner (engine/libs/spurs/wws_runner.c)
+003A9EE8 func  speed hooks.txt,wws_runner.c   # ring_buffer_flush(r3 manager) (0038AC78)
+003AA848 func  speed hooks.txt,wws_runner.c   # token wait(r3 manager, r4 -> token) (0038B43C)
+003A9E68 func  speed hooks.txt,inf2_dlogic.c,wws_runner.c   # token test(r3 manager, r4 -> token) (0038ABF8)
+003A9C84 func  speed hooks.txt,wws_runner.c   # array wait(r3 manager, r4 array 0/1) (0038AA14)
+003A9D28 func  speed hooks.txt,wws_runner.c   # arena wait(r3 manager, r4 -> token) (0038AAB8)
+002B0B74 func  speed hooks.txt,wws_runner.c   # the completion drain (0029A8EC)
+0036B4F0 func  speed hooks.txt,wws_runner.c   # the SPU Light Task Kicker thread's entry: kick-wake (00350C2C)
+0036B5A4 func  speed hooks.txt,wws_runner.c   # wait until job 1's state u32[r3+792] == 4: kick-wake + WAITSTAT (00350CE0)
+0036B128 func  speed hooks.txt,wws_runner.c   # job 1's state machine (00350864)
+0014237C func  speed hooks.txt,wws_runner.c   # end_frame's wait for the RSX reference, its only call at 00143910: WAITSTAT (0013ACE8)
+0036CD7C func  speed hooks.txt,wws_runner.c   # the Edge Geom Task Kicker thread's entry (003524EC)
+0036BEE4 func  speed hooks.txt,wws_runner.c   # wait until job 2's state u32[r3+1696] == 3: WAITSTAT (00351644)
+00143914 code  speed wws_runner.c   # return address: end_frame calls the wait for the graphics reference 0014237C (0013C280)
+001FFADC code  test  wws_runner.c   # return address: the main loop calls the light wait 0036B5A4 (001EF2A0)
+0092D900 data  core  rebuild_win.py,stubs.cpp,wws_native.h   # the job policy module's bytes in the program, 11904 of them: also build number POLICY_GUEST (008E5B00)
+
+# 6. World tick and sort (engine/libs/game/inf2_dlogic.c); the tick is off by default (PS3_D=1)
+00346920 func  speed hooks.txt,inf2_dlogic.c   # the world tick, r3 = world, r4 = first step of the frame (inFAMOUS 2: 0032E030)
+0065D448 func  speed hooks.txt,inf2_dlogic.c   # qsort(base, n, size, comparator descriptor); native for the comparator 0x000D1E0C only (00629138)
+006E26E8 func  test  hooks.txt,inf2_dlogic.c   # array copy with resize: used by the check mode only, PS3_D_TICK_CHECK=1 (006AB340)
+002B24C8 func  test  inf2_dlogic.c   # called by the native world tick, as the game's own does (0029C23C)
+004E97E0 func  test  inf2_dlogic.c   # called by the native world tick, as the game's own does (004B902C)
+0007BA68 func  test  inf2_dlogic.c   # called by the native world tick, as the game's own does (0007A1AC)
+001F0640 func  test  inf2_dlogic.c   # called by the native world tick, as the game's own does (001DFE78)
+004EB828 func  test  inf2_dlogic.c   # called by the native world tick, as the game's own does (004BB070)
+000D5A64 func  test  inf2_dlogic.c   # called by the native world tick, as the game's own does (000D0F14)
+0031F338 func  test  inf2_dlogic.c   # called by the native world tick, as the game's own does (0030756C)
+0050076C func  test  inf2_dlogic.c   # called by the native world tick, as the game's own does (004CF5A4)
+00500A4C func  test  inf2_dlogic.c   # called by the native world tick, as the game's own does (004CF884)
+00680B48 func  test  inf2_dlogic.c   # called by the native world tick, as the game's own does (0064C7F0)
+006E278C func  test  inf2_dlogic.c   # called by the native world tick, as the game's own does (006AB3E4)
+0068260C func  test  inf2_dlogic.c   # called by the native world tick, as the game's own does (0064E2B4)
+000D1E0C func  speed inf2_dlogic.c   # the comparator the draw list sort is recognised by (000CD174)
+00664848 func  test  inf2_dlogic.c   # memset; no hook slot, off (00630538)
+0033C188 func  test  inf2_dlogic.c   # an animated entity's tick (00323D8C)
+00485848 func  test  inf2_dlogic.c   # the other entity tick that polls its animation job (00462F38)
+0071ECF8 func  test  inf2_dlogic.c   # get-parent thunk: addi r3,r3,-0xA0; b 004DA13C (006E3248)
+004DA13C code  test  inf2_dlogic.c   # a word of get-parent 004DA13C, compared before the port replaces it (004A9980)
+004DA140 code  test  inf2_dlogic.c   # a word of get-parent 004DA13C, compared before the port replaces it (004A9980)
+004DA148 code  test  inf2_dlogic.c   # a word of get-parent 004DA13C, compared before the port replaces it (004A9980)
+004DA15C code  test  inf2_dlogic.c   # a word of get-parent 004DA13C, compared before the port replaces it (004A9980)
+004DA160 code  test  inf2_dlogic.c   # a word of get-parent 004DA13C, compared before the port replaces it (004A9980)
+000336D4 code  test  inf2_dlogic.c,wws_runner.c   # return address: the animation update asks for its job (inside 0032F24's counterpart)
+003469E8 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346A48 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346A58 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346AA8 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346B18 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346B78 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346C64 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346DC0 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346E04 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346E10 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346E1C code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346E28 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346E88 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346F5C code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346F68 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346F74 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346F88 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346FB0 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346FBC code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346FC8 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346FD4 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346FE4 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00346FF8 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00347004 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00347010 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00347098 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00347174 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00347180 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+0034718C code  test  inf2_dlogic.c   # return address in the world tick 00346920
+00347198 code  test  inf2_dlogic.c   # return address in the world tick 00346920
+009E90A0 data  test  inf2_dlogic.c   # pointer to the job manager pool, 384 bytes each (0099F698)
+009F5054 data  test  inf2_dlogic.c   # pointer to the frame allocator the tick uses
+009F505C data  test  inf2_dlogic.c   # pointer handed to 001F0640
+
+# 7. Main-thread functions written as PC code (fob/main); PS3_PC_MAIN1=0 runs the game's own
+004DC340 func  speed hooks.txt,main_thread.cpp,scene_nodes.h   # node_get_local_matrix (inFAMOUS 2: 004ABB84)
+004DBD18 func  speed hooks.txt,main_thread.cpp   # node_get_world_matrix (inFAMOUS 2: 004AB55C)
+004DBE54 func  speed hooks.txt,main_thread.cpp   # node_update_world_matrix (inFAMOUS 2: 004AB698)
+004DB6E4 func  speed hooks.txt,main_thread.cpp   # node_get_position (inFAMOUS 2: 004AAF28)
+004DF504 func  speed hooks.txt,main_thread.cpp   # node_change_space (inFAMOUS 2: 004AED48)
+004D7830 func  speed hooks.txt,main_thread.cpp   # body_get_motion (inFAMOUS 2: 004A7088)
+004DC1F4 func  speed hooks.txt,main_thread.cpp,scene_nodes.h   # node_get_motion (inFAMOUS 2: 004ABA38)
+004DE500 func  speed hooks.txt,main_thread.cpp   # node_spin_of_motion (inFAMOUS 2: 004ADD44)
+004DD354 func  speed hooks.txt,main_thread.cpp   # node_get_spin (inFAMOUS 2: 004ACB98)
+004DB8A4 func  speed hooks.txt,main_thread.cpp   # node_get_velocity (inFAMOUS 2: 004AB0E8)
+004DD7A0 func  speed hooks.txt,main_thread.cpp   # node_get_parent_rotation (inFAMOUS 2: 004ACFE4)
+004D8324 func  speed hooks.txt,main_thread.cpp   # body_move (inFAMOUS 2: 004A7B7C)
+004D7DAC func  speed hooks.txt,main_thread.cpp   # body_turn (inFAMOUS 2: 004A7604)
+004D9C50 func  speed hooks.txt,main_thread.cpp   # body_step_free (inFAMOUS 2: 004A9494)
+0051B67C func  speed hooks.txt,main_thread.cpp   # matrix_orthonormalize (inFAMOUS 2: 004EA0F8)
+0051B458 func  speed hooks.txt,main_thread.cpp   # matrix_is_rotation (inFAMOUS 2: 004E9ED4)
+0051CAA0 func  speed hooks.txt,main_thread.cpp   # matrix_decompose (inFAMOUS 2: 004EB51C)
+005211E0 func  speed hooks.txt,main_thread.cpp   # quat_from_rotation_vector (inFAMOUS 2: 004EFB24)
+0051BC58 func  speed hooks.txt,main_thread.cpp   # matrix_from_rotation_vector (inFAMOUS 2: 004EA6D4)
+0051B9E4 func  speed hooks.txt,main_thread.cpp   # matrix_from_axis_angle (inFAMOUS 2: 004EA460)
+0065AC10 func  speed hooks.txt,inf2_dlogic.c,main_thread.cpp   # memory_copy (inFAMOUS 2: 00626900)
+00656B40 func  speed hooks.txt,main_thread.cpp   # fmod_float (inFAMOUS 2: 00622830)
+006565B0 func  speed hooks.txt,main_thread.cpp   # atan2_float (inFAMOUS 2: 006222A0)
+00656AC0 func  speed hooks.txt,main_thread.cpp   # floor_float (inFAMOUS 2: 006227B0)
+0065831C func  speed hooks.txt,main_thread.cpp   # float_drop_fraction (inFAMOUS 2: 0062400C)
+005243F0 func  speed hooks.txt,main_thread.cpp   # float_to_half (inFAMOUS 2: 004F2D34)
+00525218 func  speed hooks.txt,main_thread.cpp   # sin_cos_clamped (inFAMOUS 2: 004F3B5C)
+00525324 func  speed hooks.txt,main_thread.cpp   # quadratic_roots (inFAMOUS 2: 004F3C68)
+005253C4 func  speed hooks.txt,main_thread.cpp   # travel_with_accel (inFAMOUS 2: 004F3D08)
+00521568 func  speed hooks.txt,main_thread.cpp   # move_toward_point (inFAMOUS 2: 004EFEAC)
+00516760 func  speed hooks.txt,main_thread.cpp   # triangle_plane (inFAMOUS 2: 004E50DC)
+00516924 func  speed hooks.txt,main_thread.cpp   # plane_through_points (inFAMOUS 2: 004E52A0)
+00522C7C func  speed hooks.txt,main_thread.cpp   # closest_point_on_line_xy (inFAMOUS 2: 004F15C0)
+00521708 func  speed hooks.txt,main_thread.cpp   # closest_point_on_segment_xy (inFAMOUS 2: 004F004C)
+0052197C func  speed hooks.txt,main_thread.cpp   # circle_tangent_point_xy (inFAMOUS 2: 004F02C0)
+0060A448 func  speed hooks.txt,main_thread.cpp   # log10_fast (inFAMOUS 2: 005D6138)
+000336EC func  speed hooks.txt,main_thread.cpp   # matrix_inverse_from_columns (inFAMOUS 2: 00033014)
+005B3BFC func  speed hooks.txt,main_thread.cpp   # curve_table_sample (inFAMOUS 2: 0057F8EC)
+00524B80 func  speed hooks.txt,main_thread.cpp   # remap_clamped (inFAMOUS 2: 004F34C4)
+0051B044 func  speed hooks.txt,main_thread.cpp   # matrix_longest_axis (inFAMOUS 2: 004E9AC0)
+0051F830 func  speed hooks.txt,main_thread.cpp   # closest_point_on_segment (inFAMOUS 2: 004EE174)
+0051FD30 func  speed hooks.txt,main_thread.cpp   # closest_point_on_line (inFAMOUS 2: 004EE674)
+0065854C func  speed hooks.txt,main_thread.cpp   # float_exp_scaled (inFAMOUS 2: 0062423C)
+0051B1BC func  speed hooks.txt,main_thread.cpp   # matrices_close (inFAMOUS 2: 004E9C38)
+004B2EC4 func  speed hooks.txt,main_thread.cpp   # box_in_plane_tree (inFAMOUS 2: 00482D74)
+005818A8 func  speed hooks.txt,main_thread.cpp   # job_array_get_size_kb (inFAMOUS 2: 0054D598)
+004DC2C4 code  speed scene_nodes.cpp   # return address: local matrix, the call of its parent's
+004DB8F8 code  speed scene_nodes.cpp   # return address: node velocity asks for the motion
+004DF570 code  speed scene_nodes.cpp   # return address: change space, first node's matrix
+004DF624 code  speed scene_nodes.cpp   # return address: change space, second node's matrix
+004DBD58 code  speed scene_nodes.cpp   # return address: world matrix, the node's own
+004DBEA4 code  speed scene_nodes.cpp   # return address: update world matrix
+004DD3C8 code  speed scene_nodes.cpp   # return address: node spin asks for the motion
+004DA7BC func  test  main_thread.cpp   # the node class's code begins (a range test of the check mode)
+004DE7BC func  test  main_thread.cpp   # ... and ends
+00AE0638 data  speed game_functions.h   # counter of world matrices written: the word node_update_world_matrix 004DBE54 adds 1 to
+
+# 8. The build (tools/rebuild_win.py; stubs.cpp and wws_native.h hold the policy module's address too)
+0077F4BC build core  rebuild_win.py   # CODE_END: the end of the lifted code (00742E18)
+0092D900 build core  rebuild_win.py,stubs.cpp,wws_native.h   # POLICY_GUEST: the job policy module, 11904 bytes; its getters load table entries r2 - 0x7768 / - 0x7764 (code 00581C38 / 00581C40)
+0091D900 build core  rebuild_win.py   # POLICY_FILE: the same bytes' place in the file
+00842080 build core  rebuild_win.py   # SPU_IMAGE0 = spu_0000_at_00842080: the first SPU program, named by its address (007FA100); the second is at 00904C00
+-        other core  rebuild_win.py   # PPU_HASH: the program's fingerprint; the build refuses any other
+-        other core  rebuild_win.py   # PPU_WAKE_HOOKS: four inFAMOUS 2 addresses, off by default (PORT_WAKE_HOOKS): not needed
+-        other speed pgo_release.ps1   # the PGO profile work/pgo/fob-rel-*: its functions are named by address (func_XXXXXXXX), so moved code loses its profile
+
+# 9. Job modules (SPU programs inside the game). A module's name is its bytes' fingerprint: the same name = every address inside it holds.
+# A changed one: its line here, its number in wws_runner.c mod_number() (image = 200 + its place in the sorted names), and, where the note
+# names them, the addresses inside it in fob/natives.txt, tools/fob_natives.py (MOD, ADDR, FILES, CONST, INLINE_217) and tools/spu_patches.txt.
+-        lib   core  wws_runner.c   # jobmod_00ebe36d9632_e9808  image 200
+-        lib   speed wws_runner.c   # jobmod_019347b41096_e6c00  image 201 = inFAMOUS 2's 201: particle emitters: engine native; noise routine 9CC0 in natives.txt (off)
+-        lib   core  wws_runner.c   # jobmod_0e07aaa410ea_e7f8  image 202
+-        lib   speed wws_runner.c   # jobmod_19c5402db405_e58d0  image 203 = inFAMOUS 2's 217: arcs and sprites; natives.txt (off)
+-        lib   core  wws_runner.c   # jobmod_2374ab7a8cf9_e2bc0  image 204
+-        lib   core  wws_runner.c   # jobmod_3e2905d4b86c_e1990  image 205
+-        lib   speed wws_runner.c   # jobmod_43398b961dfa_e1390  image 206 = inFAMOUS 2's 208: culling: engine native
+-        lib   speed wws_runner.c   # jobmod_4d8d664d17f6_e15110  image 207 = inFAMOUS 2's 204: render lists: engine native; wws_njob.c reads its descriptor
+-        lib   speed wws_runner.c   # jobmod_524cae397099_e5a00  image 208 = inFAMOUS 2's 220: segment queries: engine native
+-        lib   speed wws_runner.c   # jobmod_63609c0911ee_e10e8  image 209 = inFAMOUS 2's 209: culling: engine native
+-        lib   speed wws_runner.c   # jobmod_6438a56f59a3_ef238  image 210 = inFAMOUS 2's 213: physics contacts: engine native; queue push FA78 in natives.txt
+-        lib   speed wws_runner.c   # jobmod_74219ef27a4b_ea2d0  image 211 = inFAMOUS 2's 223: Edge geometry: natives.txt (5 places), spu_patches.txt LS A7F8 (mesh trimming), its tables in fob_natives.py
+-        lib   core  wws_runner.c   # jobmod_74aad00cc5f6_e2118  image 212
+-        lib   core  wws_runner.c   # jobmod_75ab7eb33f70_e8400  image 213
+-        lib   core  wws_runner.c   # jobmod_77e6c9942598_e6148  image 214
+-        lib   core  wws_runner.c   # jobmod_846f85bc1b32_e3df0  image 215
+-        lib   speed wws_runner.c   # jobmod_867e5d2348b3_e2898  image 216 = inFAMOUS 2's 210: scene walker: engine native; natives.txt; the same file as inFAMOUS 2's
+-        lib   speed wws_runner.c   # jobmod_87926738de5c_e4640  image 217 = inFAMOUS 2's 211: water: natives.txt (7 places); the same file
+-        lib   speed wws_runner.c   # jobmod_87c8e5f63136_e2f28  image 218 = inFAMOUS 2's 212: start-up clear: natives.txt; the same file
+-        lib   core  wws_runner.c   # jobmod_956917938376_e2e98  image 219
+-        lib   core  wws_runner.c   # jobmod_b6c131160e1f_e1200  image 220
+-        lib   core  wws_runner.c   # jobmod_b7507967da11_e760  image 221
+-        lib   speed wws_runner.c   # jobmod_d208a7759a00_e60c0  image 222 = inFAMOUS 2's 216: collision shapes: natives.txt (5 places); rebuild_win.py SPU_LIFT_GROUP_ENTRY_SKIP names it
+-        lib   core  wws_runner.c   # jobmod_d9cb9d84365e_ec7b8  image 223
+-        lib   speed wws_runner.c   # jobmod_db1f4c51136a_efe60  image 224 = inFAMOUS 2's 218: animation: engine native; natives.txt (off)
+-        lib   speed wws_runner.c   # jobmod_e6fe749031f8_e2060  image 225 = inFAMOUS 2's 226: screen shading (SSAO), done on the graphics card: gpu_ssao.c names the image number and LS 4330; the same file as inFAMOUS 2's
+-        lib   speed wws_runner.c   # jobmod_faff3c1dc9a7_e5400  image 226 = inFAMOUS 2's 219: lighting, done on the graphics card: gpu_light.c names the image number and LS 4AC8, 4578, 5610, 5640 and its data 9C80-9F00
+008C5500 data  play  ssao_gpu.h   # data module of the screen shading job, a pass table names it: depth to half size (inFAMOUS 2: 0087D500)
+008C5880 data  play  ssao_gpu.h   # data module of the screen shading job, a pass table names it: blur across (inFAMOUS 2: 0087D880)
+008C6480 data  play  ssao_gpu.h   # data module of the screen shading job, a pass table names it: blur down (inFAMOUS 2: 0087E480)
+008C6C80 data  play  ssao_gpu.h   # data module of the screen shading job, a pass table names it: back to full size (inFAMOUS 2: 0087EC80)
+008C7880 data  play  ssao_gpu.h   # data module of the screen shading job, a pass table names it: the shading itself (inFAMOUS 2: 0087F880)
+
+# 10. Tied to this version, but no address
+-        other core  game_source.py,setup_build.ps1,recomplauncher.ps1,recomplauncher.json   # title ID NPUA80657, content ID UP9000-NPUA80657_00-BLOODSHP10041043, the license's name
+-        other core  play_fob.ps1,make_portable.ps1   # the game folder game\dev_hdd0\game\NPUA80657 (and NPUA80657_INSTALL)
+-        other core  setup_build.ps1,rebuild_win.py   # the unlocked program's name eboot\EBOOT_fob100.elf
+-        other play  cellSysutil.c   # languages: the USA game answers Portuguese with its Brazilian files; Europe has British, Dutch, Polish, European Portuguese, Russian ... instead
+-        other play  ppu_fs_lang.h,vk_overlay.cpp   # voice and text archives by name: english(fob).psarc, english(fob)_text.psarc in cache_fob/psarc
+-        other play  inf2_movie_skip.c   # movie file names: fob_logo.bik; the intro splash_fob_america.bik is another file in Europe
+-        other play  rsx_button_icons.c   # fingerprints of the button picture atlas and the tutorials' controller picture
+-        other play  rsx_draw_engine.c   # fingerprints of a few of the game's shader programs (HUD, depth of field, back faces, composite)
+-        other play  play_fob.ps1   # PS3RECOMP_ENG_GPU_LIGHT 07000B80:07384B80 and PS3RECOMP_ENG_GPU_SSAO 0F800000: the lighting and shading pictures' places in the game's video memory; the game chooses them while it starts, the lighting ones are followed when they move
+-        other play  cheats.cpp   # game data IDs: skins (0x0008047E = full vampire), power and slot numbers
+-        other play  cheats.cpp,inf2_dlogic.c,wws_runner.c   # fields inside the game's objects (character +0x1F78, camera +0x29C / +0x2B0, walker list +0x180 ...): the same as long as the code around them is
+-        other play  fob/main   # the nodes', bodies' and matrices' layouts (scene_nodes.h, game_memory.h)
+-        other play  vk_overlay_saves.cpp   # save folder names begin with the title ID: saves of the two versions do not mix
+-        other play  rl_achievements   # the achievements follow the trophy set NPWR02654, the same in Europe
+
+# 11. inFAMOUS 2's addresses left in files that are used. They do nothing in this game; the first three switch a feature off
+# that could work here (its Festival of Blood address is given where known).
+009449D0 if2   -     job210.c   # PLAY: the sun-shadow view's vtable: Detail distance above Normal should leave the shadows alone (PS3_LOD_SHADOW_CAP), and does not. FoB address not found yet
+0013C280 if2   -     cellPad.c   # PLAY: input lag, waiting before the pad read when the graphics card is the limit (PS3_INPUT_PACE): in this game 00143914
+001EF2A0 if2   -     cellPad.c   # PLAY: the same, the second wait: in this game 001FFADC
+0099F698 if2   -     wws_runner.c   # test: PS3_CRIT_PROBE; in this game 009E90A0
+000CD6BC if2   -     wws_runner.c   # test: PS3_CRIT_PROBE
+000CDC40 if2   -     wws_runner.c   # test: PS3_CRIT_PROBE
+004B96B8 if2   -     wws_runner.c   # test: PS3_CRIT_PROBE
+004825EC if2   -     wws_runner.c   # test: PS3_CRIT_PROBE
+0029C23C if2   -     wws_runner.c   # test: PS3_CRIT_PROBE
+0029C600 if2   -     wws_runner.c   # test: PS3_CRIT_PROBE
+000F3DE8 if2   -     inf2_dlogic.c   # far walkers' half rate: no hook slot here
+0032BF14 if2   -     inf2_dlogic.c   # the same feature
+009DB730 if2   -     rsx_draw_engine.c   # test: a renderer log (inFAMOUS 2's table of contents)
+-        if2   -     edge_watch.c   # test: edge_watch.c EDGE_JOB_IMAGE 223, a job with another number here (211); PS3_EDGE_WATCH only
+00A2C500 if2   -     game_clock.c   # test: PS3_GCLOCK_LOG; in this game 00A7AF20
+00A7F556 if2   -     game_clock.c   # test: PS3_GCLOCK_LOG
+009AF3EC if2   -     game_patches.cpp   # PS3_ASPECT, macOS only; checks the program's fingerprint first
+009AF3F0 if2   -     game_patches.cpp   # the same
+009D7218 if2   -     game_patches.cpp   # the same
+009D7214 if2   -     game_patches.cpp   # the same
+0092FFF0 if2   -     game_patches.cpp   # the same
+-        skip  -     inf2_rthread.c   # render thread: needs slots 002E7BEC, 0047D664. Also holds PS3_GCLOCK_CARRY (cutscene voices in step below 30 fps; slot 002BBDE0, clock 00A7AF20 here), so that is off too
+-        skip  -     inf2_gfx.c   # drawing commands as PC code: needs slot 0054BB60
+-        skip  -     inf2_caps.c   # PS3-sized limits: each part needs its slot
+-        skip  -     inf2_critprobe.c   # PS3_CRIT_PROBE only
+-        skip  -     inf2_frame.c   # loading slice, contact budget: slots 000B1388, 00217104
+-        skip  -     inf2_iowait.c   # waits for file reads: slot 000B1388; its return address range 000B0644-000B06DC has no such wait here (0 seen)
+-        skip  -     inf2_pop.c   # traffic and crowd above Normal: slots 003BA7F8, 002E6484, 002E46E8
+-        skip  -     inf2_physics.c   # physics log and scheduling
+-        skip  -     inf2_farwork.c   # small processors: slot 0014936C
+-        skip  -     inf2_evbus.c   # a probe: slot 00360770
+-        skip  -     inf2_lights.c   # more than 48 lights: slots 001BA6C4, 002EEB14
+-        skip  -     inf2_shadowcache.c   # far shadows kept: slots 002F4A8C, 002ED354, 000CDE2C
+
+# 12. Numbers in the same range that are no addresses (so that the check stays quiet)
+00010405 not   -     wws_native.c   # bytes of a shuffle pattern
+0001C000 not   -     cull_core.h   # a size
+00021480 not   -     rebuild_win.py   # a place in the firmware's libsre
+00023680 not   -     rebuild_win.py   # a place in the firmware's libsre
+00025000 not   -     job213.c   # a limit in the SPU memory
+0002A180 not   -     rebuild_win.py   # a place in the firmware's libsre
+0003E000 not   -     wws_native.c   # SPU memory
+0003F990 not   -     wws_native.c   # SPU memory
+0003FF00 not   -     wws_native.c   # SPU memory
+0003FFF0 not   -     gpu_light.c   # a mask
+00040A68 not   -     job216.c   # graphics command
+00041808 not   -     job204.c,job216.c   # graphics command
+0007FFF0 not   -     job209.c   # a mask
+00080100 not   -     fob_city.c,job204.c,job216.c   # graphics command
+0008047E not   -     cheats.cpp   # a game data ID, see 10
+00080A78 not   -     job216.c   # graphics command
+0008181C not   -     job204.c   # graphics command
+000C1500 not   -     job216.c   # a constant of the job
+000CC420 not   -     wws_njob.c   # flags of a job descriptor
+000F0F0F not   -     rsx_draw_engine.c   # a mask
+0010C420 not   -     wws_njob.c   # flags of a job descriptor
+0019660D not   -     job201.c   # random number factor
+003FF000 not   -     job220.c   # a mask
+003FF800 not   -     job220.c   # a mask
+
+# 13. The city drawn by the graphics card (engine/libs/game/fob_city.c, engine/libs/video/pc_city_src.c)
+00303428 func  speed fob_city.c,hooks.txt   # cell_add_static(r3 cell, r4 instance): on the list +0x48 of what never moves (inFAMOUS 2: 002EC3F4)
+003030A4 func  speed fob_city.c,hooks.txt   # cell_remove_static (002EC070)
+003038E0 func  speed fob_city.c,hooks.txt   # cell_clear (002EC8AC)
+0013F830 func  speed fob_city.c,hooks.txt   # a draw instance's destructor (00138288)
+0013F530 func  speed fob_city.c,hooks.txt   # instance hidden (00137F88)
+0013F520 func  speed fob_city.c,hooks.txt   # instance shown (00137F78)
+0013FC80 func  speed fob_city.c,hooks.txt   # entries hidden by a list of numbers (00138668)
+0013FCD4 func  speed fob_city.c,hooks.txt   # entries shown by a list (0013840C)
+0013FE40 func  speed fob_city.c,hooks.txt   # the entries of one mesh hidden (00138778)
+0013FF0C func  speed fob_city.c,hooks.txt   # the entries of one mesh shown (001387F0)
+0013F940 func  speed fob_city.c,hooks.txt   # all entries hidden (0013886C)
+0013FEB8 func  speed fob_city.c,hooks.txt   # a range of entries hidden (001388C8)
+0013FDE8 func  speed fob_city.c,hooks.txt   # a range of entries shown (0013891C)
+0013FA58 func  speed fob_city.c,hooks.txt   # an entry's material (001385D8)
+00305240 func  speed fob_city.c,hooks.txt   # a view's border planes, r4 = view + 0x800 (002EE4F0)
+00304040 func  speed fob_city.c,hooks.txt   # a view's cull kicks: r3 light manager, r4 view, r5 type (002ED354)
+000DBF98 func  speed fob_city.c,hooks.txt   # render group 1 opens: the picture's surface, cleared (000D7404)
+000D30A8 func  speed fob_city.c,hooks.txt   # an ungrouped draw list, r3 = view + 0x380 (000CE35C)
+009859B8 data  speed fob_city.c   # a sun-shadow cascade's vtable; its constructor 00308B70 (009449D0)
+00995628 data  speed fob_city.c   # the main view's vtable; its constructor 004AF864. The log's [city-views] lines name every kind of view (00953BE8)
+009EB58C data  speed fob_city.c   # table entry: the draw lists' state, +0x30 = the view being drawn (009A1AE0)
+009FE1D0 toc   speed fob_city.c   # table entry holding gCellGcmCurrentContext; the matrix setter 00567EF4 loads it (009AA764)
+00A27284 data  speed fob_city.c   # the detail bands' radii 400, 750, 1500, 3500, 6000, 15000 (009DB384)
+009F4308 data  speed pc_city_src.c   # table entry: the same bands with a 0 in front (009AA4E0)
+00A22F60 data  speed fob_city.c   # height factor of a distance, 0.6 (009D7210)
+00A22F74 data  speed fob_city.c   # 20 bytes a world, +12: factor of the smallest size by distance (009D7224)
+00ABD520 data  speed fob_city.c   # the world the game is in: 00ABCE50 + 0x6D0 (00A6E8C0)
+00789148 data  speed fob_city.c   # by view number + 1: near bands left out; +0x14 the smallest size (0074A0F8)
+00A26230 data  speed pc_city_src.c   # the scale every object is drawn with, 1.00005 (009DA390)

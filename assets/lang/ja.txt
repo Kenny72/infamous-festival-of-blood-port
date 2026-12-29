@@ -239,14 +239,53 @@ Lossless ScalingやOBSがゲームを取り込めるようにします。
 = Medium: 1080p, SMAA, 8x filtering, 100% detail, 75% crowd, High shadows, Full AO, High effects.
 中：1080p、SMAA、8xフィルタリング、ディテール100%、人の多さ75%、影は高、AOは全体、エフェクトは高。
 
-= High: 1080p, SMAA, 16x filtering, 100% detail and crowd, High shadows, Full high AO, Full effects (the port's defaults).
-高：1080p、SMAA、16xフィルタリング、ディテールと人の多さ100%、影は高、AOは全体（高）、エフェクトは最大（このポートの標準）。
+= High: 1080p, SMAA, 16x filtering, 100% detail and crowd, High shadows, Full high AO, Full effects.
+高：1080p、SMAA、16xフィルタリング、ディテールと人の多さ100%、影は高、AOは全体（高）、エフェクトは最大。
 
 = Ultra: 1440p, SMAA + MSAA 2x, 16x filtering, 150% detail, Ultra shadows, Full high AO, Full effects. For strong PCs.
 ウルトラ：1440p、SMAA + MSAA 2x、16xフィルタリング、ディテール150%、影はウルトラ、AOは全体（高）、エフェクトは最大。高性能なPC向け。
 
 = Custom: your own mix. Pick a level to set them all.
 カスタム：自分で選んだ組み合わせです。段階を選ぶとすべて設定されます。
+
+= Quality preset for this PC: Low. Change it in F2 > Quality.
+このPCの画質プリセット：低。F2 > 画質で変更できます。
+
+= Quality preset for this PC: Medium. Change it in F2 > Quality.
+このPCの画質プリセット：中。F2 > 画質で変更できます。
+
+= Quality preset for this PC: High. Change it in F2 > Quality.
+このPCの画質プリセット：高。F2 > 画質で変更できます。
+
+= Quality for this PC: your settings stay as they are.
+このPCの画質：設定はそのままです。
+
+= Quality for this PC: the standard settings. Change them in F2 > Quality.
+このPCの画質：標準の設定。F2 > 画質で変更できます。
+
+= Quality for this PC: smaller crowds and less distant detail, for its processor. Change them in F2 > World.
+このPCの画質：プロセッサーに合わせて人の多さと遠くのディテールを減らしました。F2 > ワールドで変更できます。
+
+= Close this menu and play for a few seconds.
+このメニューを閉じて数秒プレイしてください。
+
+= Trying the High preset. Keep playing for a few seconds.
+画質プリセット「高」を確認中です。そのまま数秒プレイしてください。
+
+= Trying the Medium preset. Keep playing for a few seconds.
+画質プリセット「中」を確認中です。そのまま数秒プレイしてください。
+
+= Match this PC
+このPCに合わせる
+
+= Measure
+測定
+
+= Measures the frame rate during a few seconds of play and picks Low, Medium or High, and whether the graphics card draws the city. Run it again after changing your PC.
+数秒プレイしてフレームレートを測定し、低・中・高と、街をグラフィックカードで描画するかを選びます。PCを変えたらもう一度実行してください。
+
+= After a restart, the graphics card also draws the city (F2 > World).
+再起動後は、街もグラフィックカードで描画します（F2 > ワールド）。
 
 = This PC: {0}
 このPC：{0}
@@ -451,6 +490,15 @@ SMAA（くっきり）
 = Reduced: small far objects cast no distant shadow (graphics thread ~12% lighter).
 削減：遠くの小さな物は影を落としません（描画スレッドが約12%軽くなります）。
 
+= (Experimental) Render city on GPU
+（テスト中）街をGPUで描画
+
+= The PS3 usually left this job to its CPU. Faster when the CPU is the limit; costs the GPU a little.
+PS3では通常、この処理はCPUが行っていました。CPUが限界のときに速くなります。GPUの負荷は少し増えます。
+
+= Not used while MSAA is on.
+MSAAがオンの間は使われません。
+
 = Full
 すべて
 
@@ -473,7 +521,7 @@ SMAA（くっきり）
 メッシュの間引き
 
 = Skips triangles too small to see. Off keeps faces whole.
-小さすぎて見えない三角形を省きます。オフにすると顔が欠けません。
+小さすぎて見えない三角形を省きます。オフにすると顔に穴がなくなります。
 
 = Not in this build (no tools/spu_patches.txt in its lift).
 このビルドにはありません（作成時にtools/spu_patches.txtがありませんでした）。
@@ -727,6 +775,27 @@ GPUの照明処理が必要です（ランチャーの-SpuLightingで無効に�
 
 = Camera speed while aiming (Direct).
 照準中のカメラの速さです（直接）。
+
+= Menu Controller Shortcut
+メニューのコントローラーボタン
+
+= Hold these buttons for a second to open or close this menu. Press to pick others.
+このボタンを1秒押し続けると、このメニューが開閉します。押すと別のボタンを選べます。
+
+= F2 on the keyboard always works too.
+キーボードのF2もいつでも使えます。
+
+= Only F2 on the keyboard opens this menu now.
+今はキーボードのF2だけでこのメニューが開きます。
+
+= Hold two or three buttons together, then let go.
+2つか3つのボタンを同時に押してから、離してください。
+
+= Three buttons at most.
+ボタンは3つまでです。
+
+= The game uses this button: hold another one with it.
+このボタンはゲームで使われています。別のボタンと一緒に押してください。
 
 = Buttons and keys
 ボタンとキー
@@ -1575,6 +1644,15 @@ Enter
 
 = Esc is Pause now (it was Enter). F2 opens this port's menu.
 Escがポーズになりました（以前はEnter）。F2でこのポートのメニューを開きます。
+
+= F2 (controller: hold {0}): settings    F1: performance HUD
+F2（コントローラー：{0}を押し続ける）：設定    F1：パフォーマンスHUD
+
+= Hold {0} to open this menu
+{0}を押し続けるとこのメニューが開きます
+
+= Only F2 opens this menu now
+今はF2だけでこのメニューが開きます
 
 = F2: settings    F1: performance HUD
 F2：設定    F1：パフォーマンスHUD

@@ -74,7 +74,7 @@ Copy-Tree (Join-Path $root "assets\lang") (Join-Path $Out "assets\lang") @()
 # the launcher
 $ot = Join-Path $Out "tools"
 New-Item -ItemType Directory -Force $ot | Out-Null
-foreach ($f in "play_fob.ps1", "fob_sysinfo.ps1", "window_shot.ps1", "playlog_report.py", "hitch_stacks.py") {
+foreach ($f in "play_fob.ps1", "setting_defaults.txt", "fob_sysinfo.ps1", "window_shot.ps1", "playlog_report.py", "hitch_stacks.py") {
     if (Test-Path -LiteralPath (Join-Path $PSScriptRoot $f)) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination $ot -Force }
 }
 $ini = Join-Path $root "settings-fob.ini"

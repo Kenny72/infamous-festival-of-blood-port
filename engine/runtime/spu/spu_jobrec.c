@@ -1639,6 +1639,9 @@ static volatile long s_nat_n[JR_MAX_OVL], s_nat_ok[JR_MAX_OVL], s_nat_decl[JR_MA
 static volatile uint64_t s_nat_ns[JR_MAX_OVL], s_nat_best_ns[JR_MAX_OVL];
 static volatile long s_nat_why[JR_MAX_OVL][32];
 
+/* (fob) a recording holds this game's module number; the natives are named by inFAMOUS 2's (wws_runner.c mod_number) */
+extern int wws_mod_number(int image);
+
 /* after pass 1: 1 = pass (or no native for this module), 0 = the native is wrong (r->why) */
 static int jr_native_pass(const jr_file* f, jr_result* r)
 {
@@ -1649,7 +1652,7 @@ static int jr_native_pass(const jr_file* f, jr_result* r)
         s_nat_repeat = e ? atoi(e) : 0;
     }
     if (!s_nat_pass || f->h->ovl < 0 || f->h->ovl >= JR_MAX_OVL) return 1;
-    const wws_nmod* m = wws_nmod_find(f->h->ovl);
+    const wws_nmod* m = wws_nmod_find(wws_mod_number(f->h->ovl));
     if (!m) return 1;
     const int o = f->h->ovl;
     jr_nsvc* s = &t_nsvc;
@@ -1658,7 +1661,7 @@ static int jr_native_pass(const jr_file* f, jr_result* r)
     t_primed_n = 0; t_chunks_n = 0;
     static SPU_THREAD_LOCAL wws_njob nj;
     memset(&nj, 0, sizeof nj);
-    nj.module = o; nj.read = jr_nread; nj.put = jr_nput; nj.atomic_add = jr_natomic; nj.svc = s;
+    nj.module = wws_mod_number(o); nj.read = jr_nread; nj.put = jr_nput; nj.atomic_add = jr_natomic; nj.svc = s;
     s->f = f; s->put_i = s->atom_i = 0; s->nput = s->natom = 0; s->failed = 0; s->why[0] = 0; s->timing = 0;
     char why[300] = "";
     const int ok = jr_njob_build(f, m, &nj, s, why, sizeof why);
@@ -2038,7 +2041,7 @@ int spu_jobreplay_main(void)
                     s_api_jobs);
         for (int o = 0; o < JR_MAX_OVL; o++) {   /* Track B2: the native job modules' pass */
             if (!s_nat_n[o]) continue;
-            const wws_nmod* nm = wws_nmod_find(o);
+            const wws_nmod* nm = wws_nmod_find(wws_mod_number(o));
             char rs[400] = ""; int rl = 0;
             for (int b = 0; b < 32 && rl < (int)sizeof rs - 40; b++) {
                 if (!s_nat_why[o][b]) continue;

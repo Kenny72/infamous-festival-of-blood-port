@@ -37,6 +37,8 @@ enum {
                          * a draw of any primitive / from any first element, drawn the engine's way (inline blocks) */
     PCR_OP_IMM   = 8,   /* (native/gfx stage C) pcr_imm pointer (low, high word), its seq: a whole immediate-mode draw
                          * (BEGIN, its vertex attribute words, END) prepared in PC order in the producer's ring */
+    PCR_OP_CITY  = 12,  /* (city) material, pass: the next PCR_OP_DRAW is of an object the city registry knows (pc_city.h): what
+                         * the backend has bound for it is what the material is on the GPU */
     PCR_OP_END   = 0xFF /* end of the list */
 };
 

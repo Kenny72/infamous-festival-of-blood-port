@@ -318,6 +318,8 @@ static void vk_vram_pressure(u64 now)
  * 2 GB: 512 MB. PS3_TEX_RESIDENT_MB=<n> sets it. Once a second, with VK_EXT_memory_budget: past 85% of the
  * driver's budget the kept textures give back what is over 80% (the oldest first, never one the scene uses: those
  * are in the live cache); under 70% the budget grows back. */
+volatile u64 g_vk_city_tex_kb = 131072;     /* (city) pc_city_vk.inc: textures only the static city still has: a quarter of it, 1 GB at most */
+static void vk_vram_city(u64 cap) { const u64 q = cap >> 12; g_vk_city_tex_kb = q > 1048576u ? 1048576u : q; }
 static void vk_vram_resident(u64 now)
 {
     static int init;
@@ -333,7 +335,7 @@ static void vk_vram_resident(u64 now)
         if (e && *e) mb = atol(e);
         if (mb < 0) mb = 0;
         base = cap = (u64)mb << 20;
-        rsx_draw_engine_tex_resident_cap(cap);
+        rsx_draw_engine_tex_resident_cap(cap); vk_vram_city(cap);
         fprintf(stderr, "[texres] budget %ld MB (card %u MB: the device-local heap less 1536 MB; PS3_TEX_RESIDENT_MB)\n",
                 mb, card);
     }
@@ -357,7 +359,7 @@ static void vk_vram_resident(u64 now)
                     (unsigned long long)(use >> 20), (unsigned long long)(bud >> 20), (unsigned long long)(want >> 20),
                     held >> 20);
         cap = want;
-        rsx_draw_engine_tex_resident_cap(cap);
+        rsx_draw_engine_tex_resident_cap(cap); vk_vram_city(cap);
     }
 }
 

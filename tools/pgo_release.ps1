@@ -50,6 +50,8 @@
 # (PS3_PGO_DUMP_AT every 15 s), so the profiles are whole. The default scenes:
 #   pgo-m1 "1. Here's Bloody Mary!", pgo-m2 "2. Welcome to Pyre Night", pgo-m3 "3. The Barbed Cross",
 #   pgo-m5 "5. Secrets" (a street with civilians), pgo-m9 "9. Aftermath" (made from the test saves, 2026-12-21).
+# (fob 1.5) -City: the scenes played with the city drawn by the graphics card (PS3_PC_CITY=1), the others without, so
+# that both ways have counts (code without any is compiled as never used). Checked in the run's log.
 # Logs: work\boot\<time>\ like every play_fob.ps1 run.
 param(
     [string[]]$Scenes = @("pgo-m1", "pgo-m2", "pgo-m3", "pgo-m5", "pgo-m9"),
@@ -60,6 +62,7 @@ param(
     [string]$ShaderCache = "",
     [ValidateSet("engine", "both")][string]$Use = "engine",
     [string[]]$Isa = @("v3", "v2"),
+    [string[]]$City = @("pgo-m3", "pgo-m5"),
     [switch]$SkipGen, [switch]$SkipTrain, [switch]$SkipUse
 )
 $ErrorActionPreference = "Stop"
@@ -68,6 +71,7 @@ if ($Scenes.Count -eq 1 -and $Scenes[0] -match ',') { $Scenes = $Scenes[0] -spli
 # (2026-12-01) through powershell -File a list arrives as one "2,4,4" string, like -Scenes
 if ($Weights.Count -eq 1 -and $Weights[0] -match ',') { $Weights = $Weights[0] -split ',' }
 if ($Isa.Count -eq 1 -and $Isa[0] -match ',') { $Isa = $Isa[0] -split ',' }
+if ($City.Count -eq 1 -and $City[0] -match ',') { $City = $City[0] -split ',' }
 if (@($Isa | Where-Object { $_ -notin "v3", "v2" }).Count -or $Isa[0] -ne "v3") { throw "-Isa is v3 or v3,v2" }
 $autoW = $Weights.Count -eq 1 -and $Weights[0] -eq "auto"
 if (-not $autoW) {
@@ -148,7 +152,8 @@ if (-not $SkipTrain) {
             Set-PgoPad ""
             $envs = @{ PS3_PAD_FILE = $padf; PS3_GAMEDATA_ROOT = $tg; PS3_INTRO_FASTFWD = "8"; PS3_AUDIO_MUTE = "1";
                        PS3_MODULE_ISA = $i; PS3RECOMP_VK_SHADER_CACHE = $ShaderCache; LLVM_PROFILE_FILE = $mod;
-                       PS3_PGO_ENGINE_FILE = $eng; PS3_PGO_DUMP_AT = $dump }
+                       PS3_PGO_ENGINE_FILE = $eng; PS3_PGO_DUMP_AT = $dump;
+                       PS3_PC_CITY = $(if ($City -contains $s) { "1" } else { "0" }) }
             $old = @{}; foreach ($k in $envs.Keys) { $old[$k] = [Environment]::GetEnvironmentVariable($k); Set-Item "Env:$k" $envs[$k] }
             $t0 = Get-Date
             $job = Start-Process powershell -WindowStyle Hidden -PassThru -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass',
@@ -192,6 +197,7 @@ if (-not $SkipTrain) {
             }
             # the run must have used the version it trains (a missing v2 dll would train v3 twice, silently)
             $ranV2 = [bool](Select-String -Path (Join-Path $log "stderr.log") -Pattern "\[cpu\] game module for x86-64-v2" -Quiet)
+            if ($City -contains $s -and -not (Select-String -Path (Join-Path $log "stderr.log") -Pattern "\[city\] \d+ pipelines" -Quiet)) { throw "train ${s} ${i}: the city was not drawn by the graphics card" }
             if ($ranV2 -ne ($i -eq "v2")) { throw "train ${s} ${i}: the run did not use the $i module (its stderr.log's [cpu] lines)" }
         }
     }

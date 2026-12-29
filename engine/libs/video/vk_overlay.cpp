@@ -36,6 +36,7 @@
 #include "vk_xess.h"   /* [up] the Upscaler row: XeSS state */
 #include "vk_postfx.h"
 #include "rsx_hdtex.h"   /* (hdtex) the HD texture pack */
+#include "pc_city.h"     /* (city) */
 #include "vk_overlay_lang.h"    /* the menu's own language: ov_tr */
 #include "vk_overlay_theme.h"   /* the inFAMOUS look: Hero (blue) / Infamous (red) */
 #include "../../include/ps3emu/ps3_pad_icons.h"
@@ -45,6 +46,7 @@
 #pragma clang diagnostic ignored "-Wunused-function"   /* the parser half is cellPad's */
 #endif
 #include "../input/pad_input_map.h"                     /* PadInputMap, labels */
+#include "../input/pad_menu_combo.h"                    /* [menupad] the controller shortcut that opens the menu */
 #include "../input/pad_remap.h"                         /* [remap] the rebinding rules (vk_overlay_remap.inc) */
 #if defined(__clang__)
 #pragma clang diagnostic pop
@@ -89,6 +91,8 @@ void  cellPad_host_set_rumble_strength(int pct);
 int   cellPad_host_input_mode(void);
 void  cellPad_host_set_input_mode(int mode);
 void  cellPad_host_input_map(PadInputMap* out);
+uint32_t cellPad_host_menu_combo(void);         /* [menupad] the buttons that open this menu, held together (0 = none) */
+void  cellPad_host_set_menu_combo(uint32_t bits);
 void  ps3_button_icons_set_mode(int mode);      /* rsx_button_icons.h */
 int   ps3_button_icons_mode_setting(void);
 int   ps3_button_icons_effective(void);
@@ -182,6 +186,7 @@ enum {
     V_CROWD,                  /* [crowd] the title's street crowd, percent (cheats.cpp), live */
     V_QUALITY,                /* [preset] the Quality preset last picked: low | medium | high | ultra | custom (menu only) */
     V_HUD_SCALE,              /* (GitHub #174) the game's HUD size, percent (rsx_draw_engine.c eng_hs_*), live */
+    V_CITY,                   /* (city) the static city drawn by the graphics card (libs/game/fob_city.c), live when on at start */
     V_MENU_LANG,              /* (fob) this menu's own language (vk_overlay_lang.cpp), live */
     V_N
 };
@@ -207,6 +212,7 @@ static const char* const kVar[V_N] = {
     "PS3_CROWD_DENSITY",                              /* [crowd] 100 | 75 | 50 | 25 */
     "PS3_QUALITY_PRESET",                             /* [preset] vk_overlay_menu.inc kPreset; no module reads it */
     "PS3RECOMP_HUD_SCALE",                            /* (GitHub #174) percent of the game's HUD size (100 = the game's) */
+    "PS3_PC_CITY",                                    /* (city) 1 = on */
     "PS3_MENU_LANG",                                  /* (fob) this menu's own language: vk_overlay_lang.cpp */
 };
 /* Plain arrays: filled during this file's dynamic initialisation, before
@@ -581,7 +587,7 @@ static int settings_save(void)
     mkdirs_for(s_ini_path);
     FILE* f = fopen(tmp, "w");
     if (!f) return 0;
-    fprintf(f, "# inFAMOUS: Festival of Blood port -- settings of the in-game menu (F2, or hold L3+R3).\n"
+    fprintf(f, "# inFAMOUS: Festival of Blood port -- settings of the in-game menu (F2, or PS3_MENU_COMBO held on a controller: L3+R3).\n"
                "# Same names and values as the environment variables; a variable that is\n"
                "# set when the game starts wins over its line here.\n");
     {
@@ -621,7 +627,6 @@ static volatile int  s_quit_ask;         /* 1 open the confirmation, 2 showing *
 static volatile bool s_quit_cancel;
 static double s_t_attach;
 static bool  s_ui_stale;                 /* a setting changed outside the menu: re-read its view */
-static bool  s_pad_chord = true;
 static bool  s_rel_mouse_saved;
 static char  s_gpu_name[256];
 static int   s_refresh_hz;
@@ -711,6 +716,10 @@ static bool remap_capturing(void);
 static bool remap_escape(void);
 static void remap_cancel(void);
 static void remap_script(const char* spec);
+/* [menupad] picking the shortcut that opens this menu (vk_overlay_menupad.inc) */
+static bool menupad_busy(void);
+static void menupad_cancel(void);
+static std::string menupad_names(uint32_t bits);
 /* Open the menu from outside (Esc did, before it became the game's START; F2 and
  * L3+R3 are handled here). 1 = opened (an overlay exists). */
 extern "C" int vk_overlay_open_menu(void) { if (!s_enabled) return 0; set_open(1); return 1; }
@@ -740,6 +749,7 @@ static void set_open(int o)
     } else {
         s_quit_ask = 0;
         remap_cancel();                 /* [remap] a binding being changed: dropped */
+        menupad_cancel();
         menu_closed();                   /* [menu-e] no compare line, no sub-page */
         if (s_imgui_ready) {
             ImGuiIO& io = ImGui::GetIO();
@@ -794,11 +804,11 @@ enum { TAB_MODS = 7, TAB_UPDATE = 8, TAB_TROPHIES = 9, TAB_CHEATS = 10, TAB_ABOU
 struct MGroup { const char* name; const char* key; int page; const char* rows; };
 static const MGroup kGroups[] = {
     { "Display",              "display",   0,            "0:fps,0:present,0:full,0:winsize,0:aspect,0:fov,#Advanced,0:capture" },
-    { "Quality",              "quality",   1,            "1:preset,1:res,1:uptech,1:upmode,1:aa,1:aniso,1:sharpen,#Advanced,1:up,1:thin" },
-    { "World",                "world",     1,            "1:detail,1:shlod,1:crowd,#Advanced,1:trim" },
+    { "Quality",              "quality",   1,            "1:preset,1:autopreset,1:res,1:uptech,1:upmode,1:aa,1:aniso,1:sharpen,#Advanced,1:up,1:thin" },
+    { "World",                "world",     1,            "1:detail,1:shlod,1:crowd,1:city,#Advanced,1:trim" },
     { "Lighting and effects", "lighting",  5,            "5:shadowres,5:soft,5:ao,6:glow,1:dof,#Advanced,6:fxres,6:dofres,1:edge,5:dither,"
                                                          "5:aoS,5:tsh,5:tmid,5:thi,5:clar,5:ps3look,5:ps3reset" },
-    { "Controls",             "controls",  3,            "3:input,3:icons,3:rumble,3:rumbleS,3:mouse,3:sens,3:invx,3:invy,3:aim,3:remap" },
+    { "Controls",             "controls",  3,            "3:input,3:icons,3:rumble,3:rumbleS,3:mouse,3:sens,3:invx,3:invy,3:aim,3:menupad,3:remap" },
     { "Audio and language",   "audio",     2,            "2:vol,2:musicvol,2:menulang,2:lang,2:voice,2:text" },
     { "Interface",            "interface", 0,            "0:theme,0:hudscale,0:hudedges,11:intro,#Performance HUD,4:hud,4:corner,4:hudop,4:graph,4:cpu" },
     { "Mods",                 "mods",      TAB_MODS,     "7:*" },
@@ -997,6 +1007,26 @@ extern "C" int vk_overlay_event(const void* ev)
     }
 }
 
+/* [menupad] The shortcut (L3+R3 unless the player picked another) held for a second, on any controller (g_pad_overlay_raw:
+ * its own buttons, whatever they are bound to); L3+R3 also as the PS3's buttons, port 0 as cellPad saw it before the menu's
+ * neutral copy. cellPad keeps them from the game while they are held together. Called by the window's event pump and after
+ * every picture, both on the RSX thread: below the frame rate cap the pump comes round only a few times a second. */
+extern "C" void vk_overlay_hold_poll(void)
+{
+    if (!s_enabled) return;
+    const double now = now_s();
+    if (const uint32_t combo = cellPad_host_menu_combo()) {
+        static double t0;
+        static bool fired;
+        const bool both = (g_pad_overlay_raw & combo) == combo ||
+                          (combo == PMC_DEFAULT && (g_pad_overlay_nav & (PAD_L3 | PAD_R3)) == (PAD_L3 | PAD_R3));
+        if (menupad_busy()) { t0 = now; fired = true; }   /* a new one is being picked: its buttons are not a use of it */
+        else if (!both) { t0 = 0; fired = false; }
+        else if (!t0) t0 = now;
+        else if (!fired && now - t0 >= 1.0) { fired = true; set_open(!s_open); }
+    }
+}
+
 extern "C" void vk_overlay_poll(void)
 {
     english_audio_poll();
@@ -1019,20 +1049,7 @@ extern "C" void vk_overlay_poll(void)
     case 2: set_open(0); break;
     default: break;
     }
-    /* Hold L3+R3 for a second: port 0 as cellPad saw it before the menu's
-     * neutral copy, or the two stick clicks on any controller (SDL buttons 7
-     * and 8 in g_pad_overlay_raw, whatever they are bound to). cellPad keeps
-     * L3 and R3 from the game while they are held together. */
-    if (s_pad_chord) {
-        static double t0;
-        static bool fired;
-        const uint32_t sticks = (1u << 7) | (1u << 8);
-        const bool both = (g_pad_overlay_nav & (PAD_L3 | PAD_R3)) == (PAD_L3 | PAD_R3) ||
-                          (g_pad_overlay_raw & sticks) == sticks;
-        if (!both) { t0 = 0; fired = false; }
-        else if (!t0) t0 = now;
-        else if (!fired && now - t0 >= 1.0) { fired = true; set_open(!s_open); }
-    }
+    vk_overlay_hold_poll();
 }
 
 /* ---- performance numbers ---------------------------------------------------- */
@@ -1607,6 +1624,7 @@ struct Ui {
     int shadow_lod;           /* (deck) 0 = the game's far shadow detail, 1 = reduced (PS3RECOMP_SHADOW_LOD=20) */
     int detail;               /* [lod] percent of the game's LOD distances (kDetailMin..kDetailMax; 100 = the game's) */
     bool hdtex;               /* (hdtex) */
+    bool city;                /* (city) PS3_PC_CITY */
     int crowd;                /* [crowd] index in kCrowdPct */
     int mesh_trim;            /* [trim]/[edgevp] 0 = the game's culling at the render resolution,
                                * 1 = off (whole meshes; the default: tools/spu_patches.txt), 2 = the PS3's 720p culling */
@@ -1660,6 +1678,7 @@ static void ui_load(void)
       int d = (!e || !*e) ? 100 : i >= 0 ? kDetailPct[i] : (int)(atof(e) * 100.0 + 0.5);
       if (d <= 0) d = 100;
       s_ui.detail = d < kDetailMin ? kDetailMin : d > kDetailMax ? kDetailMax : d; }
+    { const char* e = getenv(kVar[V_CITY]); s_ui.city = e && *e && *e != '0'; }   /* (city) */
     { const char* e = getenv(kVar[V_HDTEX]); s_ui.hdtex = e && e[0] && e[0] != '0'; }   /* (hdtex) */
     { const char* e = getenv(kVar[V_CROWD]); const int c = e && *e ? atoi(e) : 100;   /* [crowd] the nearest step */
       s_ui.crowd = c > 87 ? 0 : c > 62 ? 1 : c > 37 ? 2 : 3; }
@@ -1951,6 +1970,7 @@ static void pads_refresh(double now)
     s_n_pads = cellPad_host_controller_names(s_pads, 4);
 }
 
+#include "vk_overlay_menupad.inc" /* [menupad] the controller shortcut that opens this menu, picked on the controller */
 #include "vk_overlay_remap.inc"   /* [remap] the bindings' rules and dialogs, rebinding live (issue #6); the grid: vk_overlay_menu.inc */
 #include "vk_overlay_mouse.inc"   /* [mouse] cellPad's mouse camera setters (the rows: vk_overlay_menu.inc) */
 
@@ -2387,6 +2407,7 @@ static void quit_confirm(void)
 #include "vk_overlay_lowend.inc"  /* (lowend) the automatic choice for small cards, the Graphics presets */
 
 #include "vk_overlay_menu.inc"  /* [menu-e] the settings menu, design E: rows, rail, info card */
+#include "vk_overlay_autopreset.inc"  /* [autopreset] the preset picked by a short measurement */
 #include "vk_overlay_trophies.inc"  /* [trophies] the unlock popup, the grade badges, the icons (the page: vk_overlay_menu.inc) */
 
 static void draw_hud(void)
@@ -2517,7 +2538,7 @@ static void feed_pad(ImGuiIO& io)
       held &= b;
       b &= (uint16_t)~held; }
     int lx = (nav >> 16) & 255, ly = (nav >> 24) & 255, ry = (nav2 >> 8) & 255;
-    if (!vk_overlay_saves_active() && remap_pad_hold(b)) { b = 0; lx = ly = ry = 128; }   /* [remap] a press is awaited: not the menu's */
+    if (!vk_overlay_saves_active() && (remap_pad_hold(b) || menupad_busy())) { b = 0; lx = ly = ry = 128; }   /* [remap] a press is awaited: not the menu's */
     io.AddKeyEvent(ImGuiKey_GamepadDpadUp,    (b & PAD_UP) != 0);
     io.AddKeyEvent(ImGuiKey_GamepadDpadDown,  (b & PAD_DOWN) != 0);
     io.AddKeyEvent(ImGuiKey_GamepadDpadLeft,  (b & PAD_LEFT) != 0);
@@ -2565,7 +2586,6 @@ extern "C" void vk_overlay_attach(const vk_overlay_attach_info* info)
       if (e && *e) { float v = (float)atof(e); s_hud_opacity = v < 0.0f ? 0.0f : v > 1.0f ? 1.0f : v; } }
     { const char* e = getenv("PS3_OVERLAY_HUD_GRAPH"); if (e && *e) s_hud_graph = strcmp(e, "0") != 0; }
     { const char* e = getenv("PS3_OVERLAY_HUD_CPU"); if (e && *e) s_hud_cpu = strcmp(e, "0") != 0; }
-    { const char* e = getenv("PS3_OVERLAY_PAD"); s_pad_chord = !(e && e[0] == '0'); }
     vk_ov_theme_select(vk_ov_theme_parse(getenv(kVar[V_THEME])));   /* [theme] default Hero */
     ps3_setting_register("PS3_OVERLAY_THEME", theme_apply);
     { const int t = tab_from_name(getenv("PS3RECOMP_OVERLAY_TAB")); if (t >= 0) s_tab_want = t; }
@@ -2586,7 +2606,10 @@ extern "C" void vk_overlay_attach(const vk_overlay_attach_info* info)
     s_enabled = true;
     g_pad_overlay_present = 1;
     if (env_on("PS3RECOMP_OVERLAY_MENU_OPEN") || env_on("PS3_OVERLAY_FORCE_OPEN")) set_open(1);
-    notice_for("F2: settings    F1: performance HUD", 6.0);
+    { const uint32_t combo = cellPad_host_menu_combo();   /* [menupad] */
+      notice_for(combo ? ("F2 (controller: hold " + menupad_names(combo) + "): settings    F1: performance HUD").c_str()
+                       : "F2: settings    F1: performance HUD", 6.0); }
+    autopreset_attach();             /* [autopreset] a new install, nothing changed: measure once, in play */
     lowend_attach();                 /* (lowend) the automatic lighter settings, said once */
     vk_overlay_cheats_attach();      /* remembered cheats on again, and a notice naming them */
     vk_overlay_saves_attach();       /* [saves] the save-data list dialog for cellSaveData */
@@ -2594,8 +2617,8 @@ extern "C" void vk_overlay_attach(const vk_overlay_attach_info* info)
     about_attach();                  /* [about] the supporters list (F2 > About) */
     menu_census();                   /* [menu-e] every setting has a row (else a loud warning), the startup line */
     update_active();
-    fprintf(stderr, "[overlay] in-game menu: F2 (or hold L3+R3); HUD %s (F1); fullscreen Alt+Enter / F11; settings %s\n",
-            s_hud ? "on" : "off", s_ini_path[0] ? s_ini_path : "not saved (PS3_OVERLAY_INI empty)");
+    fprintf(stderr, "[overlay] in-game menu: F2 (controller, held: %s); HUD %s (F1); fullscreen Alt+Enter / F11; settings %s\n",
+            menupad_names(cellPad_host_menu_combo()).c_str(), s_hud ? "on" : "off", s_ini_path[0] ? s_ini_path : "not saved (PS3_OVERLAY_INI empty)");
 }
 
 extern "C" void vk_overlay_swapchain_changed(VkFormat format, int color_ok)

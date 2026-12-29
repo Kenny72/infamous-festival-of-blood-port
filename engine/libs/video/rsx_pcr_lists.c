@@ -506,6 +506,8 @@ void rsx_pcr_exec_list(rsx_dispatch* e, u32 id)
     extern int g_pcr_in_list; g_pcr_in_list = 1;   /* (pcr) PS3_PC_RING_STATS: these draws are the list's */
     /* generations of the draw thread's own (high bit): never equal to a value the walker's instance hands over
      * later, so no cache keyed on them can take this list's state for a later one */
+    extern u32 g_eng_city_due;   /* (city) rsx_city_tex.inc */
+    g_eng_city_due = 0;
     ++s_epoch;
     e->const_gen = 0x80000000u | ((s_epoch & 0x7FFu) << 20);
     extern u32 g_rsx_dsp_tex_gen, g_rsx_dsp_misc_gen;
@@ -527,6 +529,7 @@ void rsx_pcr_exec_list(rsx_dispatch* e, u32 id)
             if (n >= 2 && 2u + 4u * w[1] <= n) pcr_const(e, w[0], w + 2, w[1]);
         } else if (op == PCR_OP_DRAW) {
             if (n >= 3) { pcr_draw(e, w[0], w[1], w[2]); draws++; }
+            g_eng_city_due = 0;
             if (g_pcr_mesh_idx) s_st[9]++;
             g_pcr_skin = NULL; g_pcr_skin_key = 0; g_pcr_mesh_idx = NULL; g_pcr_mesh_nidx = 0; g_pcr_skin_static = 0;
         } else if (op == PCR_OP_SKIN) {   /* (m4) PS3_PC_GPUSKIN: the next draw's skin block, if it is still that block */
@@ -550,6 +553,8 @@ void rsx_pcr_exec_list(rsx_dispatch* e, u32 id)
                 g_pcr_skin = NULL; g_pcr_skin_key = 0; g_pcr_mesh_idx = NULL; g_pcr_mesh_nidx = 0; g_pcr_skin_static = 0;
                 s_st[10]++;
             }
+        } else if (op == PCR_OP_CITY) {   /* (city) the next draw, once it is sent, tells what its material is */
+            if (n >= 2) g_eng_city_due = (w[0] + 1u) | w[1] << 31;
         } else if (op == PCR_OP_VPROG) {   /* (native/gfx stage B) a prepared program; changed: the next draw's pass looked up again */
             const int r = rsx_pcr_vprog_apply(e, w, n);
             if (s_inl) { s_ist[9]++; if (r > 0) { s_ist[10]++; s_inl_pass = 1; } else if (r < 0) s_inl_force = 1; }

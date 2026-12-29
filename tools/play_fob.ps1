@@ -113,6 +113,46 @@ $vars = @{
 }
 
 if ($Fullscreen) { $vars["PS3RECOMP_VK_FULLSCREEN"] = "1" }
+# [autopreset] The game measures this PC and picks the Quality preset (engine vk_overlay_autopreset.inc) only in the
+# first session of a new install, and only when no setting was changed: one line of the settings file that is not the
+# default (RecompLauncher and our launcher write there too, or the player by hand) and it never runs. The defaults are
+# tools\setting_defaults.txt (made from the F2 menu's table). Written into the settings file: "run" until it was done.
+function Test-AutoPreset([string]$Ini) {
+    $lines = @(if (Test-Path -LiteralPath $Ini) { [IO.File]::ReadAllLines($Ini) })
+    $have = [ordered]@{}
+    foreach ($l in $lines) { if ($l -match '^\s*([^#;\[=\s][^=]*?)\s*=\s*"?(.*?)"?\s*$') { $have[$Matches[1]] = $Matches[2] } }
+    $state = $have["PS3_AUTO_PRESET"]
+    if ($state -and $state -ne "run") { return }                       # done, or turned off
+    $why = $null
+    # a save without a "run" line: a player from an earlier version, or an install that got its files from another one
+    if (-not $state -and @(Get-ChildItem -LiteralPath (Join-Path $vars.PS3_GAMEDATA_ROOT "dev_hdd0\home\00000001\savedata") -Directory -ErrorAction SilentlyContinue).Count) { $why = "there are saves already" }
+    $def = @{}
+    $table = Join-Path $PSScriptRoot "setting_defaults.txt"
+    if (Test-Path -LiteralPath $table) { foreach ($l in [IO.File]::ReadAllLines($table)) { if ($l -match '^([^#=]+)=(.*)$') { $def[$Matches[1]] = $Matches[2] } } }
+    else { $why = "no list of the defaults" }
+    # lines that Setup or this script writes by itself
+    $own = "PS3_AUTO_PRESET", "PS3_ENGLISH_AUDIO_OFF", "PS3_DISCORD", "PS3_UPDATE_CHECK", "PS3_HDTEX"
+    $inv = [Globalization.CultureInfo]::InvariantCulture; $num = [Globalization.NumberStyles]::Float
+    foreach ($k in $have.Keys) {
+        if ($why) { break }
+        if ($own -contains $k) { continue }
+        $v = $have[$k]; $a = 0.0; $b = 0.0
+        if (-not $v -or ($def.ContainsKey($k) -and $v -eq $def[$k])) { continue }
+        if ($def.ContainsKey($k) -and [double]::TryParse($v, $num, $inv, [ref]$a) -and [double]::TryParse($def[$k], $num, $inv, [ref]$b) -and [Math]::Abs($a - $b) -lt 0.0001) { continue }
+        $why = "$k is not at its default"
+    }
+    $new = $(if ($why) { "done" } else { "run" })
+    if ($new -ne $state) {
+        $keep = @($lines | Where-Object { $_ -notmatch '^\s*PS3_AUTO_PRESET\s*=' })
+        [IO.File]::WriteAllLines($Ini, [string[]]($keep + "PS3_AUTO_PRESET=$new"), (New-Object Text.UTF8Encoding $false))
+    }
+    if ($why) { "Automatic preset: not used ($why)" } else { "Automatic preset: every setting is at its default, the game measures this PC in the first play" }
+}
+if ($Seconds -gt 0 -or $ShotAt -or $env:PS3_PAD_FILE) {
+    if (-not $env:PS3_AUTO_PRESET) { $vars["PS3_AUTO_PRESET"] = "0" }   # a test run never measures or changes the settings
+} else {
+    try { Test-AutoPreset $(if ($env:PS3_OVERLAY_INI) { $env:PS3_OVERLAY_INI } else { $vars.PS3_OVERLAY_INI }) } catch { "automatic preset: $($_.Exception.Message)" }
+}
 # RecompLauncher: a game writes only in its own folder, caches under recompdata\cache (its backups leave those out).
 # Everywhere else the shader cache stays in %LOCALAPPDATA%\ps3recomp.
 if ($env:RECOMPLAUNCHER -eq "1" -and -not $env:PS3RECOMP_VK_SHADER_CACHE) {

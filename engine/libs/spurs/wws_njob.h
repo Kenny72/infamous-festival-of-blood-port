@@ -54,6 +54,8 @@ struct wws_njob {
      * lifted job leaves as stale local store (undefined on the PS3): the checks do not compare it */
     void (*put)(wws_njob* nj, uint32_t ea, const uint8_t* src, uint32_t size, const uint8_t* dontcare);
     uint32_t (*atomic_add)(wws_njob* nj, uint32_t ea, uint32_t v);     /* big-endian u32 at ea += v (a lock-line update); old */
+    /* fn on the 128-byte lock line of ea, as one GETLLAR .. PUTLLC that succeeds (the jobs' shared counters) */
+    void (*line_update)(wws_njob* nj, uint32_t ea, void (*fn)(uint8_t* line, void* arg), void* arg);
     void* svc;
     int capture;                         /* verify mode: put / atomic_add only note (nothing is written) */
     /* why a run declined (set by the module) */
@@ -71,7 +73,12 @@ typedef struct wws_nmod {
     int (*verify)(wws_njob* nj, const uint8_t* ls, const uint32_t buf_ls[WWS_NJOB_SETS]);
     const char* const* reasons;          /* names of the fallback bits, NULL-terminated */
     uint32_t list_sets;                  /* bit s = buffer set s is a DMA-list load (the replay rebuilds its inputs by it) */
+    uint32_t flags;                      /* (fob, v0.7.0's jobs) WWS_NMOD_ANY_ORDER: its PUTs come in an order of its own */
 } wws_nmod;
+#define WWS_NMOD_ANY_ORDER 1u
+#ifndef WWS_DC_HALF
+#define WWS_DC_HALF 2                       /* a half float: may be off by one in its last place (the replay's compare) */
+#endif
 
 const wws_nmod* wws_nmod_find(int module);          /* a registered module, NULL = none */
 int  wws_nmod_enabled(int module);                   /* PS3_NATIVE_CULL lets this module run natively */
@@ -83,6 +90,13 @@ int  wws_njob_decode(wws_njob* nj, const wws_job* j);
 /* wws_runner.c's run_one: try the native module of `module` for this job. 1 = done natively (out->n_deps /
  * dep_ea filled from the descriptor, out->ok = 1); 0 = run the lifted job (in verify mode: the lifted job was
  * run here already when the return is 2: out is its result). */
+/* (fob, from v0.7.0) job213.c: while t_wws_touch is set on this thread, every object its walk meets is noted */
+typedef struct wws_touch { uint32_t* at; uint32_t n, room; } wws_touch;
+#if defined(_WIN32)
+extern __declspec(thread) wws_touch* t_wws_touch;
+#else
+extern __thread wws_touch* t_wws_touch;
+#endif
 int  wws_njob_try(wws_worker* w, const wws_job* j, int module, wws_result* out);
 
 /* (critcuts) PS3_CRIT_E204: a render-list builder (module 204) that has nothing to draw, finished here: 1 = done (its
@@ -154,6 +168,23 @@ static inline void caps_room_note(int which, uint32_t room)
  * several times the casters. The title stores here (float bits) the part of its LOD multiplier the sun-shadow views
  * should NOT get (> 1.0; 0 = none); the scene walker (native_jobs/job210.c) divides those views' radii by it. */
 extern volatile uint32_t g_wws_lod_shadow_div;
+
+/* (city) guest bytes as the jobs read them, for title code on a guest thread; NULL = not there */
+const uint8_t* wws_pc_read(uint32_t ea, uint32_t size);
+/* What the renderer draws by itself, the culling jobs 210 / 208 leave out. of_view: this frame's key of a view object, 0 =
+ * the view keeps all its draws; owned: 1 = under this key the renderer draws this draw entry. The key is decided once per
+ * view and frame, before the view's jobs are kicked, and the renderer is told the same one: so a draw is made by exactly one
+ * of the two. NULL (default) = everything passes. */
+typedef uint32_t (*wws_owned_view_fn)(uint32_t view_ea);
+typedef int (*wws_owned_fn)(uint32_t entry_ea, uint32_t key);
+extern wws_owned_view_fn volatile g_wws_cull_owned_view;
+extern wws_owned_fn volatile g_wws_cull_owned;
+/* (city) what the renderer wants to learn from the old path's draws: the number + 1 of the material of this draw entry in a
+ * pass (0 the picture, 1 a shadow map) drawn with this pass block (job 204's IN1), 0 = nothing. NULL (default) = nobody asks */
+typedef uint32_t (*wws_learn_fn)(uint32_t entry_ea, uint32_t pass, uint32_t in1_ea);
+extern wws_learn_fn volatile g_wws_draw_learn;
+/* the scale (a float's bits) a pass must draw its objects with for the city to be the same: the one it made its matrices with */
+extern volatile uint32_t g_wws_draw_learn_scale;
 
 /* wws_native.c: the local-store address of set `set`'s buffer after the last run on this worker (0 = none) */
 uint32_t wws_worker_buffer_ls(wws_worker* w, uint32_t set);

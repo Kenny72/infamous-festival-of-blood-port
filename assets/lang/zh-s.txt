@@ -239,14 +239,53 @@ PS3
 = Medium: 1080p, SMAA, 8x filtering, 100% detail, 75% crowd, High shadows, Full AO, High effects.
 中：1080p、SMAA、8x 过滤、100% 细节、75% 人群、高阴影、完整 AO、高特效。
 
-= High: 1080p, SMAA, 16x filtering, 100% detail and crowd, High shadows, Full high AO, Full effects (the port's defaults).
-高：1080p、SMAA、16x 过滤、100% 细节和人群、高阴影、完整 AO（高）、完整特效（本移植版的默认值）。
+= High: 1080p, SMAA, 16x filtering, 100% detail and crowd, High shadows, Full high AO, Full effects.
+高：1080p、SMAA、16x 过滤、100% 细节和人群、高阴影、完整 AO（高）、完整特效。
 
 = Ultra: 1440p, SMAA + MSAA 2x, 16x filtering, 150% detail, Ultra shadows, Full high AO, Full effects. For strong PCs.
 超高：1440p、SMAA + MSAA 2x、16x 过滤、150% 细节、超高阴影、完整 AO（高）、完整特效。适合高性能电脑。
 
 = Custom: your own mix. Pick a level to set them all.
 自定义：你自己的组合。选择一个级别可一次设定全部。
+
+= Quality preset for this PC: Low. Change it in F2 > Quality.
+此电脑的画质预设：低。可在 F2 > 画质 中更改。
+
+= Quality preset for this PC: Medium. Change it in F2 > Quality.
+此电脑的画质预设：中。可在 F2 > 画质 中更改。
+
+= Quality preset for this PC: High. Change it in F2 > Quality.
+此电脑的画质预设：高。可在 F2 > 画质 中更改。
+
+= Quality for this PC: your settings stay as they are.
+此电脑的画质：你的设置保持不变。
+
+= Quality for this PC: the standard settings. Change them in F2 > Quality.
+此电脑的画质：标准设置。可在 F2 > 画质 中更改。
+
+= Quality for this PC: smaller crowds and less distant detail, for its processor. Change them in F2 > World.
+此电脑的画质：为处理器减少了人群和远处细节。可在 F2 > 世界 中更改。
+
+= Close this menu and play for a few seconds.
+关闭此菜单并游玩几秒。
+
+= Trying the High preset. Keep playing for a few seconds.
+正在测试画质预设：高。请继续游戏几秒钟。
+
+= Trying the Medium preset. Keep playing for a few seconds.
+正在测试画质预设：中。请继续游戏几秒钟。
+
+= Match this PC
+适合此电脑
+
+= Measure
+测量
+
+= Measures the frame rate during a few seconds of play and picks Low, Medium or High, and whether the graphics card draws the city. Run it again after changing your PC.
+游玩几秒，测量帧率，然后选择低、中或高，并决定是否由显卡绘制城市。更换电脑后请再运行一次。
+
+= After a restart, the graphics card also draws the city (F2 > World).
+重启后，城市也由显卡绘制（F2 > 世界）。
 
 = This PC: {0}
 这台电脑：{0}
@@ -450,6 +489,15 @@ SMAA（更清晰）
 
 = Reduced: small far objects cast no distant shadow (graphics thread ~12% lighter).
 减少：远处的小物体不再投下阴影（图形线程约减轻 12%）。
+
+= (Experimental) Render city on GPU
+（测试中）由 GPU 绘制城市
+
+= The PS3 usually left this job to its CPU. Faster when the CPU is the limit; costs the GPU a little.
+PS3 通常把这项工作交给 CPU。当 CPU 是瓶颈时更快，但 GPU 的负担会大一点。
+
+= Not used while MSAA is on.
+开启 MSAA 时不使用。
 
 = Full
 完整
@@ -727,6 +775,27 @@ PS3 画面（F3）
 
 = Camera speed while aiming (Direct).
 瞄准时的镜头速度（直接）。
+
+= Menu Controller Shortcut
+菜单的手柄按钮
+
+= Hold these buttons for a second to open or close this menu. Press to pick others.
+按住这些按钮一秒即可打开或关闭此菜单。按下可选择其他按钮。
+
+= F2 on the keyboard always works too.
+键盘上的 F2 也始终可用。
+
+= Only F2 on the keyboard opens this menu now.
+现在只有键盘上的 F2 能打开此菜单。
+
+= Hold two or three buttons together, then let go.
+同时按住两个或三个按钮，然后松开。
+
+= Three buttons at most.
+最多三个按钮。
+
+= The game uses this button: hold another one with it.
+游戏使用此按钮：请同时按住另一个按钮。
 
 = Buttons and keys
 按键设置
@@ -1575,6 +1644,15 @@ Enter
 
 = Esc is Pause now (it was Enter). F2 opens this port's menu.
 Esc 现在是暂停（以前是 Enter）。F2 打开本移植版的菜单。
+
+= F2 (controller: hold {0}): settings    F1: performance HUD
+F2（手柄：按住 {0}）：设置    F1：性能面板
+
+= Hold {0} to open this menu
+按住 {0} 打开此菜单
+
+= Only F2 opens this menu now
+现在只有 F2 能打开此菜单
 
 = F2: settings    F1: performance HUD
 F2：设置    F1：性能面板

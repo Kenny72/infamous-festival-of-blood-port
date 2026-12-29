@@ -63,8 +63,8 @@ import re
 import shutil
 import sys
 
-LEVEL = 4                         # the newest settings rule's level (bump with each new rule set; 2: the trophy step,
-                                  # 3: chosen_language, 4: upscaler_off)
+LEVEL = 5                         # the newest settings rule's level (bump with each new rule set; 2: the trophy step,
+                                  # 3: chosen_language, 4: upscaler_off, 5: auto_preset_done)
 STAMP = os.path.join("work", "after-update.txt")
 LOG = os.path.join("work", "logs", "after-update.log")
 # the trees the build reads whole (see 1. above); only those .port-files names files of are cleaned
@@ -366,6 +366,28 @@ def upscaler_off(root, done, dry):
         os.replace(tmp, ini)
 
 
+def auto_preset_done(root, done, dry):
+    """(fob 1.5) A new install measures the PC once and picks the Quality preset (vk_overlay_autopreset.inc). An install
+    that is being updated keeps the picture its player knows: PS3_AUTO_PRESET=done. Which is which: this file's own stamp
+    (done >= 1: written by every install since 1.0) -- a new one has none yet."""
+    ini = os.path.join(root, "settings.ini")
+    if done >= 5 or done < 1 or is_link(ini):
+        return
+    raw = b""
+    if os.path.isfile(ini):
+        with open(ini, "rb") as f:
+            raw = f.read()
+    if re.search(rb"(?m)^\s*PS3_AUTO_PRESET\s*=", raw):
+        return
+    say("settings.ini: %s PS3_AUTO_PRESET=done (the picture stays as it is)" % ("would add" if dry else "added"))
+    if not dry:
+        nl = b"\n" if raw and b"\r\n" not in raw else b"\r\n"
+        tmp = ini + ".tmp"
+        with open(tmp, "wb") as f:
+            f.write(raw + (b"" if not raw or raw.endswith(b"\n") else nl) + b"PS3_AUTO_PRESET=done" + nl)
+        os.replace(tmp, ini)
+
+
 IF1_SET = "NPWR00660_00"          # inFAMOUS 1's trophy set (GitHub #58)
 TROPHY_KEYS = ("PS3_TROPHY_RPCS3_READ", "PS3_TROPHY_RPCS3_DIR")
 VFS_HDD0 = re.compile(r"""^\s*["']?/?dev_hdd0/?["']?\s*:\s*(.*?)\s*$""")
@@ -506,7 +528,8 @@ def main():
              ("moved folder", lambda: moved_build_caches(root, a.dry_run)),
              ("settings", lambda: migrate_settings(root, done, a.dry_run)),
              ("chosen language", lambda: chosen_language(root, done, a.dry_run)),
-             ("upscaler", lambda: upscaler_off(root, done, a.dry_run)))
+             ("upscaler", lambda: upscaler_off(root, done, a.dry_run)),
+             ("auto preset", lambda: auto_preset_done(root, done, a.dry_run)))
     # (fob) inFAMOUS 2 read inFAMOUS 1's trophies for its "Continue your story" bonuses (step 4, if1_trophies);
     # Festival of Blood has no such bonus: the step is not run.
     if a.settings_only:
@@ -518,7 +541,7 @@ def main():
         try:
             fn()
         except Exception as e:   # never a reason to stop Setup
-            ok = ok and what not in ("settings", "chosen language", "upscaler")
+            ok = ok and what not in ("settings", "chosen language", "upscaler", "auto preset")
             say("note: the %s check did not finish (%s: %s)" % (what, type(e).__name__, e))
     if not _out and not a.settings_only:
         print("  after-update: nothing left over from an earlier version", flush=True)

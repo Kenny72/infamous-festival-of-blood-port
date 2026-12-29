@@ -2714,6 +2714,7 @@ void gcm_split_run(u32 kind, u32 a, u32 b, u32 c)
             rsx_draw_engine_shcache_marker(b);
             break;
         }
+        if (__builtin_expect(a == 0x1FF8u, 0)) { void fob_city_mark_run(u32 id); fob_city_mark_run(b); break; }   /* (city) the city's place in a pass */
         gcm_word_effects(a >> 13, a & 0x1FFCu, b, c); break;
     case RSX_SPLIT_ACT_SEMA: vm_write32(a, b); gcm_sema_kick_if(a, 4u); ps3_label_written(a - GCM_LABEL_GUEST_BASE); break;   /* (critic); (C6) */
     case RSX_SPLIT_ACT_FLIP: gcm_flip_word_effects(a); if ((a & 0xFFFFFF00u) == GCM_FLIP_MARKER) ilp_flip_walked_at(b); break;
@@ -3268,6 +3269,14 @@ walk_more:
             }
             if (subch == 0 && method == 0x0100u && count == 2u && type == 0) {
                 const u32 t0 = gcm_io2ea(s_fifo_getoff + 4u), t1 = gcm_io2ea(s_fifo_getoff + 8u);
+                if (t0 && t1 && vm_read32(t0) == 0x43495459u) {   /* (city) 'CITY', id: here the pass's city is drawn (libs/game/fob_city.c) */
+                    void fob_city_mark_run(u32 id);
+                    if (split) rsx_split_act(RSX_SPLIT_ACT_WORD, 0x1FF8u, vm_read32(t1), s_fifo_getoff);
+                    else fob_city_mark_run(vm_read32(t1));
+                    s_frame_bytes += 12; s_walk_bytes += 12;
+                    s_fifo_getoff += 12;
+                    continue;
+                }
                 if (t0 && t1 && vm_read32(t0) == 0x5043524Eu) {
                     const u32 id = vm_read32(t1);
                     if (split) rsx_split_native(id);

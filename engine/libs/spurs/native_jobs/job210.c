@@ -99,6 +99,7 @@ typedef struct J {
     uint32_t hscale;
     X4 C;                         /* current transform */
     uint32_t ctx0, ctx1;          /* item base EA, instance EA */
+    wws_owned_fn owned; uint32_t okey;   /* the draws the renderer makes by itself (cull_core.h cull_owned_for) */
     float bdiv;                   /* (GitHub #165) > 1: this view's LOD radii divided by it (a sun-shadow view) */
     QE* q; uint32_t qn, qcap, qpeak;     /* (native/caps) the walk queue: starts at QMAX, doubles when full (PS3_J210_QGROW) */
     Slot slot[2];
@@ -286,6 +287,7 @@ static int pop(J* j, int k)
 
 static inline void emit(J* j, const uint8_t* r)
 {
+    if (j->owned && j->owned(j->ctx0 + (R16(r + 2) << 4), j->okey)) return;
     cull_out* o = &j->out;
     if (o->n + 1 > CULL_ITEMS) { cull_close_batch(o, 0, &j->fallback); if (j->fallback) return; }
     o->ib[o->n] = r[1];
@@ -562,6 +564,7 @@ static int run210(wws_njob* nj)
             if (o && R32(o) == 0x009449D0u) j->bdiv = d;
         }
     }
+    j->owned = cull_owned_for(nj, R32(hdr + 0x3C), &j->okey);
     const F4 h70 = LQ(hdr + 0x70);
     if (FBAD(j->cam, 7) || FBAD(h70, 15)) { nj->fallback = CF_FLOAT; return 0; }
     j->hscale = FLANE(h70, 0);

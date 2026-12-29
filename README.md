@@ -6,14 +6,14 @@
 No emulator needed, native resolutions up to 4K, Ultrawide support, controller support, mouse aiming and optional cheats.
 
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)](#what-you-need)
-[![Version 1.4](https://img.shields.io/badge/version-1.4-8b0000)](../../releases/latest)
+[![Version 1.5](https://img.shields.io/badge/version-1.5-8b0000)](../../releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1baf7a)](LICENSE)
 
 <a href="https://recomplauncher.com/game/infamous-festival-of-blood-port"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
 </div>
 
-Version 1.4. Based on the [inFAMOUS 2 PC port](https://github.com/SamiEnazi/infamous2-port) by Sami Enazi (MIT
+Version 1.5. Based on the [inFAMOUS 2 PC port](https://github.com/SamiEnazi/infamous2-port) by Sami Enazi (MIT
 License).
 
 > **AI disclosure:** this entire port was created with Claude: I've personally tested every setting in the menu and have played a full playthrough of the game.
@@ -94,7 +94,7 @@ the build, your saves and settings. You can move the folder to another drive or 
 | Key | Action |
 |---|---|
 | **F1** | fps counter |
-| **F2** (or hold L3+R3) | the port's settings menu |
+| **F2** (or hold L3+R3 on a controller; changeable under Controls) | the port's settings menu |
 | **Esc** | pause: the game's own menu (START) |
 | **F9** | mark a moment in the session's log (a stutter, a glitch) |
 | **Alt+Enter** | fullscreen |

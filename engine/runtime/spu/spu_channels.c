@@ -3774,54 +3774,145 @@ void spu_overlay_register_region_reloc(uint32_t content_ea, uint32_t span, int i
  * step of 0 and halted (heqi at module +0x90), and the audio SPURS aborted.
  * The descriptor is the job manager's own statement of what must run, so at a
  * module entry whose descriptor names a different registered relocatable
- * module, this does what the job manager's binary load does on the PS3: puts
- * that binary's bytes at the base (if they are not already there), drops the
- * other code slots it covers, and points this slot at it. A descriptor that
- * names the slot's own module (every normal job start) costs three LS reads.
- * PS3_SPU_JOB_BINARY_CHECK=0 turns it off. */
-static void spu_job_entry_binary(spu_context* ctx, unsigned slot)
+ * module, this drops the other code slots it covers and points this slot at
+ * it. A descriptor that names the slot's own module (every normal job start)
+ * costs three LS reads. PS3_SPU_JOB_BINARY_CHECK=0 turns it off.
+ *
+ * (fob, 2026-12-28) How the slot came to name the wrong module: the job
+ * manager compacts its local store. When the free 1 KB pages are scattered it
+ * takes a lower run of them, copies a loaded block there with ordinary loads
+ * and stores (its loop at LS 0x122C) and frees the old place; no DMA, so
+ * spu_overlay_note_get never hears of it. The slot table then has nothing at
+ * the new place, or an older module that lay there. Two things follow:
+ *  - this check used to put the module's bytes at the slot's base when they
+ *    were not there. But that base can lie INSIDE the moved module, and be one
+ *    of its inner entries, reached with the descriptor still in r4: the audio
+ *    module 0x00950B80 moved to 0x05000 has an entry at +0x1400 = 0x06400,
+ *    where a slot still named the resampler. The copy then went over the
+ *    running module's own code, and the audio SPURS died (R7 360 PC, twice).
+ *    So a job start is one only where the module's own first bytes are, and
+ *    nothing is ever written to local store;
+ *  - a job started at a place no slot names ran on the interpreter:
+ *    spu_job_start_place gives it its slot. */
+/* (fob) The last jobs this SPU's host thread started, for the log when one goes wrong: an audio SPU left its program a
+ * moment after the check below had fired, and nothing said what had run before (R7 360 PC, 2026-12-28). */
+enum { JOB_RING = 16 };
+static __thread struct { uint32_t n; struct { uint32_t ea, nbin, lsa, jd, slot_ea; } e[JOB_RING]; } t_job_ring;
+/* ...and what was last loaded into its local store: which program or data came to lie where the job was started */
+enum { GET_RING = 512 };
+static __thread struct { uint32_t n; struct { uint32_t ea, lsa, size, pc, job; } e[GET_RING]; } t_get_ring;
+static inline void spu_get_ring_note(const spu_context* ctx, uint32_t ea, uint32_t lsa, uint32_t size)
+{
+    if (ctx->spu_id != 0x2005) return;   /* the audio SPU only: it is the one that went wrong, and the others stay as fast */
+    const uint32_t k = t_get_ring.n++ % GET_RING;
+    t_get_ring.e[k].ea = ea; t_get_ring.e[k].lsa = lsa; t_get_ring.e[k].size = size;
+    t_get_ring.e[k].pc = ctx->pc & SPU_LS_MASK; t_get_ring.e[k].job = t_job_ring.n;
+}
+/* the code slots' changes among them: what = 0xA0000 added, 0xE0000 dropped (a GET wrote over it), 0xD0000 taken back (dead) */
+static inline void spu_get_ring_slot(const spu_context* ctx, uint32_t what, unsigned slot)
+{
+    if (ctx->spu_id != 0x2005) return;
+    const uint32_t k = t_get_ring.n++ % GET_RING;
+    t_get_ring.e[k].ea = ctx->resident_code[slot].source_ea; t_get_ring.e[k].lsa = ctx->resident_code[slot].lsa;
+    t_get_ring.e[k].size = ctx->resident_code[slot].size; t_get_ring.e[k].pc = what | slot; t_get_ring.e[k].job = t_job_ring.n;
+}
+void spu_job_ring_dump(const spu_context* ctx, const char* why)
+{
+    const uint32_t n = t_job_ring.n;
+    if (!n) return;
+    fprintf(stderr, "[job-ring] spu=%X %s: %u job starts, the last ones (oldest first; program, its bytes, where it lies, descriptor, "
+            "the code slot's program):\n", ctx->spu_id, why, n);
+    for (uint32_t i = n > JOB_RING ? n - JOB_RING : 0; i < n; i++)
+        fprintf(stderr, "[job-ring]   0x%08X 0x%X at 0x%05X jd 0x%05X slot 0x%08X\n", t_job_ring.e[i % JOB_RING].ea,
+                t_job_ring.e[i % JOB_RING].nbin, t_job_ring.e[i % JOB_RING].lsa, t_job_ring.e[i % JOB_RING].jd, t_job_ring.e[i % JOB_RING].slot_ea);
+    for (unsigned s = 0; s < SPU_RESIDENT_CODE_SLOTS; ++s)
+        if (ctx->resident_code[s].image_id) {   /* does local store still hold what the slot says? */
+            const uint32_t lsa = ctx->resident_code[s].lsa, sz = ctx->resident_code[s].size; uint32_t bad = 0;
+            if (lsa < SPU_LS_SIZE && sz <= SPU_LS_SIZE - lsa)
+                for (uint32_t k = 0; k + 4 <= sz; k += 4) bad += memcmp(ctx->ls + lsa + k, vm_base + ctx->resident_code[s].source_ea + k, 4) != 0;
+            fprintf(stderr, "[job-ring]   slot %u: image %d (0x%08X) at 0x%05X+0x%X, %u words differ from the program\n", s,
+                    ctx->resident_code[s].image_id, ctx->resident_code[s].source_ea, lsa, sz, bad);
+        }
+    for (uint32_t i = t_get_ring.n > GET_RING ? t_get_ring.n - GET_RING : 0; i < t_get_ring.n; i++)
+        fprintf(stderr, "[get-ring]   job %u pc 0x%05X: 0x%08X -> 0x%05X +0x%X\n", t_get_ring.e[i % GET_RING].job, t_get_ring.e[i % GET_RING].pc,
+                t_get_ring.e[i % GET_RING].ea, t_get_ring.e[i % GET_RING].lsa, t_get_ring.e[i % GET_RING].size);
+    for (unsigned r = 0; r < 8; r++)
+        fprintf(stderr, "[job-ring]   r%u %08X %08X %08X %08X\n", r, ctx->gpr[r]._u32[0], ctx->gpr[r]._u32[1], ctx->gpr[r]._u32[2], ctx->gpr[r]._u32[3]);
+}
+
+static int spu_job_binary_check_on(void)
 {
     static int on = -1;
     if (__builtin_expect(on < 0, 0)) { const char* e = getenv("PS3_SPU_JOB_BINARY_CHECK"); on = !(e && e[0] == '0'); }
-    if (!on) return;
-    const uint32_t jd = ctx->gpr[4]._u32[0] & SPU_LS_MASK & ~3u;   /* the job descriptor */
-    if (jd + 12 > SPU_LS_SIZE) return;
+    return on;
+}
+
+/* The binary the job descriptor in r4 names, 0 if there is none to read. */
+static uint32_t spu_job_desc_binary(const spu_context* ctx, uint32_t* nbin, uint32_t* desc)
+{
+    const uint32_t jd = ctx->gpr[4]._u32[0] & SPU_LS_MASK & ~3u;
+    if (jd + 12 > SPU_LS_SIZE) return 0;
     const uint8_t* d = ctx->ls + jd;
-    const uint32_t ea_hi = ((uint32_t)d[0] << 24) | ((uint32_t)d[1] << 16) | ((uint32_t)d[2] << 8) | d[3];
-    const uint32_t ea = ((uint32_t)d[4] << 24) | ((uint32_t)d[5] << 16) | ((uint32_t)d[6] << 8) | d[7];
-    const uint32_t nbin = (((uint32_t)d[8] << 8) | d[9]) * 16u;
-    const uint32_t lsa = ctx->resident_code[slot].lsa;
-    if (ea_hi || ea == ctx->resident_code[slot].source_ea || !nbin) return;   /* the slot's own module */
-    const spu_ovl_src* o = NULL;
+    *desc = jd;
+    *nbin = (((uint32_t)d[8] << 8) | d[9]) * 16u;
+    if (d[0] | d[1] | d[2] | d[3]) return 0;
+    return ((uint32_t)d[4] << 24) | ((uint32_t)d[5] << 16) | ((uint32_t)d[6] << 8) | d[7];
+}
+
+/* The registered relocatable module of that binary, if it starts at lsa: its first 16 bytes are there. (Only those: a
+ * module may keep variables among its code, and a second job started in the same copy finds them changed.) */
+static const spu_ovl_src* spu_job_module_at(const spu_context* ctx, uint32_t ea, uint32_t nbin, uint32_t lsa)
+{
     const int n = s_ovl_src_count;
-    for (int i = 0; i < n; i++)
-        if (s_ovl_src[i].reloc && !s_ovl_src[i].has_sig && !s_ovl_src[i].lift_lsa && s_ovl_src[i].src_ea == ea) {
-            o = &s_ovl_src[i];
-            break;
-        }
-    if (!o || !o->span || lsa + o->span > SPU_LS_SIZE) return;   /* not a job module we know: leave it */
-    const uint32_t len = nbin < o->span ? nbin : o->span;
-    if (!mfc_ea_range_committed(ea, len)) return;
-    const int had_img = ctx->resident_code[slot].image_id;
-    const uint32_t had_ea = ctx->resident_code[slot].source_ea;
-    const int ls_had = !memcmp(ctx->ls + lsa, vm_base + ea, len);
-    if (!ls_had) memcpy(ctx->ls + lsa, vm_base + ea, len);
-    for (unsigned s = 0; s < SPU_RESIDENT_CODE_SLOTS; ++s)   /* the load's eviction: spans it overwrote */
+    for (int i = 0; i < n; i++) {
+        const spu_ovl_src* o = &s_ovl_src[i];
+        if (!o->reloc || o->has_sig || o->lift_lsa || o->src_ea != ea) continue;
+        if (nbin < 16 || o->span < 16 || lsa + o->span > SPU_LS_SIZE || !mfc_ea_range_committed(ea, 16)) return NULL;
+        return memcmp(ctx->ls + lsa, vm_base + ea, 16) ? NULL : o;
+    }
+    return NULL;
+}
+
+/* The slot answers for module o at lsa from now on; the slots it covers are old. */
+static void spu_job_slot_set(spu_context* ctx, unsigned slot, const spu_ovl_src* o, uint32_t lsa)
+{
+    for (unsigned s = 0; s < SPU_RESIDENT_CODE_SLOTS; ++s)
         if (s != slot && ctx->resident_code[s].image_id &&
             lsa < ctx->resident_code[s].lsa + ctx->resident_code[s].size &&
-            ctx->resident_code[s].lsa < lsa + o->span)
+            ctx->resident_code[s].lsa < lsa + o->span) {
+            spu_get_ring_slot(ctx, 0xE0000u, s);
             ctx->resident_code[s].image_id = 0;
+        }
+    ctx->resident_code[slot].lsa = lsa;
     ctx->resident_code[slot].size = o->span;
-    ctx->resident_code[slot].source_ea = ea;
+    ctx->resident_code[slot].source_ea = o->src_ea;
     ctx->resident_code[slot].image_id = o->image_id;
     ctx->resident_code[slot].reloc = (uint32_t)o->reloc;
     ctx->ib_gen++;
+    ctx->slot_gen++;   /* (jw3) the API memo's key */
+    spu_get_ring_slot(ctx, 0xB0000u, slot);
+}
+
+static void spu_job_entry_binary(spu_context* ctx, unsigned slot)
+{
+    if (!spu_job_binary_check_on()) return;
+    uint32_t nbin = 0, jd = 0;
+    const uint32_t ea = spu_job_desc_binary(ctx, &nbin, &jd);
+    const uint32_t lsa = ctx->resident_code[slot].lsa;
+    { const uint32_t k = t_job_ring.n++ % JOB_RING;
+      t_job_ring.e[k].ea = ea; t_job_ring.e[k].nbin = nbin; t_job_ring.e[k].lsa = lsa; t_job_ring.e[k].jd = jd;
+      t_job_ring.e[k].slot_ea = ctx->resident_code[slot].source_ea; }
+    if (!ea || ea == ctx->resident_code[slot].source_ea || !nbin) return;   /* the slot's own module */
+    const spu_ovl_src* o = spu_job_module_at(ctx, ea, nbin, lsa);
+    if (!o) return;   /* not a job's start: an address inside the running job where an old slot began */
+    const int had_img = ctx->resident_code[slot].image_id;
+    const uint32_t had_ea = ctx->resident_code[slot].source_ea;
+    spu_job_slot_set(ctx, slot, o, lsa);
     { static _Atomic int nlog = 0;
-      if (nlog < 16) { nlog++;
-          fprintf(stderr, "[spu-ovl] img=%d job at LS 0x%05X runs binary 0x%08X (image %d, 0x%X bytes) but slot %u named "
-                  "image %d (0x%08X); local store %s -- now image %d (GitHub #94)\n",
-                  ctx->image_id, lsa, ea, o->image_id, nbin, slot, had_img, had_ea,
-                  ls_had ? "already held it" : "did not hold it, loaded", o->image_id); } }
+      if (nlog < 4) { nlog++;
+          fprintf(stderr, "[spu-ovl] img=%d job at LS 0x%05X runs binary 0x%08X (image %d, 0x%X bytes), slot %u named "
+                  "image %d (0x%08X): moved there by the job manager (GitHub #94)\n",
+                  ctx->image_id, lsa, ea, o->image_id, nbin, slot, had_img, had_ea); } }
 }
 
 /* Register one-way runtime entries that replace the guest call stack.
@@ -4214,6 +4305,7 @@ static inline int ovl_note_lean(uint32_t ea, const uint8_t* ls, uint32_t lsa, ui
 void spu_overlay_note_get(spu_context* ctx, uint32_t ea, const uint8_t* ls, uint32_t size)
 {
     DM1_COUNT(DK_GETS, 1); DM1_COUNT(DK_GET_BYTES, size);
+    spu_get_ring_note(ctx, ea, (uint32_t)(ls - ctx->ls), size);
     int fast = __atomic_load_n(&s_ovl_fast, __ATOMIC_RELAXED);
     if (__builtin_expect(fast < 0, 0)) fast = spu_ovl_fast_init();
     if (fast) {
@@ -4411,7 +4503,7 @@ static int ovl_try_source(spu_context* ctx, const spu_ovl_src* o, uint32_t ea, u
             }
             if (use < 0 && spu_slot_reclaim_on()) {
                 for (unsigned slot = 0; slot < cap; ++slot)
-                    if (spu_slot_dead(ctx, slot)) { use = (int)slot; busy--; break; }
+                    if (spu_slot_dead(ctx, slot)) { spu_get_ring_slot(ctx, 0xD0000u, slot); use = (int)slot; busy--; break; }
                 if (use >= 0) ps3_lim_add(&s_lim_reclaim, 1);
             }
             if (busy + 1 > s_lim_slots.peak) ps3_lim_set(&s_lim_slots, busy + 1);   /* peak only: a hot path */
@@ -4424,6 +4516,7 @@ static int ovl_try_source(spu_context* ctx, const spu_ovl_src* o, uint32_t ea, u
                 ctx->resident_code[slot].reloc = (uint32_t)o->reloc;
                 ctx->ib_gen++;
                 ctx->slot_gen++;   /* (jw3) the API memo's key */
+                spu_get_ring_slot(ctx, 0xA0000u, slot);
                 { static int _n = 0; if (PS3_LOG_FIRST(_n, 4))
                     fprintf(stderr, "[spu-ovl] img=%d code span src=0x%08X -> LS 0x%05X+0x%X resident as image %d (slot %u)\n",
                             ctx->image_id, ea, lsa, o->span, o->image_id, slot); }
@@ -4444,6 +4537,32 @@ static int ovl_try_source(spu_context* ctx, const spu_ovl_src* o, uint32_t ea, u
         return 1;
     }
     return 0;
+}
+
+/* A branch to pc that no code slot answers: a job starting where the job manager moved its module (see
+ * spu_job_entry_binary)? Then it gets its slot; returns it, or -1. Blocks lie on 1 KB pages above the job manager. */
+#define SPU_JOB_PAGE_LO 0x4800u
+static __attribute__((noinline)) int spu_job_start_place(spu_context* ctx, uint32_t pc)
+{
+    if (!spu_job_binary_check_on()) return -1;
+    uint32_t nbin = 0, jd = 0;
+    const uint32_t ea = spu_job_desc_binary(ctx, &nbin, &jd);
+    const spu_ovl_src* o = ea && nbin ? spu_job_module_at(ctx, ea, nbin, pc) : NULL;
+    if (!o) return -1;
+    int use = -1;
+    const unsigned cap = spu_slot_cap();
+    for (unsigned s = 0; s < cap && use < 0; ++s)
+        if (!ctx->resident_code[s].image_id || ctx->resident_code[s].lsa == pc ||
+            (pc < ctx->resident_code[s].lsa + ctx->resident_code[s].size && ctx->resident_code[s].lsa < pc + o->span)) use = (int)s;
+    for (unsigned s = 0; s < cap && use < 0 && spu_slot_reclaim_on(); ++s)
+        if (spu_slot_dead(ctx, s)) use = (int)s;
+    if (use < 0) return -1;   /* no slot: on the interpreter, as before */
+    spu_job_slot_set(ctx, (unsigned)use, o, pc);
+    { static _Atomic int nlog = 0;
+      if (nlog < 4) { nlog++;
+          fprintf(stderr, "[spu-ovl] img=%d job at LS 0x%05X runs binary 0x%08X (image %d, 0x%X bytes), no slot named it: "
+                  "moved there by the job manager (now slot %d)\n", ctx->image_id, pc, ea, o->image_id, nbin, use); } }
+    return use;
 }
 
 static void spu_overlay_note_get_full(spu_context* ctx, uint32_t ea, const uint8_t* ls, uint32_t size)
@@ -4487,6 +4606,7 @@ static void spu_overlay_note_get_full(spu_context* ctx, uint32_t ea, const uint8
             { static int _n = 0; if (PS3_LOG_FIRST(_n, 12))
                 fprintf(stderr, "[spu-ovl] img=%d code span image %d evicted by GET ea=0x%08X -> LS 0x%05X size=%u\n",
                         ctx->image_id, ctx->resident_code[slot].image_id, ea, lsa, size); }
+            spu_get_ring_slot(ctx, 0xE0000u, slot);
             ctx->resident_code[slot].image_id = 0;
             ctx->ib_gen++;
             ctx->slot_gen++;   /* (jw3) */
@@ -5152,6 +5272,12 @@ static __attribute__((noinline)) void spu_indirect_branch_slow(spu_context* ctx)
             else if ((fn = spu_lookup(ctx->pc - ctx->resident_code[slot].lsa, code_owner)))
                 ctx->code_base = ctx->resident_code[slot].lsa;
             break;
+        }
+    }
+    if (code_owner <= 0 && !(ctx->pc & 1023u) && ctx->pc >= SPU_JOB_PAGE_LO) {   /* as in spu_indirect_branch */
+        const int ms = spu_job_start_place(ctx, ctx->pc);
+        if (ms >= 0 && (fn = spu_lookup(0, ctx->resident_code[ms].image_id))) {
+            ctx->code_base = ctx->pc; code_owner = ctx->resident_code[ms].image_id;
         }
     }
     /* Only stale slots cover the address: the overlay may answer, the base
@@ -5922,6 +6048,12 @@ void spu_indirect_branch(spu_context* ctx)
                 else if ((fn = spu_lookup(pc - ctx->resident_code[slot].lsa, code_owner)))
                     ctx->code_base = ctx->resident_code[slot].lsa;
                 break;
+            }
+        }
+        if (owner_slot < 0 && !(pc & 1023u) && pc >= SPU_JOB_PAGE_LO) {   /* a job where the job manager moved its module */
+            const int ms = spu_job_start_place(ctx, pc);
+            if (ms >= 0 && (fn = spu_lookup(0, ctx->resident_code[ms].image_id))) {
+                ctx->code_base = pc; code_owner = ctx->resident_code[ms].image_id; owner_slot = ms; stale_seen = 0;
             }
         }
         if (code_owner < 0 && ctx->resident_ovl) fn = spu_lookup(pc, ctx->resident_ovl);   /* only stale slots */

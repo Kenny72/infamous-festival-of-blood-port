@@ -290,6 +290,16 @@ static int cull_box(const cull_view* V, F4 mn, F4 mx, const X4* X, uint32_t* fal
     return bsp_test(&V->bsp, wmn, wmx, fallback) & 255;
 }
 
+/* The draws the renderer makes by itself in this view (wws_njob.h g_wws_cull_owned): NULL = none */
+static wws_owned_fn cull_owned_for(wws_njob* nj, uint32_t view, uint32_t* key)
+{
+    const wws_owned_fn f = g_wws_cull_owned;
+    const wws_owned_view_fn of = g_wws_cull_owned_view;
+    if (!f || !of || nj->capture) return NULL;
+    *key = of(view);
+    return *key ? f : NULL;
+}
+
 /* ---- items, batches, the bucket sort (210 0x6050, 208 0x4D08) ------------------------------------ */
 typedef struct {
     uint32_t n, add, list_size;   /* items; cursor-2 increment (208: 8x the list, 0x1C000 at a flush); bytes PUT */

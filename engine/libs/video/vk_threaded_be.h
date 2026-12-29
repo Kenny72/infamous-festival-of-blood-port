@@ -525,6 +525,44 @@ static void bt_draw_vbuf_ib(void* u, rsx_topology topology, u32 vbuf, u32 vertex
     a->index_count = index_count; a->ibuf = ibuf; a->has_v = 0; a->has_i = 0;
     bt_commit(a);
 }
+/* (city) the pass's city, in ring order, behind the binds of its mark */
+typedef struct { struct city_cull_view v; } bt_a_city;
+static void bt_x_city_draw(const u8* p) { BT_A(bt_a_city, p); s_bt_real.city_draw(s_bt_real.user, &a->v); }
+static void bt_city_draw(void* u, const struct city_cull_view* v)
+{
+    (void)u;
+    bt_a_city* a = (bt_a_city*)bt_rec(bt_x_city_draw, sizeof *a);
+    if (!a) { bt_forget(); s_bt_real.city_draw(s_bt_real.user, v); return; }
+    a->v = *v; bt_commit(a);
+}
+/* (city) what the draw in front of it bound is a material's; a texture's picture changed: both in the draws' order */
+typedef struct { u32 m, pass; } bt_a_cityl;
+static void bt_x_city_learn(const u8* p) { BT_A(bt_a_cityl, p); s_bt_real.city_learn(s_bt_real.user, a->m, a->pass); }
+static void bt_city_learn(void* u, u32 m, u32 pass)
+{
+    (void)u;
+    bt_a_cityl* a = (bt_a_cityl*)bt_rec(bt_x_city_learn, sizeof *a);
+    if (!a) { bt_forget(); s_bt_real.city_learn(s_bt_real.user, m, pass); return; }
+    a->m = m; a->pass = pass; bt_commit(a);
+}
+static void bt_x_city_stale(const u8* p) { BT_A(bt_a_cityl, p); s_bt_real.city_stale(s_bt_real.user, a->m); }
+static void bt_city_stale(void* u, u32 texture)
+{
+    (void)u;
+    bt_a_cityl* a = (bt_a_cityl*)bt_rec(bt_x_city_stale, sizeof *a);
+    if (!a) { bt_forget(); s_bt_real.city_stale(s_bt_real.user, texture); return; }
+    a->m = texture; a->pass = 0; bt_commit(a);
+}
+typedef struct { struct pc_city_ahead a; u32 tex[RSX_BE_MAX_TEXTURES]; rsx_be_sampler_desc samp[RSX_BE_MAX_TEXTURES]; } bt_a_citya;
+static void bt_x_city_ahead(const u8* p) { BT_A(bt_a_citya, p); s_bt_real.city_ahead(s_bt_real.user, &a->a, a->tex, a->samp); }
+static void bt_city_ahead(void* u, const struct pc_city_ahead* v, const u32 tex[RSX_BE_MAX_TEXTURES], const rsx_be_sampler_desc samp[RSX_BE_MAX_TEXTURES])
+{
+    (void)u;
+    bt_a_citya* a = (bt_a_citya*)bt_rec(bt_x_city_ahead, sizeof *a);
+    if (!a) { bt_forget(); s_bt_real.city_ahead(s_bt_real.user, v, tex, samp); return; }
+    a->a = *v; memcpy(a->tex, tex, sizeof a->tex); memcpy(a->samp, samp, sizeof a->samp); bt_commit(a);
+}
+
 
 /* The end of a FIFO drain (rsx_split.h g_rsx_drain_end_hook): the worker idle
  * before the frame loop touches the backend directly. */
@@ -552,6 +590,7 @@ static const rsx_draw_backend* vk_bt_install(const rsx_draw_backend* real)
     BT_SET(image_load) BT_SET(image_save) BT_SET(set_hud) BT_SET(set_depth_bias) BT_SET(set_depth_clamp)
     BT_SET(draw_vbuf_ib) BT_SET(vbuf_prefetch) BT_SET(vs_constants_gen)
     BT_SET(set_composite) BT_SET(set_camera)   /* [up] */
+    BT_SET(city_draw) BT_SET(city_learn) BT_SET(city_stale) BT_SET(city_ahead)   /* (city) */
 #undef BT_SET
     /* (fastdraw) the fast record reads the worker's backend state: the engine
      * sends draw_vbuf_ib instead (through its thunk) */

@@ -239,14 +239,53 @@ Bajo: 720p, FXAA, filtrado 4x, 70% de detalle, 50% de multitud, sombras lejanas 
 = Medium: 1080p, SMAA, 8x filtering, 100% detail, 75% crowd, High shadows, Full AO, High effects.
 Medio: 1080p, SMAA, filtrado 8x, 100% de detalle, 75% de multitud, sombras altas, AO completo, efectos altos.
 
-= High: 1080p, SMAA, 16x filtering, 100% detail and crowd, High shadows, Full high AO, Full effects (the port's defaults).
-Alto: 1080p, SMAA, filtrado 16x, 100% de detalle y multitud, sombras altas, AO completo alto, efectos completos (los valores del port).
+= High: 1080p, SMAA, 16x filtering, 100% detail and crowd, High shadows, Full high AO, Full effects.
+Alto: 1080p, SMAA, filtrado 16x, 100% de detalle y multitud, sombras altas, AO completo alto, efectos completos.
 
 = Ultra: 1440p, SMAA + MSAA 2x, 16x filtering, 150% detail, Ultra shadows, Full high AO, Full effects. For strong PCs.
 Ultra: 1440p, SMAA + MSAA 2x, filtrado 16x, 150% de detalle, sombras ultra, AO completo alto, efectos completos. Para PC potentes.
 
 = Custom: your own mix. Pick a level to set them all.
 Personalizado: tu propia mezcla. Elige un nivel para ajustar todo.
+
+= Quality preset for this PC: Low. Change it in F2 > Quality.
+Nivel de calidad para esta PC: Bajo. Cámbialo en F2 > Calidad.
+
+= Quality preset for this PC: Medium. Change it in F2 > Quality.
+Nivel de calidad para esta PC: Medio. Cámbialo en F2 > Calidad.
+
+= Quality preset for this PC: High. Change it in F2 > Quality.
+Nivel de calidad para esta PC: Alto. Cámbialo en F2 > Calidad.
+
+= Quality for this PC: your settings stay as they are.
+Calidad para esta PC: tus ajustes quedan como están.
+
+= Quality for this PC: the standard settings. Change them in F2 > Quality.
+Calidad para esta PC: los ajustes estándar. Cámbialos en F2 > Calidad.
+
+= Quality for this PC: smaller crowds and less distant detail, for its processor. Change them in F2 > World.
+Calidad para esta PC: menos multitud y menos detalle lejano, por su procesador. Cámbialos en F2 > Mundo.
+
+= Close this menu and play for a few seconds.
+Cierra este menú y juega unos segundos.
+
+= Trying the High preset. Keep playing for a few seconds.
+Probando el nivel de calidad Alto. Sigue jugando unos segundos.
+
+= Trying the Medium preset. Keep playing for a few seconds.
+Probando el nivel de calidad Medio. Sigue jugando unos segundos.
+
+= Match this PC
+Ajustar a esta PC
+
+= Measure
+Medir
+
+= Measures the frame rate during a few seconds of play and picks Low, Medium or High, and whether the graphics card draws the city. Run it again after changing your PC.
+Mide los cuadros por segundo durante unos segundos de juego y elige Bajo, Medio o Alto, y si la tarjeta gráfica dibuja la ciudad. Repítelo si cambias tu PC.
+
+= After a restart, the graphics card also draws the city (F2 > World).
+Tras reiniciar, la tarjeta gráfica también dibuja la ciudad (F2 > Mundo).
 
 = This PC: {0}
 Esta PC: {0}
@@ -450,6 +489,15 @@ Detalle de sombras lejanas
 
 = Reduced: small far objects cast no distant shadow (graphics thread ~12% lighter).
 Reducido: los objetos pequeños y lejanos no proyectan sombra a distancia (hilo gráfico ~12% más ligero).
+
+= (Experimental) Render city on GPU
+(Experimental) Dibujar la ciudad en la GPU
+
+= The PS3 usually left this job to its CPU. Faster when the CPU is the limit; costs the GPU a little.
+La PS3 solía dejarle este trabajo a su CPU. Más rápido cuando la CPU es el límite; le cuesta un poco a la GPU.
+
+= Not used while MSAA is on.
+No se usa mientras el MSAA está activado.
 
 = Full
 Completo
@@ -727,6 +775,27 @@ Sensibilidad al apuntar
 
 = Camera speed while aiming (Direct).
 Velocidad de la cámara al apuntar (Directo).
+
+= Menu Controller Shortcut
+Atajo del menú en el control
+
+= Hold these buttons for a second to open or close this menu. Press to pick others.
+Mantén estos botones un segundo para abrir o cerrar este menú. Presiona para elegir otros.
+
+= F2 on the keyboard always works too.
+F2 en el teclado también funciona siempre.
+
+= Only F2 on the keyboard opens this menu now.
+Ahora solo F2 en el teclado abre este menú.
+
+= Hold two or three buttons together, then let go.
+Mantén dos o tres botones juntos y luego suéltalos.
+
+= Three buttons at most.
+Tres botones como máximo.
+
+= The game uses this button: hold another one with it.
+El juego usa este botón: mantén otro junto con él.
 
 = Buttons and keys
 Botones y teclas
@@ -1608,6 +1677,15 @@ Panel de rendimiento oculto (F1 lo muestra)
 
 = Esc is Pause now (it was Enter). F2 opens this port's menu.
 Esc ahora es Pausa (antes era Enter). F2 abre el menú de este port.
+
+= F2 (controller: hold {0}): settings    F1: performance HUD
+F2 (control: mantener {0}): ajustes    F1: rendimiento
+
+= Hold {0} to open this menu
+Mantén {0} para abrir este menú
+
+= Only F2 opens this menu now
+Ahora solo F2 abre este menú
 
 = F2: settings    F1: performance HUD
 F2: ajustes    F1: rendimiento

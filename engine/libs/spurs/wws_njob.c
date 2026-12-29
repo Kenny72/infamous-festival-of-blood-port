@@ -31,16 +31,18 @@ int wws_204_check_v3(wws_njob*, uint32_t);
 extern const wws_nmod wws_nmod_220;
 /* 213 the per-body narrowphase vs the static collision (native_jobs/job213.c; SSE4.1 only, one build): the walk, filters and
  * signature, the no-contact results; a job that needs contacts made declines (the lifted job runs) */
-extern const wws_nmod wws_nmod_213;
-/* 218 the per-object skeletal animation (native_jobs/job218.c): stage 1, the single-leaf props whole, the rest declines;
- * on by default (its declines run the lifted job); PS3_NATIVE_J218=0 turns it off */
+extern const wws_nmod wws_nmod_213, wws_nmod_213_v3;   /* (fob) v0.7.0's: the contacts too; job213_v3.c: AVX2 / FMA3 */
+/* (fob) from v0.7.0: 201 the particle emitters, 216 the light volumes' BSP */
+extern const wws_nmod wws_nmod_201, wws_nmod_201_v3, wws_nmod_216, wws_nmod_216_v3;
+/* 218 the per-object skeletal animation (native_jobs/job218.c, (fob) v0.7.0's: every kind of job); on by default;
+ * PS3_NATIVE_J218=0 turns it off */
 extern const wws_nmod wws_nmod_218, wws_nmod_218_v2;   /* job218_v2.c: no AVX2 / FMA3 */
 /* (native/spu3, 2026-12-10) job218_avx.c: the SSE4.1 twin compiled for AVX (no AVX2 / FMA3: Sandy / Ivy Bridge), the same
  * bits; taken in the v2 table when the CPU has AVX. PS3_NATIVE_J218_AVX=0: the plain SSE4.1 twin */
 extern const wws_nmod wws_nmod_218_avx;
-static const wws_nmod* const s_mods_v3[] = { &wws_nmod_210, &wws_nmod_208, &wws_nmod_209, &wws_nmod_212, &wws_nmod_204_v3, &wws_nmod_220, &wws_nmod_213, &wws_nmod_218 };
-static const wws_nmod* const s_mods_v2[] = { &wws_nmod_210_v2, &wws_nmod_208_v2, &wws_nmod_209_v2, &wws_nmod_212, &wws_nmod_204, &wws_nmod_220, &wws_nmod_213, &wws_nmod_218_v2 };
-static const wws_nmod* const s_mods_v2avx[] = { &wws_nmod_210_v2, &wws_nmod_208_v2, &wws_nmod_209_v2, &wws_nmod_212, &wws_nmod_204_avx, &wws_nmod_220, &wws_nmod_213, &wws_nmod_218_avx };
+static const wws_nmod* const s_mods_v3[] = { &wws_nmod_210, &wws_nmod_208, &wws_nmod_209, &wws_nmod_212, &wws_nmod_204_v3, &wws_nmod_220, &wws_nmod_213_v3, &wws_nmod_218, &wws_nmod_201_v3, &wws_nmod_216_v3 };
+static const wws_nmod* const s_mods_v2[] = { &wws_nmod_210_v2, &wws_nmod_208_v2, &wws_nmod_209_v2, &wws_nmod_212, &wws_nmod_204, &wws_nmod_220, &wws_nmod_213, &wws_nmod_218_v2, &wws_nmod_201, &wws_nmod_216 };
+static const wws_nmod* const s_mods_v2avx[] = { &wws_nmod_210_v2, &wws_nmod_208_v2, &wws_nmod_209_v2, &wws_nmod_212, &wws_nmod_204_avx, &wws_nmod_220, &wws_nmod_213, &wws_nmod_218_avx, &wws_nmod_201, &wws_nmod_216 };
 static int j218_avx(void)
 {
     static int v = -1;
@@ -81,10 +83,13 @@ static void cfg(void)
     const char* e = getenv("PS3_NATIVE_CULL");
     int mode = 1;
     memset(s_on, 1, sizeof s_on);
-    /* (fob) On by default: 210, 208 and 209 (PS3_NATIVE_CULL=2 in Festival of Blood: 155,000 jobs, 0 differ). Its 204, 213
-     * and 218 are other builds whose every job these natives decline, and 220 has no comparison: the lifted jobs run.
-     * PS3_NATIVE_CULL=2 still verifies all of them; a list names others. */
-    if (!e || !*e || !strcmp(e, "1")) s_on[204] = s_on[213] = s_on[218] = s_on[220] = 0;
+    /* (fob) On by default since v1.5: 204 the render lists, 213 the physics' contacts and 220 the segment queries (bit for bit
+     * the lifted jobs' output in 16,000 recorded jobs of FoB), 218 the skeletal animation (the same poses, the last digits
+     * apart), with 208, 209 and 210 from before; 201 the particle emitters (one word more in FoB's input; with the SPU's own
+     * arithmetic, J201_EXACT, bit for bit the original in all recorded jobs and in altered ones of every emitter type).
+     * Off: 216 the light volumes (their steps run native inside the lifted job, bit for bit).
+     * PS3_NATIVE_CULL=2 verifies all of them; a list names others. */
+    if (!e || !*e || !strcmp(e, "1")) s_on[216] = 0;
     if (e && *e) {
         if (!strcmp(e, "0")) mode = 0;
         else if (!strcmp(e, "1")) mode = 1;
@@ -234,12 +239,100 @@ static uint32_t g_atomic_add(wws_njob* nj, uint32_t ea, uint32_t v)
     return a.old;
 }
 
+/* (city) wws_njob.h */
+const uint8_t* wws_pc_read(uint32_t ea, uint32_t size) { return g_read(NULL, ea, size); }
+wws_owned_view_fn volatile g_wws_cull_owned_view;
+wws_owned_fn volatile g_wws_cull_owned;
+wws_learn_fn volatile g_wws_draw_learn;
+volatile uint32_t g_wws_draw_learn_scale = 0x3F800000u;
+
 /* verify mode: nothing is written; atomic adds see the current word plus what this job added before */
 typedef struct cap_svc { uint32_t line[4], add[4]; int n; uint32_t nput; } cap_svc;
+static void g_line_update(wws_njob* nj, uint32_t ea, void (*fn)(uint8_t*, void*), void* arg) { (void)nj; wws_line_update(ea, fn, arg); }
+/* (2026-12-18) verify mode without a module verify(): the puts are kept and compared with what the lifted job left in memory */
+#define CMP_BYTES (1u << 20)
+#define CMP_PUTS 512
+static SPU_THREAD_LOCAL uint8_t *t_cmp, *t_cmp_dc;   /* (fob) t_cmp_dc: the bytes the module says nobody reads: not compared */
+static SPU_THREAD_LOCAL uint32_t t_cmp_used, t_cmp_n;
+static SPU_THREAD_LOCAL struct { uint32_t ea, size, at; } t_cmp_put[CMP_PUTS];
 static void c_put(wws_njob* nj, uint32_t ea, const uint8_t* src, uint32_t size, const uint8_t* dc)
 {
-    (void)ea; (void)src; (void)size; (void)dc;
     ((cap_svc*)nj->svc)->nput++;
+    if (!t_cmp) t_cmp = (uint8_t*)malloc(CMP_BYTES);
+    if (!t_cmp_dc) t_cmp_dc = (uint8_t*)malloc(CMP_BYTES);
+    if (t_cmp && t_cmp_dc && t_cmp_n < CMP_PUTS && t_cmp_used + size <= CMP_BYTES) {
+        memcpy(t_cmp + t_cmp_used, src, size);
+        if (dc) memcpy(t_cmp_dc + t_cmp_used, dc, size); else memset(t_cmp_dc + t_cmp_used, 0, size);
+        t_cmp_put[t_cmp_n].ea = ea; t_cmp_put[t_cmp_n].size = size; t_cmp_put[t_cmp_n].at = t_cmp_used; t_cmp_n++; t_cmp_used += size;
+    }
+}
+/* the lifted job's own puts, copied as they land (g_spu_put_hook, this thread only): a compare per job, not with memory other
+ * jobs may write meanwhile */
+static SPU_THREAD_LOCAL int t_capl; static SPU_THREAD_LOCAL uint8_t* t_lb; static SPU_THREAD_LOCAL uint32_t t_lb_used, t_lb_n;
+static SPU_THREAD_LOCAL struct { uint32_t ea, size, at; } t_lput[CMP_PUTS];
+static void (*s_prev_hook)(uint32_t, uint32_t); static int s_hook_on;
+static void capl_hook(uint32_t ea, uint32_t size)
+{
+    if (t_capl) {
+        if (!t_lb) t_lb = (uint8_t*)malloc(CMP_BYTES);
+        if (t_lb && t_lb_n < CMP_PUTS && t_lb_used + size <= CMP_BYTES && mfc_ea_range_committed(ea, size)) {
+            memcpy(t_lb + t_lb_used, vm_base + ea, size);
+            t_lput[t_lb_n].ea = ea; t_lput[t_lb_n].size = size; t_lput[t_lb_n].at = t_lb_used; t_lb_n++; t_lb_used += size;
+        }
+    }
+    if (s_prev_hook) s_prev_hook(ea, size);
+}
+static uint64_t qpc_ns(void);
+static int cmp_puts(const wws_njob* nj)
+{
+    static int s_logged, s_set, s_one, s_cap; static uint32_t s_min; int bad = 0;
+    if (!s_set) { const char* e = getenv("PS3_CMP_MIN"); s_min = e ? (uint32_t)strtoul(e, NULL, 0) : 0; s_one = e != NULL; s_cap = s_one ? 200000 : 400; s_set = 1; }
+    for (uint32_t k = 0; k < t_cmp_n; k++) {
+        const uint32_t e0 = t_cmp_put[k].ea, e1 = e0 + t_cmp_put[k].size; uint32_t covered = 0;
+        /* PS3_CMP_MIN=<size>: one line per put of at least that size, its count of differing words and the largest */
+        uint32_t nb = 0, mo = 0, mu = 0, mv = 0; float md = -1, mfu = 0, mfv = 0;
+        for (uint32_t l = 0; l < t_lb_n; l++) {
+            const uint32_t f0 = t_lput[l].ea, f1 = f0 + t_lput[l].size, o0 = e0 > f0 ? e0 : f0, o1 = e1 < f1 ? e1 : f1;
+            if (o0 >= o1) continue;
+            covered += o1 - o0;
+            for (uint32_t x = o0 & ~3u; x + 4 <= o1; x += 4) {
+                if (x < o0) continue;
+                uint32_t u, v; memcpy(&u, t_cmp + t_cmp_put[k].at + (x - e0), 4); memcpy(&v, t_lb + t_lput[l].at + (x - f0), 4);
+                if (u == v || t_cmp_dc[t_cmp_put[k].at + (x - e0)]) continue;
+                u = __builtin_bswap32(u); v = __builtin_bswap32(v); float fu, fv; memcpy(&fu, &u, 4); memcpy(&fv, &v, 4);
+                if ((u >> 23 & 255) == 255 && (v >> 23 & 255) != 255) {   /* NaN/infinity here, a number on the SPU (whose floats have neither) */
+                    static int s_nan; bad = 1;
+                    if (s_nan < 300) { s_nan++;
+                        fprintf(stderr, "[cmpnan] %d: put %u/%u ea %08X size 0x%X +0x%X: native %08X lifted %08X (%g) | buf1 %08X buf2 %08X\n",
+                                nj->module, k, t_cmp_n, e0, t_cmp_put[k].size, x - e0, u, v, fv, nj->buf[1].ea, nj->buf[2].ea); }
+                    continue;
+                }
+                if (!((u | v) & 0x7F800000u) && ((u & 0x7FFFFFFFu) < 0x100u) && ((v & 0x7FFFFFFFu) < 0x100u)) continue;   /* -0 / 0 */
+                if ((!(u & 0x7FFFFFFFu) && (v & 0x7F800000u) < 0x38D10000u) || (!(v & 0x7FFFFFFFu) && (u & 0x7F800000u) < 0x38D10000u)) continue;   /* 0 / under 1e-4 */
+                const int intlike = (u >> 23 & 255) == 0 || (v >> 23 & 255) == 0 || (u >> 23 & 255) == 255 || (v >> 23 & 255) == 255;
+                float d = fu - fv; if (d < 0) d = -d; const float m = (fv < 0 ? -fv : fv) > 1 ? (fv < 0 ? -fv : fv) : 1;
+                if (!intlike && (t_cmp_put[k].size >= 0x100 ? d < 0.02f || d / m < 1e-4f : d / m < 0.01f)) continue;
+                bad = 1;
+                if (t_cmp_put[k].size < s_min) continue;
+                if (s_one) { nb++; const float dd = intlike ? 1e30f : d; if (dd >= md) { md = dd; mo = x - e0; mu = u; mv = v; mfu = fu; mfv = fv; } continue; }
+                if (s_logged < 400) { s_logged++;
+                    fprintf(stderr, "[cmp] %d: put %u/%u ea %08X size 0x%X +0x%X: native %08X (%g) lifted %08X (%g) | rig %08X list %08X\n",
+                            nj->module, k, t_cmp_n, e0, t_cmp_put[k].size, x - e0, u, fu, v, fv, nj->buf[1].ea, nj->buf[2].ea); }
+            }
+        }
+        if (nb && s_logged < s_cap) { s_logged++;
+            fprintf(stderr, "[cmpx] %.2f %d: put %u/%u size 0x%X: %u words differ, most at +0x%X (joint %u) native %08X (%g) lifted %08X (%g) | rig %08X list %08X\n",
+                    (double)qpc_ns() / 1e9, nj->module, k, t_cmp_n, t_cmp_put[k].size, nb, mo, mo / (t_cmp_put[k].size % 64 ? 48 : 64), mu, mfu, mv, mfv, nj->buf[1].ea, nj->buf[2].ea); }
+        if (covered < t_cmp_put[k].size && s_logged < 400) { s_logged++; bad = 1;
+            fprintf(stderr, "[cmp] %d: native put %u ea %08X size 0x%X: only 0x%X of it written by the lifted job | rig %08X\n", nj->module, k, e0, t_cmp_put[k].size, covered, nj->buf[1].ea); }
+    }
+    for (uint32_t l = 0; l < t_lb_n; l++) {
+        int hit = 0;
+        for (uint32_t k = 0; k < t_cmp_n && !hit; k++) hit = t_lput[l].ea < t_cmp_put[k].ea + t_cmp_put[k].size && t_cmp_put[k].ea < t_lput[l].ea + t_lput[l].size;
+        if (!hit && s_logged < 400) { s_logged++; bad = 1;
+            fprintf(stderr, "[cmp] %d: lifted put ea %08X size 0x%X the native job does not write | rig %08X list %08X\n", nj->module, t_lput[l].ea, t_lput[l].size, nj->buf[1].ea, nj->buf[2].ea); }
+    }
+    return bad;
 }
 static uint32_t c_atomic_add(wws_njob* nj, uint32_t ea, uint32_t v)
 {
@@ -576,6 +669,7 @@ int wws_204_exec(const wws_204_ent* x, const wws_job* j)
 }
 
 /* ---- dispatch ---------------------------------------------------------------------------------- */
+SPU_THREAD_LOCAL wws_touch* t_wws_touch;         /* (fob) job213.c: nobody asks here (inFAMOUS 2: pc_phys_host.c) */
 static SPU_THREAD_LOCAL wws_njob* t_nj;
 
 int wws_njob_try(wws_worker* w, const wws_job* j, int module, wws_result* out)
@@ -598,8 +692,8 @@ int wws_njob_try(wws_worker* w, const wws_job* j, int module, wws_result* out)
     const uint32_t ndep = nj->n_deps; uint32_t dep[4]; memcpy(dep, nj->dep_ea, sizeof dep);
     const int verify = w && wws_nmod_mode() == 2;   /* (native/jobs) w = NULL: the runner picked no worker (not verifying) */
     cap_svc cap; memset(&cap, 0, sizeof cap);
-    nj->read = g_read;
-    if (verify) { nj->put = c_put; nj->atomic_add = c_atomic_add; nj->svc = &cap; nj->capture = 1; }
+    nj->read = g_read; nj->line_update = g_line_update;
+    if (verify) { t_cmp_n = 0; t_cmp_used = 0; nj->put = c_put; nj->atomic_add = c_atomic_add; nj->svc = &cap; nj->capture = 1; }
     else { nj->put = g_put; nj->atomic_add = g_atomic_add; nj->svc = NULL; }
     const uint64_t t0 = qpc_ns();
     const int ran = m->run(nj);
@@ -619,8 +713,19 @@ int wws_njob_try(wws_worker* w, const wws_job* j, int module, wws_result* out)
     if (verify) {
         /* the lifted job now does the real work; the capture is compared with what it left */
         const uint64_t t2 = qpc_ns();
+        if (!m->verify) {
+            if (!__atomic_exchange_n(&s_hook_on, 1, __ATOMIC_ACQ_REL)) { s_prev_hook = g_spu_put_hook; g_spu_put_hook = capl_hook; }
+            t_lb_n = 0; t_lb_used = 0; t_capl = 1;
+        }
         wws_native_run(w, j, out);
+        t_capl = 0;
         const uint64_t t3 = qpc_ns();
+        if (ran == 1 && out->ok && !m->verify) {
+            __atomic_add_fetch(&st->cmp, 1, __ATOMIC_RELAXED);
+            __atomic_add_fetch(&st->nat_ns, t1 - t0, __ATOMIC_RELAXED);
+            __atomic_add_fetch(&st->lift_ns, t3 - t2, __ATOMIC_RELAXED);
+            if (cmp_puts(nj)) __atomic_add_fetch(&st->bad, 1, __ATOMIC_RELAXED);
+        }
         if (ran == 1 && out->ok && m->verify) {
             uint32_t bl[WWS_NJOB_SETS];
             for (uint32_t s = 0; s < WWS_NJOB_SETS; s++) bl[s] = wws_worker_buffer_ls(w, s);

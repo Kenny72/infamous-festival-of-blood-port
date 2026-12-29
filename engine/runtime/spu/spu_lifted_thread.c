@@ -102,6 +102,7 @@ void spu_lifted_thread_run(spu_context* ctx, spu_lifted_thread_result* out)
             ctx->spu_id, ctx->status, ctx->pc, ctx->stop_code, r.exit_status,
             r.group_exit ? " group-exit" : "", r.faulted ? " FAULT" : "");
     if (r.faulted) { extern void spu_irq_ring_dump(spu_context*); spu_irq_ring_dump(ctx);
+                     { extern void spu_job_ring_dump(const spu_context*, const char*); spu_job_ring_dump(ctx, "stopped by a fault"); }
                      spu_ls_watch_dump("thread-fault"); }
     fflush(stderr);
 

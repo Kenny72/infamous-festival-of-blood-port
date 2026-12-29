@@ -187,6 +187,17 @@ def dump(o, ind=0, width=118):
     return "[\n" + ",\n".join(inner + dump(v, ind + 2, width) for v in o) + "\n" + pad + "]"
 
 
+def defaults_text(settings):
+    """(fob 1.5) tools/setting_defaults.txt: each settings.ini line's default. tools/play_fob.ps1 reads it to tell whether
+    the player changed anything (the automatic preset only runs when nothing was)."""
+    d = {}
+    for s in settings:
+        for k, v in s.get("defaults", {}).items():
+            if d.setdefault(k, v) != v:
+                sys.exit("two defaults for %s: %s, %s" % (k, d[k], v))
+    return "# made by tools/make_rl_settings.py from the F2 menu's table: do not edit\n" + "".join("%s=%s\n" % i for i in d.items())
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--root", default=ROOT)
@@ -211,6 +222,7 @@ def main():
     if "settings" not in out:
         out["groups"], out["settings"] = groups, settings
     new = dump(out) + "\n"
+    dpath, dnew = os.path.join(a.root, "tools", "setting_defaults.txt"), defaults_text(settings)
     if a.schema:
         import jsonschema   # (python -I: the system Python's own; this tool installs nothing)
         with open(a.schema, encoding="utf-8") as f:
@@ -224,10 +236,20 @@ def main():
         if new != text.replace("\r\n", "\n"):
             print("recomplauncher.json's settings are not the F2 table's: run python -I tools/make_rl_settings.py")
             sys.exit(1)
+        try:
+            with open(dpath, encoding="utf-8") as f:
+                same = f.read() == dnew
+        except OSError:
+            same = False
+        if not same:
+            print("tools/setting_defaults.txt is not the F2 table's: run python -I tools/make_rl_settings.py")
+            sys.exit(1)
         print("recomplauncher.json: %d settings in %d groups, the same as the F2 table" % (len(settings), len(groups)))
         return
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(new)
+    with open(dpath, "w", encoding="utf-8", newline="\n") as f:
+        f.write(dnew)
     print("recomplauncher.json: %d settings in %d groups" % (len(settings), len(groups)))
 
 

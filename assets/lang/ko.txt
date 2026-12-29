@@ -239,14 +239,53 @@ Lossless Scaling과 OBS가 게임을 캡처할 수 있게 합니다.
 = Medium: 1080p, SMAA, 8x filtering, 100% detail, 75% crowd, High shadows, Full AO, High effects.
 중간: 1080p, SMAA, 8x 필터링, 디테일 100%, 군중 75%, 그림자 높음, AO 전체, 효과 높음.
 
-= High: 1080p, SMAA, 16x filtering, 100% detail and crowd, High shadows, Full high AO, Full effects (the port's defaults).
-높음: 1080p, SMAA, 16x 필터링, 디테일과 군중 100%, 그림자 높음, AO 전체(높음), 효과 전체(이 포트의 기본값).
+= High: 1080p, SMAA, 16x filtering, 100% detail and crowd, High shadows, Full high AO, Full effects.
+높음: 1080p, SMAA, 16x 필터링, 디테일과 군중 100%, 그림자 높음, AO 전체(높음), 효과 전체.
 
 = Ultra: 1440p, SMAA + MSAA 2x, 16x filtering, 150% detail, Ultra shadows, Full high AO, Full effects. For strong PCs.
 울트라: 1440p, SMAA + MSAA 2x, 16x 필터링, 디테일 150%, 그림자 울트라, AO 전체(높음), 효과 전체. 고성능 PC용.
 
 = Custom: your own mix. Pick a level to set them all.
 사용자 지정: 직접 고른 조합입니다. 단계를 고르면 모두 한꺼번에 설정됩니다.
+
+= Quality preset for this PC: Low. Change it in F2 > Quality.
+이 PC의 품질 프리셋: 낮음. F2 > 품질에서 바꿀 수 있습니다.
+
+= Quality preset for this PC: Medium. Change it in F2 > Quality.
+이 PC의 품질 프리셋: 중간. F2 > 품질에서 바꿀 수 있습니다.
+
+= Quality preset for this PC: High. Change it in F2 > Quality.
+이 PC의 품질 프리셋: 높음. F2 > 품질에서 바꿀 수 있습니다.
+
+= Quality for this PC: your settings stay as they are.
+이 PC의 품질: 설정을 그대로 둡니다.
+
+= Quality for this PC: the standard settings. Change them in F2 > Quality.
+이 PC의 품질: 기본 설정. F2 > 품질에서 바꿀 수 있습니다.
+
+= Quality for this PC: smaller crowds and less distant detail, for its processor. Change them in F2 > World.
+이 PC의 품질: 프로세서에 맞게 군중과 먼 디테일을 줄입니다. F2 > 월드에서 바꿀 수 있습니다.
+
+= Close this menu and play for a few seconds.
+이 메뉴를 닫고 몇 초 동안 플레이하세요.
+
+= Trying the High preset. Keep playing for a few seconds.
+높음 프리셋을 확인하는 중입니다. 몇 초 동안 계속 플레이하세요.
+
+= Trying the Medium preset. Keep playing for a few seconds.
+중간 프리셋을 확인하는 중입니다. 몇 초 동안 계속 플레이하세요.
+
+= Match this PC
+이 PC에 맞추기
+
+= Measure
+측정
+
+= Measures the frame rate during a few seconds of play and picks Low, Medium or High, and whether the graphics card draws the city. Run it again after changing your PC.
+몇 초 동안 플레이하며 프레임 속도를 측정하고 낮음, 중간, 높음 중에서 고르며, 그래픽 카드로 도시를 그릴지도 정합니다. PC를 바꾼 뒤에는 다시 실행하세요.
+
+= After a restart, the graphics card also draws the city (F2 > World).
+다시 시작하면 그래픽 카드가 도시도 그립니다(F2 > 월드).
 
 = This PC: {0}
 이 PC: {0}
@@ -450,6 +489,15 @@ SMAA (더 선명)
 
 = Reduced: small far objects cast no distant shadow (graphics thread ~12% lighter).
 줄임: 멀리 있는 작은 물체의 그림자를 그리지 않습니다(그래픽 스레드 약 12% 감소).
+
+= (Experimental) Render city on GPU
+(테스트 중) GPU로 도시 그리기
+
+= The PS3 usually left this job to its CPU. Faster when the CPU is the limit; costs the GPU a little.
+PS3에서는 보통 CPU가 이 작업을 했습니다. CPU가 한계일 때 더 빠릅니다. GPU에 약간의 부담이 됩니다.
+
+= Not used while MSAA is on.
+MSAA가 켜져 있으면 사용되지 않습니다.
 
 = Full
 전체
@@ -727,6 +775,27 @@ GPU 조명이 필요합니다(런처의 -SpuLighting이 끕니다).
 
 = Camera speed while aiming (Direct).
 조준할 때의 카메라 속도입니다(직접).
+
+= Menu Controller Shortcut
+메뉴 컨트롤러 버튼
+
+= Hold these buttons for a second to open or close this menu. Press to pick others.
+이 버튼을 1초 동안 누르고 있으면 이 메뉴가 열리거나 닫힙니다. 누르면 다른 버튼을 선택합니다.
+
+= F2 on the keyboard always works too.
+키보드의 F2도 항상 작동합니다.
+
+= Only F2 on the keyboard opens this menu now.
+이제 키보드의 F2만 이 메뉴를 엽니다.
+
+= Hold two or three buttons together, then let go.
+버튼 두세 개를 함께 누르고 있다가 놓으세요.
+
+= Three buttons at most.
+버튼은 최대 세 개입니다.
+
+= The game uses this button: hold another one with it.
+게임이 이 버튼을 사용합니다. 다른 버튼과 함께 누르세요.
 
 = Buttons and keys
 버튼과 키
@@ -1608,6 +1677,15 @@ Enter
 
 = Esc is Pause now (it was Enter). F2 opens this port's menu.
 이제 Esc가 일시 정지입니다(이전에는 Enter). F2로 이 포트의 메뉴를 엽니다.
+
+= F2 (controller: hold {0}): settings    F1: performance HUD
+F2 (컨트롤러: {0} 누르고 있기): 설정    F1: 성능 HUD
+
+= Hold {0} to open this menu
+{0}: 누르고 있으면 이 메뉴가 열립니다
+
+= Only F2 opens this menu now
+이제 F2만 이 메뉴를 엽니다
 
 = F2: settings    F1: performance HUD
 F2: 설정    F1: 성능 HUD

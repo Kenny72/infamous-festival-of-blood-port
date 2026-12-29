@@ -119,6 +119,7 @@ typedef struct {
     uint32_t nitems, nrange, nq;
     uint64_t pt1, pts;   /* PS3_J204_PROF: the draw loop's start; cycles in the list submit */
     const uint8_t *IN, *IN1, *IN2;
+    uint32_t in1_ea; wws_learn_fn learn;       /* (city) the pass block's address; who asks for materials (NULL: nobody) */
     uint32_t fallback;
     uint32_t bad_ea, bad_size;
     uint32_t matsz;
@@ -1056,6 +1057,18 @@ static inline void look_ahead(const J* j, const uint8_t* items, uint32_t k, uint
 #undef PF
 }
 
+/* (city) the renderer wants to know what this object's material is on the GPU: its number goes into the list right in front
+ * of the object's draw (ps3_pcr.h PCR_OP_CITY). pass: 0 the picture, 1 a shadow map */
+static void f_city(J* j, uint32_t entry, const uint8_t* rec, uint32_t pass)
+{
+    const uint32_t m = R16(rec + 4) ? j->learn(entry, pass, j->in1_ea) : 0u;       /* (no triangles: no draw follows) */
+    if (!m) return;
+    PcrConv* c = j->pc;
+    d_close(c);
+    c->ops[c->nops] = (uint32_t)PCR_OP_CITY << 24 | 2u; c->ops[c->nops + 1u] = m - 1u; c->ops[c->nops + 2u] = pass;
+    c->nops += 3u;
+}
+
 /* The job's main (0x12C50): range selection, the per-object loop, the final block */
 static void run_main(J* j)
 {
@@ -1102,6 +1115,13 @@ static void run_main(J* j)
     j->matsz = matsz;
     int started = 0;
     j->pt1 = j4p_tsc();
+    /* (city) only draws of the size the city has: the pass's scale is the game's own in every pass seen, and the city's
+     * matrices are made with it */
+    j->learn = NULL;
+    if (j->pc && (type == 0 || type == 2)) {
+        const uint32_t sc = g_wws_draw_learn_scale;
+        if (R32(IN + 0x340) == sc && R32(IN + 0x344) == sc && R32(IN + 0x348) == sc) j->learn = g_wws_draw_learn;
+    }
 
     for (int r = 0; r < nr; r++) {
         if (re[r] < rb[r] || re[r] - rb[r] > 0x100000) { j->bad_ea = rb[r]; j->bad_size = 0xF3; j->fallback |= FB_EA; return; }
@@ -1145,6 +1165,7 @@ static void run_main(J* j)
                 if (IN1[9]) f_overlap(j, M, rec);
                 f_side(j, E, H);
                 f_6FE0(j, E);
+                if (__builtin_expect(j->learn != NULL, 0)) f_city(j, R32(items + 8 * k), rec, 0);
                 f_5C98(j, rec);
             } else if (type == 1) {                     /* (native/lists) 0x10E48 */
                 if (j->need_mat) f_BDD8(j, M);
@@ -1160,6 +1181,7 @@ static void run_main(J* j)
                 continue;
             } else {
                 int po = f_B010(j, M, E);
+                if (__builtin_expect(j->learn != NULL, 0)) f_city(j, R32(items + 8 * k), rec, 1);
                 f_5C98(j, rec);
                 if (po) { room(j, 8); M1(j, 0x0A68, 0); }
             }
@@ -1322,7 +1344,7 @@ static uint64_t ck_hash(const PcrConv* c, uint32_t* nd)
         if (op == PCR_OP_REGS) { for (uint32_t i = 0; i < a[0]; i++) if (a[1 + 2 * i] != 0x181Cu && a[1 + 2 * i] != 0x1820u) CK_SET((a[1 + 2 * i] >> 2) & 2047u, a[2 + 2 * i]); }
         else if (op == PCR_OP_CONST) { for (uint32_t i = 0; i < 4 * a[1]; i++) CK_SET(2048u + ((4 * a[0] + i) & 2047u), a[2 + i]); }
         else if (op == PCR_OP_DRAW) { h = ck_mix(ck_mix(h, sum), ((uint64_t)a[0] << 32) ^ ((uint64_t)a[1] << 27) ^ a[2]); draws++; }
-        else break;
+        else if (op != PCR_OP_CITY) break;
         p += 1 + n;
     }
 #undef CK_SET
@@ -1425,7 +1447,7 @@ static int run204_at(wws_njob* nj, uint32_t in, uint32_t in1, uint32_t in2, uint
     J* j = t_j;
     const uint64_t p0 = j4p_tsc();
     memset(j, 0, offsetof(J, blocks));
-    j->nj = nj;
+    j->nj = nj; j->in1_ea = in1;
     j->IN = nj->read(nj, in, 0x380); j->IN1 = nj->read(nj, in1, 0x180); j->IN2 = nj->read(nj, in2, 0x10);
     t_ck_edge = 0;
     const uint8_t* const vb = s_vec > 0 && nj->job && !nj->capture && j->IN ? j->IN - in : NULL;

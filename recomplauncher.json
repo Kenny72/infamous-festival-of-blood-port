@@ -434,6 +434,14 @@
       "defaults": {"PS3_CROWD_DENSITY": "100"}
     },
     {
+      "id": "city",
+      "label": "(Experimental) Render city on GPU",
+      "group": "World",
+      "help": "The PS3 usually left this job to its CPU. Faster when the CPU is the limit; costs the GPU a little.",
+      "choices": [{"label": "On", "set": {"PS3_PC_CITY": "1"}}, {"label": "Off", "set": {"PS3_PC_CITY": "0"}}],
+      "defaults": {"PS3_PC_CITY": "0"}
+    },
+    {
       "id": "trim",
       "label": "Mesh trimming",
       "group": "World",

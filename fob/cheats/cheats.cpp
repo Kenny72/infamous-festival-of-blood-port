@@ -34,7 +34,7 @@
  *   PS3_CHEATS_AT="t:id=value,..."   t seconds after PS3_CHEATS_AT_WAIT=<file> exists (unset: after the first Cole
  *                                    update); also t:selftest=1 (Invincibility through the game's ApplyHealthDelta),
  *                                    t:hurt=<fraction of max health>, t:drain=<blood>, t:powerdump=1 (power
- *                                    words and slots), t:ugcpowers=1 (the unlock)
+ *                                    words and slots), t:ugcpowers=1 (the unlock), t:earn=<power>
  *   PS3_CHEATS_SCAN=1                every second, the words of Cole's object and of G that changed
  *   PS3_CHEATS_PROBE=1               Cole's numbers every second, the first damage events
  */
@@ -783,6 +783,13 @@ void timeline_poll(struct ppu_context* ctx, uint32_t c)
             fprintf(stderr, "[cheats] hurt: health %g -> %g of %g\n", hp0, rdf(c + kHp), mx);
         }
         else if (!strcmp(e.id, "powerdump")) { power_dump(); skin_dump(); }
+        else if (!strcmp(e.id, "earn")) {      /* power v as the game's stake counter earns it (36: Tripwire Rockets, 80 stakes) */
+            const uint32_t p = (uint32_t)e.v & 127u, was = power_word(p);
+            for (uint32_t fn : { kFnPowerBit2, kFnPowerBit4 })
+                call_game(ctx, cheats_game_fn(fn), [&](struct ppu_context* x) { x->gpr[3] = kProgress; x->gpr[4] = p; x->gpr[5] = 1; });
+            fprintf(stderr, "[cheats] earn: power %u %02X -> %02X\n", p, was, power_word(p));
+            if (p == 36) equip(ctx, SLOT_ROCKET, 36, "Tripwire Rocket", false);
+        }
         else if (!strcmp(e.id, "skinkey")) { skin_unlock_key((uint32_t)e.v); skin_dump(); }
         else if (!strcmp(e.id, "drain")) {     /* blood as if spent (tests the refill), through the game's setter */
             call_game(ctx, cheats_game_fn(kFnSetMeter), [&](struct ppu_context* x) { x->gpr[3] = kProgress; x->fpr[1] = e.v; });

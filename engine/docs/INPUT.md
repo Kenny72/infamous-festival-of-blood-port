@@ -216,7 +216,8 @@ rules are `libs/input/pad_remap.h`:
 | `PS3_MOUSE`, `PS3_MOUSE_SENS`, `PS3_MOUSE_INVERT_X/Y`, `PS3_MOUSE_DEADZONE`, `PS3_MOUSE_CAPTURE` | | the `[mouse]` settings |
 | `PS3_ESC` | game | `quit` = Esc quits (old behaviour) |
 | `PS3_RUMBLE`, `PS3_RUMBLE_STRENGTH` | on, 100 | vibration (0 off, up to 200 %) |
-| `PS3_OVERLAY_PAD` | 1 | `0` = L3+R3 does not open the in-game menu |
+| `PS3_MENU_COMBO` | l3+r3 | the controller buttons that open the in-game menu, held together for a second: one to three names as in `[controller]`, `off` = none (F2 > Controls picks them) |
+| `PS3_OVERLAY_PAD` | 1 | `0` = no controller shortcut for the in-game menu, unless `PS3_MENU_COMBO` names one |
 | `SDL_*` hints | set in code | `SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1`, `SDL_JOYSTICK_ENHANCED_REPORTS=1` (PS4 / PS5 rumble and sensors), `SDL_JOYSTICK_THREAD=1` (Windows); an environment variable of the same name still wins |
 
 SDL2 to SDL3 (2026-12-05): the environment names players and scripts used with SDL2, and what they are now.

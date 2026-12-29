@@ -239,14 +239,53 @@ PS3
 = Medium: 1080p, SMAA, 8x filtering, 100% detail, 75% crowd, High shadows, Full AO, High effects.
 Средне: 1080p, SMAA, фильтрация 8x, детализация 100%, толпа 75%, высокие тени, полный AO, высокие эффекты.
 
-= High: 1080p, SMAA, 16x filtering, 100% detail and crowd, High shadows, Full high AO, Full effects (the port's defaults).
-Высоко: 1080p, SMAA, фильтрация 16x, детализация и толпа 100%, высокие тени, полный высокий AO, полные эффекты (по умолчанию).
+= High: 1080p, SMAA, 16x filtering, 100% detail and crowd, High shadows, Full high AO, Full effects.
+Высоко: 1080p, SMAA, фильтрация 16x, детализация и толпа 100%, высокие тени, полный высокий AO, полные эффекты.
 
 = Ultra: 1440p, SMAA + MSAA 2x, 16x filtering, 150% detail, Ultra shadows, Full high AO, Full effects. For strong PCs.
 Ультра: 1440p, SMAA + MSAA 2x, фильтрация 16x, детализация 150%, ультратени, полный высокий AO, полные эффекты. Для мощных ПК.
 
 = Custom: your own mix. Pick a level to set them all.
 Своё: ваш собственный набор. Выберите уровень, чтобы задать всё сразу.
+
+= Quality preset for this PC: Low. Change it in F2 > Quality.
+Уровень качества для этого ПК: Низко. Изменить: F2 > Качество.
+
+= Quality preset for this PC: Medium. Change it in F2 > Quality.
+Уровень качества для этого ПК: Средне. Изменить: F2 > Качество.
+
+= Quality preset for this PC: High. Change it in F2 > Quality.
+Уровень качества для этого ПК: Высоко. Изменить: F2 > Качество.
+
+= Quality for this PC: your settings stay as they are.
+Качество для этого ПК: ваши настройки не изменены.
+
+= Quality for this PC: the standard settings. Change them in F2 > Quality.
+Качество для этого ПК: стандартные настройки. Изменить: F2 > Качество.
+
+= Quality for this PC: smaller crowds and less distant detail, for its processor. Change them in F2 > World.
+Качество для этого ПК: меньше толпа и детализация вдали из-за процессора. Изменить: F2 > Мир.
+
+= Close this menu and play for a few seconds.
+Закройте меню и поиграйте несколько секунд.
+
+= Trying the High preset. Keep playing for a few seconds.
+Проверяется уровень качества: Высоко. Играйте дальше несколько секунд.
+
+= Trying the Medium preset. Keep playing for a few seconds.
+Проверяется уровень качества: Средне. Играйте дальше несколько секунд.
+
+= Match this PC
+Подобрать для этого ПК
+
+= Measure
+Измерить
+
+= Measures the frame rate during a few seconds of play and picks Low, Medium or High, and whether the graphics card draws the city. Run it again after changing your PC.
+Измеряет частоту кадров за несколько секунд игры и выбирает Низко, Средне или Высоко, а также решает, рисует ли город видеокарта. Повторите после замены деталей ПК.
+
+= After a restart, the graphics card also draws the city (F2 > World).
+После перезапуска город тоже рисует видеокарта (F2 > Мир).
 
 = This PC: {0}
 Этот ПК: {0}
@@ -450,6 +489,15 @@ SMAA (чётче)
 
 = Reduced: small far objects cast no distant shadow (graphics thread ~12% lighter).
 Меньше: мелкие далёкие объекты не дают тени вдали (графический поток легче на ~12%).
+
+= (Experimental) Render city on GPU
+(Экспериментально) Город рисует GPU
+
+= The PS3 usually left this job to its CPU. Faster when the CPU is the limit; costs the GPU a little.
+На PS3 эту работу обычно выполнял CPU. Быстрее, когда всё упирается в CPU; немного нагружает GPU.
+
+= Not used while MSAA is on.
+Не используется, пока включён MSAA.
 
 = Full
 Полностью
@@ -727,6 +775,27 @@ PS3, сглажено
 
 = Camera speed while aiming (Direct).
 Скорость камеры при прицеливании («Прямо»).
+
+= Menu Controller Shortcut
+Открыть меню с геймпада
+
+= Hold these buttons for a second to open or close this menu. Press to pick others.
+Удерживайте эти кнопки секунду, чтобы открыть или закрыть это меню. Нажмите, чтобы выбрать другие.
+
+= F2 on the keyboard always works too.
+F2 на клавиатуре тоже всегда работает.
+
+= Only F2 on the keyboard opens this menu now.
+Теперь это меню открывает только F2 на клавиатуре.
+
+= Hold two or three buttons together, then let go.
+Удерживайте две или три кнопки вместе, затем отпустите.
+
+= Three buttons at most.
+Не больше трёх кнопок.
+
+= The game uses this button: hold another one with it.
+Эту кнопку использует игра: удерживайте вместе с ней ещё одну.
 
 = Buttons and keys
 Кнопки и клавиши
@@ -1608,6 +1677,15 @@ Enter
 
 = Esc is Pause now (it was Enter). F2 opens this port's menu.
 Теперь Esc — это Пауза (раньше Enter). F2 открывает меню порта.
+
+= F2 (controller: hold {0}): settings    F1: performance HUD
+F2 (геймпад: удерживать {0}): настройки    F1: производительность
+
+= Hold {0} to open this menu
+Удерживайте {0}, чтобы открыть это меню
+
+= Only F2 opens this menu now
+Теперь это меню открывает только F2
 
 = F2: settings    F1: performance HUD
 F2: настройки    F1: производительность

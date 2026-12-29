@@ -708,7 +708,7 @@ static u32 vk_ms_pass(const vk_eng_pipe* P, u32 n, vk_eng_obj* zo, u32 w, u32 h)
         if (why < 0 && (!o->ms_elig || o->w != w || o->h != h)) why = MSW_TARGET;
     }
     if (!any) return 1u;                         /* shadow maps, effects, glow: never multisampled, not counted */
-    if (why < 0 && P->fbf_in) why = MSW_FBF_IN;
+    if (why < 0 && P && P->fbf_in) why = MSW_FBF_IN;
     if (why < 0 && zo && !zo->ms_elig) why = MSW_DEPTH;
     if (why < 0 && zo && !zo->ms.img && vk_ms_twin(zo)) why = MSW_TWIN;
     if (why < 0 && zo && zo->ms_ok != vk_ms_full(zo) && vk_ms_unresolve_depth(zo)) why = MSW_DEPTH_STALE;
@@ -737,9 +737,8 @@ static void vk_ms_dirty(vk_eng_obj* o, u32 w, u32 h)
     if (w > o->ms_dw) o->ms_dw = (u16)(w < o->w ? w : o->w);
     if (h > o->ms_dh) o->ms_dh = (u16)(h < o->h ? h : o->h);
 }
-static void vk_ms_note_1x(const vk_eng_pipe* P, u32 n, vk_eng_obj* zo, u32 w, u32 h)
+static void vk_ms_note_1x(const rsx_be_render_state* rs, u32 n, vk_eng_obj* zo, u32 w, u32 h)
 {
-    const rsx_be_render_state* rs = &P->rs;
     if (rs->color_mask || rs->color_mask_mrt)
         for (u32 i = 0; i < n; i++) {
             vk_eng_obj* o = &s_eobj[s_eng_bound.rt[i]];

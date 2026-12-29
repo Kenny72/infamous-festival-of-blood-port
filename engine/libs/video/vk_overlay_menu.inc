@@ -62,7 +62,7 @@ static std::string trophy_when(uint64_t unix_secs, bool clock);
 enum { RK_CHOICE, RK_TOGGLE, RK_SLIDER, RK_ACTION, RK_HEAD, RK_INFO };   /* RK_INFO: a line to read (About), vtext at its right */
 enum { WH_NONE, WH_INSTANT, WH_RESTART, WH_PENDING };
 /* (fob) the port's version, shown in the menu's footer: raise it for every release (tools/make_release_zip.ps1 checks it) */
-#define FOB_PORT_VERSION "1.4"
+#define FOB_PORT_VERSION "1.5"
 enum { CMP_NONE, CMP_SPLIT, CMP_F3 };
 /* (fob) AMD's and Intel's upscaler DLLs need Microsoft's Visual C++ runtime, which the port itself does not: a PC without it
  * gets the port's own FSR 2.2, and the menu says why. PS3RECOMP_TEST_NO_VCRT=1 = as if missing (tests of the text) */
@@ -282,6 +282,7 @@ static void menu_escape(void)
     if (s_cf_ask) { s_cf_cancel = true; return; }
     if (s_upd_ask) { s_upd_cancel = true; return; }
     if (remap_escape() || remap_capturing()) return;
+    if (s_mpad.state) { menupad_cancel(); return; }
     if (s_sub) { s_sub_want = SUB_NONE; return; }
     if (!s_colfocus) { s_colfocus = true; fprintf(stderr, "[overlay] menu: back to the groups\n"); return; }   /* [menu-g] rows -> groups -> close */
     set_open(0);
@@ -576,11 +577,12 @@ static const struct { int page; const char* id; float v[QP_LEVELS]; } kPreset[] 
 static const char* const kQualitySays[QP_CUSTOM + 1] = {
     "Low: 720p, FXAA, 4x filtering, 70% detail, 50% crowd, reduced far shadows, the PS3's shadows, AO and effects. For 4-core PCs and GTX 1050-class cards.",
     "Medium: 1080p, SMAA, 8x filtering, 100% detail, 75% crowd, High shadows, Full AO, High effects.",
-    "High: 1080p, SMAA, 16x filtering, 100% detail and crowd, High shadows, Full high AO, Full effects (the port's defaults).",
+    "High: 1080p, SMAA, 16x filtering, 100% detail and crowd, High shadows, Full high AO, Full effects.",
     "Ultra: 1440p, SMAA + MSAA 2x, 16x filtering, 150% detail, Ultra shadows, Full high AO, Full effects. For strong PCs.",
     "Custom: your own mix. Pick a level to set them all.",
 };
 static bool s_qp_eval;        /* building the [P] rows for the preset: page_graphics leaves the preset row out */
+static bool s_qp_quiet;       /* [autopreset] a level is only being tried: no message */
 static int  s_qp_want = -1;   /* the timed script's quality=<level>, applied at the next menu frame */
 static void page_lighting(Rows& R);
 static void page_effects(Rows& R);
@@ -649,7 +651,8 @@ static void quality_preset_set(int l)
     bool pending = false;
     for (const auto& p : kPreset) { const MRow* r = qp_find(after, p.page, p.id); pending = pending || (r && r->when == WH_PENDING); }
     fprintf(stderr, "[overlay] quality preset: %s (%d row(s) changed)%s\n", kQualityVal[l], changed, pending ? ", some at the next start" : "");
-    notice_for(sfmt("Quality: %s%s", kQualityName[l], pending ? " (some changes apply at the next start)" : "").c_str(), 5.0);
+    if (!s_qp_quiet)
+        notice_for(sfmt("Quality: %s%s", kQualityName[l], pending ? " (some changes apply at the next start)" : "").c_str(), 5.0);
 }
 static void quality_preset_script(const char* level)
 {
@@ -689,9 +692,13 @@ static void row_preset(Rows& R)
 }
 
 static void row_hdtex(Rows& R);
+static void autopreset_again(void);   /* vk_overlay_autopreset.inc */
 static void page_graphics(Rows& R)
 {
     row_preset(R);   /* [preset] */
+    if (!s_qp_eval)
+        mrow_action(R, "autopreset", "Match this PC", "Measure", [] { autopreset_again(); })
+            .d("Measures the frame rate during a few seconds of play and picks Low, Medium or High, and whether the graphics card draws the city. Run it again after changing your PC.");
     { MRow& r = mrow_choice(R, "res", "Internal resolution", vs({ "720p", "1080p", "1440p", "4K" }), s_ui.scale,
                             [](int i) { s_ui.scale = i; apply_setting(V_RENDER_SCALE, kScale[i]); });
       const float rs = vk_postfx_render_scale();
@@ -791,6 +798,10 @@ static void page_graphics(Rows& R)
     mrow_choice(R, "shlod", "Far shadow detail", vs({ "Full", "Reduced" }), s_ui.shadow_lod, [](int i) {
         s_ui.shadow_lod = i; apply_setting(V_SHADOW_LOD, i ? "20" : "1"); })
         .d("Reduced: small far objects cast no distant shadow (graphics thread ~12% lighter).").c(0).live(V_SHADOW_LOD);
+    /* (city) the buildings and streets culled and drawn by the graphics card (libs/game/fob_city.c) */
+    mrow_toggle(R, "city", "(Experimental) Render city on GPU", s_ui.city, [](bool on) { s_ui.city = on; apply_setting(V_CITY, on ? "1" : "0"); })
+        .d("The PS3 usually left this job to its CPU. Faster when the CPU is the limit; costs the GPU a little.").c(0).live(V_CITY)
+        .st(aa_msaa_n(getenv(kVar[V_MSAA])) ? "Not used while MSAA is on." : "", aa_msaa_n(getenv(kVar[V_MSAA])) != 0);
     /* [lod] the game's level-of-detail distances (the title's cheats.cpp; GitHub #42) */
     { const bool have = ps3_setting_applier(kVar[V_DETAIL]) != NULL;
       /* a slider since the idea came in (OutlawsProductions, GitHub EddyGameDev): any point between Low and Ultra, 5% steps; saved as
@@ -1001,6 +1012,11 @@ static void page_controls(Rows& R)
           cellPad_host_set_mouse_aim_sens(v / 100.0f); char b[16]; snprintf(b, sizeof b, "%.2f", v / 100.0f); extra_set("PS3_MOUSE_AIM_SENS", b); })
           .d("Camera speed while aiming (Direct).").c(0).ex("PS3_MOUSE_AIM_SENS").off(!pick); }
     /* (fob) [map] the World Map speed rows are gone: no map hooks in Festival of Blood (the player, 2026-12-21) */
+    /* [menupad] the shortcut's row: the button shows it, a press lets the player hold another one */
+    { const uint32_t combo = cellPad_host_menu_combo();
+      mrow_action(R, "menupad", "Menu Controller Shortcut", menupad_names(combo), [] { menupad_begin(); })
+          .d("Hold these buttons for a second to open or close this menu. Press to pick others.").c(0).ex("PS3_MENU_COMBO").wh(WH_INSTANT)
+          .st(combo ? "F2 on the keyboard always works too." : "Only F2 on the keyboard opens this menu now.", !combo); }
     { char path[600] = "";
       if (!s_census) cellPad_host_input_map_path(path, sizeof path);
       mrow_action(R, "remap", "Buttons and keys", "Remap", [] { s_sub_want = SUB_REMAP; })
@@ -1655,7 +1671,7 @@ static void menu_census(void)
 /* ---- input ---------------------------------------------------------------------- */
 static bool menu_modal(void)
 {
-    return s_quit_ask || s_restart_ask || s_cf_ask || s_upd_ask || s_rm.state != RM_IDLE ||
+    return s_quit_ask || s_restart_ask || s_cf_ask || s_upd_ask || s_rm.state != RM_IDLE || s_mpad.state ||
            ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel);
 }
 static bool kp(ImGuiKey k, bool rep = true) { return ImGui::IsKeyPressed(k, rep); }
@@ -2434,6 +2450,7 @@ static void draw_menu(double now)
     s_card_top = draw_card(dl, cd, W, H, show_split);
 
     quit_confirm();
+    menupad_popup(now);  /* [menupad] */
     restart_confirm();   /* [modsui] */
     conflict_dialog();   /* [modsui] a mod turned on conflicts with another */
     update_confirm();    /* [update] */
