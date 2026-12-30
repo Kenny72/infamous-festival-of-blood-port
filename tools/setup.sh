@@ -1009,7 +1009,8 @@ if [ $pgo = 0 ]; then
     elif [ -z "$mptext" ]; then
         read -r mpurl mpsha mpname <<<"$("$venv/bin/python" -I "$root/tools/module_profile.py" asset 2>/dev/null)" || true
         if [ -n "${mpname:-}" ]; then
-            mptext="$dl/$mpname"
+            mptext="$root/tools/$mpname"   # it comes with the port; else the release's asset
+            { [ -f "$mptext" ] && [ "$(sha256sum "$mptext" | cut -c1-64)" = "$mpsha" ]; } || mptext="$dl/$mpname"
             if [ ! -f "$mptext" ] || [ "$(sha256sum "$mptext" | cut -c1-64)" != "$mpsha" ]; then
                 echo "  downloading the release's module profile ($mpname)"
                 if curl -fsSL --retry 2 --connect-timeout 30 -A "FestivalOfBlood-port-setup" -o "$mptext.part" "$mpurl" \
