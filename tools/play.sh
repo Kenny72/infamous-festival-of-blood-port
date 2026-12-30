@@ -50,7 +50,13 @@ tell() {
 (Missing: $exe)"; exit 1; }
 # The game's files, as tools/game_source.py lays them out: the PSN copy's folder, and the same files again (hard links)
 # as the boot volume. When only one of the two is there (a folder copied by hand), the other is made a link to it.
-hdd="$game/dev_hdd0/game/NPUA80657"; boot="$game/disc/PS3_GAME"
+# Which version it is: the title ID in the copy's PARAM.SFO (USA NPUA80657, Europe NPEA00322); the game asks for it too:
+# its languages and folders follow it (tools/play_fob.ps1 does the same)
+boot="$game/disc/PS3_GAME"; tid=NPUA80657
+for t in NPUA80657 NPEA00322; do
+    for d in "$boot" "$game/dev_hdd0/game/$t"; do grep -qa "$t" "$d/PARAM.SFO" 2>/dev/null && tid="$t"; done
+done
+hdd="$game/dev_hdd0/game/$tid"
 for pair in "$hdd|$boot" "$boot|$hdd"; do
     link="${pair%%|*}"; real="${pair##*|}"
     if [ ! -e "$link" ] && [ -d "$real/USRDIR" ]; then rm -f "$link"; mkdir -p "$(dirname "$link")" && ln -s "$(realpath --relative-to="$(dirname "$link")" "$real")" "$link"; fi

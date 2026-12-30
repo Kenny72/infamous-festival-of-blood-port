@@ -97,10 +97,10 @@
  ],
  "module_profile": {
   "name": "FestivalOfBloodGame-module-profile.proftext.gz",
-  "size": 1252731,
-  "sha256": "C1042DD445A25B6C83E4BCE5EA4F06ECF1363714F2DC436E84F4AF1E5C05ED99",
-  "use": "tools/setup.sh: tools/module_profile.py prepare --abi itanium, then the module's -fprofile-use",
-  "release": "v1.5"
+  "size": 1247270,
+  "sha256": "3FEF9C300EDC74624B63F18CC479504F57310DF7B7B0217852B272E300EE94DC",
+  "use": "tools/setup.sh: tools/module_profile.py prepare --abi itanium, then the module's -fprofile-use. It is in the Linux release zip (tools/make_release_zip_linux.py --module-profile), at tools/<name>",
+  "release": "v1.6"
  },
  "setup": {
   "name": "FestivalOfBlood-Installer.exe",

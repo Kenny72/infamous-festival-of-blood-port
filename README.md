@@ -80,13 +80,16 @@ The same port, built natively on Linux: no Wine or Proton. It needs a 64-bit Lin
 Bazzite, Ubuntu 22.04, Fedora 36 and later), a Vulkan driver, a CPU with SSE4.2 (AVX2 recommended) and about 20 GB free
 while it builds. Your game and your license are the same as on Windows.
 
-1. Download the port's source (**Code → Download ZIP**, or `git clone`) into a folder of your own.
-2. In that folder, run `bash setup.sh`. It finds the game in RPCS3 or asks for it; or name it:
-   `bash setup.sh --disc <NPUA80657 folder or .pkg> --rap <your .rap>`.
+1. Download **`FestivalOfBlood-port-v<version>-Linux-x64.zip`** from the [latest release](../../releases/latest) and
+   unpack it into a folder of your own (on the Steam Deck, in Desktop Mode).
+2. Double-click **Install Festival of Blood** and pick **your game** (the `.pkg` or the `NPUA80657` / `NPEA00322` folder)
+   and, if it asks, your **`.rap`**. It finds a copy installed in RPCS3 by itself.
 3. It downloads its build tools into the folder (nothing is installed, no password), compiles the port and your game once
-   (15 to 60 minutes) and starts it. After that, `bash setup.sh` plays, and so does the entry in the application menu.
+   (15 to 60 minutes) and starts it. After that, **Play Festival of Blood** plays, and so does the entry in the
+   application menu.
 
-`bash tools/install_gui.sh` does the same with windows, and can add the game to Steam for Game Mode.
+In a terminal, `./setup.sh` does the same (`./setup.sh --disc <your game> --rap <your .rap>`).
+The installer can also add the game to Steam, for Game Mode.
 Settings, saves (`game/gamedata`), backups (`saves-backup`) and each session's logs (`play`) are in the port's folder.
 
 Not on Linux: DLSS, FSR 3.1 and XeSS (FSR 1 works), and the Windows launcher and installer.

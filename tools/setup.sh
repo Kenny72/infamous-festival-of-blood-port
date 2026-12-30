@@ -5,10 +5,12 @@
 #                  [--rpcs3-bin <rpcs3 AppImage>] [--no-rpcs3] [--eboot <decrypted EBOOT.elf>] [--jobs N] [--no-desktop]
 #                  [--pgo | --no-pgo]
 #   tools/setup.sh --engine-only [--jobs N]
-#   --game       your game, the USA PSN version (NPUA80657, 01.00), the same picks as Windows' installer: its NPUA80657
-#                folder (for example RPCS3's dev_hdd0/game/NPUA80657, or RPCS3's own folder) or its .pkg file. It is put
+#   --game       your game, the PSN version (01.00) of the USA (NPUA80657) or Europe (NPEA00322), the same picks as
+#                Windows' installer: its title folder (for example RPCS3's dev_hdd0/game/NPUA80657, or RPCS3's own folder)
+#                or its .pkg file. It is put
 #                into game/disc by tools/game_source.py (the Windows installer's own code); --disc = --game.
-#   --rap        your license, UP9000-NPUA80657_00-BLOODSHP10041043.rap (the file RPCS3 or your PS3 uses for this game).
+#   --rap        your license, <CONTENT_ID>.rap (USA: UP9000-NPUA80657_00-BLOODSHP10041043.rap, Europe: EP9000-NPEA00322_00-...;
+#                the file RPCS3 or your PS3 uses for this game).
 #                Not needed when it is next to your game (or the .pkg), in
 #                game/gamedata/dev_hdd0/home/00000001/exdata, or in RPCS3's dev_hdd0/home/<user>/exdata: setup finds it
 #                there. It is kept in the port's own exdata.
@@ -49,7 +51,7 @@
 #   2. the build tools -> tools-cache/             -> work/port/build/FestivalOfBlood
 #      (LLVM 22.1.8, the sysroot, CMake, Ninja)  8. a desktop launcher (~/.local/share/applications)
 #      and the Python tools -> work/venv
-#   3. your game into game/disc and game/dev_hdd0/game/NPUA80657, the firmware files into
+#   3. your game into game/disc and game/dev_hdd0/game/<its title ID>, the firmware files into
 #      game/dev_flash (RPCS3's or Sony's)
 #   4. the game's EBOOT and the firmware modules decrypted -> eboot/EBOOT_fob100.elf, work/fw
 #   5. (the Python tools: made in step 2)
@@ -280,7 +282,7 @@ if [ -n "$disc" ] && { [ -f "$disc" ] || [ ! -f "$disc/PS3_GAME/PARAM.SFO" ] || 
     # not a disc's folder: RPCS3's own folder (its dev_hdd0/game/<ID>), else what tools/game_source.py finds (PS3_GAME
     # picked itself, the folder above the game's folder, a PSN title folder, a .pkg, an .iso)
     if [ -d "$disc" ]; then
-        for id in NPUA80657; do psn_dir "$disc/dev_hdd0/game/$id" && { disc="$disc/dev_hdd0/game/$id"; break; }; done
+        for id in NPUA80657 NPEA00322; do psn_dir "$disc/dev_hdd0/game/$id" && { disc="$disc/dev_hdd0/game/$id"; break; }; done
     fi
     gi=(); [ -n "${PORT_PY:-}" ] && mapfile -t gi < <(gs_info "$disc")
     gkind="${gi[0]:-}"; glay="${gi[1]:-}"; title="${gi[2]:-}"; gname="${gi[3]:-}"; gver="${gi[4]:-}"
@@ -298,8 +300,9 @@ if [ -n "$gkind" ]; then
     else
         gsrc="$(readlink -f "$disc")"; [ "$gkind" = folder ] && gsrc="$(readlink -f "$gsource")"
         case "$title" in
-            NPUA80657) ok ok "$what" "${gname:-inFAMOUS: Festival of Blood} [$title] ${gver:+$gver }" ;;
-            *) ok MISS "$what" "[$title] is not the USA PSN version of Festival of Blood (NPUA80657), the only one the port is made from" ;;
+            NPUA80657) ok ok "$what" "${gname:-inFAMOUS: Festival of Blood} [$title] USA ${gver:+$gver }" ;;
+            NPEA00322) ok ok "$what" "${gname:-inFAMOUS: Festival of Blood} [$title] Europe ${gver:+$gver }" ;;
+            *) ok MISS "$what" "[$title] is not the PSN version of Festival of Blood (NPUA80657 or NPEA00322), the only ones the port is made from" ;;
         esac
         if [ "${title:0:2}" = NP ] && [ "$gkind" = folder ] && [ ! -f "$gsrc/USRDIR/EBOOT.BIN" ]; then
             # (GitHub #40) a PS3_GAME folder made by hand from a PSN copy, without its EBOOT: RPCS3's own copy instead
@@ -318,13 +321,13 @@ if [ -n "$gkind" ]; then
         fi
     fi
 elif [ $engineonly = 1 ]; then ok note "Game" "not needed (--engine-only)"
-elif [ -z "$disc" ]; then ok MISS "Game" "--game <your game: the USA PSN version's NPUA80657 folder, or its .pkg>"
+elif [ -z "$disc" ]; then ok MISS "Game" "--game <your game: the PSN version's NPUA80657 or NPEA00322 folder, or its .pkg>"
 elif [ ! -f "$disc/PS3_GAME/PARAM.SFO" ]; then ok MISS "Game disc folder" "no PS3_GAME/PARAM.SFO in $disc"
 else
     disc="$(readlink -f "$disc")"; title=$(sfo "$disc/PS3_GAME/PARAM.SFO" TITLE_ID)
     case "$title" in
-        NPUA80657) ok ok "Game" "$(sfo "$disc/PS3_GAME/PARAM.SFO" TITLE) [$title]" ;;
-        *) ok MISS "Game" "[$title] is not the USA PSN version of Festival of Blood (NPUA80657), the only one the port is made from" ;;
+        NPUA80657|NPEA00322) ok ok "Game" "$(sfo "$disc/PS3_GAME/PARAM.SFO" TITLE) [$title]" ;;
+        *) ok MISS "Game" "[$title] is not the PSN version of Festival of Blood (NPUA80657 or NPEA00322), the only ones the port is made from" ;;
     esac
 fi
 # The update and the firmware files: the port's own copies in game/ (an earlier setup), RPCS3's when it has them
@@ -343,7 +346,7 @@ if [ -n "$title" ]; then
     if upd_ok "$root/game/dev_hdd0/game/$title"; then ok ok "Game files" "in game/dev_hdd0/game/$title"
     elif [ "${title:0:2}" = NP ] && [ -n "$gsrc" ]; then ok ok "Game files" "the PSN copy is its own last version (01.00): game/dev_hdd0/game/$title is made from your copy in step 3"
     elif [ -n "$upd" ] && upd_ok "$upd"; then ok ok "Game files" "copied from RPCS3 ($upd)"
-    elif [ "${title:0:2}" = NP ]; then ok MISS "Game files" "the game's own folder is needed: give the NPUA80657 folder (it holds PARAM.SFO and USRDIR), or the .pkg"
+    elif [ "${title:0:2}" = NP ]; then ok MISS "Game files" "the game's own folder is needed: give the $title folder (it holds PARAM.SFO and USRDIR), or the .pkg"
     else ok MISS "Game files" "the PSN copy's folder (PARAM.SFO and USRDIR/EBOOT.BIN, version 01.00) was not found"; fi
 fi
 if fw_ok "$root/game/dev_flash"; then ok ok "PS3 firmware files" "in game/dev_flash"
@@ -1037,7 +1040,7 @@ if [ $pgo = 0 ]; then
     elif [ -z "$mptext" ]; then
         read -r mpurl mpsha mpname <<<"$("$venv/bin/python" -I "$root/tools/module_profile.py" asset 2>/dev/null)" || true
         if [ -n "${mpname:-}" ]; then
-            mptext="$root/tools/$mpname"   # it comes with the port; else the release's asset
+            mptext="$root/tools/$mpname"   # it is in the Linux release zip (make_release_zip_linux.py); else the release's asset
             { [ -f "$mptext" ] && [ "$(sha256sum "$mptext" | cut -c1-64)" = "$mpsha" ]; } || mptext="$dl/$mpname"
             if [ ! -f "$mptext" ] || [ "$(sha256sum "$mptext" | cut -c1-64)" != "$mpsha" ]; then
                 echo "  downloading the release's module profile ($mpname)"

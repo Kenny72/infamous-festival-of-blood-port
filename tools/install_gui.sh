@@ -4,7 +4,7 @@
 # does "Play Festival of Blood" before the game is built; so does `bash tools/install_gui.sh`. The same build as ./setup.sh (tools/setup.sh), in dialogs: zenity, else kdialog; in a terminal without them.
 #   1. what it does (the game module is always compiled with the release's PGO profile; nothing plays by itself)
 #   2. your game: the one an earlier setup used or RPCS3 has installed (asked to confirm), else a folder picker: the
-#      NPUA80657 folder, or the folder with its .pkg. It is copied into this folder. When setup says it needs your
+#      NPUA80657 (USA) or NPEA00322 (Europe) folder, or the folder with its .pkg. It is copied into this folder. When setup says it needs your
 #      license (.rap), a file picker asks for it and setup goes on.
 #   3. a progress window with setup's steps (Cancel stops it; everything it says is in work/logs/install.log)
 #   4. the end: Play now (later: the program "Play Festival of Blood" in this folder starts tools/play.sh)
@@ -143,7 +143,7 @@ pick_folder() {   # prints the folder the player picked; 1 = cancelled
     for d in "$HOME/Emulation/roms/ps3" /run/media/*/Emulation/roms/ps3 /run/media/*/*/Emulation/roms/ps3; do
         [ -d "$d" ] && { start="$d"; break; }
     done
-    local text="Choose your Festival of Blood game (USA PSN version): its NPUA80657 folder, or the folder with its .pkg"
+    local text="Choose your Festival of Blood game (PSN version): its NPUA80657 (USA) or NPEA00322 (Europe) folder, or the folder with its .pkg"
     case $ui in
         zenity) zenity --file-selection --directory --title="$text" --filename="$start/" 2>/dev/null | tail -n 1 ;;
         kdialog) kdialog --title "$text" --getexistingdirectory "$start" 2>/dev/null | tail -n 1 ;;
@@ -154,7 +154,7 @@ pick_folder() {   # prints the folder the player picked; 1 = cancelled
     esac
 }
 game_folder() {   # game_folder <picked folder>: the game in it, as setup takes it (setup.sh --check-game: the title
-    # folder NPUA80657, the one game folder inside it, else the one .pkg in it)
+    # folder NPUA80657 or NPEA00322, the one game folder inside it, else the one .pkg in it)
     bash "$here/setup.sh" --check-game "$1" 2>/dev/null
 }
 pick_file() {   # pick_file <text> <name> <patterns>: prints the file the player picked; 1 = cancelled
@@ -469,7 +469,7 @@ Use this folder?" "Use it" "Choose another" "Your game was found"; then disc="";
 while [ -z "$disc" ]; do
     picked="$(pick_folder)" || exit 0
     [ -z "$picked" ] && exit 0
-    disc="$(game_folder "$picked")" || { msg error "There is no game in $picked. Choose the game's NPUA80657 folder (the one that holds PARAM.SFO and USRDIR), or the folder with its .pkg file."; disc=""; }
+    disc="$(game_folder "$picked")" || { msg error "There is no game in $picked. Choose the game's NPUA80657 or NPEA00322 folder (the one that holds PARAM.SFO and USRDIR), or the folder with its .pkg file."; disc=""; }
 done
 
 # setup stops with "  needs: rap <content id>" when it found no license: the file is asked for here, and setup runs again

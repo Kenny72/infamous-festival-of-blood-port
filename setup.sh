@@ -4,11 +4,11 @@
 #                                 after that: just play
 #   ./setup.sh --setup            build (or rebuild after an update) without playing
 #   ./setup.sh --play [...]       play only (tools/play.sh and its options)
-#   ./setup.sh --disc <your game> [tools/setup.sh options]   say where your game is (--game is the same): the USA PSN
-#                                 version's NPUA80657 folder (the one holding PARAM.SFO and USRDIR) or its .pkg. It also
-#                                 needs your license: --rap <file>.rap (or the .rap next to the game)
+#   ./setup.sh --disc <your game> [tools/setup.sh options]   say where your game is (--game is the same): the PSN
+#                                 version's NPUA80657 (USA) or NPEA00322 (Europe) folder (the one holding PARAM.SFO and
+#                                 USRDIR) or its .pkg. It also needs your license: --rap <file>.rap (or the .rap next to the game)
 #   ./setup.sh --find-disc        print the game setup would use (an earlier setup's, or the one installed in RPCS3:
-#                                 dev_hdd0/game/NPUA80657)
+#                                 dev_hdd0/game/NPUA80657 or NPEA00322)
 #   ./setup.sh --check-game <path>   print the game a picked folder or file is (as --disc takes it); exit 1 if none
 #   ./setup.sh --prepare --game <your game> [--dry-run]   for launchers (recomplauncher.json, as Setup.exe --prepare):
 #                                 build only, no message boxes, no desktop entry, Setup.exe's exit codes
@@ -36,21 +36,32 @@ gui_msg() {   # a message box when there is no terminal (a launcher started us),
     else say "$1"; fi
 }
 
-# The game folder: the one RPCS3 has installed (AppImage/EmuDeck, then Flatpak: dev_hdd0/game/NPUA80657)
-psn_folder() {   # psn_folder <folder>: the game's title folder (PARAM.SFO of NPUA80657 + its EBOOT)
-    [ -f "$1/PARAM.SFO" ] && [ -f "$1/USRDIR/EBOOT.BIN" ] && grep -qa NPUA80657 "$1/PARAM.SFO" 2>/dev/null
+# The game: the PSN version, USA (NPUA80657) or Europe (NPEA00322): the same program, which picks its languages by the
+# title ID in PARAM.SFO. The game folder: the one RPCS3 has installed (AppImage/EmuDeck, then Flatpak: dev_hdd0/game/<ID>)
+IDS="NPUA80657 NPEA00322"
+psn_folder() {   # psn_folder <folder>: the game's title folder (PARAM.SFO of NPUA80657 or NPEA00322 + its EBOOT)
+    [ -f "$1/PARAM.SFO" ] && [ -f "$1/USRDIR/EBOOT.BIN" ] && grep -qaE "NPUA80657|NPEA00322" "$1/PARAM.SFO" 2>/dev/null
 }
 # this folder's own copy, from an earlier setup (tools/game_source.py put it there)
-own_game() { psn_folder "$here/game/dev_hdd0/game/NPUA80657" && printf '%s\n' "$here/game/dev_hdd0/game/NPUA80657"; }
+# (the one game/disc holds first: an install that went from one version to the other keeps the old folder too)
+own_game() {
+    local id
+    for id in $IDS; do
+        grep -qa "$id" "$here/game/disc/PS3_GAME/PARAM.SFO" 2>/dev/null && psn_folder "$here/game/dev_hdd0/game/$id" \
+            && { printf '%s\n' "$here/game/dev_hdd0/game/$id"; return 0; }
+    done
+    for id in $IDS; do psn_folder "$here/game/dev_hdd0/game/$id" && { printf '%s\n' "$here/game/dev_hdd0/game/$id"; return 0; }; done
+    return 1
+}
 find_disc() {
-    local h
+    local h id
     for h in "${XDG_CONFIG_HOME:-$HOME/.config}/rpcs3/dev_hdd0" "$HOME/.var/app/net.rpcs3.RPCS3/config/rpcs3/dev_hdd0"; do
-        psn_folder "$h/game/NPUA80657" && { printf '%s\n' "$h/game/NPUA80657"; return 0; }
+        for id in $IDS; do psn_folder "$h/game/$id" && { printf '%s\n' "$h/game/$id"; return 0; }; done
     done
     return 1
 }
 # game_pick <path>: the game a picked folder or file is, as tools/setup.sh --disc takes it (it checks which game it is):
-# the title folder NPUA80657 (picked itself, its USRDIR, or a folder above it such as RPCS3's own), a .pkg file, the one
+# the title folder NPUA80657 or NPEA00322 (picked itself, its USRDIR, or a folder above it such as RPCS3's own), a .pkg file, the one
 # game folder inside the picked one, else the one .pkg in it (a folder picker can't pick a file). Nothing and 1 when
 # there is none.
 game_pick() {
@@ -61,7 +72,8 @@ game_pick() {
         [ "$(head -c 4 "$d" 2>/dev/null | od -An -tx1 | tr -d ' \n')" = 7f504b47 ] && { printf '%s\n' "$d"; return 0; }   # \x7fPKG
         return 1
     fi
-    for c in "$d" "$d/PS3_GAME" "$d/NPUA80657" "$d/game/NPUA80657" "$d/dev_hdd0/game/NPUA80657"; do
+    for c in "$d" "$d/PS3_GAME" "$d/NPUA80657" "$d/game/NPUA80657" "$d/dev_hdd0/game/NPUA80657" \
+             "$d/NPEA00322" "$d/game/NPEA00322" "$d/dev_hdd0/game/NPEA00322"; do
         psn_folder "$c" && { printf '%s\n' "$c"; return 0; }
     done
     [ "$(basename "$d")" = USRDIR ] && psn_folder "$(dirname "$d")" && { dirname "$d"; return 0; }
@@ -76,7 +88,7 @@ game_pick() {
 # every message go to stderr (GitHub #54: the question was printed on stdout, so it became the "folder").
 ask_disc() {
     local d=""
-    local text="Choose your inFAMOUS: Festival of Blood (USA PSN version): its NPUA80657 folder (the one that holds PARAM.SFO and USRDIR), or the folder with its .pkg."
+    local text="Choose your inFAMOUS: Festival of Blood (PSN version): its NPUA80657 (USA) or NPEA00322 (Europe) folder (the one that holds PARAM.SFO and USRDIR), or the folder with its .pkg."
     if [ -t 0 ]; then
         say "$text" >&2; read -r -p "Game folder (or .pkg file): " d
         # typed or dragged into the terminal: quotes around it, a trailing space, ~ for the home folder
@@ -91,7 +103,7 @@ ask_disc() {
     [ "$d" = "/" ] || d="${d%/}"
     [ -z "$d" ] && return 1
     game_pick "$d" && return 0
-    say "The game is not in: $d (no NPUA80657 folder with PARAM.SFO and USRDIR/EBOOT.BIN, no .pkg)" >&2
+    say "The game is not in: $d (no NPUA80657 or NPEA00322 folder with PARAM.SFO and USRDIR/EBOOT.BIN, no .pkg)" >&2
     return 1
 }
 
@@ -104,7 +116,7 @@ build() {
         [ -z "$disc" ] && disc="$(find_disc)"
         [ -z "$disc" ] && disc="$(ask_disc)"
         if [ -z "$disc" ]; then
-            gui_msg "Setup needs your inFAMOUS: Festival of Blood: the USA PSN version's NPUA80657 folder or its .pkg. Run: ./setup.sh --disc <your game>"
+            gui_msg "Setup needs your inFAMOUS: Festival of Blood: the PSN version's NPUA80657 (USA) or NPEA00322 (Europe) folder, or its .pkg. Run: ./setup.sh --disc <your game>"
             exit 2
         fi
         say "Your game: $disc"
@@ -159,7 +171,7 @@ if [ $prepare = 1 ]; then
         set -- "${rest[@]}"; disc="$g"
     fi
     if [ -z "$disc" ] || ! game_pick "$disc" >/dev/null; then
-        why="No game in: ${disc:-(none given)}. Pick the NPUA80657 folder (the one that holds PARAM.SFO and USRDIR), or the game's .pkg."
+        why="No game in: ${disc:-(none given)}. Pick the NPUA80657 (USA) or NPEA00322 (Europe) folder (the one that holds PARAM.SFO and USRDIR), or the game's .pkg."
         say "wrong-input game $why"   # RecompLauncher's Easy Setup goes back to the game's row
         say "$why"
         exit 71

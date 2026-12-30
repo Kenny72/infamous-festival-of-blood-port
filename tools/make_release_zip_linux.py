@@ -7,6 +7,11 @@ here twice: static, no C library, the same files for every x86-64 Linux; their S
 Linux.txt". Left out: the Windows starters at the top (Setup.cmd, Play Festival of Blood.cmd), so the folder has one of each.
     python -I tools/make_release_zip_linux.py --version 0.5.4 --repo <clone of Kenny72/infamous-festival-of-blood-port>
                                               [--commit HEAD] [--out <folder>] [--llvm <LLVM folder>]
+                                              --module-profile <FestivalOfBloodGame-module-profile.proftext.gz>
+--module-profile: the release's speed profile for the game module (tools/make_slim_assets.py makes it beside the engine
+package); it goes in as tools/<its name>, where tools/setup.sh looks first. Its size and SHA-256 must be the ones the
+commit's tools/slim_assets.json names ("module_profile"). It is not in git: one copy per release would grow the
+repository. --no-module-profile makes a zip without it (the game is then compiled without the profile: slower).
 --llvm: the clang to compile the launcher with (default: PORT_LLVM, else tools-cache/llvm of the repo or of this
 script's folder, else clang on PATH); linked with its lld, else with the GNU linker (ld.bfd).
 --tar: also FestivalOfBlood-port-v<version>-Linux-x64.tar.xz, the same files and modes (RecompLauncher's guide asks Linux
@@ -17,6 +22,7 @@ import io
 import os
 import re
 import struct
+import json
 import subprocess
 import sys
 import tarfile
@@ -29,9 +35,13 @@ ap.add_argument("--repo", required=True)
 ap.add_argument("--commit", default="HEAD")
 ap.add_argument("--out", default=".")
 ap.add_argument("--llvm", default="")
+ap.add_argument("--module-profile", default="")
+ap.add_argument("--no-module-profile", action="store_true")
 ap.add_argument("--tar", action="store_true",
                 help="also <name>.tar.xz with the same files and modes (RecompLauncher's guide asks Linux releases for a tarball)")
 a = ap.parse_args()
+if not a.module_profile and not a.no_module_profile:
+    sys.exit("give --module-profile <FestivalOfBloodGame-module-profile.proftext.gz> (or --no-module-profile)")
 
 sha = subprocess.run(["git", "-C", a.repo, "rev-parse", a.commit], capture_output=True, text=True, check=True).stdout.strip()
 tar_bytes = subprocess.run(["git", "-C", a.repo, "-c", "core.autocrlf=false", "archive", "--format=tar", sha],
@@ -65,8 +75,9 @@ Everything the build needs is downloaded into this folder (about 2 GB).
 2. Double-click "Install Festival of Blood" in this folder. If the desktop asks whether to run it, choose Execute / Run.
    GNOME (Ubuntu, Fedora Workstation): if the file manager opens it as a file or says it cannot open it, right-click
    it and choose "Run as a Program", or open a terminal in this folder and type:  bash tools/install_gui.sh
-3. Follow the windows: pick your game (the USA PSN version): its NPUA80657 folder, or the folder with its .pkg. The build
-   takes 15-60 minutes. It needs your license, UP9000-NPUA80657_00-BLOODSHP10041043.rap: keep it next to the game (or
+3. Follow the windows: pick your game (the PSN version, USA or Europe): its NPUA80657 or NPEA00322 folder, or the folder
+   with its .pkg. The build takes 15-60 minutes. It needs your license (USA: UP9000-NPUA80657_00-BLOODSHP10041043.rap,
+   Europe: EP9000-NPEA00322_00-....rap): keep it next to the game (or
    the .pkg), or choose it when the installer asks.
 
 Then play: double-click "Play Festival of Blood" in this folder (or start it from the application menu, or from Steam with
@@ -108,6 +119,17 @@ def build_launcher(src_text, work, defs):
     sys.exit("compiling the launcher failed:\n" + "\n".join(errs))
 
 
+# the release's speed profile: exactly the one the commit's tools/slim_assets.json names
+mpe, mpdata = {}, b""
+if a.module_profile:
+    import hashlib as _hp
+    with tarfile.open(fileobj=io.BytesIO(tar_bytes)) as t:
+        mpe = json.loads(t.extractfile("tools/slim_assets.json").read().decode("utf-8")).get("module_profile") or {}
+    mpdata = open(a.module_profile, "rb").read()
+    if (mpe.get("name") != os.path.basename(a.module_profile) or mpe.get("size") != len(mpdata)
+            or str(mpe.get("sha256", "")).lower() != _hp.sha256(mpdata).hexdigest()):
+        sys.exit(f"{a.module_profile} is not the profile tools/slim_assets.json names ({mpe.get('name')}, {mpe.get('size')} bytes)")
+
 files, bad = 0, []
 os.makedirs(a.out, exist_ok=True)
 tmp = out + ".part"
@@ -132,6 +154,14 @@ with tarfile.open(fileobj=io.BytesIO(tar_bytes)) as t, zipfile.ZipFile(tmp, "w",
         z.writestr(zi, t.extractfile(m).read())
         names.append(m.name)
         files += 1
+    if mpdata:
+        mi = zipfile.ZipInfo("tools/" + mpe["name"], date_time=stamp)
+        mi.compress_type = zipfile.ZIP_STORED        # gzip already
+        mi.create_system = 3
+        mi.external_attr = 0o100644 << 16
+        z.writestr(mi, mpdata)
+        files += 1
+        print(f"  tools/{mpe['name']}: the speed profile, {len(mpdata)} bytes, as tools/slim_assets.json names it")
     import tempfile
     src_text = t.extractfile("tools/launcher/launcher.c").read().decode("utf-8")
     import hashlib as _h
