@@ -53,8 +53,9 @@ GAME = re.compile(r"\.(elf|self|sprx|prx|pkg|rap|edat|sdat|pup|iso)$|\.psarc|(^|
                   r"|TROPCONF\.SFM)$|(^|/)TROP_?\d*\.SFM$|(^|/)recomp_achievements[^/]*\.json$|(^|/)keys/|disc_?keys|\.keys$", re.I)
 # A PGO profile ("Optimise for this PC", tools/pgo_train.py) comes from running the game: it never leaves the player's PC
 PROFILE = re.compile(r"\.(profdata|profraw)$|^work/", re.I)
-# The decryptor (committed to the public repository on its own): left out of the zip; setup fetches it
-OWN = re.compile(r"^tools/(ps3tool[^/]*|keys/disc_keys\.example\.json)$", re.I)
+# The example key files: left out. tools/ps3tool.py stays in, as in the Windows zip (fob 1.3: fetching it stopped an
+# install when GitHub answered 503, and RecompLauncher wants everything the setup step needs in the release file)
+OWN = re.compile(r"^tools/(ps3tool\.keys\.example|keys/disc_keys\.example\.json)$", re.I)
 # Windows' starters at the top ("Play Festival of Blood.cmd" beside the program "Play Festival of Blood" was one more thing to choose)
 WINDOWS = re.compile(r"^[^/]+\.(cmd|bat|exe)$", re.I)
 # every entry dated 26 hours ago (GitHub #21/#22: a ZIP's times have no time zone; a future time stalls the build).
@@ -139,7 +140,7 @@ with tarfile.open(fileobj=io.BytesIO(tar_bytes)) as t, zipfile.ZipFile(tmp, "w",
         if not m.isfile():
             continue
         if OWN.search(m.name):
-            print("  left out (setup fetches it):", m.name)
+            print("  left out (an example):", m.name)
             continue
         if WINDOWS.search(m.name):
             print("  left out (Windows):", m.name)
