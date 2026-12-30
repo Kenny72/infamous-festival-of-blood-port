@@ -47,7 +47,16 @@ fi
 
 # ------------------------------------------------------------------ dialogs
 esc() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }   # zenity's text is Pango markup
+win_py="$here/tools-cache/python/bin/python3"
+own_window=0   # 1 = the port's own window works here (win_check below); the dialogs stay the fallback
+win() { "$win_py" -I "$here/tools/install_window.py" "$@" 2>/dev/null; }
 msg() {   # msg info|error <text>
+    if [ $own_window = 1 ]; then
+        local head="One more thing"
+        [ "$1" = error ] && head="Something went wrong"
+        case "$2" in "Added to Steam"*) head="Added to Steam" ;; "Setup stopped: stopped by the player"*) head="Installation stopped" ;; esac
+        win ask "$head" "$2" "OK"; [ $? = 3 ] || return 0
+    fi
     case $ui in
         zenity) zenity --"$1" --title="$title" --width=560 --text="$(esc "$2")" 2>/dev/null ;;
         kdialog) if [ "$1" = error ]; then kdialog --title "$title" --error "$2"; else kdialog --title "$title" --msgbox "$2"; fi 2>/dev/null ;;
@@ -55,7 +64,10 @@ msg() {   # msg info|error <text>
     esac
     return 0
 }
-ask() {   # ask <text> <yes> <no>: 0 = yes
+ask() {   # ask <text> <yes> <no> [<heading>]: 0 = yes
+    if [ $own_window = 1 ]; then
+        local rc=0; win ask "${4:-Festival of Blood Setup}" "$1" "$2" "$3" || rc=$?; [ $rc = 3 ] || return $rc
+    fi
     case $ui in
         zenity) zenity --question --title="$title" --width=560 --text="$(esc "$1")" --ok-label="$2" --cancel-label="$3" 2>/dev/null ;;
         kdialog) kdialog --title "$title" --yesno "$1" --yes-label "$2" --no-label "$3" 2>/dev/null ;;
@@ -63,6 +75,11 @@ ask() {   # ask <text> <yes> <no>: 0 = yes
     esac
 }
 menu() {   # menu <text> <tag> <label> [<tag> <label> ...]: prints the chosen tag (the first is preselected)
+    if [ $own_window = 1 ] && [ $# -le 9 ]; then   # (room for four buttons)
+        local rc=0 head="Add to Steam"
+        case "$1" in *"is installed in this folder"*) head="Welcome back" ;; esac
+        win menu "$head" "$@" || rc=$?; [ $rc = 3 ] || return $rc
+    fi
     local text="$1" on=TRUE k=on i=0 r h; shift
     h=$(( 180 + 20 * $(printf '%s\n' "$text" | wc -l) + 30 * ($# / 2) )); [ $h -lt 340 ] && h=340
     local z=() kd=() tags=()
@@ -79,13 +96,25 @@ menu() {   # menu <text> <tag> <label> [<tag> <label> ...]: prints the chosen ta
     esac
 }
 first_screen() {   # the intro with the checkbox: prints the ticked ones ("steam"), one a line; 1 = cancelled
+    local need_dl="about 2 GB of build tools (once), and 200 MB of PS3 firmware from Sony if RPCS3 has none." need_time
+    [ -f "$here/tools-cache/llvm/.ready" ] && need_dl="the build tools are here already; 200 MB of PS3 firmware from Sony if RPCS3 has none."
+    secs=(); step_secs 8; need_time=$(( $(sum "${secs[@]}") / 60 ))
+    need_time="about $need_time to $((need_time * 2)) minutes, depending on this PC and your connection."
+    if [ $own_window = 1 ]; then
+        local rc=0 out
+        out="$(win intro "$here" "$need_dl" "$need_time" "about 20 GB while it builds, 12 GB afterwards" "${steam_users:+$steam_label}")" || rc=$?
+        [ $rc = 0 ] && [ "$out" = ticked ] && echo steam
+        [ $rc = 3 ] || return $rc
+    fi
     local text="This builds inFAMOUS: Festival of Blood from your own copy of the game, in this folder:
 $here
 
-It takes 15-60 minutes and about 12 GB of free space (your game is copied into this folder, so it
-plays without your copy afterwards). It gets the PS3 firmware files (from RPCS3 when it has them,
-else from Sony's servers) and its own build tools (about 2 GB, into this folder). Nothing is
-installed on the system, it works the same on every Linux, and your game folder is never changed.
+Download: ${need_dl}
+Time: ${need_time}
+Free space: about 20 GB while it builds, 12 GB afterwards.
+
+Your game is copied into this folder, so it plays without your copy afterwards. Nothing is installed
+on the system, and your own copy is never changed.
 
 The game is compiled optimised, with what the port learned once on its own PC: nothing plays by
 itself here." r
@@ -141,12 +170,30 @@ pick_file() {   # pick_file <text> <name> <patterns>: prints the file the player
 }
 
 # ------------------------------------------------------------------ the progress window
-# Step weights (percent of the bar), from a clean install on a Steam Deck (2026-11-21: 50 min with PGO, the steps 0, 2,
-# 4, 0, 0, 0.4, 25, 9, 10, 0 min); the "  progress: N%" lines move the bar inside the long steps (rebuild.py's parts in
-# step 7, the training in step 8 of 10, the optimised compile in step 9 of 10).
-weights() {   # weights <steps>: "w1 w2 ..."
-    if [ "$1" = 10 ]; then echo "1 4 8 0 0 1 48 18 20 0"; else echo "1 7 14 0 0 1 77 0"; fi
+# How long each step takes, in seconds: a ROG Ally's own times (2026-12-30: 18 min in all, 8 cores, 4 compile jobs). Step 2
+# is nearly all the compiler's 1.9 GB download and its unpacking (none when it is there already), step 7 the build. They
+# are the bar's weights and the first guess of the time left; each step's own progress then takes over (time_left).
+# The "  progress: N%" lines move the bar inside the long steps (setup.sh's download, rebuild.py's parts in step 7, the
+# training in step 8 of 10, the optimised compile in step 9 of 10).
+secs=()
+step_secs() {   # step_secs <steps>
+    local tools=360 build=600 cores
+    [ -f "$here/tools-cache/llvm/.ready" ] && [ $step_now -lt 2 ] && tools=20
+    [ ${#secs[@]} -gt 0 ] && tools=${secs[1]}   # (kept: the compiler is ready while step 2 goes on)
+    cores=$(nproc 2>/dev/null || echo 8); [ "$cores" -lt 16 ] && build=$((600 * 16 / cores)); [ $build -gt 3000 ] && build=3000
+    if [ "$1" = 10 ]; then secs=(20 $tools 60 5 1 60 $build 420 $((build / 2)) 5); else secs=(20 $tools 60 5 1 60 $build 8); fi
 }
+step_now=0
+sum() { local t=0 x; for x in "$@"; do t=$((t + x)); done; echo $t; }
+# time_left <step> <its percent> <seconds in it>: the seconds still to go. This step from its own speed once it says
+# enough (8 percent and 20 seconds), else from the table; then the steps after it
+time_left() {
+    local own=${secs[$(($1 - 1))]:-0} p="$2" el="$3" rest
+    rest=$(sum "${secs[@]:$1}")
+    if [ "$p" -ge 8 ] && [ "$el" -ge 20 ]; then own=$((el * (100 - p) / p)); else own=$((own * (100 - p) / 100)); fi
+    echo $((own + rest))
+}
+left_text() { if [ "$1" -ge 90 ]; then echo "About $(( ($1 + 30) / 60 )) min left"; else echo "Less than 2 min left"; fi; }
 # rebuild.py's parts inside step 7: where each starts and how much of the step it takes (percent; the translation of
 # the game's code is about half of it, the compile the other half)
 part_start() {
@@ -155,21 +202,40 @@ part_start() {
 part_size() { case "$1" in firmware|spu) echo 1 ;; ppu) echo 45 ;; jobs) echo 5 ;; compile) echo 48 ;; *) echo 0 ;; esac; }
 
 zpid=""; zfd=""; kref=""; qd=""
+# The port's own window (tools/install_window.py, on setup's Python): used when this desktop can show it, else the
+# dialogs' progress bar. PORT_SETUP_PLAIN=1 keeps to the dialogs.
+wpid=""; wfd=""
+win_check() {
+    own_window=0
+    [ -z "${PORT_SETUP_PLAIN:-}" ] && [ $ui != tty ] && [ -n "${DISPLAY:-}" ] && [ -x "$win_py" ] \
+        && timeout 20 "$win_py" -I "$here/tools/install_window.py" check >/dev/null 2>&1 && own_window=1
+    return 0
+}
 ui_open() {
+    if [ $own_window = 1 ]; then
+        coproc WIN { exec "$win_py" -I "$here/tools/install_window.py" progress 2>/dev/null; }
+        wpid=$WIN_PID; wfd=${WIN[1]}; return 0
+    fi
     case $ui in
         zenity)
             coproc ZEN { zenity --progress --title="$title" --width=640 --percentage=0 --auto-close \
-                             --text="Starting..." 2>/dev/null; }
+                             --text="${1:-Starting...}" 2>/dev/null; }
             zpid=$ZEN_PID; zfd=${ZEN[1]} ;;
         kdialog)
             qd="$(command -v qdbus6 || command -v qdbus || true)"
             if [ -n "$qd" ]; then
-                kref="$(kdialog --title "$title" --progressbar "Starting..." 100 2>/dev/null)"
+                kref="$(kdialog --title "$title" --progressbar "${1:-Starting...}" 100 2>/dev/null)"
                 $qd $kref showCancelButton true >/dev/null 2>&1
             fi ;;
     esac
 }
-ui_set() {   # ui_set <percent> <text>
+ui_set() {   # ui_set <percent> <text> <step> <detail> <time left> <so far>
+    if [ $own_window = 1 ]; then
+        local phase
+        case "$3" in 0|1) phase=0 ;; 2) phase=1 ;; 3|4|5) phase=2 ;; 6) phase=3 ;; 7) phase=4 ;; *) phase=5; [ "$steps_all" = 10 ] && [ "$3" -lt 10 ] && phase=4 ;; esac
+        [ -n "$wpid" ] && kill -0 "$wpid" 2>/dev/null && printf '%s\t%s\t%s\t%s\t%s\n' "$1" "$phase" "${4//[$'\t\n']/ }" "$5" "$6" >&"$wfd" 2>/dev/null
+        return 0
+    fi
     case $ui in
         zenity) local t; t="$(esc "$2")"; t="${t//$'\n'/\\n}"   # (one line: zenity turns "\n" into a line break)
                 [ -n "$zpid" ] && kill -0 "$zpid" 2>/dev/null && printf '%s\n# %s\n' "$1" "$t" >&"$zfd" 2>/dev/null ;;
@@ -179,6 +245,7 @@ ui_set() {   # ui_set <percent> <text>
     return 0
 }
 ui_cancelled() {   # 0 = the player pressed Cancel (or closed the window)
+    if [ $own_window = 1 ]; then [ -n "$wpid" ] && ! kill -0 "$wpid" 2>/dev/null; return; fi
     case $ui in
         zenity) [ -n "$zpid" ] && ! kill -0 "$zpid" 2>/dev/null ;;
         kdialog) [ -n "$kref" ] && [ "$($qd $kref wasCancelled 2>/dev/null)" = true ] ;;
@@ -186,6 +253,10 @@ ui_cancelled() {   # 0 = the player pressed Cancel (or closed the window)
     esac
 }
 ui_close() {
+    if [ $own_window = 1 ]; then
+        if [ -n "$wpid" ]; then exec {wfd}>&- 2>/dev/null; kill "$wpid" 2>/dev/null; wait "$wpid" 2>/dev/null; wpid=""; fi
+        return 0
+    fi
     case $ui in
         zenity) if [ -n "$zpid" ]; then exec {zfd}>&- 2>/dev/null; kill "$zpid" 2>/dev/null; wait "$zpid" 2>/dev/null; zpid=""; fi ;;
         kdialog) [ -n "$kref" ] && $qd $kref close >/dev/null 2>&1; kref="" ;;
@@ -198,8 +269,8 @@ run_setup() {   # run_setup <setup.sh options>: setup in the background, its ste
     if [ $ui = tty ]; then PORT_SETUP_NO_BOX=1 bash "$here/setup.sh" --setup "$@" 2>&1 | tee "$log"; return "${PIPESTATUS[0]}"; fi
     : > "$log"
     PORT_SETUP_NO_BOX=1 setsid bash "$here/setup.sh" --setup "$@" > "$log" 2>&1 < /dev/null &
-    local spid=$! n=0 m line steps=8 step=0 stext="Starting" base=0 w=() part="" detail="" note="" pct=0 t0 rc
-    t0=$(date +%s)
+    local spid=$! n=0 m line steps=8 step=0 stext="Starting" base=0 part="" detail="" note="" pct=0 sp=0 t0 ts now left all rc
+    t0=$(date +%s); ts=$t0; secs=(); step_now=0; step_secs 8; steps_all=8; all=$(sum "${secs[@]}")
     trap '' PIPE
     ui_open
     while kill -0 "$spid" 2>/dev/null; do
@@ -211,32 +282,34 @@ run_setup() {   # run_setup <setup.sh options>: setup in the background, its ste
                 "== ["*/*"] "*)
                     step="${line#== [}"; steps="${step#*/}"; steps="${steps%%]*}"; step="${step%%/*}"
                     stext="${line#*] }"; stext="${stext%   (*min so far)}"; detail=""; note=""; part=""
-                    read -r -a w <<< "$(weights "$steps")"
-                    base=0; local i; for ((i = 1; i < step; i++)); do base=$((base + ${w[$((i - 1))]:-0})); done
-                    pct=$base ;;
+                    step_now=$step; [ "$steps" = "$steps_all" ] || { steps_all=$steps; step_secs "$steps"; all=$(sum "${secs[@]}"); }
+                    base=$(sum "${secs[@]:0:$((step - 1))}"); sp=0; ts=$(date +%s) ;;
                 "["*"]")   # rebuild.py: one of its parts begins
                     part="${line#[}"; part="${part%]}"
                     if [ "$(part_start "$part")" -ge 0 ]; then
-                        pct=$((base + ${w[$((step - 1))]:-0} * $(part_start "$part") / 100))
-                        [ "$steps" = 10 ] && [ "$step" = 9 ] && pct=$base   # (step 9 of 10 is only the compile)
+                        sp=$(part_start "$part")
+                        [ "$steps" = 10 ] && [ "$step" = 9 ] && sp=0   # (step 9 of 10 is only the compile)
                     fi ;;
                 "  progress: "*)
                     detail="${line#  progress: }"
                     local p="${detail%%%*}"
                     if [ "$p" -ge 0 ] 2>/dev/null; then
-                        local ws=${w[$((step - 1))]:-0} s0=0 sz=100
+                        local s0=0 sz=100
                         if [ -n "$part" ] && [ "$(part_start "$part")" -ge 0 ] && ! { [ "$steps" = 10 ] && [ "$step" = 9 ]; }; then
                             s0=$(part_start "$part"); sz=$(part_size "$part")
                         fi
-                        pct=$((base + ws * (s0 + sz * p / 100) / 100))
+                        sp=$((s0 + sz * p / 100)); detail="${detail#*% }"
                     fi ;;
                 "  player-note: "*) note="${line#  player-note: }" ;;
             esac
         done
+        now=$(date +%s); [ "$step" -ge 1 ] || step_now=1
+        pct=$(( (base + ${secs[$((step_now - 1))]:-0} * sp / 100) * 100 / all )); [ $pct -gt 99 ] && pct=99
+        left="$(left_text "$(time_left "$step_now" "$sp" $((now - ts)))")"
         ui_set "$pct" "Step $step of $steps: ${stext}${note:+
 $note}${detail:+
 $detail}
-($(( ($(date +%s) - t0) / 60 )) min so far)"
+$left ($(( (now - t0) / 60 )) min so far)" "$step" "${note:-$detail}" "$left" "$(( (now - t0) / 60 )) min so far"
         if ui_cancelled; then
             if ask "Stop the installation? What is done so far stays: run the installer again to go on." "Stop it" "Go on"; then
                 kill -TERM -- "-$spid" 2>/dev/null; sleep 2; kill -KILL -- "-$spid" 2>/dev/null
@@ -244,7 +317,7 @@ $detail}
                 echo "== FAILED: stopped by the player" >> "$log"
                 return 1
             fi
-            ui_open; ui_set "$pct" "Step $step of $steps: $stext"
+            ui_open; ui_set "$pct" "Step $step of $steps: $stext" "$step" "$detail" "$left" ""
         fi
     done
     wait "$spid"; rc=$?
@@ -342,6 +415,17 @@ It starts $steam_exe (if you move this folder, add it again). A copy of Steam's 
 }
 
 # ------------------------------------------------------------------ what to do
+# setup's Python first (37 MB, a few seconds): the installer's own window runs on it
+if [ $ui != tty ] && [ -n "${DISPLAY:-}" ] && [ -z "${PORT_SETUP_PLAIN:-}" ]; then
+    if [ ! -x "$win_py" ]; then
+        ui_open "Getting the installer ready (37 MB to download)..."; ui_set 1 "Getting the installer ready (37 MB to download)..." 1 "" "" ""
+        mkdir -p "$here/tools-cache/dl" "$here/work/logs"
+        ( . "$here/tools/libc_headers.sh" && . "$here/tools/buildenv.sh" && be_python "$here/tools-cache" "$here/tools-cache/dl" ) >> "$log" 2>&1 || true
+        ui_cancelled && exit 0
+        ui_close
+    fi
+    win_check
+fi
 built=0; [ -x "$exe" ] && { [ -f "$here/work/port/build/libFestivalOfBloodGame.so" ] || [ -f "$here/work/port/build/libFestivalOfBloodGame_v2.so" ]; } && built=1
 current="$(tail -n 1 "$here/port-version.txt" 2>/dev/null)"
 pgo_state="$(cat "$here/work/setup-pgo" 2>/dev/null)"
@@ -369,17 +453,19 @@ else
     if printf '%s\n' "$sel" | grep -qx steam; then steam_ask_name || true; fi
 fi
 
-# setup's menu entry (~/.local/share/applications/festival-of-blood-port.desktop) is kept when it starts another folder's game
+# setup's menu entry (~/.local/share/applications/festival-of-blood-port.desktop) is kept when it starts another folder's game (one
+# that is still there)
 entry="${XDG_DATA_HOME:-$HOME/.local/share}/applications/festival-of-blood-port.desktop"
 menu_too=", or find Festival of Blood in the application menu"
 play_how="double-click \"Play Festival of Blood\" in this folder ($here)"
 [ -f "$here/Play Festival of Blood" ] || play_how="./setup.sh --play in this folder ($here)"
-if [ -f "$entry" ] && ! grep -qxF "Path=$here" "$entry"; then args+=(--no-desktop); menu_too=""; fi
+other="$(sed -n 's/^Path=//p' "$entry" 2>/dev/null | head -n 1)"
+if [ -n "$other" ] && [ "$other" != "$here" ] && [ -d "$other" ]; then args+=(--no-desktop); menu_too=""; fi
 
 disc="$(bash "$here/setup.sh" --find-disc 2>/dev/null)"
 if [ -n "$disc" ] && [ $built = 0 ] && ! ask "Your game: $disc
 
-Use this folder?" "Use it" "Choose another"; then disc=""; fi
+Use this folder?" "Use it" "Choose another" "Your game was found"; then disc=""; fi
 while [ -z "$disc" ]; do
     picked="$(pick_folder)" || exit 0
     [ -z "$picked" ] && exit 0
@@ -410,10 +496,12 @@ if [ $built_ok = 1 ]; then
         "not used: "*) how="Ready to play. The optimised build didn't work this time (${pgo_line#not used: }), so the game was built the normal way." ;;
         *) how="Ready to play." ;;
     esac
+    [ $own_window = 1 ] && [ "$how" = "Ready to play." ] && how="The game is built."
+    [ $own_window = 1 ] && how="${how#Ready to play. }" && how="${how/#Ready to play, optimised./The game is built, optimised.}"
     if ask "$how${mins:+ (setup took $mins min)}
 
 To play later: ${play_how}${menu_too}.
-In the game: F1 = FPS counter, F2 = settings." "Play now" "Close"; then play; fi
+In the game: F1 = FPS counter, F2 = settings." "Play now" "Close" "Ready to play"; then play; fi
 else
     why="$(sed -n 's/^== FAILED: //p' "$log" | tail -n 1)"
     miss="$(sed -n 's/^  MISS  //p' "$log")"   # step 1's checks that failed

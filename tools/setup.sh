@@ -169,13 +169,36 @@ mkdir -p "$cache" "$deps" "$dl"
 . "$root/tools/buildenv.sh"       # be_*: the build environment of every distribution (Python, the sysroot, SDL3)
 ldlist() { ldconfig -p 2>/dev/null || /sbin/ldconfig -p 2>/dev/null || true; }
 
-# download <url> <file> <sha256 or ""> <what>: retried once, checked when a SHA-256 is given
+# size of a download, from the server's headers (after its redirects), 0 when it does not say
+url_size() { local n; n="$(curl -fsIL --connect-timeout 15 --max-time 30 -A "FestivalOfBlood-port-setup" "$1" 2>/dev/null | tr -d '\r' | awk 'tolower($1) == "content-length:" {n = $2} END {print n + 0}')" || true; echo "${n:-0}"; }
+# A big download's progress (no terminal: the installer's window reads it): how much, how fast, how long still
+dl_watch() {   # dl_watch <file being written> <its full size> <what> <its share of the step, percent>
+    local have speed left pct t1=$SECONDS h0 dt
+    h0=$(stat -c %s "$1" 2>/dev/null || echo 0)
+    while sleep 2; do
+        have=$(stat -c %s "$1" 2>/dev/null || echo 0); dt=$((SECONDS - t1)); [ "$dt" -ge 1 ] || continue
+        [ "$have" -ge "$h0" ] || { h0=0; t1=$SECONDS; continue; }   # (curl started the file again)
+        speed=$(( (have - h0) / dt )); [ "$speed" -gt 0 ] || { echo "  progress: $((have * $4 / $2))% downloading $3: waiting for the server"; continue; }
+        left=$(( ($2 - have) / speed )); pct=$((have * $4 / $2))
+        if [ $left -ge 90 ]; then left="about $(( (left + 30) / 60 )) min left"; else left="about $(( left / 10 * 10 + 10 )) s left"; fi
+        echo "  progress: $pct% downloading $3: $(awk -v a="$have" -v b="$2" -v s="$speed" 'BEGIN {printf "%.1f of %.1f GB, %.1f MB/s", a / 1e9, b / 1e9, s / 1e6}'), $left"
+    done
+}
+# download <url> <file> <sha256 or ""> <what> [<percent of the step>]: retried once, checked when a SHA-256 is given;
+# with a percentage, how far it is is said every 2 seconds
 download() {
-    local url="$1" out="$2" sha="$3" what="$4"
+    local url="$1" out="$2" sha="$3" what="$4" share="${5:-0}" size=0 watch="" rc
     if [ -f "$out" ] && { [ -z "$sha" ] || [ "$(sha256sum "$out" | cut -c1-64)" = "$sha" ]; }; then return 0; fi
     for try in 1 2; do
         echo "  downloading $what"
-        if curl -fL $([ -t 1 ] && echo -# || echo -sS) --retry 2 --connect-timeout 30 -A "FestivalOfBlood-port-setup" -o "$out.part" "$url"; then
+        rm -f "$out.part"; watch=""
+        if [ "$share" -gt 0 ] && [ ! -t 1 ]; then
+            size=$(url_size "$url"); [ "$size" -gt 0 ] && { dl_watch "$out.part" "$size" "$what" "$share" & watch=$!; tick_pid=$watch; } || true
+        fi
+        rc=0; curl -fL $([ -t 1 ] && echo -# || echo -sS) --retry 2 --connect-timeout 30 -A "FestivalOfBlood-port-setup" -o "$out.part" "$url" || rc=$?
+        [ -n "$watch" ] && tick_stop
+        if [ $rc = 0 ]; then
+            [ "$share" -gt 0 ] && echo "  progress: $share% checking the download"
             if [ -n "$sha" ] && [ "$(sha256sum "$out.part" | cut -c1-64)" != "$sha" ]; then
                 rm -f "$out.part"; echo "  $what: wrong SHA-256"
             else
@@ -442,13 +465,18 @@ step 2 "the build tools (into tools-cache/, nothing is installed) and the Python
 LLVM_TOP=LLVM-22.1.8-Linux-X64
 if [ ! -f "$cache/llvm/.ready" ]; then
     download "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/$LLVM_TOP.tar.xz" "$dl/$LLVM_TOP.tar.xz" \
-        df0e1ecf16caf3489a272a5eea4eec9b0d82878f6477fa309504f918a0006384 "LLVM 22.1.8 (1.9 GB)"
+        df0e1ecf16caf3489a272a5eea4eec9b0d82878f6477fa309504f918a0006384 "the compiler (LLVM 22.1.8, 1.9 GB)" 70
     echo "  unpacking LLVM (the compiler, linker and profile tool only; a few minutes)"
     rm -rf "$cache/llvm" "$cache/$LLVM_TOP"
+    ( while sleep 2; do   # (2.8 GB unpacked)
+          have=$(du -sm "$cache/$LLVM_TOP" 2>/dev/null | cut -f1); have=${have:-0}; [ "$have" -gt 2800 ] && have=2800
+          echo "  progress: $((70 + have * 25 / 2800))% unpacking the compiler"
+      done ) & tick_pid=$!
     lparts=("$LLVM_TOP/bin/clang*" "$LLVM_TOP/bin/lld" "$LLVM_TOP/bin/ld.lld" "$LLVM_TOP/bin/llvm-profdata" "$LLVM_TOP/bin/llvm-ar" \
             "$LLVM_TOP/bin/llvm-ranlib" "$LLVM_TOP/bin/llvm-symbolizer" "$LLVM_TOP/lib/clang/*")
     if command -v xz >/dev/null; then tar -xJf "$dl/$LLVM_TOP.tar.xz" -C "$cache" --wildcards "${lparts[@]}"
     else "$PORT_PY" -I "$root/tools/buildenv.py" untar "$dl/$LLVM_TOP.tar.xz" "$cache" "${lparts[@]}" || fail "unpacking LLVM failed"; fi
+    tick_stop
     mv "$cache/$LLVM_TOP" "$cache/llvm"
     touch "$cache/llvm/.ready"
 fi
