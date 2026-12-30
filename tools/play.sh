@@ -67,6 +67,21 @@ $f
 
 Run \"Install Festival of Blood\" again (or ./setup.sh --disc <your game>) to put them back. Your saves and settings stay."; exit 1; }
 done
+# One copy at a time: a desktop can start the Play program twice from one double-click, and two games share the saves, the
+# session folder and the PC (half the fps, crackling sound). The lock is this folder's, and the game holds it too, so it is
+# free again as soon as both are gone, also after a crash. A second start within 10 seconds is that same click: it ends
+# quietly; a later one says why.
+lock="$root/work/play.lock"
+if command -v flock >/dev/null 2>&1 && { : >> "$lock"; } 2>/dev/null; then
+    exec 9>>"$lock"
+    flock -n -E 75 9; rc=$?
+    if [ $rc = 75 ]; then
+        if [ $(( $(date +%s) - $(stat -c %Y "$lock" 2>/dev/null || echo 0) )) -lt 10 ]; then echo "Festival of Blood is already starting."
+        else tell "Festival of Blood is already running. Close it first to start it again."; fi
+        exit 0
+    fi
+    touch "$lock"   # (when this one started)
+fi
 out="$root/play/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$out" "$game/gamedata"
 
