@@ -126,9 +126,33 @@ build() {
     local failcode=1; [ $prepare = 1 ] && { failcode=79; args+=(--no-desktop); }
     rm -f "$stamp" "$withf"   # a build cut short never looks finished (--prepare's "Already built")
     say "Building Festival of Blood from your copy (once; 15-60 minutes). The log: work/logs/setup.log"
-    if ! bash "$here/tools/setup.sh" "${args[@]}" 2>&1 | tee "$here/work/logs/setup.log"; then
+    # the PC stays awake while it builds (as Setup.exe on Windows): systemd-inhibit, where this session may use it
+    local awake=()
+    if command -v systemd-inhibit >/dev/null 2>&1 && timeout 10 systemd-inhibit --what=idle:sleep --who="Festival of Blood setup" \
+            --why="building the game" true >/dev/null 2>&1; then
+        awake=(systemd-inhibit --what=idle:sleep --who="Festival of Blood setup" --why="building the game")
+    fi
+    local ok=1
+    if [ $prepare = 1 ]; then
+        # a launcher's setup step: setup's lines, and after them "progress <0..1> <text>" (tools/setup_progress.sh)
+        . "$here/tools/setup_progress.sh"
+        ${awake[@]+"${awake[@]}"} bash "$here/tools/setup.sh" "${args[@]}" 2>&1 | tee "$here/work/logs/setup.log" | rl_progress || ok=0
+    else
+        ${awake[@]+"${awake[@]}"} bash "$here/tools/setup.sh" "${args[@]}" 2>&1 | tee "$here/work/logs/setup.log" || ok=0
+    fi
+    if [ $ok = 0 ]; then
         cp -f "$here/work/logs/setup.log" "$here/play/setup.log" 2>/dev/null   # a launcher's Logs button opens play/
-        [ $prepare = 1 ] && grep -q '^  needs: rap' "$here/work/logs/setup.log" && failcode=85   # the license is missing
+        if [ $prepare = 1 ]; then
+            # the reason last, in words the player can act on: a launcher shows the last lines
+            local why; why="$(sed -n 's/^== FAILED: //p' "$here/work/logs/setup.log" | tail -n 1)"
+            [ -n "$why" ] || why="the build stopped (the whole log: play/setup.log)"
+            if grep -q '^  needs: rap' "$here/work/logs/setup.log"; then   # the license is missing
+                failcode=85
+                say "wrong-input rap $why. Choose your .rap license file in the license row, then set up again."
+            fi
+            say "Setup stopped: $why"
+            exit $failcode
+        fi
         gui_msg "Setup stopped. The reason is at the end of $here/work/logs/setup.log"
         exit $failcode
     fi
@@ -162,6 +186,10 @@ if [ $prepare = 1 ]; then
     done
     set -- ${rest[@]+"${rest[@]}"}
     [ -n "$pup" ] && export PORT_PS3_FIRMWARE="$pup"   # tools/sony_files.py checks it, else downloads Sony's
+    # A check stays on one number until "progress 1 Already built"; the build's numbers start above it (RecompLauncher
+    # opens its window once a step prints two different ones). pip keeps no cache in ~/.cache: nothing outside this folder.
+    say "progress 0.01 Checking your copy"
+    export PIP_NO_CACHE_DIR=1
     disc=""; prev=""; own=0
     for a in "$@"; do [ "$prev" = "--disc" ] && disc="${a%/}"; prev="$a"; done
     if [ -z "$disc" ]; then disc="$(own_game)" && { own=1; set -- --disc "$disc" "$@"; }; fi
@@ -191,6 +219,39 @@ if [ $prepare = 1 ]; then
     exit 0
 fi
 
+# RecompLauncher's Play (recomplauncher.json "start": setup.sh --play; it sets RECOMPLAUNCHER=1), as
+# tools/recomplauncher.ps1 --play on Windows: the game writes only in this folder and RecompLauncher's data folder (its
+# shader cache under <data>/cache, which its backups leave out; elsewhere the engine keeps it in ~/.cache/ps3recomp),
+# fullscreen in its Big Picture mode, and play/launcher.log: what tools/play.sh said and the end of the session's own
+# log, for the crash report RecompLauncher sends. Ends with the game's exit code. When RecompLauncher stops this script,
+# the game stops too.
+rl_play() {
+    local log="$here/play/launcher.log" args=("$@") pid rc session
+    mkdir -p "$here/play"
+    if [ -z "${PS3RECOMP_VK_SHADER_CACHE:-}" ]; then
+        export PS3RECOMP_VK_SHADER_CACHE="${RECOMPLAUNCHER_DATA:-$here/recompdata}/cache/shader_cache"
+    fi
+    if [ "${RECOMPLAUNCHER_MODE:-}" = bigpicture ]; then
+        case " ${args[*]-} " in *" --fullscreen "*) ;; *) args+=(--fullscreen) ;; esac
+    fi
+    printf 'setup.sh --play %s, %s, launcher %s (%s)\n' "$(date '+%Y-%m-%d %H:%M')" "$(uname -sr)" \
+        "${RECOMPLAUNCHER_VERSION:--}" "${RECOMPLAUNCHER_MODE:--}" > "$log"
+    printf '> tools/play.sh%s\n' "$(printf ' %q' ${args[@]+"${args[@]}"})" >> "$log"
+    bash "$here/tools/play.sh" ${args[@]+"${args[@]}"} > >(tee -a "$log") 2>&1 &
+    pid=$!
+    trap 'kill -TERM "$pid" 2>/dev/null' TERM INT HUP
+    wait "$pid"; rc=$?
+    while kill -0 "$pid" 2>/dev/null; do wait "$pid"; rc=$?; done   # (a stop signal cut the wait short: wait again)
+    trap - TERM INT HUP
+    sleep 0.2   # (tee's last lines)
+    echo "[tools/play.sh exit code $rc]" >> "$log"
+    session="$(sed -n 's/.*Session folder: //p' "$log" | tail -n 1)"
+    if [ -n "$session" ] && [ -f "$session/stderr.log" ]; then
+        { echo "---- the end of $session/stderr.log"; tail -n 150 "$session/stderr.log"; } >> "$log"
+    fi
+    exit "$rc"
+}
+
 mode="auto"
 case "${1:-}" in
     --setup) mode="setup"; shift ;;
@@ -206,6 +267,7 @@ esac
 case "$mode" in
     play)
         [ -x "$exe" ] || { say "The game isn't built yet: run ./setup.sh first."; exit 80; }   # Setup.exe --play's code
+        [ "${RECOMPLAUNCHER:-}" = 1 ] && rl_play "$@"
         exec bash "$here/tools/play.sh" "$@" ;;
     setup) build "$@"; say "Done. Play with ./setup.sh (or ./setup.sh --play)."; exit 0 ;;
     setup-then-play) build "$@"; exec bash "$here/tools/play.sh" ;;

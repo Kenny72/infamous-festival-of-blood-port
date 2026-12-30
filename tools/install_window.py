@@ -1,4 +1,7 @@
-"""The Linux installer's own window (tools/install_gui.sh): the port's colours, the same on every desktop.
+"""The Linux installer's own window (tools/install_gui.sh): Windows' Setup.exe window (tools/setup_exe/SetupWizard.cs)
+for Linux. The same frame: the sidebar (the game's name, what is going on, the main button) and the page (its heading,
+the choices), the window's language at the top right, in the port's colours (Look.cs) and words (assets/lang, the same
+files and lookup as Setup.exe: tools/launcher_window.py's Lang).
 
     install_window.py progress      reads lines on stdin, "<percent>\\t<phase 0-5>\\t<detail>\\t<time left>\\t<so far>",
                                     until stdin ends; Cancel or closing the window ends it (exit 1)
@@ -8,387 +11,469 @@
     install_window.py menu <heading> <text> <tag> <label> [<tag> <label> ...]
                                     a button each: prints the chosen tag, exit 1 = closed
     install_window.py check         exit 0 when this desktop can show it
+    install_window.py tr <text>     prints the text in the chosen language (the installer's other dialogs: zenity...)
+
+install_gui.sh hands over English; every text is put into the chosen language here. The language: PS3_MENU_LANG in
+settings.ini, as Setup.exe, the launcher and the game's F2 menu keep it (none: the system's); a pick in the menu at the
+top right is saved at once, so the next window, the launcher and the game have it too.
 
 Runs on setup's own Python (tools-cache/python), whose Tk has no smooth fonts of its own: the text is drawn from the
 port's Noto Sans files (assets/fonts) as SVG outlines, which Tk 9 renders. Without a display, or with an older Tk, the
-installer keeps to zenity / kdialog.
+installer keeps to zenity / kdialog. (PORT_TEST_TK8=1: Tk's own fonts on an older Tk, for tests.)
 """
 import os
 import queue
-import struct
+import re
 import sys
 import threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FONTS = os.path.join(os.path.dirname(HERE), "assets", "fonts", "NotoSans")
-BG, PANEL, LINE = "#08090c", "#101318", "#232831"
-TEXT, DIM, FAINT, RED, DARK_RED = "#eef1f4", "#9aa5b1", "#5d6874", "#c02626", "#5a1518"
-PHASES = ("Check your PC and your game", "Download the build tools (2 GB)", "Copy and unlock your game",
+sys.path.insert(0, HERE)
+from launcher_window import (ROOT, KEY, NATIVE, Lang, SettingsIni, Painter,  # noqa: E402  (this folder's own file)
+                             SIDE, BG, CARD, CARDHI, LINE, TEXT, DIM, RED, REDHOT, REDDOWN, WHITE)
+
+# Setup.exe's frame (MainForm: BaseW, BaseH, SideW), in design pixels, scaled by s
+W, H, SW = 840, 640, 340
+PX0, PX1 = SW + 30, W - 30          # the page
+BIG = (30, 558, 280, 52)            # the main button
+FOOT_Y = 594
+TITLE = "Festival of Blood PC port - Setup"
+WIDE = "。！？：）」』"          # a sentence that ends with one of these needs no space after it (Chinese, Japanese)
+
+
+def tr(lang, text):
+    """install_gui.sh's text in the chosen language: each line by itself, and in a line each sentence by itself (also a
+    run of sentences that is one text in assets/lang). A text with a place ({0}: a path, a name) cannot then reach past
+    its own sentence, nor a blank line keep the next one English."""
+    if lang.cur == 0 or not text:
+        return text
+    out = []
+    for line in text.split("\n"):
+        o = lang.exact_of(line) if line.strip() else line
+        if o is None:
+            parts = re.split(r"(?<=[.?!])\s+(?=\S)", line.strip())
+            got, i = [], 0
+            while i < len(parts):
+                for j in range(i + 1, len(parts) + 1):     # the shortest run of sentences that is a whole text
+                    run = " ".join(parts[i:j])
+                    o = lang.exact_of(run)
+                    if o is None:
+                        o = lang.by_place(run, 0)
+                    if o is not None:
+                        break
+                else:
+                    j, o = i + 1, lang.t(parts[i])
+                got.append(o)
+                i = j
+            o = got[0]
+            for g in got[1:]:
+                o += ("" if o and o[-1] in WIDE else " ") + g
+        out.append(o)
+    return "\n".join(out)
+PHASES = ("Check your PC and your game", "Get the build tools", "Copy and unlock your game",
           "Prepare graphics and sound", "Build the game", "Finish")
 
 
-class Font:
-    """glyph outlines of a TrueType file (glyf), as SVG path data"""
-    def __init__(self, path):
-        with open(path, "rb") as f:
-            self.b = b = f.read()
-        n = struct.unpack_from(">H", b, 4)[0]
-        self.t = {b[12 + 16 * i:16 + 16 * i]: struct.unpack_from(">I", b, 20 + 16 * i)[0] for i in range(n)}
-        self.em = struct.unpack_from(">H", b, self.t[b"head"] + 18)[0]
-        self.long = struct.unpack_from(">h", b, self.t[b"head"] + 50)[0]
-        self.asc, self.desc = struct.unpack_from(">hh", b, self.t[b"hhea"] + 4)
-        self.nh = struct.unpack_from(">H", b, self.t[b"hhea"] + 34)[0]
-        self.map = self.cmap()
-        self.seen = {}
-
-    def cmap(self):
-        b, o, m = self.b, self.t[b"cmap"], {}
-        for i in range(struct.unpack_from(">H", b, o + 2)[0]):
-            s = o + struct.unpack_from(">I", b, o + 8 + 8 * i)[0]
-            if struct.unpack_from(">H", b, s)[0] != 4:
-                continue
-            n = struct.unpack_from(">H", b, s + 6)[0] // 2
-            end, start, delta, rng = s + 14, s + 16 + 2 * n, s + 16 + 4 * n, s + 16 + 6 * n
-            for k in range(n):
-                e, a = (struct.unpack_from(">H", b, x + 2 * k)[0] for x in (end, start))
-                d, r = (struct.unpack_from(">H", b, x + 2 * k)[0] for x in (delta, rng))
-                for c in range(a, min(e, 0xFFFE) + 1):
-                    g = c if not r else struct.unpack_from(">H", b, rng + 2 * k + r + 2 * (c - a))[0]
-                    if g or not r:
-                        m[c] = (g + d) & 0xFFFF
-        return m
-
-    def advance(self, g):
-        return struct.unpack_from(">H", self.b, self.t[b"hmtx"] + 4 * min(g, self.nh - 1))[0]
-
-    def contours(self, g, depth=0):
-        """[[(x, y, on the curve), ...], ...]"""
-        b, l = self.b, self.t[b"loca"]
-        a, e = (struct.unpack_from(">II", b, l + 4 * g) if self.long else
-                (2 * v for v in struct.unpack_from(">HH", b, l + 2 * g)))
-        if a == e or depth > 5:
-            return []
-        o = self.t[b"glyf"] + a
-        nc = struct.unpack_from(">h", b, o)[0]
-        o += 10
-        if nc < 0:   # made of other glyphs
-            out = []
-            while True:
-                fl, sub = struct.unpack_from(">HH", b, o)
-                dx, dy = struct.unpack_from(">hh" if fl & 1 else ">bb", b, o + 4)
-                o += 8 if fl & 1 else 6
-                xx, xy, yx, yy = 1.0, 0.0, 0.0, 1.0
-                if fl & 8:
-                    xx = yy = struct.unpack_from(">h", b, o)[0] / 16384; o += 2
-                elif fl & 0x40:
-                    xx, yy = (v / 16384 for v in struct.unpack_from(">hh", b, o)); o += 4
-                elif fl & 0x80:
-                    xx, xy, yx, yy = (v / 16384 for v in struct.unpack_from(">hhhh", b, o)); o += 8
-                if not fl & 2:
-                    dx = dy = 0
-                out += [[(x * xx + y * yx + dx, x * xy + y * yy + dy, on) for x, y, on in c]
-                        for c in self.contours(sub, depth + 1)]
-                if not fl & 0x20:
-                    return out
-        ends = struct.unpack_from(">%dH" % nc, b, o)
-        o += 2 * nc
-        o += 2 + struct.unpack_from(">H", b, o)[0]
-        n, flags = ends[-1] + 1, []
-        while len(flags) < n:
-            f = b[o]; o += 1
-            flags.append(f)
-            if f & 8:
-                flags += [f] * b[o]; o += 1
-        axes = []
-        for short, same in ((2, 16), (4, 32)):
-            v, vals = 0, []
-            for f in flags[:n]:
-                if f & short:
-                    v += b[o] if f & same else -b[o]; o += 1
-                elif not f & same:
-                    v += struct.unpack_from(">h", b, o)[0]; o += 2
-                vals.append(v)
-            axes.append(vals)
-        pts = [(x, y, bool(f & 1)) for x, y, f in zip(axes[0], axes[1], flags)]
-        return [pts[s:e + 1] for s, e in zip((0,) + tuple(e + 1 for e in ends[:-1]), ends)]
-
-    def glyph(self, ch):
-        """(path pieces, advance): each piece a command and its points, y up, in font units"""
-        if ch in self.seen:
-            return self.seen[ch]
-        g = self.map.get(ord(ch), self.map.get(0x3F, 0))
-        out = []
-        for c in self.contours(g):
-            full = []   # the points between two off-curve ones, written out
-            for i, p in enumerate(c):
-                q = c[(i + 1) % len(c)]
-                full.append(p)
-                if not p[2] and not q[2]:
-                    full.append(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, True))
-            k = next((i for i, p in enumerate(full) if p[2]), None)
-            if k is None:
-                continue
-            full = full[k:] + full[:k + 1]
-            out.append(("M", full[0][:2]))
-            i = 1
-            while i < len(full):
-                if full[i][2]:
-                    out.append(("L", full[i][:2])); i += 1
-                else:
-                    out.append(("Q", full[i][:2] + full[i + 1][:2])); i += 2
-            out.append(("Z", ()))
-        self.seen[ch] = out, self.advance(g)
-        return self.seen[ch]
-
-    def width(self, text, size):
-        return sum(self.glyph(c)[1] for c in text) * size / self.em
-
-    def svg(self, text, size, color):
-        k, x, d = size / self.em, 1.0, []
-        base = self.asc * k
-        for ch in text:
-            cmds, adv = self.glyph(ch)
-            for op, p in cmds:
-                d.append(op + " ".join("%.2f" % (x + v * k if i % 2 == 0 else base - v * k) for i, v in enumerate(p)))
-            x += adv * k
-        w, h = int(x + 2), int((self.asc - self.desc) * k + 1)
-        return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d"><path fill="%s" d="%s"/></svg>'
-                % (w, h, color, "".join(d) or "M0 0Z"))
-
-
 class Window:
-    W, H = 780, 470
-
     def __init__(self):
         import tkinter as tk
-        if tk.TkVersion < 9:
+        if tk.TkVersion < 9 and not os.environ.get("PORT_TEST_TK8"):
             raise RuntimeError("Tk 9 is needed (it renders SVG)")
         self.tk = tk
-        self.fonts = {n: Font(os.path.join(FONTS, "NotoSans-%s.ttf" % n)) for n in ("Regular", "SemiBold", "Bold")}
+        self.ini = SettingsIni(ROOT)
+        self.lang = Lang(ROOT)
+        self.lang.start(self.ini)
         r = self.root = tk.Tk(className="festival-of-blood-setup")
-        r.title("Festival of Blood Setup")
         sw, sh = r.winfo_screenwidth(), r.winfo_screenheight()
         s = max(1.0, min(3.0, r.winfo_fpixels("1i") / 96))             # the desktop's scale
-        s = self.s = max(0.6, min(s, 0.92 * sw / self.W, 0.85 * sh / self.H))
-        w, h = int(self.W * s), int(self.H * s)
-        r.geometry("%dx%d+%d+%d" % (w, h, (sw - w) // 2, (sh - h) // 2))
+        if os.environ.get("PORT_TEST_SCALE"):
+            s = float(os.environ["PORT_TEST_SCALE"])
+        s = self.s = max(0.5, min(s, (sw - 24) / W, (sh - 72) / H))
+        w, h = int(round(W * s)), int(round(H * s))
+        r.geometry("%dx%d+%d+%d" % (w, h, max(0, (sw - w) // 2), max(0, (sh - h) // 2 - 20)))
         r.resizable(False, False)
-        r.configure(bg=BG)
+        r.configure(bg=SIDE)
         self.c = tk.Canvas(r, width=w, height=h, bg=BG, highlightthickness=0)
         self.c.pack()
-        self.code, self.slots, self.images = 1, {}, {}
+        self.p = Painter(tk, r, self.c, s, self.lang)
+        self.code = 1
+        self.hover = self.press = None
+        self.hits = []                  # (name, (x, y, w, h), action): what the mouse can press, drawn last = on top
+        self.lang_open = False
+        self.side_line = self.side_note = ""
+        c = self.c
+        c.bind("<Motion>", self.motion)
+        c.bind("<Leave>", lambda e: self.motion(None))
+        c.bind("<ButtonPress-1>", self.down)
+        c.bind("<ButtonRelease-1>", self.up)
+        r.bind("<Return>", lambda e: self.on_return())
+        r.bind("<KP_Enter>", lambda e: self.on_return())
+        r.bind("<Escape>", lambda e: self.on_escape())
         r.protocol("WM_DELETE_WINDOW", lambda: self.end(1))
-        self.rect(0, 0, self.W, 4, RED)
-        self.text("t1", 36, 26, "inFAMOUS", 15, DIM, "SemiBold")
-        self.text("t2", 36, 44, "FESTIVAL OF BLOOD", 30, TEXT, "Bold")
+
+    # ---------------------------------------------------------- state
+    def t(self, s):
+        return tr(self.lang, s)
 
     def end(self, code):
         self.code = code
         self.root.destroy()
 
-    def rect(self, x, y, w, h, fill, **kw):
-        s = self.s
-        return self.c.create_rectangle(x * s, y * s, (x + w) * s, (y + h) * s, fill=fill, width=0, **kw)
+    def on_return(self):
+        pass
 
-    def fit(self, text, size, width, face):
-        f = self.fonts[face]
-        if f.width(text, size) <= width:
-            return text
-        while text and f.width(text + "…", size) > width:
-            text = text[:-1]
-        return text.rstrip() + "…"
+    def on_escape(self):
+        if self.lang_open:
+            self.lang_open = False
+            self.draw()
+        else:
+            self.end(1)
 
-    def text(self, slot, x, y, text, size, color, face="Regular", anchor="nw", width=None):
-        """one line of text in its slot; drawn again only when it changed"""
-        if width:
-            text = self.fit(text, size, width, face)
-        key = (text, size, color, face)
-        old = self.slots.get(slot)
-        if old and old[0] == key:
-            return
-        img = self.images.get(key)
-        if img is None:
-            img = self.tk.PhotoImage(master=self.root, format="svg", data=self.fonts[face].svg(text, size * self.s, color))
-        if old:
-            self.c.delete(old[1])
-        item = self.c.create_image(x * self.s, y * self.s, image=img, anchor=anchor)
-        self.slots[slot] = (key, item, img)
+    def title(self):
+        return self.t(TITLE)
 
-    def button(self, name, x, y, w, label, color, over, code):
-        tag = "b_" + name
-        r = self.rect(x, y, w, 38, color, tags=tag)
-        self.text(tag, x + w / 2, y + 19, label, 14, TEXT, "SemiBold", "center")
-        self.c.addtag_withtag(tag, self.slots[tag][1])
-        self.c.tag_bind(tag, "<Enter>", lambda e: self.c.itemconfigure(r, fill=over))
-        self.c.tag_bind(tag, "<Leave>", lambda e: self.c.itemconfigure(r, fill=color))
-        self.c.tag_bind(tag, "<ButtonRelease-1>", lambda e: self.end(code))
+    def pick_lang(self, i):
+        self.lang.select(i)
+        self.ini.set(KEY, self.lang.code)
+        self.lang_open = False
+        self.draw()
+
+    # ---------------------------------------------------------- drawing
+    def draw(self):
+        p, t = self.p, self.t
+        self.c.delete("all")
+        self.hits = []
+        self.root.title(self.title())
+        p.rect(0, 0, SW, H, SIDE)
+        p.text(30, 34, "Festival of Blood", 28, TEXT, "Bold")
+        p.text(31, 80, t("PC port"), 15, DIM)
+        big = self.page()               # the page; it says what the main button is: (label, action) or None
+        bottom = BIG[1] - 24 if big else H - 30
+        bottom = self.side_extra(bottom)
+        step = 14 * 1.45
+        for text, color in ((self.side_note, DIM), (self.side_line, TEXT)):    # from the bottom up, as Setup's notes
+            if text:
+                text = t(text)
+                rows = p.wrap(text, 14, 280)
+                y = bottom - step * len(rows)
+                for i, row in enumerate(rows):
+                    p.text(30, y + i * step, row, 14, color)
+                bottom = y - 16
+        if big:
+            x, y, w, h = BIG
+            p.rrect(x, y, w, h, 6, REDDOWN if self.press == "big" else REDHOT if self.hover == "big" else RED)
+            p.text(x + w / 2, y + h / 2, big[0], 18, WHITE, "SemiBold", "center", width=w - 20)
+            self.hits.append(("big", BIG, big[1]))
+        p.rect(SW - 1, 0, 1, H, LINE)
+        self.draw_lang_button()
+        note = self.lang.notice()
+        if note:
+            p.text(PX0, 84, note, 12, DIM, width=PX1 - PX0)
+        if self.lang_open:
+            self.draw_lang_menu()
+
+    def page(self):
+        return None
+
+    def side_extra(self, bottom):
+        """what the sidebar shows above the main button besides the notes (Progress: the bar); returns its top"""
+        return bottom
+
+    def heading(self, text):
+        self.p.text(PX0 - 1, 40, self.t(text), 26, TEXT, "Bold", width=PX1 - PX0)
+
+    def section(self, text, y):
+        """a section's name: small quiet capitals beside a rule (Setup's SectionTag)"""
+        p = self.p
+        tt = self.t(text).upper()
+        w = p.measure(tt, 12, "SemiBold")
+        p.text(PX0, y, tt, 12, DIM, "SemiBold", anchor="w")
+        p.rect(PX0 + w + 10, y, PX1 - PX0 - w - 10, 1, LINE)
+
+    def body(self, text, x, y, room, bottom, color=DIM, sizes=(14, 13, 12, 11, 10)):
+        """wrapped text between y and bottom, smaller when there is much of it; returns where it ends"""
+        p = self.p
+        for size in sizes:
+            rows, step = p.wrap(text, size, room), size * 1.5
+            if y + step * len(rows) <= bottom:
+                break
+        for row in rows:
+            p.text(x, y, row, size, color, width=room)
+            y += step
+        return y
+
+    def button(self, name, x, y, w, h, label, primary, action, size=14):
+        p = self.p
+        hov, down = self.hover == name, self.press == name
+        if primary:
+            p.rrect(x, y, w, h, 6, REDDOWN if down else REDHOT if hov else RED)
+        else:
+            p.rrect(x, y, w, h, 6, LINE if down else CARDHI if hov else CARD, LINE)
+        while size > 11 and p.measure(label, size, "SemiBold") > w - 20:     # a long label: smaller, then cut
+            size -= 0.5
+        p.text(x + w / 2, y + h / 2, label, size, WHITE if primary else TEXT, "SemiBold", "center", width=w - 16)
+        self.hits.append((name, (x, y, w, h), action))
+
+    def foot_button(self, name, label, action, right=PX1):
+        """a quiet button at the page's foot, right-aligned; returns its left edge"""
+        w = max(110, self.p.measure(label, 13.5, "SemiBold") + 36)
+        self.button(name, right - w, FOOT_Y - 4, w, 34, label, False, action, 13.5)
+        return right - w
+
+    def draw_lang_button(self):
+        p = self.p
+        name = NATIVE[self.lang.cur]
+        w = 46 + p.measure(name, 13)
+        x, y, h = PX1 - w, 8, 24
+        on = self.hover == "lang" or self.lang_open
+        p.rrect(x, y, w, h, 6, CARDHI if on else BG, LINE)
+        p.globe(x + 8, y + 5, TEXT if on else DIM)
+        p.text(x + 27, y + h / 2, name, 13, TEXT, anchor="w")
+        cx, cy = x + w - 12, y + h / 2
+        p.c.create_line((cx - 3.5) * p.s, (cy - 1.5) * p.s, cx * p.s, (cy + 2) * p.s, (cx + 3.5) * p.s, (cy - 1.5) * p.s,
+                        fill=TEXT if on else DIM, width=max(1, 1.3 * p.s))
+        self.hits.append(("lang", (x, y, w, h), self.toggle_lang))
+
+    def toggle_lang(self):
+        self.lang_open = not self.lang_open
+        self.draw()
+
+    def draw_lang_menu(self):
+        p = self.p
+        w = max(p.measure(n, 13) for n in NATIVE) + 44
+        x, y = PX1 - w, 36
+        self.hits.append(("menu", (0, 0, W, H), self.toggle_lang))     # a click beside the menu closes it
+        p.rrect(x, y, w, 8 + 24 * len(NATIVE), 6, CARD, LINE)
+        self.hits.append(("menubox", (x, y, w, 8 + 24 * len(NATIVE)), lambda: None))
+        for i, n in enumerate(NATIVE):
+            iy = y + 4 + 24 * i
+            hov = self.hover == ("item", i)
+            if hov:
+                p.rrect(x + 4, iy, w - 8, 24, 4, CARDHI)
+            if i == self.lang.cur:
+                p.rect(x + 10, iy + 8, 3, 8, RED)
+            p.text(x + 22, iy + 12, n, 13, TEXT if hov or i == self.lang.cur else DIM, anchor="w")
+            self.hits.append((("item", i), (x, iy, w, 24), lambda i=i: self.pick_lang(i)))
+
+    # ---------------------------------------------------------- the mouse
+    def at(self, e):
+        if e is None:
+            return None
+        x, y = e.x / self.s, e.y / self.s
+        for name, (hx, hy, hw, hh), action in reversed(self.hits):
+            if hx <= x < hx + hw and hy <= y < hy + hh:
+                return name, action
+        return None
+
+    def motion(self, e):
+        h = self.at(e)
+        name = h[0] if h and h[0] not in ("menu", "menubox") else None
+        if name != self.hover:
+            self.hover = name
+            self.c.configure(cursor="hand2" if name else "")
+            self.draw()
+
+    def down(self, e):
+        h = self.at(e)
+        self.press = h[0] if h else None
+        self.draw()
+
+    def up(self, e):
+        h = self.at(e)
+        was, self.press = self.press, None
+        if h and h[0] == was:
+            h[1]()
+            if self.root.winfo_exists():
+                self.draw()
+        else:
+            self.draw()
 
 
 class Progress(Window):
     def __init__(self):
         super().__init__()
-        self.rect(36, 104, 290, 230, PANEL)
-        self.bar_x, self.bar_w = 36, self.W - 72
-        self.rect(self.bar_x, 356, self.bar_w, 10, LINE)
-        self.bar = self.rect(self.bar_x, 356, 0, 10, RED)
-        self.shown, self.want, self.phase = 0.0, 0.0, -1
-        self.text("note1", 36, 404, "You can keep using this PC while it works.", 12.5, FAINT)
-        self.text("note2", 36, 422, "Your own copy of the game is never changed.", 12.5, FAINT)
-        self.button("cancel", self.W - 36 - 120, 404, 120, "Cancel", LINE, DARK_RED, 1)
-        self.set(0, 0, "Starting", "", "")
+        self.shown, self.want, self.phase = 0.0, 0.0, 0
+        self.detail, self.left, self.so_far = "Starting", "", ""
         self.q = queue.Queue()
         threading.Thread(target=self.read, daemon=True).start()
+        self.draw()
         self.root.after(50, self.tick)
+
+    def title(self):
+        return "%d%% - %s" % (round(self.shown), self.t(TITLE))
 
     def read(self):
         for line in sys.stdin:
             self.q.put(line.rstrip("\n"))
         self.q.put(None)
 
-    def set(self, pct, phase, detail, left, so_far):
-        self.want = max(0.0, min(100.0, pct))
-        if phase != self.phase:
-            self.phase = phase
-            for i, name in enumerate(PHASES):
-                y, now = 118 + 35 * i, i == phase
-                if ("dot", i) not in self.slots:
-                    self.slots["dot", i] = (None, self.rect(52, y + 5, 10, 10, LINE), None)
-                self.c.itemconfigure(self.slots["dot", i][1], fill=RED if now else DARK_RED if i < phase else LINE)
-                self.text(("phase", i), 76, y, name, 14, TEXT if now else DIM if i < phase else FAINT,
-                          "SemiBold" if now else "Regular", width=242)
-            self.text("now", 356, 200, PHASES[phase], 17, TEXT, "SemiBold", width=388)
-        rows, room = [""], 388          # the detail, on up to three lines
-        for word in detail.split():
-            if self.fonts["Regular"].width((rows[-1] + " " + word).strip(), 13.5) > room and len(rows) < 3:
-                rows.append("")
-            rows[-1] = (rows[-1] + " " + word).strip()
-        for i in range(3):
-            self.text(("detail", i), 356, 230 + 21 * i, rows[i] if i < len(rows) else "", 13.5, DIM, width=room)
-        self.text("left", 36, 374, left or "Working out the time left", 13.5, TEXT, "SemiBold")
-        self.text("sofar", self.W - 36, 374, so_far, 13.5, DIM, anchor="ne")
+    def page(self):
+        p, t = self.p, self.t
+        self.heading("Building your game")
+        p.text(PX0 - 3, 104, "%d%%" % round(self.shown), 58, TEXT, "Bold")
+        for i, name in enumerate(PHASES):
+            y, now = 214 + 38 * i, i == self.phase
+            p.rrect(PX0 + 2, y - 5, 10, 10, 5, RED if now else REDDOWN if i < self.phase else LINE)
+            p.text(PX0 + 26, y, t(name), 15, TEXT if now else DIM if i < self.phase else "#6c707a",
+                   "SemiBold" if now else "Regular", anchor="w", width=PX1 - PX0 - 26)
+        x = self.foot_button("cancel", t("Cancel"), lambda: self.end(1))
+        p.text(PX0, FOOT_Y - 6, t("You can keep using this PC while it works."), 12.5, DIM, width=x - PX0 - 16)
+        p.text(PX0, FOOT_Y + 13, t("Your own copy of the game is never changed."), 12.5, DIM, width=x - PX0 - 16)
+        return None
+
+    def side_extra(self, bottom):
+        p, t = self.p, self.t
+        y = bottom - 20
+        p.text(30, y, t(self.left or "Working out the time left"), 13.5, TEXT, "SemiBold", width=170)
+        if self.so_far:
+            p.text(310, y, t(self.so_far), 13.5, DIM, anchor="ne", width=110)
+        y -= 20
+        p.rrect(30, y, 280, 8, 4, CARD)
+        if self.shown >= 1:
+            p.rrect(30, y, max(8, 280 * self.shown / 100), 8, 4, RED)
+        rows = p.wrap(t(self.detail), 13.5, 280)[:3] if self.detail else []
+        y -= 14 + 20 * len(rows)
+        for i, row in enumerate(rows):
+            p.text(30, y + 20 * i, row, 13.5, DIM, width=280)
+        y -= 26
+        p.text(30, y, t(PHASES[self.phase]), 15, TEXT, "SemiBold", width=280)
+        return y - 10
 
     def tick(self):
+        changed = False
         try:
             while True:
                 line = self.q.get_nowait()
                 if line is None:
                     return self.end(0)
-                p = (line.split("\t") + [""] * 5)[:5]
+                f = (line.split("\t") + [""] * 5)[:5]
                 try:
-                    self.set(float(p[0]), max(0, min(len(PHASES) - 1, int(p[1]))), p[2], p[3], p[4])
+                    want, phase = max(0.0, min(100.0, float(f[0]))), max(0, min(len(PHASES) - 1, int(f[1])))
                 except ValueError:
-                    pass
+                    continue
+                new = (want, phase, f[2] or self.detail, f[3], f[4])
+                if new != (self.want, self.phase, self.detail, self.left, self.so_far):
+                    self.want, self.phase, self.detail, self.left, self.so_far = new
+                    changed = True
         except queue.Empty:
             pass
+        old = round(self.shown * 2.8)                 # (the bar's width in design pixels)
         self.shown += (self.want - self.shown) * 0.2
-        s = self.s
-        self.c.coords(self.bar, self.bar_x * s, 356 * s, (self.bar_x + self.bar_w * self.shown / 100) * s, 366 * s)
-        self.text("pct", 356, 112, "%d%%" % round(self.shown), 58, TEXT, "Bold")
+        if changed or round(self.shown * 2.8) != old:
+            self.draw()
         self.root.after(50, self.tick)
 
 
-class Page(Window):
-    """a heading, some text, buttons"""
-    def __init__(self, heading, height=262):
-        super().__init__()
-        self.rect(36, 104, self.W - 72, height, PANEL)
-        self.text("ok", 60, 122, heading, 26, TEXT, "Bold", width=self.W - 120)
-        self.root.bind("<Return>", lambda e: self.end(0))
-        self.root.bind("<Escape>", lambda e: self.end(1))
-
-    def wrap(self, text, size, room):
-        rows = []
-        for para in text.split("\n"):
-            row = ""
-            for word in para.split():
-                while self.fonts["Regular"].width(word, size) > room:     # a long path: cut where the row ends
-                    if row:
-                        rows.append(row)
-                        row = ""
-                    n = len(word)
-                    while self.fonts["Regular"].width(word[:n], size) > room:
-                        n -= 1
-                    rows.append(word[:n])
-                    word = word[n:]
-                if row and self.fonts["Regular"].width(row + " " + word, size) > room:
-                    rows.append(row)
-                    row = ""
-                row = (row + " " + word).strip()
-            rows.append(row)
-        return rows
-
-    def body(self, text, y, bottom, x=60, room=None):
-        """wrapped text between y and bottom, smaller when there is much of it; returns where it ends"""
-        room = room or self.W - 120
-        for size in (14, 13, 12, 11, 10):
-            rows, step = self.wrap(text, size, room), size * 1.6
-            if y + step * len(rows) <= bottom:
-                break
-        for row in rows:
-            self.text(("row", x, y), x, y, row, size, DIM, width=room)
-            y += step
-        return y
-
-
-class Intro(Page):
+class Intro(Window):
     def __init__(self, folder, download, time, space, tick=""):
-        super().__init__("Install from your own copy")
-        self.body("Builds the game for this PC. Your copy is never changed, and nothing is installed on the system.", 166, 200)
-        rows = [("Download", download), ("Time", time), ("Disk space", space), ("Folder", folder)]
-        for size in (14, 13, 12, 11, 10):      # the largest size all of it fits in
-            wrapped = [(name, self.wrap(text, size, self.W - 230)) for name, text in rows]
-            if 202 + sum(len(w) * size * 1.6 + 5 for n, w in wrapped) <= 354:
+        super().__init__()
+        self.rows = [("Download", download), ("Time", time), ("Disk space", space), ("Folder", folder)]
+        self.tick_text, self.ticked = tick, bool(tick)
+        self.side_line = "Builds the game from your copy. Nothing is installed on the system."
+        self.side_note = ("Your game is copied into this folder, so it plays without your copy afterwards. "
+                          "Your own copy is never changed.")
+        self.root.bind("<space>", lambda e: self.toggle())
+        self.draw()
+
+    def toggle(self):
+        if self.tick_text:
+            self.ticked = not self.ticked
+            self.draw()
+
+    def on_return(self):
+        self.end(0)
+
+    def page(self):
+        p, t = self.p, self.t
+        self.heading("Built from your own game")
+        self.section("What it needs", 126)
+        names = [t(n) for n, _ in self.rows]
+        vx = PX0 + 16 + max(p.measure(n, 13.5, "SemiBold") for n in names) + 18
+        room = PX1 - vx
+        bottom = 470 if self.tick_text else 570
+        for size in (13.5, 13, 12, 11, 10):      # the largest size all of it fits in
+            wrapped = [p.wrap(v if n == "Folder" else t(v), size, room) for n, v in self.rows]
+            if 150 + sum(len(w) * size * 1.5 + 8 for w in wrapped) <= bottom:
                 break
-        y = 202
-        for name, lines in wrapped:
-            self.text(("name", name), 60, y, name, size, TEXT, "SemiBold")
+        y = 150
+        for name, lines in zip(names, wrapped):
+            p.text(PX0 + 16, y, name, size, TEXT, "SemiBold")
             for line in lines:
-                self.text(("row", y), 170, y, line, size, DIM, width=self.W - 230)
-                y += size * 1.6
-            y += 5
-        self.ticked = False
-        if tick:
-            self.rect(36, 412, 22, 22, LINE, tags="tick")
-            self.mark = self.rect(41, 417, 12, 12, RED, tags="tick")
-            lines = self.wrap(tick, 12.5, 370)[:3]
-            for i, line in enumerate(lines):
-                self.text(("tick", i), 70, 423 + 19 * (i - (len(lines) - 1) / 2), line, 12.5, TEXT, anchor="w", width=370)
-                self.c.addtag_withtag("tick", self.slots["tick", i][1])
-            self.c.tag_bind("tick", "<ButtonRelease-1>", self.toggle)
-            self.root.bind("<space>", self.toggle)
-            self.ticked = True
-        self.button("no", self.W - 36 - 270, 404, 120, "Cancel", LINE, "#333a45", 1)
-        self.button("yes", self.W - 36 - 140, 404, 140, "Install", RED, "#d93636", 0)
-
-    def toggle(self, event):
-        self.ticked = not self.ticked
-        self.c.itemconfigure(self.mark, fill=RED if self.ticked else LINE)
+                p.text(vx, y, line, size, DIM, width=room)
+                y += size * 1.5
+            y += 8
+        if self.tick_text:
+            y = max(y + 20, 400)
+            self.section("Options", y)
+            y += 24
+            hov = self.hover == "tick"
+            p.rrect(PX0 + 16, y, 18, 18, 4, CARDHI if hov else CARD, DIM)
+            if self.ticked:
+                p.rrect(PX0 + 20, y + 4, 10, 10, 2, RED)
+            rows = p.wrap(t(self.tick_text), 13.5, PX1 - PX0 - 48)[:4]
+            for i, row in enumerate(rows):
+                p.text(PX0 + 46, y + 9 + 20 * i, row, 13.5, TEXT, anchor="w")
+            self.hits.append(("tick", (PX0 + 10, y - 4, PX1 - PX0 - 10, 20 * len(rows) + 8), self.toggle))
+        self.foot_button("no", t("Cancel"), lambda: self.end(1))
+        return t("Install"), lambda: self.end(0)
 
 
-class Ask(Page):
+class Ask(Window):
     def __init__(self, heading, text, yes, no=""):
-        super().__init__(heading)
-        self.body(text, 170, 356)
-        x = self.W - 36
-        for name, label, code, color, over in (("yes", yes, 0, RED, "#d93636"), ("no", no, 1, LINE, "#333a45")):
-            if label:
-                w = max(120, self.fonts["SemiBold"].width(label, 14) + 44)
-                self.button(name, x - w, 404, w, label, color, over, code)
-                x -= w + 10
+        super().__init__()
+        self.head, self.text, self.yes, self.no = heading, text, yes, no
+        self.draw()
+
+    def on_return(self):
+        self.end(0)
+
+    def page(self):
+        t = self.t
+        self.heading(self.head)
+        self.body(t(self.text), PX0, 116, PX1 - PX0, FOOT_Y - 24)
+        if self.no:
+            self.foot_button("no", t(self.no), lambda: self.end(1))
+        return t(self.yes), lambda: self.end(0)
 
 
-class Menu(Page):
+class Menu(Window):
+    """the choices as buttons on the page (the first one red); "play" first: Play is the main button, as on Setup's
+    Ready page"""
     def __init__(self, heading, text, *items):
-        self.tags = items[0::2]
-        super().__init__(heading, 134)
-        self.body(text, 166, 232)
-        for i, label in enumerate(items[1::2]):
-            self.button("m%d" % i, 36, 252 + 48 * i, self.W - 72, label, LINE if i else RED, "#333a45" if i else "#d93636", 10 + i)
-        self.root.bind("<Return>", lambda e: self.end(10))
+        super().__init__()
+        self.head, self.text = heading, text
+        self.items = list(zip(items[0::2], items[1::2]))
+        self.tags = [tag for tag, _ in self.items]
+        if self.tags[:1] == ["play"]:
+            self.side_line = "Built from your own game and ready to play."
+        self.draw()
+
+    def on_return(self):
+        self.end(10)
+
+    def page(self):
+        t = self.t
+        self.heading(self.head)
+        big = None
+        rest = list(enumerate(self.items))
+        if rest and rest[0][1][0] == "play":
+            big = (t(rest[0][1][1]), lambda: self.end(10))
+            rest = rest[1:]
+        top = FOOT_Y + 30 - 54 * len(rest)
+        self.body(t(self.text), PX0, 116, PX1 - PX0, top - 20)
+        for k, (i, (tag, label)) in enumerate(rest):
+            self.button("m%d" % i, PX0, top + 54 * k, PX1 - PX0, 44, t(label), big is None and k == 0,
+                        lambda i=i: self.end(10 + i), 14)
+        return big
 
 
 def main():
     what = sys.argv[1] if len(sys.argv) > 1 else ""
+    if what == "tr":
+        lang = Lang(ROOT)
+        lang.start(SettingsIni(ROOT))
+        print(tr(lang, " ".join(sys.argv[2:])))
+        return 0
     try:
         if what == "check":
             w = Window()
@@ -400,6 +485,8 @@ def main():
             w = {"intro": Intro, "ask": Ask, "menu": Menu}[what](*sys.argv[2:])
         else:
             raise SystemExit(__doc__)
+    except SystemExit:
+        raise
     except Exception as e:      # no display, no Tk: the installer's other windows are used
         print("install_window: %s" % e, file=sys.stderr)
         return 3

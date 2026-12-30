@@ -2199,3 +2199,284 @@ settings.iniに書き込めませんでした（読み取り専用ですか？�
 
 = RESET
 リセット
+
+# ---- The Linux installer ----
+
+= Builds the game from your copy. Nothing is installed on the system.
+お持ちのコピーからゲームをビルドします。システムには何もインストールされません。
+
+= Your game is copied into this folder, so it plays without your copy afterwards.
+ゲームはこのフォルダーにコピーされるので、その後はコピーなしでプレイできます。
+
+= Your own copy is never changed.
+お持ちのコピーは変更されません。
+
+= What it needs
+必要なもの
+
+= Download
+ダウンロード
+
+= Time
+時間
+
+= Disk space
+ディスク容量
+
+= Folder
+フォルダー
+
+= About 2 GB of build tools (once), and Sony's PS3 firmware (200 MB) if RPCS3 has none.
+ビルドツール約2 GB（初回のみ）と、RPCS3にない場合はSonyのPS3ファームウェア（200 MB）。
+
+= Only Sony's PS3 firmware (200 MB), if RPCS3 has none: the build tools came with this download.
+RPCS3にない場合のSonyのPS3ファームウェア（200 MB）のみ：ビルドツールはこのダウンロードに入っています。
+
+= Only Sony's PS3 firmware (200 MB), if RPCS3 has none: the build tools are here already.
+RPCS3にない場合のSonyのPS3ファームウェア（200 MB）のみ：ビルドツールはすでにあります。
+
+= About {0} to {1} minutes, depending on this PC and your connection.
+このPCと接続によって、約{0}～{1}分。
+
+= About 20 GB while it builds, 12 GB afterwards.
+ビルド中は約20 GB、その後は12 GB。
+
+= Add to Steam (a shortcut to play it in Game Mode; Steam has to be closed for a moment at the end)
+Steamに追加（ゲームモードでプレイするショートカット。最後にSteamを少しの間閉じる必要があります）
+
+= One more thing
+もう一つ
+
+= Something went wrong
+エラーが起きました
+
+= Added to Steam
+Steamに追加しました
+
+= Installation stopped
+インストールを停止しました
+
+= OK
+OK
+
+= Welcome back
+おかえりなさい
+
+= Festival of Blood is installed in this folder.
+Festival of Bloodはこのフォルダーにインストールされています。
+
+= Built the normal way.
+通常の方法でビルドしました。
+
+= Built optimised ({0}).
+最適化してビルドしました（{0}）。
+
+= A new version of the port is in this folder: Rebuild builds it (your saves and settings stay).
+このフォルダーにポートの新しいバージョンがあります：「再ビルド」でビルドします（セーブデータと設定は残ります）。
+
+= What now?
+次はどうしますか？
+
+= Rebuild (after an update, or to repair it)
+再ビルド（アップデート後、または修復のため）
+
+= Add to Steam (a shortcut to play it in Game Mode)
+Steamに追加（ゲームモードでプレイするショートカット）
+
+= This PC has {0} Steam accounts. Add Festival of Blood to which one?
+このPCにはSteamアカウントが{0}個あります。どのアカウントにFestival of Bloodを追加しますか？
+
+= {0} (last logged in)
+{0}（最後にログイン）
+
+= account {0}
+アカウント {0}
+
+= The name Festival of Blood gets in your Steam library:
+SteamライブラリでのFestival of Bloodの名前：
+
+= Your Steam library already has a game called "{0}" (it stays as it is).
+Steamライブラリにはすでに「{0}」というゲームがあります（そのまま残ります）。
+
+= This one gets another name: "{0}", or type your own.
+こちらには別の名前「{0}」が付きます。自分で入力してもかまいません。
+
+= Steam already has a shortcut that starts the game in this folder: "{0}".
+このフォルダーのゲームを起動するショートカットがすでにSteamにあります：「{0}」。
+
+= Nothing is added.
+何も追加されません。
+
+= Steam's shortcut list could not be read, so nothing is added to it: {0}
+Steamのショートカット一覧を読めなかったので、何も追加しません：{0}
+
+= Steam is running.
+Steamが起動しています。
+
+= It keeps its list of games in memory and writes it when it closes, so the new shortcut can only be added while Steam is closed.
+Steamはゲーム一覧をメモリーに持ち、終了するときに保存するので、新しいショートカットはSteamを閉じている間しか追加できません。
+
+= Nothing else in your Steam library is changed.
+Steamライブラリのほかの部分は変更されません。
+
+= Close Steam now? (Downloads pause and Steam's windows close; start Steam again afterwards.)
+今すぐSteamを閉じますか？（ダウンロードは一時停止し、Steamのウィンドウが閉じます。その後Steamを起動し直してください。）
+
+= Close Steam now, then add the shortcut
+今すぐSteamを閉じて、ショートカットを追加
+
+= I closed Steam myself: add it now
+自分でSteamを閉じました：今すぐ追加
+
+= Not now (add it later: run Install Festival of Blood again)
+今はしない（後で追加するには、Install Festival of Bloodをもう一度実行）
+
+= Steam is still closing. Wait until it is gone, then choose "I closed Steam myself".
+Steamはまだ終了中です。消えるまで待ってから「自分でSteamを閉じました」を選んでください。
+
+= Added to Steam: "{0}".
+Steamに追加しました：「{0}」。
+
+= Start Steam again: it is in your library under Non-Steam, and in Game Mode.
+Steamを起動し直してください：ライブラリのNon-Steamとゲームモードにあります。
+
+= It starts {0} (if you move this folder, add it again).
+{0}を起動します（このフォルダーを移動したら、もう一度追加してください）。
+
+= A copy of Steam's shortcut list from before is next to it (shortcuts.vdf.bak-...).
+以前のSteamのショートカット一覧のコピーが同じ場所にあります（shortcuts.vdf.bak-...）。
+
+= Adding it to Steam did not work, and Steam's list was not changed: {0}
+Steamに追加できませんでした。Steamの一覧は変更されていません：{0}
+
+= Your game: {0}
+ゲーム：{0}
+
+= Use this folder?
+このフォルダーを使いますか？
+
+= Use it
+使う
+
+= Choose another
+別のものを選ぶ
+
+= Your game was found
+ゲームが見つかりました
+
+= Choose your Festival of Blood game (PSN version): its NPUA80657 (USA) or NPEA00322 (Europe) folder, or the folder with its .pkg
+Festival of Blood（PSN版）を選んでください：NPUA80657（米国）またはNPEA00322（Europe）のフォルダー、または.pkgがあるフォルダー
+
+= There is no game in {0}.
+{0}にゲームがありません。
+
+= Choose the game's NPUA80657 or NPEA00322 folder (the one that holds PARAM.SFO and USRDIR), or the folder with its .pkg file.
+ゲームのNPUA80657またはNPEA00322のフォルダー（PARAM.SFOとUSRDIRがあるもの）、または.pkgファイルがあるフォルダーを選んでください。
+
+= Festival of Blood is unlocked with your license for it: the file {0}.rap (the one RPCS3 or your PS3 uses for this game; RPCS3 keeps it in its dev_hdd0/home/00000001/exdata folder).
+Festival of Bloodはこのゲームのライセンスでロックを解除します：{0}.rapファイル（RPCS3やPS3がこのゲームに使うもの。RPCS3はdev_hdd0/home/00000001/exdataフォルダーに置いています）。
+
+= Choose it in the next window.
+次のウィンドウで選んでください。
+
+= Choose your license file ({0}.rap)
+ライセンスファイルを選んでください（{0}.rap）
+
+= Choose your license file
+ライセンスファイルを選んでください
+
+= License (.rap)
+ライセンス（.rap）
+
+= The game is built, optimised.
+ゲームを最適化してビルドしました。
+
+= The game is built.
+ゲームをビルドしました。
+
+= The optimised build didn't work this time ({0}), so the game was built the normal way.
+今回は最適化ビルドができなかったので（{0}）、通常の方法でビルドしました。
+
+= Setup took {0} min.
+セットアップは{0}分かかりました。
+
+= To play later: run ./setup.sh --play in this folder.
+後でプレイするには：このフォルダーで./setup.sh --playを実行してください。
+
+= To play later: double-click "Play Festival of Blood" in this folder, or find Festival of Blood in the application menu.
+後でプレイするには：このフォルダーの「Play Festival of Blood」をダブルクリックするか、アプリケーションメニューでFestival of Bloodを探してください。
+
+= To play later: double-click "Play Festival of Blood" in this folder.
+後でプレイするには：このフォルダーの「Play Festival of Blood」をダブルクリックしてください。
+
+= To change the settings or the language first: "Festival of Blood Launcher".
+先に設定や言語を変えるには：「Festival of Blood Launcher」。
+
+= In the game: F1 = FPS counter, F2 = settings.
+ゲーム中：F1 = FPS表示、F2 = 設定。
+
+= Play now
+今すぐプレイ
+
+= Setup stopped: {0}.
+セットアップが停止しました：{0}。
+
+= see the log
+ログを見てください
+
+= stopped by the player
+手動で停止
+
+= What is done so far stays: run the installer again to go on.
+ここまでの作業は残ります：続けるにはインストーラーをもう一度実行してください。
+
+= Everything setup said is in {0}
+セットアップの出力はすべて{0}にあります
+
+= Stop the installation?
+インストールを停止しますか？
+
+= Stop it
+停止する
+
+= Go on
+続ける
+
+= Check your PC and your game
+PCとゲームを確認
+
+= Get the build tools
+ビルドツールを準備
+
+= Copy and unlock your game
+ゲームをコピーしてロックを解除
+
+= Prepare graphics and sound
+グラフィックとサウンドを準備
+
+= Build the game
+ゲームをビルド
+
+= Finish
+完了
+
+= You can keep using this PC while it works.
+作業中もこのPCを使い続けられます。
+
+= Your own copy of the game is never changed.
+お持ちのゲームのコピーは変更されません。
+
+= Starting
+開始しています
+
+= Working out the time left
+残り時間を計算しています
+
+= About {0} min left
+残り約{0}分
+
+= Less than 2 min left
+残り2分未満
+
+= {0} min so far
+これまで{0}分

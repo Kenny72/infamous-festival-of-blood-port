@@ -1,6 +1,7 @@
 # Languages
 
-The words of the game's F2 menu, of Setup and of the launcher, in the languages other than English. One plain text file
+The words of the game's F2 menu, of Setup and of the launcher (and of the Linux installer, at the end of each file), in the
+languages other than English. One plain text file
 (UTF-8) each:
 
 | File | Language |

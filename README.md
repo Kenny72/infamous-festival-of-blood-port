@@ -80,19 +80,20 @@ The same port, built natively on Linux: no Wine or Proton. It needs a 64-bit Lin
 Bazzite, Ubuntu 22.04, Fedora 36 and later), a Vulkan driver, a CPU with SSE4.2 (AVX2 recommended) and about 20 GB free
 while it builds. Your game and your license are the same as on Windows.
 
-1. Download **`FestivalOfBlood-port-v<version>-Linux-x64.zip`** from the [latest release](../../releases/latest) and
-   unpack it into a folder of your own (on the Steam Deck, in Desktop Mode).
+1. Download **`FestivalOfBlood-port-v<version>-Linux-x64.zip`** from the newest release that has it on the
+   [releases page](../../releases) (the Linux version has a release of its own, not the one marked Latest) and unpack it
+   into a folder of your own (on the Steam Deck, in Desktop Mode).
 2. Double-click **Install Festival of Blood** and pick **your game** (the `.pkg` or the `NPUA80657` / `NPEA00322` folder)
    and, if it asks, your **`.rap`**. It finds a copy installed in RPCS3 by itself.
-3. It downloads its build tools into the folder (nothing is installed, no password), compiles the port and your game once
-   (15 to 60 minutes) and starts it. After that, **Play Festival of Blood** plays, and so does the entry in the
-   application menu.
+3. It sets up its build tools in the folder (they come with the download; nothing is installed, no password), compiles
+   the port and your game once (15 to 60 minutes) and starts it. After that, **Play Festival of Blood** plays, and
+   **Festival of Blood Launcher** (also in the application menu) changes the settings and the language first.
 
 In a terminal, `./setup.sh` does the same (`./setup.sh --disc <your game> --rap <your .rap>`).
 The installer can also add the game to Steam, for Game Mode.
 Settings, saves (`game/gamedata`), backups (`saves-backup`) and each session's logs (`play`) are in the port's folder.
 
-Not on Linux: DLSS, FSR 3.1 and XeSS (FSR 1 works), and the Windows launcher and installer.
+The installer and the launcher look and work as on Windows, in the same languages. Not on Linux: DLSS, FSR 3.1 and XeSS (FSR 1 works).
 
 ## What you get
 

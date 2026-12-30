@@ -2232,3 +2232,284 @@ Hoog stelt in: {0}.
 
 = RESET
 HERSTELLEN
+
+# ---- The Linux installer ----
+
+= Builds the game from your copy. Nothing is installed on the system.
+Bouwt het spel uit je eigen kopie. Er wordt niets op het systeem geïnstalleerd.
+
+= Your game is copied into this folder, so it plays without your copy afterwards.
+Je spel wordt naar deze map gekopieerd: daarna speelt het zonder je kopie.
+
+= Your own copy is never changed.
+Je eigen kopie wordt nooit gewijzigd.
+
+= What it needs
+Wat het nodig heeft
+
+= Download
+Download
+
+= Time
+Tijd
+
+= Disk space
+Schijfruimte
+
+= Folder
+Map
+
+= About 2 GB of build tools (once), and Sony's PS3 firmware (200 MB) if RPCS3 has none.
+Ongeveer 2 GB aan bouwhulpmiddelen (eenmalig), en Sony's PS3-firmware (200 MB) als RPCS3 die niet heeft.
+
+= Only Sony's PS3 firmware (200 MB), if RPCS3 has none: the build tools came with this download.
+Alleen Sony's PS3-firmware (200 MB), als RPCS3 die niet heeft: de bouwhulpmiddelen zaten bij deze download.
+
+= Only Sony's PS3 firmware (200 MB), if RPCS3 has none: the build tools are here already.
+Alleen Sony's PS3-firmware (200 MB), als RPCS3 die niet heeft: de bouwhulpmiddelen zijn er al.
+
+= About {0} to {1} minutes, depending on this PC and your connection.
+Ongeveer {0} tot {1} minuten, afhankelijk van deze pc en je verbinding.
+
+= About 20 GB while it builds, 12 GB afterwards.
+Ongeveer 20 GB tijdens het bouwen, 12 GB daarna.
+
+= Add to Steam (a shortcut to play it in Game Mode; Steam has to be closed for a moment at the end)
+Toevoegen aan Steam (een snelkoppeling om het in de Gamemodus te spelen; Steam moet aan het eind even dicht)
+
+= One more thing
+Nog één ding
+
+= Something went wrong
+Er ging iets mis
+
+= Added to Steam
+Toegevoegd aan Steam
+
+= Installation stopped
+Installatie gestopt
+
+= OK
+OK
+
+= Welcome back
+Welkom terug
+
+= Festival of Blood is installed in this folder.
+Festival of Blood is in deze map geïnstalleerd.
+
+= Built the normal way.
+Op de normale manier gebouwd.
+
+= Built optimised ({0}).
+Geoptimaliseerd gebouwd ({0}).
+
+= A new version of the port is in this folder: Rebuild builds it (your saves and settings stay).
+Er staat een nieuwe versie van de port in deze map: Opnieuw bouwen bouwt die (je opgeslagen spellen en instellingen blijven).
+
+= What now?
+Wat nu?
+
+= Rebuild (after an update, or to repair it)
+Opnieuw bouwen (na een update, of om het te repareren)
+
+= Add to Steam (a shortcut to play it in Game Mode)
+Toevoegen aan Steam (een snelkoppeling om het in de Gamemodus te spelen)
+
+= This PC has {0} Steam accounts. Add Festival of Blood to which one?
+Deze pc heeft {0} Steam-accounts. Aan welke Festival of Blood toevoegen?
+
+= {0} (last logged in)
+{0} (laatst ingelogd)
+
+= account {0}
+account {0}
+
+= The name Festival of Blood gets in your Steam library:
+De naam van Festival of Blood in je Steam-bibliotheek:
+
+= Your Steam library already has a game called "{0}" (it stays as it is).
+Je Steam-bibliotheek heeft al een spel met de naam "{0}" (dat blijft zoals het is).
+
+= This one gets another name: "{0}", or type your own.
+Deze krijgt een andere naam: "{0}", of typ er zelf een.
+
+= Steam already has a shortcut that starts the game in this folder: "{0}".
+Steam heeft al een snelkoppeling die het spel in deze map start: "{0}".
+
+= Nothing is added.
+Er wordt niets toegevoegd.
+
+= Steam's shortcut list could not be read, so nothing is added to it: {0}
+De lijst met snelkoppelingen van Steam kon niet worden gelezen, dus er wordt niets aan toegevoegd: {0}
+
+= Steam is running.
+Steam is open.
+
+= It keeps its list of games in memory and writes it when it closes, so the new shortcut can only be added while Steam is closed.
+Het houdt zijn lijst met spellen in het geheugen en schrijft die weg bij het afsluiten: de nieuwe snelkoppeling kan dus alleen worden toegevoegd als Steam dicht is.
+
+= Nothing else in your Steam library is changed.
+Verder verandert er niets in je Steam-bibliotheek.
+
+= Close Steam now? (Downloads pause and Steam's windows close; start Steam again afterwards.)
+Steam nu sluiten? (Downloads pauzeren en de vensters van Steam gaan dicht; start Steam daarna weer.)
+
+= Close Steam now, then add the shortcut
+Steam nu sluiten en dan de snelkoppeling toevoegen
+
+= I closed Steam myself: add it now
+Ik heb Steam zelf gesloten: nu toevoegen
+
+= Not now (add it later: run Install Festival of Blood again)
+Niet nu (later toevoegen: start Install Festival of Blood opnieuw)
+
+= Steam is still closing. Wait until it is gone, then choose "I closed Steam myself".
+Steam is nog aan het afsluiten. Wacht tot het weg is en kies dan "Ik heb Steam zelf gesloten".
+
+= Added to Steam: "{0}".
+Toegevoegd aan Steam: "{0}".
+
+= Start Steam again: it is in your library under Non-Steam, and in Game Mode.
+Start Steam weer: het spel staat in je bibliotheek onder Non-Steam, en in de Gamemodus.
+
+= It starts {0} (if you move this folder, add it again).
+Het start {0} (als je deze map verplaatst, voeg het dan opnieuw toe).
+
+= A copy of Steam's shortcut list from before is next to it (shortcuts.vdf.bak-...).
+Een kopie van de vorige lijst met snelkoppelingen van Steam staat ernaast (shortcuts.vdf.bak-...).
+
+= Adding it to Steam did not work, and Steam's list was not changed: {0}
+Toevoegen aan Steam is niet gelukt, en de lijst van Steam is niet gewijzigd: {0}
+
+= Your game: {0}
+Je spel: {0}
+
+= Use this folder?
+Deze map gebruiken?
+
+= Use it
+Gebruiken
+
+= Choose another
+Een andere kiezen
+
+= Your game was found
+Je spel is gevonden
+
+= Choose your Festival of Blood game (PSN version): its NPUA80657 (USA) or NPEA00322 (Europe) folder, or the folder with its .pkg
+Kies je Festival of Blood (PSN-versie): de map NPUA80657 (VS) of NPEA00322 (Europa), of de map met de .pkg
+
+= There is no game in {0}.
+Er staat geen spel in {0}.
+
+= Choose the game's NPUA80657 or NPEA00322 folder (the one that holds PARAM.SFO and USRDIR), or the folder with its .pkg file.
+Kies de map NPUA80657 of NPEA00322 van het spel (die met PARAM.SFO en USRDIR), of de map met het .pkg-bestand.
+
+= Festival of Blood is unlocked with your license for it: the file {0}.rap (the one RPCS3 or your PS3 uses for this game; RPCS3 keeps it in its dev_hdd0/home/00000001/exdata folder).
+Festival of Blood wordt ontgrendeld met je licentie ervoor: het bestand {0}.rap (dat RPCS3 of je PS3 voor dit spel gebruikt; RPCS3 bewaart het in zijn map dev_hdd0/home/00000001/exdata).
+
+= Choose it in the next window.
+Kies het in het volgende venster.
+
+= Choose your license file ({0}.rap)
+Kies je licentiebestand ({0}.rap)
+
+= Choose your license file
+Kies je licentiebestand
+
+= License (.rap)
+Licentie (.rap)
+
+= The game is built, optimised.
+Het spel is gebouwd, geoptimaliseerd.
+
+= The game is built.
+Het spel is gebouwd.
+
+= The optimised build didn't work this time ({0}), so the game was built the normal way.
+De geoptimaliseerde build werkte deze keer niet ({0}), dus het spel is op de normale manier gebouwd.
+
+= Setup took {0} min.
+De installatie duurde {0} min.
+
+= To play later: run ./setup.sh --play in this folder.
+Later spelen: voer ./setup.sh --play uit in deze map.
+
+= To play later: double-click "Play Festival of Blood" in this folder, or find Festival of Blood in the application menu.
+Later spelen: dubbelklik op "Play Festival of Blood" in deze map, of zoek Festival of Blood in het programmamenu.
+
+= To play later: double-click "Play Festival of Blood" in this folder.
+Later spelen: dubbelklik op "Play Festival of Blood" in deze map.
+
+= To change the settings or the language first: "Festival of Blood Launcher".
+Om eerst de instellingen of de taal te wijzigen: "Festival of Blood Launcher".
+
+= In the game: F1 = FPS counter, F2 = settings.
+In het spel: F1 = FPS-teller, F2 = instellingen.
+
+= Play now
+Nu spelen
+
+= Setup stopped: {0}.
+De installatie is gestopt: {0}.
+
+= see the log
+zie het logboek
+
+= stopped by the player
+gestopt door de speler
+
+= What is done so far stays: run the installer again to go on.
+Wat al klaar is, blijft: start het installatieprogramma opnieuw om verder te gaan.
+
+= Everything setup said is in {0}
+Alles wat de installatie meldde, staat in {0}
+
+= Stop the installation?
+De installatie stoppen?
+
+= Stop it
+Stoppen
+
+= Go on
+Doorgaan
+
+= Check your PC and your game
+Je pc en je spel controleren
+
+= Get the build tools
+De bouwhulpmiddelen ophalen
+
+= Copy and unlock your game
+Je spel kopiëren en ontgrendelen
+
+= Prepare graphics and sound
+Graphics en geluid voorbereiden
+
+= Build the game
+Het spel bouwen
+
+= Finish
+Afronden
+
+= You can keep using this PC while it works.
+Je kunt deze pc ondertussen gewoon blijven gebruiken.
+
+= Your own copy of the game is never changed.
+Je eigen kopie van het spel wordt nooit gewijzigd.
+
+= Starting
+Starten
+
+= Working out the time left
+Resterende tijd berekenen
+
+= About {0} min left
+Nog ongeveer {0} min
+
+= Less than 2 min left
+Nog minder dan 2 min
+
+= {0} min so far
+{0} min tot nu toe

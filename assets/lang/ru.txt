@@ -2232,3 +2232,284 @@ GitHub сейчас ограничивает запросы из этой сет
 
 = RESET
 СБРОСИТЬ
+
+# ---- The Linux installer ----
+
+= Builds the game from your copy. Nothing is installed on the system.
+Собирает игру из вашей копии. В систему ничего не устанавливается.
+
+= Your game is copied into this folder, so it plays without your copy afterwards.
+Игра копируется в эту папку: потом она запускается без вашей копии.
+
+= Your own copy is never changed.
+Ваша собственная копия никогда не изменяется.
+
+= What it needs
+Что нужно
+
+= Download
+Загрузка
+
+= Time
+Время
+
+= Disk space
+Место на диске
+
+= Folder
+Папка
+
+= About 2 GB of build tools (once), and Sony's PS3 firmware (200 MB) if RPCS3 has none.
+Около 2 ГБ инструментов сборки (один раз) и прошивка PS3 от Sony (200 МБ), если её нет у RPCS3.
+
+= Only Sony's PS3 firmware (200 MB), if RPCS3 has none: the build tools came with this download.
+Только прошивка PS3 от Sony (200 МБ), если её нет у RPCS3: инструменты сборки пришли с этой загрузкой.
+
+= Only Sony's PS3 firmware (200 MB), if RPCS3 has none: the build tools are here already.
+Только прошивка PS3 от Sony (200 МБ), если её нет у RPCS3: инструменты сборки уже здесь.
+
+= About {0} to {1} minutes, depending on this PC and your connection.
+Примерно {0}–{1} минут, в зависимости от этого ПК и вашего подключения.
+
+= About 20 GB while it builds, 12 GB afterwards.
+Около 20 ГБ во время сборки, 12 ГБ после.
+
+= Add to Steam (a shortcut to play it in Game Mode; Steam has to be closed for a moment at the end)
+Добавить в Steam (ярлык, чтобы играть в игровом режиме; в конце Steam нужно ненадолго закрыть)
+
+= One more thing
+Ещё одно
+
+= Something went wrong
+Что-то пошло не так
+
+= Added to Steam
+Добавлено в Steam
+
+= Installation stopped
+Установка остановлена
+
+= OK
+ОК
+
+= Welcome back
+С возвращением
+
+= Festival of Blood is installed in this folder.
+Festival of Blood установлен в этой папке.
+
+= Built the normal way.
+Собрано обычным способом.
+
+= Built optimised ({0}).
+Собрано с оптимизацией ({0}).
+
+= A new version of the port is in this folder: Rebuild builds it (your saves and settings stay).
+В этой папке новая версия порта: «Пересобрать» соберёт её (ваши сохранения и настройки останутся).
+
+= What now?
+Что дальше?
+
+= Rebuild (after an update, or to repair it)
+Пересобрать (после обновления или для исправления)
+
+= Add to Steam (a shortcut to play it in Game Mode)
+Добавить в Steam (ярлык, чтобы играть в игровом режиме)
+
+= This PC has {0} Steam accounts. Add Festival of Blood to which one?
+На этом ПК {0} аккаунта Steam. В какой добавить Festival of Blood?
+
+= {0} (last logged in)
+{0} (последний вход)
+
+= account {0}
+аккаунт {0}
+
+= The name Festival of Blood gets in your Steam library:
+Название Festival of Blood в вашей библиотеке Steam:
+
+= Your Steam library already has a game called "{0}" (it stays as it is).
+В вашей библиотеке Steam уже есть игра «{0}» (она остаётся как есть).
+
+= This one gets another name: "{0}", or type your own.
+Эта получит другое название: «{0}», или введите своё.
+
+= Steam already has a shortcut that starts the game in this folder: "{0}".
+В Steam уже есть ярлык, запускающий игру из этой папки: «{0}».
+
+= Nothing is added.
+Ничего не добавлено.
+
+= Steam's shortcut list could not be read, so nothing is added to it: {0}
+Не удалось прочитать список ярлыков Steam, поэтому ничего не добавлено: {0}
+
+= Steam is running.
+Steam запущен.
+
+= It keeps its list of games in memory and writes it when it closes, so the new shortcut can only be added while Steam is closed.
+Он держит список игр в памяти и записывает его при закрытии: поэтому новый ярлык можно добавить, только пока Steam закрыт.
+
+= Nothing else in your Steam library is changed.
+Больше ничего в вашей библиотеке Steam не меняется.
+
+= Close Steam now? (Downloads pause and Steam's windows close; start Steam again afterwards.)
+Закрыть Steam сейчас? (Загрузки встанут на паузу, а окна Steam закроются; потом запустите Steam снова.)
+
+= Close Steam now, then add the shortcut
+Закрыть Steam сейчас и добавить ярлык
+
+= I closed Steam myself: add it now
+Я закрыл Steam сам: добавить сейчас
+
+= Not now (add it later: run Install Festival of Blood again)
+Не сейчас (добавить позже: снова запустите Install Festival of Blood)
+
+= Steam is still closing. Wait until it is gone, then choose "I closed Steam myself".
+Steam ещё закрывается. Подождите, пока он исчезнет, затем выберите «Я закрыл Steam сам».
+
+= Added to Steam: "{0}".
+Добавлено в Steam: «{0}».
+
+= Start Steam again: it is in your library under Non-Steam, and in Game Mode.
+Запустите Steam снова: игра в вашей библиотеке в разделе Non-Steam и в игровом режиме.
+
+= It starts {0} (if you move this folder, add it again).
+Запускает {0} (если вы переместите эту папку, добавьте её снова).
+
+= A copy of Steam's shortcut list from before is next to it (shortcuts.vdf.bak-...).
+Рядом лежит копия прежнего списка ярлыков Steam (shortcuts.vdf.bak-...).
+
+= Adding it to Steam did not work, and Steam's list was not changed: {0}
+Добавить в Steam не удалось, и список Steam не изменился: {0}
+
+= Your game: {0}
+Ваша игра: {0}
+
+= Use this folder?
+Использовать эту папку?
+
+= Use it
+Использовать
+
+= Choose another
+Выбрать другую
+
+= Your game was found
+Ваша игра найдена
+
+= Choose your Festival of Blood game (PSN version): its NPUA80657 (USA) or NPEA00322 (Europe) folder, or the folder with its .pkg
+Выберите вашу игру Festival of Blood (версия PSN): её папку NPUA80657 (США) или NPEA00322 (Европа) или папку с её .pkg
+
+= There is no game in {0}.
+В {0} нет игры.
+
+= Choose the game's NPUA80657 or NPEA00322 folder (the one that holds PARAM.SFO and USRDIR), or the folder with its .pkg file.
+Выберите папку игры NPUA80657 или NPEA00322 (ту, где лежат PARAM.SFO и USRDIR), или папку с её файлом .pkg.
+
+= Festival of Blood is unlocked with your license for it: the file {0}.rap (the one RPCS3 or your PS3 uses for this game; RPCS3 keeps it in its dev_hdd0/home/00000001/exdata folder).
+Festival of Blood разблокируется вашей лицензией на неё: файлом {0}.rap (тем, что RPCS3 или ваша PS3 использует для этой игры; RPCS3 хранит его в своей папке dev_hdd0/home/00000001/exdata).
+
+= Choose it in the next window.
+Выберите его в следующем окне.
+
+= Choose your license file ({0}.rap)
+Выберите файл лицензии ({0}.rap)
+
+= Choose your license file
+Выберите файл лицензии
+
+= License (.rap)
+Лицензия (.rap)
+
+= The game is built, optimised.
+Игра собрана, с оптимизацией.
+
+= The game is built.
+Игра собрана.
+
+= The optimised build didn't work this time ({0}), so the game was built the normal way.
+Оптимизированная сборка в этот раз не удалась ({0}), поэтому игра собрана обычным способом.
+
+= Setup took {0} min.
+Установка заняла {0} мин.
+
+= To play later: run ./setup.sh --play in this folder.
+Чтобы играть позже: запустите ./setup.sh --play в этой папке.
+
+= To play later: double-click "Play Festival of Blood" in this folder, or find Festival of Blood in the application menu.
+Чтобы играть позже: дважды щёлкните «Play Festival of Blood» в этой папке или найдите Festival of Blood в меню приложений.
+
+= To play later: double-click "Play Festival of Blood" in this folder.
+Чтобы играть позже: дважды щёлкните «Play Festival of Blood» в этой папке.
+
+= To change the settings or the language first: "Festival of Blood Launcher".
+Чтобы сначала изменить настройки или язык: «Festival of Blood Launcher».
+
+= In the game: F1 = FPS counter, F2 = settings.
+В игре: F1 = счётчик FPS, F2 = настройки.
+
+= Play now
+Играть
+
+= Setup stopped: {0}.
+Установка остановлена: {0}.
+
+= see the log
+см. журнал
+
+= stopped by the player
+остановлено игроком
+
+= What is done so far stays: run the installer again to go on.
+Сделанное сохраняется: запустите установщик снова, чтобы продолжить.
+
+= Everything setup said is in {0}
+Всё, что вывела установка, находится в {0}
+
+= Stop the installation?
+Остановить установку?
+
+= Stop it
+Остановить
+
+= Go on
+Продолжить
+
+= Check your PC and your game
+Проверка ПК и игры
+
+= Get the build tools
+Получение инструментов сборки
+
+= Copy and unlock your game
+Копирование и разблокировка игры
+
+= Prepare graphics and sound
+Подготовка графики и звука
+
+= Build the game
+Сборка игры
+
+= Finish
+Завершение
+
+= You can keep using this PC while it works.
+Пока идёт работа, этим ПК можно пользоваться.
+
+= Your own copy of the game is never changed.
+Ваша собственная копия игры никогда не изменяется.
+
+= Starting
+Запуск
+
+= Working out the time left
+Расчёт оставшегося времени
+
+= About {0} min left
+Осталось около {0} мин
+
+= Less than 2 min left
+Осталось меньше 2 мин
+
+= {0} min so far
+{0} мин прошло

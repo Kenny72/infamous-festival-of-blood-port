@@ -2232,3 +2232,284 @@ settings.ini에 쓰지 못했습니다(읽기 전용인가요?).
 
 = RESET
 초기화
+
+# ---- The Linux installer ----
+
+= Builds the game from your copy. Nothing is installed on the system.
+가지고 있는 사본으로 게임을 빌드합니다. 시스템에는 아무것도 설치되지 않습니다.
+
+= Your game is copied into this folder, so it plays without your copy afterwards.
+게임은 이 폴더로 복사되므로, 이후에는 사본 없이 플레이할 수 있습니다.
+
+= Your own copy is never changed.
+가지고 있는 사본은 절대 바뀌지 않습니다.
+
+= What it needs
+필요한 것
+
+= Download
+다운로드
+
+= Time
+시간
+
+= Disk space
+디스크 공간
+
+= Folder
+폴더
+
+= About 2 GB of build tools (once), and Sony's PS3 firmware (200 MB) if RPCS3 has none.
+빌드 도구 약 2GB(한 번만), 그리고 RPCS3에 없으면 Sony의 PS3 시스템 소프트웨어(200MB).
+
+= Only Sony's PS3 firmware (200 MB), if RPCS3 has none: the build tools came with this download.
+RPCS3에 없으면 Sony의 PS3 시스템 소프트웨어(200MB)만: 빌드 도구는 이 다운로드에 들어 있습니다.
+
+= Only Sony's PS3 firmware (200 MB), if RPCS3 has none: the build tools are here already.
+RPCS3에 없으면 Sony의 PS3 시스템 소프트웨어(200MB)만: 빌드 도구는 이미 있습니다.
+
+= About {0} to {1} minutes, depending on this PC and your connection.
+이 PC와 인터넷 연결에 따라 약 {0}~{1}분.
+
+= About 20 GB while it builds, 12 GB afterwards.
+빌드하는 동안 약 20GB, 이후에는 12GB.
+
+= Add to Steam (a shortcut to play it in Game Mode; Steam has to be closed for a moment at the end)
+Steam에 추가(게임 모드에서 플레이하는 바로 가기. 마지막에 Steam을 잠깐 닫아야 합니다)
+
+= One more thing
+한 가지 더
+
+= Something went wrong
+문제가 발생했습니다
+
+= Added to Steam
+Steam에 추가됨
+
+= Installation stopped
+설치 중지됨
+
+= OK
+확인
+
+= Welcome back
+다시 오신 것을 환영합니다
+
+= Festival of Blood is installed in this folder.
+Festival of Blood가 이 폴더에 설치되어 있습니다.
+
+= Built the normal way.
+일반 방식으로 빌드되었습니다.
+
+= Built optimised ({0}).
+최적화하여 빌드되었습니다({0}).
+
+= A new version of the port is in this folder: Rebuild builds it (your saves and settings stay).
+이 폴더에 포트의 새 버전이 있습니다: 다시 빌드를 누르면 빌드됩니다(저장 데이터와 설정은 그대로입니다).
+
+= What now?
+다음에 할 작업을 고르세요.
+
+= Rebuild (after an update, or to repair it)
+다시 빌드(업데이트 후, 또는 고치기 위해)
+
+= Add to Steam (a shortcut to play it in Game Mode)
+Steam에 추가(게임 모드에서 플레이하는 바로 가기)
+
+= This PC has {0} Steam accounts. Add Festival of Blood to which one?
+이 PC에는 Steam 계정이 {0}개 있습니다. 어떤 계정에 Festival of Blood를 추가할까요?
+
+= {0} (last logged in)
+{0}(마지막 로그인)
+
+= account {0}
+계정 {0}
+
+= The name Festival of Blood gets in your Steam library:
+Steam 라이브러리에 표시될 Festival of Blood의 이름:
+
+= Your Steam library already has a game called "{0}" (it stays as it is).
+Steam 라이브러리에 이미 "{0}"라는 게임이 있습니다(그대로 둡니다).
+
+= This one gets another name: "{0}", or type your own.
+이 게임은 다른 이름을 받습니다: "{0}". 원하는 이름을 직접 입력해도 됩니다.
+
+= Steam already has a shortcut that starts the game in this folder: "{0}".
+이 폴더의 게임을 실행하는 바로 가기가 Steam에 이미 있습니다: "{0}".
+
+= Nothing is added.
+아무것도 추가되지 않습니다.
+
+= Steam's shortcut list could not be read, so nothing is added to it: {0}
+Steam의 바로 가기 목록을 읽을 수 없어 아무것도 추가하지 않았습니다: {0}
+
+= Steam is running.
+Steam이 실행 중입니다.
+
+= It keeps its list of games in memory and writes it when it closes, so the new shortcut can only be added while Steam is closed.
+Steam은 게임 목록을 메모리에 두고 종료할 때 기록하므로, 새 바로 가기는 Steam을 닫은 다음에만 추가할 수 있습니다.
+
+= Nothing else in your Steam library is changed.
+Steam 라이브러리의 다른 것은 바뀌지 않습니다.
+
+= Close Steam now? (Downloads pause and Steam's windows close; start Steam again afterwards.)
+지금 Steam을 닫을까요? (다운로드가 일시 정지되고 Steam 창이 닫힙니다. 이후 Steam을 다시 시작하세요.)
+
+= Close Steam now, then add the shortcut
+지금 Steam을 닫고 바로 가기 추가
+
+= I closed Steam myself: add it now
+Steam을 직접 닫았습니다: 지금 추가
+
+= Not now (add it later: run Install Festival of Blood again)
+나중에(나중에 추가하려면 Install Festival of Blood를 다시 실행)
+
+= Steam is still closing. Wait until it is gone, then choose "I closed Steam myself".
+Steam이 아직 닫히는 중입니다. 완전히 종료될 때까지 기다린 다음 "Steam을 직접 닫았습니다"를 고르세요.
+
+= Added to Steam: "{0}".
+Steam에 추가됨: "{0}".
+
+= Start Steam again: it is in your library under Non-Steam, and in Game Mode.
+Steam을 다시 시작하세요: 라이브러리의 Non-Steam과 게임 모드에 있습니다.
+
+= It starts {0} (if you move this folder, add it again).
+{0}을(를) 실행합니다(이 폴더를 옮기면 다시 추가하세요).
+
+= A copy of Steam's shortcut list from before is next to it (shortcuts.vdf.bak-...).
+이전 Steam 바로 가기 목록의 사본이 옆에 있습니다(shortcuts.vdf.bak-...).
+
+= Adding it to Steam did not work, and Steam's list was not changed: {0}
+Steam에 추가하지 못했고, Steam의 목록은 바뀌지 않았습니다: {0}
+
+= Your game: {0}
+게임: {0}
+
+= Use this folder?
+이 폴더를 사용할까요?
+
+= Use it
+사용
+
+= Choose another
+다른 폴더 고르기
+
+= Your game was found
+게임을 찾았습니다
+
+= Choose your Festival of Blood game (PSN version): its NPUA80657 (USA) or NPEA00322 (Europe) folder, or the folder with its .pkg
+Festival of Blood 게임(PSN 버전)을 고르세요: NPUA80657(미국) 또는 NPEA00322(Europe) 폴더, 또는 .pkg가 있는 폴더
+
+= There is no game in {0}.
+{0}에 게임이 없습니다.
+
+= Choose the game's NPUA80657 or NPEA00322 folder (the one that holds PARAM.SFO and USRDIR), or the folder with its .pkg file.
+게임의 NPUA80657 또는 NPEA00322 폴더(PARAM.SFO와 USRDIR가 있는 폴더), 또는 .pkg 파일이 있는 폴더를 고르세요.
+
+= Festival of Blood is unlocked with your license for it: the file {0}.rap (the one RPCS3 or your PS3 uses for this game; RPCS3 keeps it in its dev_hdd0/home/00000001/exdata folder).
+Festival of Blood는 이 게임의 라이선스로 잠금 해제됩니다: {0}.rap 파일(RPCS3나 PS3가 이 게임에 쓰는 파일. RPCS3는 dev_hdd0/home/00000001/exdata 폴더에 보관합니다).
+
+= Choose it in the next window.
+다음 창에서 고르세요.
+
+= Choose your license file ({0}.rap)
+라이선스 파일을 고르세요({0}.rap)
+
+= Choose your license file
+라이선스 파일을 고르세요
+
+= License (.rap)
+라이선스(.rap)
+
+= The game is built, optimised.
+게임이 최적화하여 빌드되었습니다.
+
+= The game is built.
+게임이 빌드되었습니다.
+
+= The optimised build didn't work this time ({0}), so the game was built the normal way.
+이번에는 최적화 빌드가 되지 않아({0}) 일반 방식으로 빌드했습니다.
+
+= Setup took {0} min.
+설치에 {0}분 걸렸습니다.
+
+= To play later: run ./setup.sh --play in this folder.
+나중에 플레이하려면: 이 폴더에서 ./setup.sh --play를 실행하세요.
+
+= To play later: double-click "Play Festival of Blood" in this folder, or find Festival of Blood in the application menu.
+나중에 플레이하려면: 이 폴더의 "Play Festival of Blood"를 더블 클릭하거나, 프로그램 메뉴에서 Festival of Blood를 찾으세요.
+
+= To play later: double-click "Play Festival of Blood" in this folder.
+나중에 플레이하려면: 이 폴더의 "Play Festival of Blood"를 더블 클릭하세요.
+
+= To change the settings or the language first: "Festival of Blood Launcher".
+설정이나 언어를 먼저 바꾸려면: "Festival of Blood Launcher".
+
+= In the game: F1 = FPS counter, F2 = settings.
+게임에서: F1 = FPS 표시, F2 = 설정.
+
+= Play now
+지금 플레이
+
+= Setup stopped: {0}.
+설치가 중지되었습니다: {0}.
+
+= see the log
+로그 참조
+
+= stopped by the player
+플레이어가 중지함
+
+= What is done so far stays: run the installer again to go on.
+지금까지 한 작업은 그대로 남습니다: 계속하려면 설치 프로그램을 다시 실행하세요.
+
+= Everything setup said is in {0}
+설치 과정의 모든 기록은 {0}에 있습니다
+
+= Stop the installation?
+설치를 중지할까요?
+
+= Stop it
+중지
+
+= Go on
+계속
+
+= Check your PC and your game
+PC와 게임 확인
+
+= Get the build tools
+빌드 도구 준비
+
+= Copy and unlock your game
+게임 복사 및 잠금 해제
+
+= Prepare graphics and sound
+그래픽과 사운드 준비
+
+= Build the game
+게임 빌드
+
+= Finish
+마무리
+
+= You can keep using this PC while it works.
+작업하는 동안 이 PC를 계속 사용할 수 있습니다.
+
+= Your own copy of the game is never changed.
+가지고 있는 게임 사본은 절대 바뀌지 않습니다.
+
+= Starting
+시작하는 중
+
+= Working out the time left
+남은 시간 계산 중
+
+= About {0} min left
+약 {0}분 남음
+
+= Less than 2 min left
+2분 미만 남음
+
+= {0} min so far
+지금까지 {0}분

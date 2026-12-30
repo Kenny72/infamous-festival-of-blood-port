@@ -167,6 +167,23 @@ case "$root$disc" in
 esac
 cache="$root/tools-cache"; deps="$root/deps"; dl="$cache/dl"
 mkdir -p "$cache" "$deps" "$dl"
+# The release zip carries every file this setup downloads (setup-files/dl, made by tools/make_linux_setup_files.py:
+# RecompLauncher's rule that a release holds everything but the player's own files; and no 2 GB download): they go
+# into tools-cache/dl as links (copies on another drive), where each download below finds its file, checks its SHA-256
+# and downloads nothing. LLVM comes as only the parts step 2 unpacks (LLVM-*-slim.tar.xz). A git clone has no
+# setup-files: everything is downloaded as before.
+if [ -d "$root/setup-files/dl" ]; then
+    nsf=0
+    for f in "$root/setup-files/dl"/*; do
+        [ -f "$f" ] || continue
+        t="$dl/${f##*/}"
+        if [ ! -f "$t" ] || [ "$(stat -c %s "$f")" != "$(stat -c %s "$t")" ]; then
+            rm -f "$t"; ln "$f" "$t" 2>/dev/null || cp "$f" "$t" || fail "copying setup-files/dl/${f##*/} into tools-cache/dl failed (disk full?)"
+        fi
+        nsf=$((nsf + 1))
+    done
+    echo "  the build tools: $nsf files from this release (setup-files): none of them is downloaded"
+fi
 . "$root/tools/libc_headers.sh"   # lh_*: downloads with a SHA-256, the compiler self-test, the old way's SteamOS headers
 . "$root/tools/buildenv.sh"       # be_*: the build environment of every distribution (Python, the sysroot, SDL3)
 ldlist() { ldconfig -p 2>/dev/null || /sbin/ldconfig -p 2>/dev/null || true; }
@@ -467,18 +484,23 @@ fi
 step 2 "the build tools (into tools-cache/, nothing is installed) and the Python tools"
 LLVM_TOP=LLVM-22.1.8-Linux-X64
 if [ ! -f "$cache/llvm/.ready" ]; then
-    download "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/$LLVM_TOP.tar.xz" "$dl/$LLVM_TOP.tar.xz" \
-        df0e1ecf16caf3489a272a5eea4eec9b0d82878f6477fa309504f918a0006384 "the compiler (LLVM 22.1.8, 1.9 GB)" 70
+    llvmtar="$dl/$LLVM_TOP.tar.xz"; lbase=70; lspan=25; lsize=2800   # (the step's progress: the download, then 2.8 GB unpacked)
+    if [ -f "$dl/$LLVM_TOP-slim.tar.xz" ]; then
+        llvmtar="$dl/$LLVM_TOP-slim.tar.xz"; lbase=5; lspan=90; lsize=700   # (the release's: only the parts below, same paths)
+    else
+        download "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/$LLVM_TOP.tar.xz" "$dl/$LLVM_TOP.tar.xz" \
+            df0e1ecf16caf3489a272a5eea4eec9b0d82878f6477fa309504f918a0006384 "the compiler (LLVM 22.1.8, 1.9 GB)" 70
+    fi
     echo "  unpacking LLVM (the compiler, linker and profile tool only; a few minutes)"
     rm -rf "$cache/llvm" "$cache/$LLVM_TOP"
-    ( while sleep 2; do   # (2.8 GB unpacked)
-          have=$(du -sm "$cache/$LLVM_TOP" 2>/dev/null | cut -f1); have=${have:-0}; [ "$have" -gt 2800 ] && have=2800
-          echo "  progress: $((70 + have * 25 / 2800))% unpacking the compiler"
+    ( while sleep 2; do
+          have=$(du -sm "$cache/$LLVM_TOP" 2>/dev/null | cut -f1); have=${have:-0}; [ "$have" -gt $lsize ] && have=$lsize
+          echo "  progress: $((lbase + have * lspan / lsize))% unpacking the compiler"
       done ) & tick_pid=$!
     lparts=("$LLVM_TOP/bin/clang*" "$LLVM_TOP/bin/lld" "$LLVM_TOP/bin/ld.lld" "$LLVM_TOP/bin/llvm-profdata" "$LLVM_TOP/bin/llvm-ar" \
             "$LLVM_TOP/bin/llvm-ranlib" "$LLVM_TOP/bin/llvm-symbolizer" "$LLVM_TOP/lib/clang/*")
-    if command -v xz >/dev/null; then tar -xJf "$dl/$LLVM_TOP.tar.xz" -C "$cache" --wildcards "${lparts[@]}"
-    else "$PORT_PY" -I "$root/tools/buildenv.py" untar "$dl/$LLVM_TOP.tar.xz" "$cache" "${lparts[@]}" || fail "unpacking LLVM failed"; fi
+    if command -v xz >/dev/null; then tar -xJf "$llvmtar" -C "$cache" --wildcards "${lparts[@]}"
+    else "$PORT_PY" -I "$root/tools/buildenv.py" untar "$llvmtar" "$cache" "${lparts[@]}" || fail "unpacking LLVM failed"; fi
     tick_stop
     mv "$cache/$LLVM_TOP" "$cache/llvm"
     touch "$cache/llvm/.ready"
@@ -1223,13 +1245,18 @@ if [ $desktop = 1 ]; then
     cat > "$apps/festival-of-blood-port.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=inFAMOUS: Festival of Blood (PC port)
+Name=inFAMOUS: Festival of Blood
 Comment=inFAMOUS: Festival of Blood, natively on Linux (your own copy, recompiled)
-Exec="${root//%/%%}/tools/play.sh"
+Exec="${root//%/%%}/tools/launcher.sh"
 Path=$root
 ${icon:+Icon=$icon}
 Terminal=false
 Categories=Game;
+Actions=play;
+
+[Desktop Action play]
+Name=Play
+Exec="${root//%/%%}/tools/play.sh"
 EOF
     echo "  $apps/festival-of-blood-port.desktop"
 else echo "  skipped (--no-desktop)"; fi

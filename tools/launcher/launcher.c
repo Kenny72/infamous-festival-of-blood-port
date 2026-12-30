@@ -1,5 +1,5 @@
-/* "Install Festival of Blood" and "Play Festival of Blood": the two double-click programs at the top of the Linux release's folder
- * (this one source, compiled twice: -DPLAY for Play). They are programs, not .desktop files, because GNOME's file
+/* "Install Festival of Blood", "Play Festival of Blood" and "Festival of Blood Launcher": the double-click programs at the top of the
+ * Linux release's folder (this one source, compiled three times: -DPLAY for Play, -DPLAY -DSETTINGS for the Launcher). They are programs, not .desktop files, because GNOME's file
  * manager runs a program on a double-click but not a .desktop file kept in a folder; KDE's Dolphin (the Steam Deck),
  * Xfce's Thunar and the others run programs too (Dolphin may ask first: Execute).
  *
@@ -11,6 +11,8 @@
  * Play Festival of Blood starts the game, bash tools/play.sh (its arguments passed on), when it is built
  * (work/port/build/FestivalOfBlood); play.sh shows its own messages in a window when there is no terminal. Not built
  * yet: the installer, the same way as Install Festival of Blood.
+ * Festival of Blood Launcher starts the game launcher (bash tools/launcher.sh: settings, language, Play; the Windows
+ * launcher's window) when the game is built; not built yet: the installer.
  * Without bash or the script it says so on stderr and exits 1.
  *
  * No C library and no dynamic loader: Linux system calls only, built static (-nostdlib -static), so the same file runs
@@ -19,8 +21,12 @@
  *         [-DPLAY] -o "Install Festival of Blood" tools/launcher/launcher.c
  */
 
-#ifdef PLAY
+#if defined(PLAY) && defined(SETTINGS)
+#define WHO "Festival of Blood Launcher: "
+#define STARTS "/tools/launcher.sh"
+#elif defined(PLAY)
 #define WHO "Play Festival of Blood: "
+#define STARTS "/tools/play.sh"
 #else
 #define WHO "Install Festival of Blood: "
 #endif
@@ -146,10 +152,10 @@ __attribute__((used, noreturn)) void start_c(long* sp)
     }
     sys3(SYS_chdir, (long)dir, 0, 0);
 #ifdef PLAY
-    {   /* built: the game, with this program's arguments (e.g. --fullscreen) */
+    {   /* built: the game (the Launcher: its window), with this program's arguments (e.g. --fullscreen) */
         static char game[PATH_MAX];
         static char* a[64];
-        if (join(script, dir, "/tools/play.sh", 0) && sys3(SYS_access, (long)script, R_OK, 0) == 0 &&
+        if (join(script, dir, STARTS, 0) && sys3(SYS_access, (long)script, R_OK, 0) == 0 &&
             join(game, dir, "/work/port/build/FestivalOfBlood", 0) && sys3(SYS_access, (long)game, X_OK, 0) == 0) {
             long k = 0;
             a[k++] = bash;

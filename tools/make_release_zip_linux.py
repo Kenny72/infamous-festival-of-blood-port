@@ -2,8 +2,8 @@
 release's file by "linux" in its name: the port at one commit (git archive: committed files only, LF line ends),
 setup.sh at the top (it does everything: finds the game, builds it once, plays), and port-version.txt. Scripts keep
 their executable bit (Unix modes in the zip). It never holds a game file, firmware or a PGO profile (refused if one is found).
-Also at the top: the double-click programs "Install Festival of Blood" and "Play Festival of Blood" (tools/launcher/launcher.c, compiled
-here twice: static, no C library, the same files for every x86-64 Linux; their SHA-256 is printed) and "How to install on
+Also at the top: the double-click programs "Install Festival of Blood", "Play Festival of Blood" and "Festival of Blood Launcher" (tools/launcher/launcher.c, compiled
+here three times: static, no C library, the same files for every x86-64 Linux; their SHA-256 is printed) and "How to install on
 Linux.txt". Left out: the Windows starters at the top (Setup.cmd, Play Festival of Blood.cmd), so the folder has one of each.
     python -I tools/make_release_zip_linux.py --version 0.5.4 --repo <clone of Kenny72/infamous-festival-of-blood-port>
                                               [--commit HEAD] [--out <folder>] [--llvm <LLVM folder>]
@@ -14,6 +14,10 @@ commit's tools/slim_assets.json names ("module_profile"). It is not in git: one 
 repository. --no-module-profile makes a zip without it (the game is then compiled without the profile: slower).
 --llvm: the clang to compile the launcher with (default: PORT_LLVM, else tools-cache/llvm of the repo or of this
 script's folder, else clang on PATH); linked with its lld, else with the GNU linker (ld.bfd).
+--setup-files: the folder tools/make_linux_setup_files.py made (dl/ + SHA256SUMS): every file setup downloads otherwise
+(the build tools, LLVM as only the parts setup keeps), as setup-files/dl/<file>, checked against SHA256SUMS; tools/setup.sh
+takes them from there (RecompLauncher: everything but the player's own files in the release file). Without it, setup
+downloads them (about 2 GB).
 --tar: also FestivalOfBlood-port-v<version>-Linux-x64.tar.xz, the same files and modes (RecompLauncher's guide asks Linux
 releases for a tarball; the zip stays for Quiver and the double-click installer).
 """
@@ -37,6 +41,7 @@ ap.add_argument("--out", default=".")
 ap.add_argument("--llvm", default="")
 ap.add_argument("--module-profile", default="")
 ap.add_argument("--no-module-profile", action="store_true")
+ap.add_argument("--setup-files", default="", help="tools/make_linux_setup_files.py's folder: the build tools in the zip")
 ap.add_argument("--tar", action="store_true",
                 help="also <name>.tar.xz with the same files and modes (RecompLauncher's guide asks Linux releases for a tarball)")
 a = ap.parse_args()
@@ -66,11 +71,13 @@ WINDOWS = re.compile(r"^[^/]+\.(cmd|bat|exe)$", re.I)
 stamp = time.localtime(time.time() - 26 * 3600)[:6]
 
 # the double-click programs: name -> the compiler's extra flags (tools/launcher/launcher.c)
-LAUNCHERS = {"Install Festival of Blood": [], "Play Festival of Blood": ["-DPLAY"]}
+LAUNCHERS = {"Install Festival of Blood": [], "Play Festival of Blood": ["-DPLAY"],
+             "Festival of Blood Launcher": ["-DPLAY", "-DSETTINGS"]}
 HOWTO = """inFAMOUS: Festival of Blood (PC port) for Linux and the Steam Deck: how to install
 
 The same on every 64-bit Linux (SteamOS, Bazzite, Ubuntu, Fedora, Arch, ...): nothing to install, no password.
-Everything the build needs is downloaded into this folder (about 2 GB).
+Everything the build needs is in this zip. The one download: Sony's PS3 system software (about 200 MB, from Sony),
+and only when RPCS3 on this PC has none.
 
 1. Unpack this zip where you want the game (about 20 GB of free space while it builds; the Deck: Desktop Mode).
 2. Double-click "Install Festival of Blood" in this folder. If the desktop asks whether to run it, choose Execute / Run.
@@ -81,8 +88,9 @@ Everything the build needs is downloaded into this folder (about 2 GB).
    Europe: EP9000-NPEA00322_00-....rap): keep it next to the game (or
    the .pkg), or choose it when the installer asks.
 
-Then play: double-click "Play Festival of Blood" in this folder (or start it from the application menu, or from Steam with
-Add to Steam). Before the game is built, "Play Festival of Blood" starts the installer.
+Then play: double-click "Play Festival of Blood" in this folder (or start it from Steam with Add to Steam), or
+"Festival of Blood Launcher" (also in the application menu) to change the settings and the language first. Before the
+game is built, both start the installer.
 In a terminal, ./setup.sh does the same (./setup.sh --help).
 """
 
@@ -163,6 +171,28 @@ with tarfile.open(fileobj=io.BytesIO(tar_bytes)) as t, zipfile.ZipFile(tmp, "w",
         z.writestr(mi, mpdata)
         files += 1
         print(f"  tools/{mpe['name']}: the speed profile, {len(mpdata)} bytes, as tools/slim_assets.json names it")
+    if a.setup_files:
+        import hashlib as _hs
+        sums = [l.split("  ", 1) for l in open(os.path.join(a.setup_files, "SHA256SUMS"), encoding="utf-8").read().splitlines() if l.strip()]
+        sz = 0
+        for want, rel in sums:
+            data = open(os.path.join(a.setup_files, rel), "rb").read()
+            if _hs.sha256(data).hexdigest() != want:
+                os.remove(tmp)
+                sys.exit(f"{rel}: not the file SHA256SUMS names")
+            si = zipfile.ZipInfo("setup-files/" + rel, date_time=stamp)
+            si.compress_type = zipfile.ZIP_STORED        # compressed already (.deb, .tar.gz/.xz, .zip, .whl)
+            si.create_system = 3
+            si.external_attr = 0o100644 << 16
+            z.writestr(si, data)
+            files += 1
+            sz += len(data)
+        si = zipfile.ZipInfo("setup-files/SHA256SUMS", date_time=stamp)
+        si.create_system = 3
+        si.external_attr = 0o100644 << 16
+        z.writestr(si, "".join(f"{w}  {r}\n" for w, r in sums))
+        files += 1
+        print(f"  setup-files/: {len(sums)} build tool files, {sz // 1048576} MB (setup downloads none of them)")
     import tempfile
     src_text = t.extractfile("tools/launcher/launcher.c").read().decode("utf-8")
     import hashlib as _h

@@ -2232,3 +2232,284 @@ Alta define: {0}.
 
 = RESET
 RESTAURAR
+
+# ---- The Linux installer ----
+
+= Builds the game from your copy. Nothing is installed on the system.
+Monta o jogo a partir da sua cópia. Nada é instalado no sistema.
+
+= Your game is copied into this folder, so it plays without your copy afterwards.
+Seu jogo é copiado para esta pasta: depois ele roda sem a sua cópia.
+
+= Your own copy is never changed.
+Sua própria cópia nunca é alterada.
+
+= What it needs
+O que é preciso
+
+= Download
+Download
+
+= Time
+Tempo
+
+= Disk space
+Espaço em disco
+
+= Folder
+Pasta
+
+= About 2 GB of build tools (once), and Sony's PS3 firmware (200 MB) if RPCS3 has none.
+Cerca de 2 GB de ferramentas de compilação (uma vez só), e o firmware de PS3 da Sony (200 MB) se o RPCS3 não tiver.
+
+= Only Sony's PS3 firmware (200 MB), if RPCS3 has none: the build tools came with this download.
+Só o firmware de PS3 da Sony (200 MB), se o RPCS3 não tiver: as ferramentas de compilação vieram com este download.
+
+= Only Sony's PS3 firmware (200 MB), if RPCS3 has none: the build tools are here already.
+Só o firmware de PS3 da Sony (200 MB), se o RPCS3 não tiver: as ferramentas de compilação já estão aqui.
+
+= About {0} to {1} minutes, depending on this PC and your connection.
+Cerca de {0} a {1} minutos, dependendo deste PC e da sua conexão.
+
+= About 20 GB while it builds, 12 GB afterwards.
+Cerca de 20 GB durante a compilação, 12 GB depois.
+
+= Add to Steam (a shortcut to play it in Game Mode; Steam has to be closed for a moment at the end)
+Adicionar à Steam (um atalho para jogar no Modo Jogo; no fim a Steam precisa fechar por um momento)
+
+= One more thing
+Só mais uma coisa
+
+= Something went wrong
+Algo deu errado
+
+= Added to Steam
+Adicionado à Steam
+
+= Installation stopped
+Instalação interrompida
+
+= OK
+OK
+
+= Welcome back
+Bem-vindo de volta
+
+= Festival of Blood is installed in this folder.
+Festival of Blood está instalado nesta pasta.
+
+= Built the normal way.
+Compilado do jeito normal.
+
+= Built optimised ({0}).
+Compilado otimizado ({0}).
+
+= A new version of the port is in this folder: Rebuild builds it (your saves and settings stay).
+Há uma nova versão do port nesta pasta: Recompilar compila ela (seus jogos salvos e configurações continuam).
+
+= What now?
+E agora?
+
+= Rebuild (after an update, or to repair it)
+Recompilar (depois de uma atualização, ou para consertar)
+
+= Add to Steam (a shortcut to play it in Game Mode)
+Adicionar à Steam (um atalho para jogar no Modo Jogo)
+
+= This PC has {0} Steam accounts. Add Festival of Blood to which one?
+Este PC tem {0} contas Steam. Em qual adicionar Festival of Blood?
+
+= {0} (last logged in)
+{0} (último login)
+
+= account {0}
+conta {0}
+
+= The name Festival of Blood gets in your Steam library:
+O nome de Festival of Blood na sua biblioteca Steam:
+
+= Your Steam library already has a game called "{0}" (it stays as it is).
+Sua biblioteca Steam já tem um jogo chamado "{0}" (ele continua como está).
+
+= This one gets another name: "{0}", or type your own.
+Este recebe outro nome: "{0}", ou digite o seu.
+
+= Steam already has a shortcut that starts the game in this folder: "{0}".
+A Steam já tem um atalho que inicia o jogo desta pasta: "{0}".
+
+= Nothing is added.
+Nada é adicionado.
+
+= Steam's shortcut list could not be read, so nothing is added to it: {0}
+Não foi possível ler a lista de atalhos da Steam, então nada é adicionado: {0}
+
+= Steam is running.
+A Steam está aberta.
+
+= It keeps its list of games in memory and writes it when it closes, so the new shortcut can only be added while Steam is closed.
+Ela mantém a lista de jogos na memória e grava ao fechar: por isso o novo atalho só pode ser adicionado com a Steam fechada.
+
+= Nothing else in your Steam library is changed.
+Nada mais na sua biblioteca Steam é alterado.
+
+= Close Steam now? (Downloads pause and Steam's windows close; start Steam again afterwards.)
+Fechar a Steam agora? (Os downloads pausam e as janelas da Steam fecham; abra a Steam de novo depois.)
+
+= Close Steam now, then add the shortcut
+Fechar a Steam agora e adicionar o atalho
+
+= I closed Steam myself: add it now
+Eu fechei a Steam: adicionar agora
+
+= Not now (add it later: run Install Festival of Blood again)
+Agora não (adicionar depois: abra Install Festival of Blood de novo)
+
+= Steam is still closing. Wait until it is gone, then choose "I closed Steam myself".
+A Steam ainda está fechando. Espere até ela sumir e escolha "Eu fechei a Steam".
+
+= Added to Steam: "{0}".
+Adicionado à Steam: "{0}".
+
+= Start Steam again: it is in your library under Non-Steam, and in Game Mode.
+Abra a Steam de novo: o jogo está na sua biblioteca em Non-Steam, e no Modo Jogo.
+
+= It starts {0} (if you move this folder, add it again).
+Ele inicia {0} (se você mover esta pasta, adicione de novo).
+
+= A copy of Steam's shortcut list from before is next to it (shortcuts.vdf.bak-...).
+Ao lado há uma cópia da lista de atalhos da Steam de antes (shortcuts.vdf.bak-...).
+
+= Adding it to Steam did not work, and Steam's list was not changed: {0}
+Não deu para adicionar à Steam, e a lista da Steam não foi alterada: {0}
+
+= Your game: {0}
+Seu jogo: {0}
+
+= Use this folder?
+Usar esta pasta?
+
+= Use it
+Usar
+
+= Choose another
+Escolher outra
+
+= Your game was found
+Seu jogo foi encontrado
+
+= Choose your Festival of Blood game (PSN version): its NPUA80657 (USA) or NPEA00322 (Europe) folder, or the folder with its .pkg
+Escolha o seu Festival of Blood (versão PSN): a pasta NPUA80657 (EUA) ou NPEA00322 (Europa), ou a pasta com o .pkg dele
+
+= There is no game in {0}.
+Não há nenhum jogo em {0}.
+
+= Choose the game's NPUA80657 or NPEA00322 folder (the one that holds PARAM.SFO and USRDIR), or the folder with its .pkg file.
+Escolha a pasta NPUA80657 ou NPEA00322 do jogo (a que tem PARAM.SFO e USRDIR), ou a pasta com o arquivo .pkg dele.
+
+= Festival of Blood is unlocked with your license for it: the file {0}.rap (the one RPCS3 or your PS3 uses for this game; RPCS3 keeps it in its dev_hdd0/home/00000001/exdata folder).
+Festival of Blood é desbloqueado com a sua licença: o arquivo {0}.rap (o que o RPCS3 ou o seu PS3 usa para este jogo; o RPCS3 guarda ele na pasta dev_hdd0/home/00000001/exdata).
+
+= Choose it in the next window.
+Escolha ele na próxima janela.
+
+= Choose your license file ({0}.rap)
+Escolha o seu arquivo de licença ({0}.rap)
+
+= Choose your license file
+Escolha o seu arquivo de licença
+
+= License (.rap)
+Licença (.rap)
+
+= The game is built, optimised.
+O jogo está compilado, otimizado.
+
+= The game is built.
+O jogo está compilado.
+
+= The optimised build didn't work this time ({0}), so the game was built the normal way.
+A compilação otimizada não funcionou desta vez ({0}), então o jogo foi compilado do jeito normal.
+
+= Setup took {0} min.
+A instalação levou {0} min.
+
+= To play later: run ./setup.sh --play in this folder.
+Para jogar depois: rode ./setup.sh --play nesta pasta.
+
+= To play later: double-click "Play Festival of Blood" in this folder, or find Festival of Blood in the application menu.
+Para jogar depois: clique duas vezes em "Play Festival of Blood" nesta pasta, ou procure Festival of Blood no menu de aplicativos.
+
+= To play later: double-click "Play Festival of Blood" in this folder.
+Para jogar depois: clique duas vezes em "Play Festival of Blood" nesta pasta.
+
+= To change the settings or the language first: "Festival of Blood Launcher".
+Para mudar antes as configurações ou o idioma: "Festival of Blood Launcher".
+
+= In the game: F1 = FPS counter, F2 = settings.
+No jogo: F1 = contador de FPS, F2 = configurações.
+
+= Play now
+Jogar agora
+
+= Setup stopped: {0}.
+A instalação parou: {0}.
+
+= see the log
+veja o log
+
+= stopped by the player
+interrompida pelo jogador
+
+= What is done so far stays: run the installer again to go on.
+O que já foi feito continua: abra o instalador de novo para continuar.
+
+= Everything setup said is in {0}
+Tudo o que a instalação disse está em {0}
+
+= Stop the installation?
+Parar a instalação?
+
+= Stop it
+Parar
+
+= Go on
+Continuar
+
+= Check your PC and your game
+Verificar seu PC e seu jogo
+
+= Get the build tools
+Obter as ferramentas de compilação
+
+= Copy and unlock your game
+Copiar e desbloquear seu jogo
+
+= Prepare graphics and sound
+Preparar gráficos e som
+
+= Build the game
+Compilar o jogo
+
+= Finish
+Concluir
+
+= You can keep using this PC while it works.
+Você pode continuar usando este PC enquanto isso.
+
+= Your own copy of the game is never changed.
+Sua própria cópia do jogo nunca é alterada.
+
+= Starting
+Iniciando
+
+= Working out the time left
+Calculando o tempo restante
+
+= About {0} min left
+Faltam cerca de {0} min
+
+= Less than 2 min left
+Faltam menos de 2 min
+
+= {0} min so far
+{0} min até agora

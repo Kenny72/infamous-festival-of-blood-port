@@ -22,7 +22,7 @@ cd "$here" || exit 1
 for n in "Install Festival of Blood" "Play Festival of Blood"; do
     [ -f "$here/$n" ] && [ ! -x "$here/$n" ] && chmod +x "$here/$n" 2>/dev/null
 done
-title="Festival of Blood Setup"
+title="Festival of Blood PC port - Setup"   # (Setup.exe's; L puts it into the chosen language)
 exe="$here/work/port/build/FestivalOfBlood"
 log="$here/work/logs/install.log"
 gb() { echo $(( ($1 + 536870912) / 1073741824 )); }   # bytes -> GB, rounded
@@ -50,6 +50,14 @@ esc() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/
 win_py="$here/tools-cache/python/bin/python3"
 own_window=0   # 1 = the port's own window works here (win_check below); the dialogs stay the fallback
 win() { "$win_py" -I "$here/tools/install_window.py" "$@" 2>/dev/null; }
+L() {   # L <English text>: in the chosen language (install_window.py tr), for the dialogs that are not the port's own
+    local o
+    if [ -x "$win_py" ] && o="$("$win_py" -I "$here/tools/install_window.py" tr "$1" 2>/dev/null)" && [ -n "$o" ]; then
+        printf '%s' "$o"
+    else
+        printf '%s' "$1"
+    fi
+}
 msg() {   # msg info|error <text>
     if [ $own_window = 1 ]; then
         local head="One more thing"
@@ -58,19 +66,19 @@ msg() {   # msg info|error <text>
         win ask "$head" "$2" "OK"; [ $? = 3 ] || return 0
     fi
     case $ui in
-        zenity) zenity --"$1" --title="$title" --width=560 --text="$(esc "$2")" 2>/dev/null ;;
-        kdialog) if [ "$1" = error ]; then kdialog --title "$title" --error "$2"; else kdialog --title "$title" --msgbox "$2"; fi 2>/dev/null ;;
+        zenity) zenity --"$1" --title="$(L "$title")" --width=560 --text="$(esc "$(L "$2")")" 2>/dev/null ;;
+        kdialog) if [ "$1" = error ]; then kdialog --title "$(L "$title")" --error "$(L "$2")"; else kdialog --title "$(L "$title")" --msgbox "$(L "$2")"; fi 2>/dev/null ;;
         *) printf '\n%s\n' "$2" >&2 ;;
     esac
     return 0
 }
 ask() {   # ask <text> <yes> <no> [<heading>]: 0 = yes
     if [ $own_window = 1 ]; then
-        local rc=0; win ask "${4:-Festival of Blood Setup}" "$1" "$2" "$3" || rc=$?; [ $rc = 3 ] || return $rc
+        local rc=0; win ask "${4:-$title}" "$1" "$2" "$3" || rc=$?; [ $rc = 3 ] || return $rc
     fi
     case $ui in
-        zenity) zenity --question --title="$title" --width=560 --text="$(esc "$1")" --ok-label="$2" --cancel-label="$3" 2>/dev/null ;;
-        kdialog) kdialog --title "$title" --yesno "$1" --yes-label "$2" --no-label "$3" 2>/dev/null ;;
+        zenity) zenity --question --title="$(L "$title")" --width=560 --text="$(esc "$(L "$1")")" --ok-label="$(L "$2")" --cancel-label="$(L "$3")" 2>/dev/null ;;
+        kdialog) kdialog --title "$(L "$title")" --yesno "$(L "$1")" --yes-label "$(L "$2")" --no-label "$(L "$3")" 2>/dev/null ;;
         *) local r; printf '\n%s\n' "$1" >&2; read -r -p "$2? [y/n] " r; case "$r" in [yY]*) return 0 ;; *) return 1 ;; esac ;;
     esac
 }
@@ -80,29 +88,31 @@ menu() {   # menu <text> <tag> <label> [<tag> <label> ...]: prints the chosen ta
         case "$1" in *"is installed in this folder"*) head="Welcome back" ;; esac
         win menu "$head" "$@" || rc=$?; [ $rc = 3 ] || return $rc
     fi
-    local text="$1" on=TRUE k=on i=0 r h; shift
+    local text on=TRUE k=on i=0 r h lb; text="$(L "$1")"; shift
     h=$(( 180 + 20 * $(printf '%s\n' "$text" | wc -l) + 30 * ($# / 2) )); [ $h -lt 340 ] && h=340
     local z=() kd=() tags=()
     while [ $# -ge 2 ]; do
-        z+=("$on" "$1" "$2"); kd+=("$1" "$2" "$k"); tags+=("$1"); i=$((i + 1))
-        [ $ui = tty ] && printf '  %d. %s\n' "$i" "$2" >&2
+        lb="$(L "$2")"; z+=("$on" "$1" "$lb"); kd+=("$1" "$lb" "$k"); tags+=("$1"); i=$((i + 1))
+        [ $ui = tty ] && printf '  %d. %s\n' "$i" "$lb" >&2
         on=FALSE; k=off; shift 2
     done
     case $ui in
-        zenity) zenity --list --radiolist --title="$title" --text="$(esc "$text")" --width=700 --height=$h \
+        zenity) zenity --list --radiolist --title="$(L "$title")" --text="$(esc "$text")" --width=700 --height=$h \
                     --column="" --column=tag --column="" --hide-column=2 --print-column=2 --hide-header "${z[@]}" 2>/dev/null ;;
-        kdialog) kdialog --title "$title" --radiolist "$text" "${kd[@]}" 2>/dev/null ;;
+        kdialog) kdialog --title "$(L "$title")" --radiolist "$text" "${kd[@]}" 2>/dev/null ;;
         *) printf '%s\n' "$text" >&2; read -r -p "Choose 1-$i: " r; [ "$r" -ge 1 ] 2>/dev/null && [ "$r" -le $i ] && printf '%s\n' "${tags[$((r - 1))]}" ;;
     esac
 }
 first_screen() {   # the intro with the checkbox: prints the ticked ones ("steam"), one a line; 1 = cancelled
-    local need_dl="about 2 GB of build tools (once), and 200 MB of PS3 firmware from Sony if RPCS3 has none." need_time
-    [ -f "$here/tools-cache/llvm/.ready" ] && need_dl="the build tools are here already; 200 MB of PS3 firmware from Sony if RPCS3 has none."
+    local need_dl="About 2 GB of build tools (once), and Sony's PS3 firmware (200 MB) if RPCS3 has none." need_time
+    local need_space="About 20 GB while it builds, 12 GB afterwards."
+    [ -d "$here/setup-files/dl" ] && need_dl="Only Sony's PS3 firmware (200 MB), if RPCS3 has none: the build tools came with this download."
+    [ -f "$here/tools-cache/llvm/.ready" ] && need_dl="Only Sony's PS3 firmware (200 MB), if RPCS3 has none: the build tools are here already."
     secs=(); step_secs 8; need_time=$(( $(sum "${secs[@]}") / 60 ))
-    need_time="about $need_time to $((need_time * 2)) minutes, depending on this PC and your connection."
+    need_time="About $need_time to $((need_time * 2)) minutes, depending on this PC and your connection."
     if [ $own_window = 1 ]; then
         local rc=0 out
-        out="$(win intro "$here" "$need_dl" "$need_time" "about 20 GB while it builds, 12 GB afterwards" "${steam_users:+$steam_label}")" || rc=$?
+        out="$(win intro "$here" "$need_dl" "$need_time" "$need_space" "${steam_users:+$steam_label}")" || rc=$?
         [ $rc = 0 ] && [ "$out" = ticked ] && echo steam
         [ $rc = 3 ] || return $rc
     fi
@@ -111,7 +121,7 @@ $here
 
 Download: ${need_dl}
 Time: ${need_time}
-Free space: about 20 GB while it builds, 12 GB afterwards.
+Free space: ${need_space}
 
 Your game is copied into this folder, so it plays without your copy afterwards. Nothing is installed
 on the system, and your own copy is never changed.
@@ -122,14 +132,14 @@ itself here." r
     if [ -n "$steam_users" ]; then z+=(TRUE steam "$steam_label"); kd+=(steam "$steam_label" on); fi
     if [ ${#z[@]} = 0 ]; then   # nothing to tick: just Install
         case $ui in
-            zenity) zenity --question --title="$title" --text="$(esc "$text")" --width=700 --ok-label=Install 2>/dev/null || return 1 ;;
+            zenity) zenity --question --title="$(L "$title")" --text="$(esc "$text")" --width=700 --ok-label="$(L Install)" 2>/dev/null || return 1 ;;
             kdialog) kdialog --title "$title" --yesno "$text" 2>/dev/null || return 1 ;;
             *) printf '\n%s\n' "$text" >&2; ask "Install" yes no || return 1 ;;
         esac
         return 0
     fi
     case $ui in
-        zenity) r="$(zenity --list --checklist --title="$title" --text="$(esc "$text")" --width=700 --height=400 --ok-label=Install \
+        zenity) r="$(zenity --list --checklist --title="$(L "$title")" --text="$(esc "$text")" --width=700 --height=400 --ok-label="$(L Install)" \
                     --column="" --column=tag --column="" --hide-column=2 --print-column=2 --hide-header "${z[@]}" 2>/dev/null)" || return 1
                 printf '%s\n' "$r" | tr '|' '\n' ;;
         kdialog) r="$(kdialog --title "$title" --checklist "$text" "${kd[@]}" 2>/dev/null)" || return 1
@@ -143,7 +153,7 @@ pick_folder() {   # prints the folder the player picked; 1 = cancelled
     for d in "$HOME/Emulation/roms/ps3" /run/media/*/Emulation/roms/ps3 /run/media/*/*/Emulation/roms/ps3; do
         [ -d "$d" ] && { start="$d"; break; }
     done
-    local text="Choose your Festival of Blood game (PSN version): its NPUA80657 (USA) or NPEA00322 (Europe) folder, or the folder with its .pkg"
+    local text; text="$(L "Choose your Festival of Blood game (PSN version): its NPUA80657 (USA) or NPEA00322 (Europe) folder, or the folder with its .pkg")"
     case $ui in
         zenity) zenity --file-selection --directory --title="$text" --filename="$start/" 2>/dev/null | tail -n 1 ;;
         kdialog) kdialog --title "$text" --getexistingdirectory "$start" 2>/dev/null | tail -n 1 ;;
@@ -160,8 +170,8 @@ game_folder() {   # game_folder <picked folder>: the game in it, as setup takes 
 pick_file() {   # pick_file <text> <name> <patterns>: prints the file the player picked; 1 = cancelled
     local f
     case $ui in
-        zenity) zenity --file-selection --title="$1" --filename="$HOME/" --file-filter="$2 | $3" --file-filter="All files | *" 2>/dev/null | tail -n 1 ;;
-        kdialog) kdialog --title "$1" --getopenfilename "$HOME" "$3|$2" 2>/dev/null | tail -n 1 ;;
+        zenity) zenity --file-selection --title="$(L "$1")" --filename="$HOME/" --file-filter="$(L "$2") | $3" --file-filter="$(L "All files") | *" 2>/dev/null | tail -n 1 ;;
+        kdialog) kdialog --title "$(L "$1")" --getopenfilename "$HOME" "$3|$(L "$2")" 2>/dev/null | tail -n 1 ;;
         *) read -r -p "$1 (type or drag it here): " f
            f="${f#"${f%%[![:space:]]*}"}"; f="${f%"${f##*[![:space:]]}"}"
            case "$f" in \'*\') f="${f#\'}"; f="${f%\'}" ;; \"*\") f="${f#\"}"; f="${f%\"}" ;; esac
@@ -170,21 +180,9 @@ pick_file() {   # pick_file <text> <name> <patterns>: prints the file the player
 }
 
 # ------------------------------------------------------------------ the progress window
-# How long each step takes, in seconds: a ROG Ally's own times (2026-12-30: 18 min in all, 8 cores, 4 compile jobs). Step 2
-# is nearly all the compiler's 1.9 GB download and its unpacking (none when it is there already), step 7 the build. They
-# are the bar's weights and the first guess of the time left; each step's own progress then takes over (time_left).
-# The "  progress: N%" lines move the bar inside the long steps (setup.sh's download, rebuild.py's parts in step 7, the
-# training in step 8 of 10, the optimised compile in step 9 of 10).
-secs=()
-step_secs() {   # step_secs <steps>
-    local tools=360 build=600 cores
-    [ -f "$here/tools-cache/llvm/.ready" ] && [ $step_now -lt 2 ] && tools=20
-    [ ${#secs[@]} -gt 0 ] && tools=${secs[1]}   # (kept: the compiler is ready while step 2 goes on)
-    cores=$(nproc 2>/dev/null || echo 8); [ "$cores" -lt 16 ] && build=$((600 * 16 / cores)); [ $build -gt 3000 ] && build=3000
-    if [ "$1" = 10 ]; then secs=(20 $tools 60 5 1 60 $build 420 $((build / 2)) 5); else secs=(20 $tools 60 5 1 60 $build 8); fi
-}
-step_now=0
-sum() { local t=0 x; for x in "$@"; do t=$((t + x)); done; echo $t; }
+# The step table (how long each step takes, rebuild.py's parts in step 7: secs, step_secs, sum, part_start, part_size)
+# is tools/setup_progress.sh's, which setup.sh --prepare uses too for a launcher's progress lines.
+. "$here/tools/setup_progress.sh"
 # time_left <step> <its percent> <seconds in it>: the seconds still to go. This step from its own speed once it says
 # enough (8 percent and 20 seconds), else from the table; then the steps after it
 time_left() {
@@ -194,12 +192,6 @@ time_left() {
     echo $((own + rest))
 }
 left_text() { if [ "$1" -ge 90 ]; then echo "About $(( ($1 + 30) / 60 )) min left"; else echo "Less than 2 min left"; fi; }
-# rebuild.py's parts inside step 7: where each starts and how much of the step it takes (percent; the translation of
-# the game's code is about half of it, the compile the other half)
-part_start() {
-    case "$1" in inputs|port|firmware) echo 0 ;; ppu) echo 1 ;; spu) echo 46 ;; jobs) echo 47 ;; compile) echo 52 ;; *) echo -1 ;; esac
-}
-part_size() { case "$1" in firmware|spu) echo 1 ;; ppu) echo 45 ;; jobs) echo 5 ;; compile) echo 48 ;; *) echo 0 ;; esac; }
 
 zpid=""; zfd=""; kref=""; qd=""
 # The port's own window (tools/install_window.py, on setup's Python): used when this desktop can show it, else the
@@ -218,13 +210,13 @@ ui_open() {
     fi
     case $ui in
         zenity)
-            coproc ZEN { zenity --progress --title="$title" --width=640 --percentage=0 --auto-close \
+            coproc ZEN { zenity --progress --title="$(L "$title")" --width=640 --percentage=0 --auto-close \
                              --text="${1:-Starting...}" 2>/dev/null; }
             zpid=$ZEN_PID; zfd=${ZEN[1]} ;;
         kdialog)
             qd="$(command -v qdbus6 || command -v qdbus || true)"
             if [ -n "$qd" ]; then
-                kref="$(kdialog --title "$title" --progressbar "${1:-Starting...}" 100 2>/dev/null)"
+                kref="$(kdialog --title "$(L "$title")" --progressbar "${1:-Starting...}" 100 2>/dev/null)"
                 $qd $kref showCancelButton true >/dev/null 2>&1
             fi ;;
     esac
@@ -311,7 +303,7 @@ $note}${detail:+
 $detail}
 $left ($(( (now - t0) / 60 )) min so far)" "$step" "${note:-$detail}" "$left" "$(( (now - t0) / 60 )) min so far"
         if ui_cancelled; then
-            if ask "Stop the installation? What is done so far stays: run the installer again to go on." "Stop it" "Go on"; then
+            if ask "What is done so far stays: run the installer again to go on." "Stop it" "Go on" "Stop the installation?"; then
                 kill -TERM -- "-$spid" 2>/dev/null; sleep 2; kill -KILL -- "-$spid" 2>/dev/null
                 wait "$spid" 2>/dev/null; ui_close
                 echo "== FAILED: stopped by the player" >> "$log"
@@ -351,8 +343,8 @@ steam_running() {
 }
 entry_dialog() {   # entry_dialog <text> <default>: prints what the player typed; 1 = cancelled
     case $ui in
-        zenity) zenity --entry --title="$title" --width=560 --text="$(esc "$1")" --entry-text="$2" 2>/dev/null ;;
-        kdialog) kdialog --title "$title" --inputbox "$1" "$2" 2>/dev/null ;;
+        zenity) zenity --entry --title="$(L "$title")" --width=560 --text="$(esc "$(L "$1")")" --entry-text="$2" 2>/dev/null ;;
+        kdialog) kdialog --title "$(L "$title")" --inputbox "$(L "$1")" "$2" 2>/dev/null ;;
         *) local r; printf '\n%s\n' "$1" >&2; read -r -p "[$2]: " r; printf '%s\n' "${r:-$2}" ;;
     esac
 }
@@ -367,12 +359,12 @@ steam_pick_user() {   # the Steam account to add it to: the only one, else ask (
     [ -n "$steam_user" ]
 }
 steam_ask_name() {   # the name in Steam, checked against the shortcuts already there (none is ever changed); 1 = skip
-    local name="${1:-Festival of Blood (PC port)}" note="" c
+    local name="${1:-inFAMOUS: Festival of Blood}" note="" c
     steam_pick_user || return 1
     while :; do
         name="$(entry_dialog "${note}The name Festival of Blood gets in your Steam library:" "$name")" || return 1
         name="$(printf '%s' "$name" | tr -d '\n\r\t' | sed 's/^ *//; s/ *$//')"
-        [ -z "$name" ] && { name="Festival of Blood (PC port)"; continue; }
+        [ -z "$name" ] && { name="inFAMOUS: Festival of Blood"; continue; }
         c="$(steam_py check --user "$steam_user" --name "$name" --exe "$steam_exe" 2>/dev/null)" \
             || c="$(steam_py check --user "$steam_user" --name "$name" --exe "$steam_exe" 2>&1 >/dev/null | tail -n 1)"
         case "$c" in
@@ -390,8 +382,7 @@ steam_add() {   # adds the shortcut (Steam closed first); says what happened
     local r out i
     [ -n "$steam_name" ] && [ -n "$steam_user" ] || return 0
     while steam_running; do
-        r="$(menu "Steam is running. It keeps its list of games in memory and writes it when it closes, so the new shortcut
-can only be added while Steam is closed. Nothing else in your Steam library is changed.
+        r="$(menu "Steam is running. It keeps its list of games in memory and writes it when it closes, so the new shortcut can only be added while Steam is closed. Nothing else in your Steam library is changed.
 
 Close Steam now? (Downloads pause and Steam's windows close; start Steam again afterwards.)" \
                   close "Close Steam now, then add the shortcut" retry "I closed Steam myself: add it now" skip "Not now (add it later: run Install Festival of Blood again)")" || r=skip
@@ -456,11 +447,18 @@ fi
 # setup's menu entry (~/.local/share/applications/festival-of-blood-port.desktop) is kept when it starts another folder's game (one
 # that is still there)
 entry="${XDG_DATA_HOME:-$HOME/.local/share}/applications/festival-of-blood-port.desktop"
-menu_too=", or find Festival of Blood in the application menu"
-play_how="double-click \"Play Festival of Blood\" in this folder ($here)"
-[ -f "$here/Play Festival of Blood" ] || play_how="./setup.sh --play in this folder ($here)"
+menu_too=1
+play_how_of() {   # (one sentence each, for the translations)
+    if [ ! -f "$here/Play Festival of Blood" ]; then echo "To play later: run ./setup.sh --play in this folder."
+    elif [ $menu_too = 1 ]; then echo "To play later: double-click \"Play Festival of Blood\" in this folder, or find Festival of Blood in the application menu."
+    else echo "To play later: double-click \"Play Festival of Blood\" in this folder."; fi
+}
+launcher_how=""   # (the game launcher, tools/launcher.sh: the settings and the language before playing, as on Windows)
+[ -f "$here/Festival of Blood Launcher" ] && launcher_how="
+To change the settings or the language first: \"Festival of Blood Launcher\"."
 other="$(sed -n 's/^Path=//p' "$entry" 2>/dev/null | head -n 1)"
-if [ -n "$other" ] && [ "$other" != "$here" ] && [ -d "$other" ]; then args+=(--no-desktop); menu_too=""; fi
+if [ -n "$other" ] && [ "$other" != "$here" ] && [ -d "$other" ]; then args+=(--no-desktop); menu_too=0; fi
+play_how="$(play_how_of)"
 
 disc="$(bash "$here/setup.sh" --find-disc 2>/dev/null)"
 if [ -n "$disc" ] && [ $built = 0 ] && ! ask "Your game: $disc
@@ -492,15 +490,13 @@ if [ $built_ok = 1 ]; then
     pgo_line="$(sed -n 's/^  pgo: \(used (.*\|not used: .*\)$/\1/p' "$log" | tail -n 1)"
     mins="$(sed -n 's/^== done in \([0-9]*\) min.*/\1/p' "$log" | tail -n 1)"
     case "$pgo_line" in
-        "used ("*) how="Ready to play, optimised." ;;
-        "not used: "*) how="Ready to play. The optimised build didn't work this time (${pgo_line#not used: }), so the game was built the normal way." ;;
-        *) how="Ready to play." ;;
+        "used ("*) how="The game is built, optimised." ;;
+        "not used: "*) how="The game is built. The optimised build didn't work this time (${pgo_line#not used: }), so the game was built the normal way." ;;
+        *) how="The game is built." ;;
     esac
-    [ $own_window = 1 ] && [ "$how" = "Ready to play." ] && how="The game is built."
-    [ $own_window = 1 ] && how="${how#Ready to play. }" && how="${how/#Ready to play, optimised./The game is built, optimised.}"
-    if ask "$how${mins:+ (setup took $mins min)}
+    if ask "$how${mins:+ Setup took $mins min.}
 
-To play later: ${play_how}${menu_too}.
+${play_how}${launcher_how}
 In the game: F1 = FPS counter, F2 = settings." "Play now" "Close" "Ready to play"; then play; fi
 else
     why="$(sed -n 's/^== FAILED: //p' "$log" | tail -n 1)"

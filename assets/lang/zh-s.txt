@@ -2199,3 +2199,284 @@ GitHub 目前正在限制来自此网络的请求。请等待几分钟，然后�
 
 = RESET
 重置
+
+# ---- The Linux installer ----
+
+= Builds the game from your copy. Nothing is installed on the system.
+用你自己的游戏制作。系统中不会安装任何东西。
+
+= Your game is copied into this folder, so it plays without your copy afterwards.
+游戏会复制到这个文件夹，之后不需要原来的游戏也能玩。
+
+= Your own copy is never changed.
+原来的游戏永远不会被更改。
+
+= What it needs
+所需内容
+
+= Download
+下载
+
+= Time
+时间
+
+= Disk space
+所需空间
+
+= Folder
+文件夹
+
+= About 2 GB of build tools (once), and Sony's PS3 firmware (200 MB) if RPCS3 has none.
+约 2 GB 的制作工具（仅一次），如果 RPCS3 没有，还有 Sony 的 PS3 系统软件（200 MB）。
+
+= Only Sony's PS3 firmware (200 MB), if RPCS3 has none: the build tools came with this download.
+如果 RPCS3 没有，只需 Sony 的 PS3 系统软件（200 MB）：制作工具已在这次下载中。
+
+= Only Sony's PS3 firmware (200 MB), if RPCS3 has none: the build tools are here already.
+如果 RPCS3 没有，只需 Sony 的 PS3 系统软件（200 MB）：制作工具已经在这里了。
+
+= About {0} to {1} minutes, depending on this PC and your connection.
+约 {0} 到 {1} 分钟，取决于这台电脑和你的网络。
+
+= About 20 GB while it builds, 12 GB afterwards.
+制作时约 20 GB，之后 12 GB。
+
+= Add to Steam (a shortcut to play it in Game Mode; Steam has to be closed for a moment at the end)
+添加到 Steam（一个快捷方式，可在游戏模式中玩；最后需要短暂关闭 Steam）
+
+= One more thing
+请注意
+
+= Something went wrong
+出了点问题
+
+= Added to Steam
+已添加到 Steam
+
+= Installation stopped
+安装已停止
+
+= OK
+确定
+
+= Welcome back
+已经安装
+
+= Festival of Blood is installed in this folder.
+Festival of Blood 已安装在这个文件夹中。
+
+= Built the normal way.
+以普通方式制作。
+
+= Built optimised ({0}).
+已优化制作（{0}）。
+
+= A new version of the port is in this folder: Rebuild builds it (your saves and settings stay).
+这个文件夹中有移植版的新版本：点击“重新制作”即可制作（你的存档和设置都会保留）。
+
+= What now?
+请选择：
+
+= Rebuild (after an update, or to repair it)
+重新制作（更新后，或用于修复）
+
+= Add to Steam (a shortcut to play it in Game Mode)
+添加到 Steam（一个快捷方式，可在游戏模式中玩）
+
+= This PC has {0} Steam accounts. Add Festival of Blood to which one?
+这台电脑有 {0} 个 Steam ID。要把 Festival of Blood 添加到哪一个？
+
+= {0} (last logged in)
+{0}（最近使用）
+
+= account {0}
+ID {0}
+
+= The name Festival of Blood gets in your Steam library:
+Festival of Blood 在你的 Steam 库中的名字：
+
+= Your Steam library already has a game called "{0}" (it stays as it is).
+你的 Steam 库中已有一个名为“{0}”的游戏（它会保持不变）。
+
+= This one gets another name: "{0}", or type your own.
+这个会换一个名字：“{0}”，也可以输入你自己的名字。
+
+= Steam already has a shortcut that starts the game in this folder: "{0}".
+Steam 中已有一个启动这个文件夹中游戏的快捷方式：“{0}”。
+
+= Nothing is added.
+不会添加任何东西。
+
+= Steam's shortcut list could not be read, so nothing is added to it: {0}
+无法读取 Steam 的快捷方式列表，因此不会添加任何东西：{0}
+
+= Steam is running.
+Steam 正在运行。
+
+= It keeps its list of games in memory and writes it when it closes, so the new shortcut can only be added while Steam is closed.
+Steam 把游戏列表保存在内存中，并在关闭时写入，因此只能在 Steam 关闭时添加新的快捷方式。
+
+= Nothing else in your Steam library is changed.
+你的 Steam 库中其他内容都不会更改。
+
+= Close Steam now? (Downloads pause and Steam's windows close; start Steam again afterwards.)
+现在关闭 Steam 吗？（下载会暂停，Steam 的窗口会关闭；之后请再次启动 Steam。）
+
+= Close Steam now, then add the shortcut
+现在关闭 Steam，然后添加快捷方式
+
+= I closed Steam myself: add it now
+我已自己关闭 Steam：现在添加
+
+= Not now (add it later: run Install Festival of Blood again)
+现在不要（以后添加：再次运行 Install Festival of Blood）
+
+= Steam is still closing. Wait until it is gone, then choose "I closed Steam myself".
+Steam 仍在关闭中。请等它完全关闭，然后选择“我已自己关闭 Steam”。
+
+= Added to Steam: "{0}".
+已添加到 Steam：“{0}”。
+
+= Start Steam again: it is in your library under Non-Steam, and in Game Mode.
+请再次启动 Steam：它在你的库中的 Non-Steam 下，也在游戏模式中。
+
+= It starts {0} (if you move this folder, add it again).
+它会启动 {0}（如果你移动这个文件夹，请重新添加）。
+
+= A copy of Steam's shortcut list from before is next to it (shortcuts.vdf.bak-...).
+旁边保留了之前的 Steam 快捷方式列表（shortcuts.vdf.bak-...）。
+
+= Adding it to Steam did not work, and Steam's list was not changed: {0}
+添加到 Steam 失败了，Steam 的列表没有被更改：{0}
+
+= Your game: {0}
+你的游戏：{0}
+
+= Use this folder?
+使用这个文件夹吗？
+
+= Use it
+使用
+
+= Choose another
+选择其他
+
+= Your game was found
+已找到你的游戏
+
+= Choose your Festival of Blood game (PSN version): its NPUA80657 (USA) or NPEA00322 (Europe) folder, or the folder with its .pkg
+选择你的 Festival of Blood（PSN 版）：它的 NPUA80657（美版）或 NPEA00322（Europe）文件夹，或带有它的 .pkg 的文件夹
+
+= There is no game in {0}.
+{0} 中没有游戏。
+
+= Choose the game's NPUA80657 or NPEA00322 folder (the one that holds PARAM.SFO and USRDIR), or the folder with its .pkg file.
+选择游戏的 NPUA80657 或 NPEA00322 文件夹（带有 PARAM.SFO 和 USRDIR），或带有它的 .pkg 文件的文件夹。
+
+= Festival of Blood is unlocked with your license for it: the file {0}.rap (the one RPCS3 or your PS3 uses for this game; RPCS3 keeps it in its dev_hdd0/home/00000001/exdata folder).
+Festival of Blood 需要用你的许可证解锁：文件 {0}.rap（RPCS3 或你的 PS3 为这个游戏使用的文件；RPCS3 把它放在自己的 dev_hdd0/home/00000001/exdata 文件夹中）。
+
+= Choose it in the next window.
+请在下一个窗口中选择它。
+
+= Choose your license file ({0}.rap)
+选择你的许可证文件（{0}.rap）
+
+= Choose your license file
+选择你的许可证文件
+
+= License (.rap)
+许可证（.rap）
+
+= The game is built, optimised.
+游戏已优化制作。
+
+= The game is built.
+游戏已制作完成。
+
+= The optimised build didn't work this time ({0}), so the game was built the normal way.
+这次优化制作失败了（{0}），因此游戏以普通方式制作。
+
+= Setup took {0} min.
+安装用了 {0} 分钟。
+
+= To play later: run ./setup.sh --play in this folder.
+以后要玩：在这个文件夹中运行 ./setup.sh --play。
+
+= To play later: double-click "Play Festival of Blood" in this folder, or find Festival of Blood in the application menu.
+以后要玩：双击这个文件夹中的“Play Festival of Blood”，或在程序菜单中找到 Festival of Blood。
+
+= To play later: double-click "Play Festival of Blood" in this folder.
+以后要玩：双击这个文件夹中的“Play Festival of Blood”。
+
+= To change the settings or the language first: "Festival of Blood Launcher".
+要先更改设置或语言：“Festival of Blood Launcher”。
+
+= In the game: F1 = FPS counter, F2 = settings.
+游戏中：F1 = FPS 显示，F2 = 设置。
+
+= Play now
+现在开始玩
+
+= Setup stopped: {0}.
+安装已停止：{0}。
+
+= see the log
+请查看日志
+
+= stopped by the player
+由玩家停止
+
+= What is done so far stays: run the installer again to go on.
+已完成的部分会保留：再次运行安装程序即可继续。
+
+= Everything setup said is in {0}
+安装的全部输出都在 {0}
+
+= Stop the installation?
+停止安装吗？
+
+= Stop it
+停止
+
+= Go on
+继续
+
+= Check your PC and your game
+检查你的电脑和游戏
+
+= Get the build tools
+获取制作工具
+
+= Copy and unlock your game
+复制并解锁你的游戏
+
+= Prepare graphics and sound
+准备图形和声音
+
+= Build the game
+制作游戏
+
+= Finish
+完成
+
+= You can keep using this PC while it works.
+工作期间你可以继续使用这台电脑。
+
+= Your own copy of the game is never changed.
+原来的游戏永远不会被更改。
+
+= Starting
+正在开始
+
+= Working out the time left
+正在计算剩余时间
+
+= About {0} min left
+约剩 {0} 分钟
+
+= Less than 2 min left
+剩余不到 2 分钟
+
+= {0} min so far
+已用 {0} 分钟

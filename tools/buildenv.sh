@@ -253,6 +253,8 @@ be_sdl3() {
         *) be_sdl3_build "$@"; return ;;
     esac
     link="${XDG_CACHE_HOME:-$HOME/.cache}/inf2-port-build/$(printf '%s' "$root" | cksum | cut -d' ' -f1)"
+    # (RecompLauncher: nothing outside the game's folder may stay behind, so the short-lived link goes in /tmp)
+    [ "${RECOMPLAUNCHER:-}" = 1 ] && link="/tmp/inf2-port-build-$(id -u)-$(printf '%s' "$root" | cksum | cut -d' ' -f1)"
     case "$link" in *[!A-Za-z0-9/._+-]*) link="/tmp/inf2-port-build-$(id -u)-$(printf '%s' "$root" | cksum | cut -d' ' -f1)" ;; esac
     if ! { mkdir -p "${link%/*}" && ln -sfn "$root" "$link"; }; then be_sdl3_build "$@"; return; fi
     case "$2" in "$root"/*) set -- "$link/${1#"$root"/}" "$link/${2#"$root"/}" ;; *) set -- "$link/${1#"$root"/}" "$2" ;; esac
