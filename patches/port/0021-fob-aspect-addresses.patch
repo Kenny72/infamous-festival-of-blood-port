@@ -6,7 +6,7 @@ The camera constructor 0x004AF864 reads width / height through 0x009F98BC / 0x00
 ---
 --- a/game_patches.cpp
 +++ b/game_patches.cpp
-@@ -246,10 +246,21 @@ extern "C" void infamous2_apply_aspect(const char* elf_path)
+@@ -246,10 +246,22 @@ extern "C" void infamous2_apply_aspect(const char* elf_path)
                                  return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; };
      auto wr = [](uint32_t ea, uint32_t v) { uint8_t* p = vm_base + ea;
                                              p[0] = (uint8_t)(v >> 24); p[1] = (uint8_t)(v >> 16); p[2] = (uint8_t)(v >> 8); p[3] = (uint8_t)v; };
@@ -19,6 +19,7 @@ The camera constructor 0x004AF864 reads width / height through 0x009F98BC / 0x00
 +    static const struct { const char* hash; uint32_t we, he, w, h, sp; } kBuilds[] = {
 +        { "41a7d047c573c78c0307506c9d1b52d15a66e4f5", 0x009AF3ECu, 0x009AF3F0u, 0x009D7218u, 0x009D7214u, 0x0092FFF0u },
 +        { "4f5ef92b0175310104dc0c1dd7f9d0f387c818ea", 0x009F98BCu, 0x009F98C0u, 0x00A22F68u, 0x00A22F64u, 0x0096FFF0u },
++        { "b2fd916ddb6214c6eb840ad64e6eccb3e5b50694", 0x009F98BCu, 0x009F98C0u, 0x00A22F68u, 0x00A22F64u, 0x0096FFF0u },
 +    };
      char hash[41] = {0};
 -    if (!ppu_hash(elf_path, hash) || strcmp(hash, "41a7d047c573c78c0307506c9d1b52d15a66e4f5") ||

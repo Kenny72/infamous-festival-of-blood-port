@@ -1,0 +1,2234 @@
+# Italian (Italiano). How these files work: README.md.
+# Made by a machine. "checked: yes" once a person who speaks the language has gone over every line: the menu then
+# stops saying it is a machine translation.
+checked: no
+
+# ---- The menu itself ----
+
+= Machine translation. Found a mistake? Tell us on GitHub.
+Traduzione automatica. Hai trovato un errore? Segnalalo su GitHub.
+
+= Settings
+Impostazioni
+
+= Display
+Schermo
+
+= Quality
+Qualità
+
+= World
+Mondo
+
+= Lighting and effects
+Luci ed effetti
+
+= Controls
+Comandi
+
+= Audio and language
+Audio e lingua
+
+= Interface
+Interfaccia
+
+= Cheats
+Trucchi
+
+= Trophies
+Trofei
+
+= Updates and About
+Aggiornamenti e informazioni
+
+= Advanced
+Avanzate
+
+= Performance HUD
+Indicatore prestazioni
+
+= About
+Informazioni
+
+= Back
+Indietro
+
+= Close
+Chiudi
+
+= Groups
+Gruppi
+
+= Resume
+Riprendi
+
+= Quit game
+Esci dal gioco
+
+= PS3 look
+Aspetto PS3
+
+= Right or Cross: its settings. Circle: back to the game.
+Destra o Croce: le sue impostazioni. Cerchio: torna al gioco.
+
+= {0} was set at launch: it wins at the next start.
+{0} è stato impostato all'avvio: varrà anche al prossimo avvio.
+
+= Back to {0} ({1}).
+Torna a {0} ({1}).
+
+= Back to the game (Circle or Esc). Changes are saved.
+Torna al gioco (Cerchio o Esc). Le modifiche vengono salvate.
+
+= Ends the game. Progress since your last save is lost.
+Chiude il gioco. I progressi dall'ultimo salvataggio andranno persi.
+
+= Settings are saved as you change them.
+Le impostazioni vengono salvate appena le cambi.
+
+= Not saved: PS3_OVERLAY_INI is empty.
+Non salvato: PS3_OVERLAY_INI è vuoto.
+
+= Circle
+Cerchio
+
+= Instant
+Immediato
+
+= Instant.
+Immediato.
+
+= Instant · env
+Immediato · env
+
+= Restart needed
+Riavvio necessario
+
+= Restart needed · env
+Riavvio necessario · env
+
+= After restart
+Dopo il riavvio
+
+= After restart · env
+Dopo il riavvio · env
+
+= GPU cost
+Costo GPU
+
+= Drag to compare with the PS3 look (L2 / R2)
+Trascina per confrontare con l'aspetto PS3 (L2 / R2)
+
+= Hold F3 to compare with the PS3 look
+Tieni premuto F3 per confrontare con l'aspetto PS3
+
+= YOURS
+IL TUO
+
+= PS3
+PS3
+
+= SAVE
+SALVATAGGIO
+
+# ---- Values several settings share ----
+
+= On
+Sì
+
+= Off
+No
+
+= Auto
+Auto
+
+= Low
+Basso
+
+= Medium
+Medio
+
+= High
+Alto
+
+= Ultra
+Ultra
+
+= Custom
+Personalizzato
+
+= {0} (custom)
+{0} (personalizzato)
+
+# ---- Display ----
+
+= Frame rate cap
+Limite di fotogrammi
+
+= 60 is the target. Higher caps suit 120 Hz+ screens.
+60 è l'obiettivo. I limiti più alti sono adatti a schermi da 120 Hz in su.
+
+= This display: {0} Hz.
+Questo schermo: {0} Hz.
+
+= Unlimited
+Illimitato
+
+= Fast: low input lag, no tearing. Off may tear.
+Veloce: bassa latenza, nessuno strappo dell'immagine. No può causare strappi.
+
+= Fast (Mailbox)
+Veloce (Mailbox)
+
+= Off (Immediate)
+No (Immediate)
+
+= Fullscreen
+Schermo intero
+
+= Borderless. Also Alt+Enter or F11.
+Senza bordi. Anche con Alt+Invio o F11.
+
+= Window size at start
+Dimensione della finestra all'avvio
+
+= Automatic: 1920 x 1080, or as large as your screen allows. Takes effect the next time the game starts. The window can still be resized while playing.
+Automatica: 1920 x 1080, o la più grande che lo schermo consente. Ha effetto dal prossimo avvio del gioco. La finestra si può comunque ridimensionare mentre giochi.
+
+= Maximized
+Ingrandita
+
+= Aspect ratio
+Formato dello schermo
+
+= Auto follows your screen. 4:3 narrows the view; ultrawide shows more of the city.
+Auto segue il tuo schermo. 4:3 restringe la visuale; ultrawide mostra più città.
+
+= Now {0}: window {1} x {2}, game image {3} x {4}.
+Ora {0}: finestra {1} x {2}, immagine del gioco {3} x {4}.
+
+= Field of view
+Campo visivo
+
+= 100% is the game's own camera.
+100% è la visuale originale del gioco.
+
+= The free camera now sees {0}° across, {1}° up and down.
+La visuale libera ora vede {0}° in orizzontale e {1}° in verticale.
+
+= Not in this build (its lift has no camera hooks).
+Non presente in questa versione (creata senza accesso alla visuale).
+
+= Capture-friendly window
+Finestra adatta alla cattura
+
+= Lets Lossless Scaling and OBS grab the game.
+Permette a Lossless Scaling e OBS di catturare il gioco.
+
+# ---- Quality ----
+
+= Quality preset
+Livello di qualità
+
+= Sets resolution, anti-aliasing, texture filtering, detail, crowd, shadows, AO and effects together. Change one of them: Custom.
+Imposta insieme risoluzione, antialiasing, filtro texture, dettaglio, folla, ombre, AO ed effetti. Se ne cambi uno: Personalizzato.
+
+= Low: 720p, FXAA, 4x filtering, 70% detail, 50% crowd, reduced far shadows, the PS3's shadows, AO and effects. For 4-core PCs and GTX 1050-class cards.
+Basso: 720p, FXAA, filtro 4x, 70% dettaglio, 50% folla, ombre lontane ridotte; ombre, AO ed effetti della PS3. Per PC a 4 core e schede di classe GTX 1050.
+
+= Medium: 1080p, SMAA, 8x filtering, 100% detail, 75% crowd, High shadows, Full AO, High effects.
+Medio: 1080p, SMAA, filtro 8x, 100% dettaglio, 75% folla, ombre alte, AO completa, effetti alti.
+
+= High: 1080p, SMAA, 16x filtering, 100% detail and crowd, High shadows, Full high AO, Full effects.
+Alto: 1080p, SMAA, filtro 16x, 100% dettaglio e folla, ombre alte, AO completa alta, effetti completi.
+
+= Ultra: 1440p, SMAA + MSAA 2x, 16x filtering, 150% detail, Ultra shadows, Full high AO, Full effects. For strong PCs.
+Ultra: 1440p, SMAA + MSAA 2x, filtro 16x, 150% dettaglio, ombre ultra, AO completa alta, effetti completi. Per PC potenti.
+
+= Custom: your own mix. Pick a level to set them all.
+Personalizzato: la tua combinazione. Scegli un livello per impostare tutto.
+
+= Quality preset for this PC: Low. Change it in F2 > Quality.
+Livello di qualità per questo PC: Basso. Puoi cambiarlo in F2 > Qualità.
+
+= Quality preset for this PC: Medium. Change it in F2 > Quality.
+Livello di qualità per questo PC: Medio. Puoi cambiarlo in F2 > Qualità.
+
+= Quality preset for this PC: High. Change it in F2 > Quality.
+Livello di qualità per questo PC: Alto. Puoi cambiarlo in F2 > Qualità.
+
+= Quality for this PC: your settings stay as they are.
+Qualità per questo PC: le tue impostazioni restano come sono.
+
+= Quality for this PC: the standard settings. Change them in F2 > Quality.
+Qualità per questo PC: le impostazioni standard. Puoi cambiarle in F2 > Qualità.
+
+= Quality for this PC: smaller crowds and less distant detail, for its processor. Change them in F2 > World.
+Qualità per questo PC: meno folla e meno dettaglio in lontananza, per via del processore. Puoi cambiarle in F2 > Mondo.
+
+= Close this menu and play for a few seconds.
+Chiudi questo menu e gioca per qualche secondo.
+
+= Trying the High preset. Keep playing for a few seconds.
+Prova del livello Alto. Continua a giocare per qualche secondo.
+
+= Trying the Medium preset. Keep playing for a few seconds.
+Prova del livello Medio. Continua a giocare per qualche secondo.
+
+= Match this PC
+Adatta a questo PC
+
+= Measure
+Misura
+
+= Measures the frame rate during a few seconds of play and picks Low, Medium or High, and whether the graphics card draws the city. Run it again after changing your PC.
+Misura i fotogrammi al secondo durante qualche secondo di gioco e sceglie Basso, Medio o Alto, e se la scheda grafica disegna la città. Ripetilo se cambi componenti del PC.
+
+= After a restart, the graphics card also draws the city (F2 > World).
+Dopo un riavvio la scheda grafica disegna anche la città (F2 > Mondo).
+
+= This PC: {0}
+Questo PC: {0}
+
+= {0} GB (shared)
+{0} GB (condivisi)
+
+= {0} of {1} GB in use
+{0} di {1} GB in uso
+
+= {0} of {1} GB in use.
+{0} di {1} GB in uso.
+
+= Showing the PS3 look: press F3 for yours.
+Aspetto PS3 attivo: premi F3 per il tuo.
+
+= Quality: {0}
+Qualità: {0}
+
+= Quality: {0} (some changes apply at the next start)
+Qualità: {0} (alcune modifiche valgono dal prossimo avvio)
+
+= Internal resolution
+Risoluzione interna
+
+= The game's resolution: what it is drawn at. Lower = faster, higher = sharper.
+La risoluzione a cui il gioco viene disegnato. Più bassa = più veloce, più alta = più nitida.
+
+= Instant (a short reload). Now {0} x {1}.
+Immediato (breve ricaricamento). Ora {0} x {1}.
+
+= Now {0} x {1}. A restart is needed to see a change.
+Ora {0} x {1}. Serve un riavvio per vedere la modifica.
+
+= Upscaler
+Upscaler
+
+= How the smaller picture is enlarged. Off: the game is drawn at the Internal resolution. Auto: DLSS on NVIDIA RTX cards, else FSR. FSR 1: steady, any graphics card. FSR, DLSS (NVIDIA RTX) and XeSS (needs a restart, slow on older cards): sharper, but people and effects can look rougher or trail a little while they move. At DLAA / native (100%) these three only smooth edges and FSR 1 does nothing.
+Come viene ingrandita l'immagine più piccola. No: il gioco è disegnato alla risoluzione interna. Auto: DLSS sulle schede NVIDIA RTX, altrimenti FSR. FSR 1: stabile, per qualsiasi scheda grafica. FSR, DLSS (NVIDIA RTX) e XeSS (richiede un riavvio, lento sulle schede più vecchie): più nitidi, ma persone ed effetti possono apparire più grezzi o lasciare una leggera scia in movimento. Con DLAA / nativa (100%) questi tre levigano solo i bordi e FSR 1 non fa nulla.
+
+= DLAA / native (100%)
+DLAA / nativa (100%)
+
+= On: the game and the HUD at {0} x {1}, anti-aliased by the Upscaler.
+Sì: gioco e HUD a {0} x {1}, con i bordi levigati dall'upscaler.
+
+= Auto picked {0}.
+Auto ha scelto {0}.
+
+= Auto picked {0} (no DLSS on this graphics card).
+Auto ha scelto {0} (niente DLSS su questa scheda grafica).
+
+= {0} at 100% (native anti-aliasing)
+{0} al 100% (antialiasing nativo)
+
+= FSR 1 does nothing at 100%: pick FSR, DLSS or XeSS to smooth edges.
+FSR 1 non fa nulla al 100%: scegli FSR, DLSS o XeSS per levigare i bordi.
+
+= Restart the game to use XeSS.
+Riavvia il gioco per usare XeSS.
+
+= XeSS is not in this build.
+XeSS non è presente in questa versione.
+
+= XeSS can't run on this graphics card or driver.
+XeSS non funziona con questa scheda grafica o questo driver.
+
+= {0} needs Microsoft's Visual C++ Redistributable (x64).
+{0} richiede Microsoft Visual C++ Redistributable (x64).
+
+= DLSS is not in this build.
+DLSS non è presente in questa versione.
+
+= DLSS needs an NVIDIA RTX graphics card and a recent driver.
+DLSS richiede una scheda grafica NVIDIA RTX e un driver recente.
+
+= Temporal SMAA (like MSAA)
+SMAA temporale (simile a MSAA)
+
+= Not in use now (upscaling, MSAA or this PC): plain SMAA instead.
+Ora non in uso (upscaling, MSAA o questo PC): al suo posto SMAA semplice.
+
+= Uses NVIDIA DLSS
+Usa NVIDIA DLSS
+
+= DLSS and DLAA on NVIDIA RTX cards
+DLSS e DLAA sulle schede NVIDIA RTX
+
+= Uses AMD FidelityFX FSR
+Usa AMD FidelityFX FSR
+
+= FSR 3.1 / 4 upscaling on any graphics card
+Upscaling FSR 3.1 / 4 su qualsiasi scheda grafica
+
+= Uses Intel XeSS
+Usa Intel XeSS
+
+= Upscaling on recent graphics cards
+Upscaling sulle schede grafiche recenti
+
+= Upscaler quality
+Qualità dell'upscaler
+
+= Draws the game smaller than the window and enlarges it with the Upscaler above. The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. DLAA / native (100%) = the window's size, with smoother edges only.
+Disegna il gioco più piccolo della finestra e lo ingrandisce con l'upscaler qui sopra. L'HUD resta nitido. Alleggerisce solo la scheda grafica (nessun fps in più se il limite è la CPU). Ultra qualità = 77% della finestra, Qualità 67%, Bilanciato 59%, Prestazioni 50%. DLAA / nativa (100%) = la dimensione della finestra, solo con bordi più levigati.
+
+= Ultra Quality
+Ultra qualità
+
+= Balanced
+Bilanciato
+
+= Performance
+Prestazioni
+
+= Instant (a short reload).
+Immediato (breve ricaricamento).
+
+= On: the game at {0} x {1}, the HUD at the window's size.
+Sì: il gioco a {0} x {1}, l'HUD alla dimensione della finestra.
+
+= Off now.
+Ora disattivato.
+
+= Not running now.
+Ora non in funzione.
+
+= A restart is needed to see a change.
+Serve un riavvio per vedere la modifica.
+
+= Your PC is CPU-limited now (busiest thread {0}%): a smaller render size will not add fps here.
+Ora il limite del tuo PC è la CPU (thread più occupato {0}%): un'immagine più piccola qui non aumenterà gli fps.
+
+= Fps can rise only if the graphics card is the limit.
+Gli fps aumentano solo se il limite è la scheda grafica.
+
+= It saves graphics card work only: no fps gain when the CPU is the limit.
+Alleggerisce solo la scheda grafica: nessun fps in più quando il limite è la CPU.
+
+= Anti-aliasing
+Antialiasing
+
+= SMAA: sharper edges than FXAA for a little more GPU time. Temporal SMAA: close to MSAA 4x at a small cost, a little softer in motion. MSAA costs much more GPU time and needs a restart.
+SMAA: bordi più nitidi di FXAA con un po' più di tempo GPU. SMAA temporale: vicino a MSAA 4x a basso costo, un po' più morbido in movimento. MSAA costa molto più tempo GPU e richiede un riavvio.
+
+= FXAA (fast)
+FXAA (veloce)
+
+= SMAA (sharper)
+SMAA (più nitido)
+
+= Texture filtering
+Filtro texture
+
+= Keeps floors and streets sharp into the distance.
+Mantiene nitidi pavimenti e strade in lontananza.
+
+= Sharpening
+Nitidezza
+
+= Crisper textures after scaling.
+Texture più definite dopo il ridimensionamento.
+
+= Window scaling
+Ridimensionamento nella finestra
+
+= Used when the window is bigger than the game image.
+Usato quando la finestra è più grande dell'immagine del gioco.
+
+= In use now: the window is bigger than the game image.
+Ora in uso: la finestra è più grande dell'immagine del gioco.
+
+= Not in use now: the window is not bigger than the game image.
+Ora non in uso: la finestra non è più grande dell'immagine del gioco.
+
+= Bilinear
+Bilineare
+
+= Thin lines
+Linee sottili
+
+= Keeps ropes, wires and fences whole at a distance (restart).
+Mantiene intere corde, cavi e recinzioni in lontananza (riavvio).
+
+# ---- World ----
+
+= Detail distance
+Distanza del dettaglio
+
+= How far detailed models reach. 100% = Normal; 70% ~ Low; 150% ~ High; 250% ~ Ultra. Drag for your compromise.
+Fin dove arrivano i modelli dettagliati. 100% = Normale; 70% ~ Basso; 150% ~ Alto; 250% ~ Ultra. Trascina per trovare il tuo compromesso.
+
+= Higher = sharper far objects, more cost. Lower = fewer draws, more FPS.
+Più alto = oggetti lontani più nitidi, costo maggiore. Più basso = meno disegni, più FPS.
+
+= The far skyline does not change.
+Il profilo della città all'orizzonte non cambia.
+
+= Far shadow detail
+Dettaglio delle ombre lontane
+
+= Reduced: small far objects cast no distant shadow (graphics thread ~12% lighter).
+Ridotto: i piccoli oggetti lontani non proiettano ombre distanti (thread grafico ~12% più leggero).
+
+= (Experimental) Render city on GPU
+(Sperimentale) Disegna la città con la GPU
+
+= The PS3 usually left this job to its CPU. Faster when the CPU is the limit; costs the GPU a little.
+La PS3 di solito affidava questo lavoro alla CPU. Più veloce quando il limite è la CPU; costa un po' alla GPU.
+
+= Not used while MSAA is on.
+Non usato quando MSAA è attivo.
+
+= Full
+Completo
+
+= Reduced
+Ridotto
+
+= Crowd density
+Densità della folla
+
+= How many people walk the streets. Fewer = lighter on the CPU (more FPS on 4-6 core CPUs).
+Quante persone camminano per le strade. Meno = CPU più leggera (più FPS su CPU da 4-6 core).
+
+= Missions and story characters stay as they are. People already out walk off over time.
+Le missioni e i personaggi della storia restano come sono. Le persone già in giro se ne vanno col tempo.
+
+= Not in this build (its lift has no population hook).
+Non presente in questa versione (creata senza accesso alla popolazione).
+
+= Mesh trimming
+Scarto dei triangoli
+
+= Skips triangles too small to see. Off keeps faces whole.
+Salta i triangoli troppo piccoli per essere visti. No mantiene interi i volti.
+
+= Not in this build (no tools/spu_patches.txt in its lift).
+Non presente in questa versione (creata senza tools/spu_patches.txt).
+
+= Leaves holes above 720p.
+Lascia dei buchi oltre 720p.
+
+= Render res
+Ris. di resa
+
+# ---- Lighting and effects ----
+
+= Shadow quality
+Qualità delle ombre
+
+= Sharper sun shadows from a larger shadow map. Small GPU cost.
+Ombre del sole più nitide grazie a una mappa delle ombre più grande. Basso costo GPU.
+
+= High (2048)
+Alta (2048)
+
+= Ultra (4096)
+Ultra (4096)
+
+= Shadow softness
+Morbidezza delle ombre
+
+= Softer shadow edges.
+Bordi delle ombre più morbidi.
+
+= Soft
+Morbida
+
+= Softer
+Più morbida
+
+= Softest
+Massima
+
+= Ambient occlusion
+Occlusione ambientale
+
+= Soft darkening in corners and under objects.
+Leggero oscuramento negli angoli e sotto gli oggetti.
+
+= Full, high
+Completa, alta
+
+= Glow and blur
+Bagliore e sfocatura
+
+= Bloom around lights and powers.
+Alone intorno a luci e poteri.
+
+= PS3 smooth
+PS3 levigato
+
+= Depth of field
+Profondità di campo
+
+= The game's background blur.
+La sfocatura dello sfondo del gioco.
+
+= No game camera yet: off everywhere until you play.
+Ancora nessuna visuale di gioco: disattivata ovunque finché non giochi.
+
+= Cutscenes
+Filmati
+
+= Effects resolution
+Risoluzione degli effetti
+
+= Fire, smoke and particles.
+Fuoco, fumo e particelle.
+
+= As game
+Come il gioco
+
+= Depth of field resolution
+Risoluzione della profondità di campo
+
+= The background blur's own pictures. Render res: smooth, not blocky.
+Le immagini usate per sfocare lo sfondo. Ris. di resa: uniforme, senza blocchi.
+
+= Edge blur
+Sfocatura ai bordi
+
+= The game's soft screen edges.
+I bordi morbidi dello schermo del gioco.
+
+= Smooth light gradients
+Sfumature di luce uniformi
+
+= Removes banding in skies and light.
+Elimina le bande nel cielo e nella luce.
+
+= AO strength
+Intensità dell'AO
+
+= 100% is the game's.
+100% è il valore del gioco.
+
+= Shadows
+Ombre
+
+= Lift or lower the darks.
+Schiarisce o scurisce le zone scure.
+
+= Midtones
+Mezzitoni
+
+= Lift or lower the middle.
+Schiarisce o scurisce i toni medi.
+
+= Highlights
+Alte luci
+
+= Lift or lower the brights.
+Schiarisce o scurisce le zone chiare.
+
+= Clarity
+Chiarezza
+
+= Local contrast, more depth.
+Contrasto locale, più profondità.
+
+= PS3 look (F3)
+Aspetto PS3 (F3)
+
+= Flips lighting and effects to the PS3 look. Hold F3 to peek.
+Passa luci ed effetti all'aspetto PS3. Tieni premuto F3 per un'anteprima.
+
+= Show
+Mostra
+
+= Yours
+Il tuo
+
+= Reset to the PS3 look
+Torna all'aspetto PS3
+
+= Every lighting option back to the game's own.
+Tutte le opzioni delle luci tornano a quelle del gioco.
+
+= Reset
+Reimposta
+
+= Lighting: every option back to the PS3 look
+Luci: tutte le opzioni di nuovo sull'aspetto PS3
+
+= Needs the GPU lighting path (the launcher's -SpuLighting turns it off).
+Richiede l'illuminazione con la GPU (-SpuLighting del launcher la disattiva).
+
+# ---- Controls ----
+
+= Input
+Dispositivo
+
+= Play with a controller, keyboard and mouse, or both.
+Gioca con un controller, con tastiera e mouse, o con entrambi.
+
+= No controller connected (one switched on is picked up).
+Nessun controller collegato (se ne accendi uno viene rilevato).
+
+= Controllers: {0}
+Controller: {0}
+
+= Controller input is off for this run (PS3_PAD_SDL=0).
+Il controller è disattivato per questa sessione (PS3_PAD_SDL=0).
+
+= Both
+Entrambi
+
+= Controller
+Controller
+
+= Keyboard
+Tastiera
+
+= Button icons
+Icone dei tasti
+
+= Which button pictures the game shows.
+Quali immagini dei tasti mostra il gioco.
+
+= Showing now: {0}.
+Ora mostrate: {0}.
+
+= keyboard and mouse
+tastiera e mouse
+
+= Vibration
+Vibrazione
+
+= Controller rumble.
+Vibrazione del controller.
+
+= Vibration strength
+Intensità della vibrazione
+
+= Mouse camera
+Visuale con il mouse
+
+= Direct turns the camera by how far the mouse moves.
+Diretta gira la visuale in base a quanto si muove il mouse.
+
+= Like a stick
+Come una levetta
+
+= Direct
+Diretta
+
+= The mouse camera is off (PS3_MOUSE=0 or input.toml).
+La visuale con il mouse è disattivata (PS3_MOUSE=0 o input.toml).
+
+= Direct needs this build's camera hook: like a stick until then.
+Diretta richiede l'accesso alla visuale di questa versione: nel frattempo, come una levetta.
+
+= Mouse sensitivity
+Sensibilità del mouse
+
+= Camera speed.
+Velocità della visuale.
+
+= Invert camera left / right
+Inverti visuale sinistra / destra
+
+= The game's own option (also in its Controls menu, kept in your save). Mouse and sticks.
+L'opzione del gioco (anche nel suo menu Comandi, conservata nel salvataggio). Mouse e levette.
+
+= Invert camera up / down
+Inverti visuale su / giù
+
+= Invert mouse left / right
+Inverti mouse sinistra / destra
+
+= Moving the mouse right looks left.
+Muovendo il mouse a destra guardi a sinistra.
+
+= Invert mouse up / down
+Inverti mouse su / giù
+
+= Moving the mouse up looks down.
+Muovendo il mouse in su guardi in giù.
+
+= The port's own mouse invert ({0}) is also on: it goes off when you change this.
+È attiva anche l'inversione del mouse della conversione ({0}): si disattiva quando cambi questa opzione.
+
+= Aiming sensitivity
+Sensibilità in mira
+
+= Camera speed while aiming (Direct).
+Velocità della visuale mentre miri (Diretta).
+
+= Menu Controller Shortcut
+Scorciatoia controller per il menu
+
+= Hold these buttons for a second to open or close this menu. Press to pick others.
+Tieni premuti questi tasti per un secondo per aprire o chiudere il menu. Premi per sceglierne altri.
+
+= F2 on the keyboard always works too.
+F2 sulla tastiera funziona sempre.
+
+= Only F2 on the keyboard opens this menu now.
+Ora solo F2 sulla tastiera apre questo menu.
+
+= Hold two or three buttons together, then let go.
+Tieni premuti due o tre tasti insieme, poi rilascia.
+
+= Three buttons at most.
+Tre tasti al massimo.
+
+= The game uses this button: hold another one with it.
+Il gioco usa questo tasto: tienine premuto anche un altro.
+
+= Buttons and keys
+Tasti e pulsanti
+
+= Change any button or key.
+Cambia qualsiasi tasto o pulsante.
+
+= Saved to {0}.
+Salvato in {0}.
+
+= For this session only (PS3_INPUT_MAP is empty).
+Solo per questa sessione (PS3_INPUT_MAP è vuoto).
+
+= Remap
+Riassegna
+
+# ---- Audio and language ----
+
+= Master volume
+Volume generale
+
+= All game sound.
+Tutti i suoni del gioco.
+
+= Music volume
+Volume della musica
+
+= Adjust the in-game score.
+Regola la musica del gioco.
+
+= Menu language
+Lingua del menu
+
+= The language of this menu and of the launcher. The game's own language is set below.
+La lingua di questo menu e del launcher. Quella del gioco si imposta qui sotto.
+
+= Game language
+Lingua del gioco
+
+= Menus, subtitles and dub follow it.
+Menu, sottotitoli e doppiaggio la seguono.
+
+= Now: told {0}, voice {1}, text {2}.
+Ora: lingua {0}, voci {1}, testo {2}.
+
+= Auto ({0})
+Auto ({0})
+
+= Automatic
+Automatica
+
+= This disc has no {0}: the game runs in {1}.
+Lingua non presente su questo disco ({0}): il gioco usa {1}.
+
+= No {0} dub on this disc: the voices stay {1}.
+Doppiaggio non presente su questo disco ({0}): le voci restano in {1}.
+
+= {0} (not on disc)
+{0} (non sul disco)
+
+= Voice
+Voci
+
+= Dialogue and movie voices. Only dubs on your disc.
+Voci dei dialoghi e dei filmati. Solo i doppiaggi presenti sul disco.
+
+= The game's own "Always play English audio" option is on. Choosing a voice here turns it off.
+L'opzione del gioco "Audio originale in inglese" è attiva. Scegliendo qui una voce si disattiva.
+
+= This disc has one dub: {0}.
+Questo disco ha un solo doppiaggio: {0}.
+
+= Text
+Testo
+
+= Menus, HUD and subtitles.
+Menu, HUD e sottotitoli.
+
+= No language files found on this disc.
+Nessun file di lingua trovato su questo disco.
+
+= English
+Inglese
+
+= English (US)
+Inglese (USA)
+
+= UK English
+Inglese (Regno Unito)
+
+= French
+Francese
+
+= German
+Tedesco
+
+= Italian
+Italiano
+
+= Spanish
+Spagnolo
+
+= Spanish (Spain)
+Spagnolo (Spagna)
+
+= Latin-American Spanish
+Spagnolo (America Latina)
+
+= Portuguese
+Portoghese
+
+= Portuguese (Portugal)
+Portoghese (Portogallo)
+
+= Brazilian Portuguese
+Portoghese (Brasile)
+
+= Dutch
+Olandese
+
+= Polish
+Polacco
+
+= Russian
+Russo
+
+= Turkish
+Turco
+
+= Finnish
+Finlandese
+
+= Swedish
+Svedese
+
+= Danish
+Danese
+
+= Norwegian
+Norvegese
+
+= Japanese
+Giapponese
+
+= Korean
+Coreano
+
+= Chinese (traditional)
+Cinese (tradizionale)
+
+= Chinese (simplified)
+Cinese (semplificato)
+
+# ---- Interface ----
+
+= Menu theme
+Tema del menu
+
+= The menu's colours: blue, ember red, or blood red.
+I colori del menu: blu, rosso brace o rosso sangue.
+
+= Hero
+Eroe
+
+= Infamous
+Infame
+
+= Bloodstained
+Insanguinato
+
+= HUD scale
+Dimensione dell'HUD
+
+= The game's meters, minimap and prompts. 100% is the game's own size.
+Indicatori, minimappa e messaggi del gioco. 100% è la dimensione originale.
+
+= HUD at the screen edges (ultrawide)
+HUD ai bordi dello schermo (ultrawide)
+
+= With a wide aspect ratio, moves the meters and corner pieces out to the screen's sides. Centred text stays.
+Con un formato largo, sposta gli indicatori e gli elementi d'angolo verso i lati dello schermo. Il testo centrato resta al suo posto.
+
+= Opening scenes
+Scene iniziali
+
+= Fast-forwards the opening cutscenes at the very start of a new save (the bar scene and the Pyre Night scene, up to the catacomb door). The game has no skip for them. The bar scene's dialogue keeps it to about 27 seconds at any speed.
+Velocizza i filmati all'inizio di una nuova partita (la scena del bar e quella della Pyre Night, fino alla porta delle catacombe). Il gioco non permette di saltarli. I dialoghi del bar la mantengono a circa 27 secondi a qualsiasi velocità.
+
+= Off: the game's own pace.
+No: il ritmo del gioco.
+
+= Now: x{0} while they play; dialogue may overlap.
+Ora: x{0} durante queste scene; i dialoghi possono sovrapporsi.
+
+= Normal speed
+Velocità normale
+
+= Fast (x4)
+Veloce (x4)
+
+= Fastest (x8)
+Massima (x8)
+
+= Performance HUD (F1)
+Indicatore prestazioni (F1)
+
+= FPS and frame times while you play.
+FPS e tempi dei fotogrammi mentre giochi.
+
+= Now: {0} fps · {1} ms · 1% low {2} · max {3} ms
+Ora: {0} fps · {1} ms · 1% low {2} · max {3} ms
+
+= Now: {0} fps · {1} ms
+Ora: {0} fps · {1} ms
+
+= Measuring...
+Misurazione...
+
+= measuring...
+misurazione...
+
+= GPU: {0} (Vulkan).
+GPU: {0} (Vulkan).
+
+= Corner
+Angolo
+
+= Where the HUD sits.
+Dove si trova l'indicatore.
+
+= Top left
+In alto a sinistra
+
+= Top right
+In alto a destra
+
+= Bottom left
+In basso a sinistra
+
+= Bottom right
+In basso a destra
+
+= Background opacity
+Opacità dello sfondo
+
+= How solid the HUD panel is.
+Quanto è pieno il riquadro dell'indicatore.
+
+= Frame time graph
+Grafico dei tempi
+
+= A line that shows hitches.
+Una linea che mostra gli scatti.
+
+= CPU use
+Uso della CPU
+
+= Per-thread load.
+Carico per thread.
+
+= Now: CPU {0}%, RSX {1}%, busiest other thread {2}%.
+Ora: CPU {0}%, RSX {1}%, altro thread più occupato {2}%.
+
+= Now: CPU {0} cores.
+Ora: CPU {0} core.
+
+= 1% low {0}   max {1} ms
+1% low {0}   max {1} ms
+
+= max {0} ms
+max {0} ms
+
+= CPU {0}%  RSX {1}%  top {2}% {3}
+CPU {0}%  RSX {1}%  max {2}% {3}
+
+= CPU {0} cores
+CPU {0} core
+
+# ---- Cheats ----
+
+= Remember cheats
+Ricorda i trucchi
+
+= Keep cheats on after a restart.
+Mantiene attivi i trucchi dopo un riavvio.
+
+= All cheats are off at every start.
+Tutti i trucchi sono disattivati a ogni avvio.
+
+= One-time actions (Add ...) are never repeated.
+Le azioni singole (Aggiungi ...) non vengono mai ripetute.
+
+= Cole
+Cole
+
+= Enemies
+Nemici
+
+= Powers
+Poteri
+
+= Invincibility
+Invincibilità
+
+= Cole's health never drops. Switch it off if you get stuck in deep water.
+La salute di Cole non scende mai. Disattivalo se resti bloccato in acqua profonda.
+
+= Infinite blood
+Sangue infinito
+
+= Cole's blood never runs low (the meter that drains over time and that his powers spend).
+Cole non resta mai senza sangue (l'indicatore che cala col tempo e che i suoi poteri consumano).
+
+= Unlock UGC Powers
+Sblocca i poteri CDU
+
+= Unlock
+Sblocca
+
+= Sticky Rockets and Cluster Grenades, which the game gave for playing 5 and 10 user-made missions (their servers are gone). Saved with your game.
+Razzi appiccicosi e Granate a grappolo, che il gioco dava per aver giocato 5 e 10 missioni create dagli utenti (i loro server non esistono più). Resta nel tuo salvataggio.
+
+= The game writes it into your save the next time it saves.
+Il gioco lo scrive nel tuo salvataggio la prossima volta che salva.
+
+= Unlock the Full Vampire skin
+Sblocca la skin Vampiro completo
+
+= The skin the game gave for playing user-made missions (their servers are gone). Pick it in the game's Options > Skin (switching reloads your last save). Keep this on while you wear it.
+La skin che il gioco dava per aver giocato missioni create dagli utenti (i loro server non esistono più). Sceglila nel gioco in Opzioni > Skin (cambiandola si ricarica l'ultimo salvataggio). Lascia attiva questa opzione finché la indossi.
+
+= Super jump
+Super salto
+
+= How high Cole jumps.
+Quanto salta in alto Cole.
+
+= Normal
+Normale
+
+= {0}x higher
+{0}x più in alto
+
+= One-hit kills
+Uccisione in un colpo
+
+= Anyone Cole hurts dies from that hit.
+Chiunque venga ferito da Cole muore con quel colpo.
+
+= Enemy speed
+Velocità dei nemici
+
+= How fast enemies and other people move. Reaches those who start moving after you change it (people already running keep their pace for a moment).
+Quanto si muovono veloci i nemici e le altre persone. Vale per chi inizia a muoversi dopo la modifica (chi sta già correndo mantiene il passo per un momento).
+
+= Frozen
+Immobili
+
+= Quarter speed
+Un quarto della velocità
+
+= Half speed
+Metà velocità
+
+= Double speed
+Doppia velocità
+
+= Enemies hold fire
+I nemici non attaccano
+
+= Most enemies never attack (some mission ones still do). Reaches enemies that start an attack after you switch it on.
+La maggior parte dei nemici non attacca mai (alcuni nelle missioni lo fanno ancora). Vale per i nemici che iniziano un attacco dopo l'attivazione.
+
+= Bolt
+Saetta
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the bolt for good. Pick any bolt this save has earned. Magnum Bolt: 10 Firstborn.
+Festival of Blood non ha un menu dei poteri: un potenziamento ottenuto sostituisce la saetta per sempre. Scegli una delle saette ottenute in questo salvataggio. Saetta Magnum: 10 Primogeniti.
+
+= Alpha Bolt
+Saetta Alfa
+
+= Magnum Bolt
+Saetta Magnum
+
+= Scythe Bolt
+Saetta a falce
+
+= Blast
+Esplosione
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the blast for good. Pick any blast this save has earned. Punch Blast: 20 stakes.
+Festival of Blood non ha un menu dei poteri: un potenziamento ottenuto sostituisce l'esplosione per sempre. Scegli una delle esplosioni ottenute in questo salvataggio. Pugno esplosivo: 20 paletti.
+
+= Alpha Blast
+Esplosione Alfa
+
+= Punch Blast
+Pugno esplosivo
+
+= Grenade
+Granata
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the grenade for good. Pick any grenade this save has earned. Double Grenade: 60 stakes; Cluster Grenade: the UGC unlock above.
+Festival of Blood non ha un menu dei poteri: un potenziamento ottenuto sostituisce la granata per sempre. Scegli una delle granate ottenute in questo salvataggio. Doppia granata: 60 paletti; Granata a grappolo: lo sblocco CDU qui sopra.
+
+= Alpha Grenade
+Granata Alfa
+
+= Double Grenade
+Doppia granata
+
+= Cluster Grenade
+Granata a grappolo
+
+= Rocket
+Razzo
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the rocket for good. Pick any rocket this save has earned. Tripwire Rocket: 80 stakes; Sticky Rocket: the UGC unlock above.
+Festival of Blood non ha un menu dei poteri: un potenziamento ottenuto sostituisce il razzo per sempre. Scegli uno dei razzi ottenuti in questo salvataggio. Razzo cappio: 80 paletti; Razzo appiccicoso: lo sblocco CDU qui sopra.
+
+= Alpha Rocket
+Razzo Alfa
+
+= Tripwire Rocket
+Razzo cappio
+
+= Sticky Rocket
+Razzo appiccicoso
+
+= None yet
+Ancora nessuno
+
+= Unavailable: {0}.
+Non disponibile: {0}.
+
+= Not applied: the game refused it just now.
+Non applicato: il gioco l'ha appena rifiutato.
+
+= {0}: not earned in this save
+{0}: non ottenuto in questo salvataggio
+
+= Now using {0}
+Ora in uso: {0}
+
+= {0}: the game refused it
+{0}: rifiutato dal gioco
+
+= Could not unlock the UGC powers (see the log)
+Impossibile sbloccare i poteri CDU (vedi il registro)
+
+= Sticky Rocket and Cluster Grenade unlocked and in use (the Grenade / Rocket rows switch back)
+Razzo appiccicoso e Granata a grappolo sbloccati e in uso (dalle righe Granata / Razzo puoi tornare indietro)
+
+= Cheats on: {0}
+Trucchi attivi: {0}
+
+# ---- Trophies ----
+
+= No trophies yet
+Ancora nessun trofeo
+
+= The trophy list shows once the game has started.
+L'elenco dei trofei appare quando il gioco è avviato.
+
+= It is read from the game's own files (TROPHY.TRP).
+Viene letto dai file del gioco (TROPHY.TRP).
+
+= You have {0} of the game's {1} trophies.
+Hai {0} dei {1} trofei del gioco.
+
+= The percentage counts trophy points, as the PS3 did: Bronze 15, Silver 30, Gold 90, Platinum 180.
+La percentuale conta i punti trofeo, come sulla PS3: Bronzo 15, Argento 30, Oro 90, Platino 180.
+
+= {0} of {1}  ·  {2}%
+{0} di {1}  ·  {2}%
+
+= Unlocked of each grade.
+Sbloccati per ogni grado.
+
+= The Platinum comes with every other trophy.
+Il Platino arriva con tutti gli altri trofei.
+
+= Which trophies the list shows.
+Quali trofei mostra l'elenco.
+
+= All
+Tutti
+
+= Unlocked
+Sbloccati
+
+= Locked
+Bloccati
+
+= Show secret trophies
+Mostra i trofei segreti
+
+= Secret trophies can spoil the story.
+I trofei segreti possono rivelare la storia.
+
+= {0} still locked: off keeps them hidden until you earn them.
+{0} ancora bloccati: con No restano nascosti finché non li ottieni.
+
+= Secret trophy
+Trofeo segreto
+
+= Earn it to see what it is.
+Ottienilo per scoprire cos'è.
+
+= Secret
+Segreto
+
+= Unlocked {0}
+Sbloccato {0}
+
+= Unlocked  {0}
+Sbloccati  {0}
+
+= Your trophies show here as you earn them.
+I tuoi trofei appaiono qui quando li ottieni.
+
+= Locked  {0}
+Bloccati  {0}
+
+= Every trophy is yours
+Hai tutti i trofei
+
+= Well done.
+Ottimo lavoro.
+
+= Platinum
+Platino
+
+= Gold
+Oro
+
+= Silver
+Argento
+
+= Bronze
+Bronzo
+
+= TROPHY UNLOCKED
+TROFEO SBLOCCATO
+
+# ---- Updates and About ----
+
+= New versions
+Nuove versioni
+
+= To update, quit the game, open Festival of Blood Launcher in the port folder and choose Repair / update. If that does not work, get the newest installer with the GitHub repository button below and open it in the port folder. Your saves and settings stay.
+Per aggiornare, esci dal gioco, apri Festival of Blood Launcher nella cartella della conversione e scegli Ripara / aggiorna. Se non funziona, scarica il programma di installazione più recente con il pulsante Repository GitHub qui sotto e aprilo nella cartella della conversione. Salvataggi e impostazioni restano.
+
+= This copy was installed with RecompLauncher, which updates it. The GitHub repository button below shows what is new.
+Questa copia è stata installata con RecompLauncher, che la aggiorna. Il pulsante Repository GitHub qui sotto mostra le novità.
+
+= In RecompLauncher
+In RecompLauncher
+
+= On the GitHub page
+Sulla pagina GitHub
+
+= inFAMOUS: Festival of Blood PC port by RedKenny
+Conversione per PC di inFAMOUS: Festival of Blood di RedKenny
+
+= Based on the inFAMOUS 2 PC port by Sami Enazi (MIT License)
+Basata sulla conversione per PC di inFAMOUS 2 di Sami Enazi (licenza MIT)
+
+= GitHub repository
+Repository GitHub
+
+= This port's page: downloads, updates and issue reports. Opens in your browser.
+La pagina di questa conversione: download, aggiornamenti e segnalazioni. Si apre nel browser.
+
+= Open
+Apri
+
+= Original project (inFAMOUS 2 port)
+Progetto originale (conversione di inFAMOUS 2)
+
+= Opens in your browser.
+Si apre nel browser.
+
+# ---- Buttons and keys ----
+
+= Key
+Tasto
+
+= Other key
+Altro tasto
+
+= Mouse
+Mouse
+
+= Other pad
+Altro pulsante
+
+= Reset to defaults
+Ripristina predefiniti
+
+= Every key, mouse button and controller button back to the defaults.
+Tutti i tasti e i pulsanti di mouse e controller tornano ai valori predefiniti.
+
+= Esc is Pause (START) and Enter is free. Esc cancels a key change, so only this Reset brings it back. F1-F3, F7, F9, F11 and the Windows key stay the window's. Alt binds; Alt+Enter, Alt+Tab and Alt+F4 still work.
+Esc è Pausa (START) e Invio è libero. Esc annulla il cambio di un tasto, quindi solo questo ripristino lo rimette a posto. F1-F3, F7, F9, F11 e il tasto Windows restano alla finestra. Alt si può assegnare; Alt+Invio, Alt+Tab e Alt+F4 funzionano ancora.
+
+= {0}. Cross or click, then press the new input. Square or right-click clears.
+{0}. Croce o clic, poi premi il nuovo tasto. Quadrato o clic destro cancella.
+
+= {0}: {1} cleared
+{0}: {1} cancellato
+
+= {0}: no mouse input
+{0}: nessun pulsante del mouse
+
+= {0}. Saved to {1}
+{0}. Salvato in {1}
+
+= {0}. For this session only: PS3_INPUT_MAP is empty, nothing is saved.
+{0}. Solo per questa sessione: PS3_INPUT_MAP è vuoto, non viene salvato nulla.
+
+= {0}, but {1} could not be written: it applies until the game closes.
+{0}, ma non è stato possibile scrivere {1}: vale fino alla chiusura del gioco.
+
+= Controls changed, but input.toml could not be written
+Comandi cambiati, ma non è stato possibile scrivere input.toml
+
+= Bindings reset to the defaults
+Comandi predefiniti ripristinati
+
+= {0}: {1} (taken from {2})
+{0}: {1} (preso da {2})
+
+= {0}: {1} (taken from {2}, which gets {3})
+{0}: {1} (preso da {2}, che riceve {3})
+
+= {0} and {1}
+{0} e {1}
+
+= {0} is already on {1}
+{0} è già su {1}
+
+= Change a binding
+Cambia un comando
+
+= Press a button on the controller.
+Premi un pulsante del controller.
+
+= Press a key or a mouse button (or turn the wheel).
+Premi un tasto o un pulsante del mouse (o gira la rotella).
+
+= Esc cancels.
+Esc annulla.
+
+= Esc cancels (Circle on a controller too).
+Esc annulla (anche Cerchio sul controller).
+
+= No controller is connected.
+Nessun controller collegato.
+
+= This cell takes a controller button (Esc cancels).
+Questa casella accetta un pulsante del controller (Esc annulla).
+
+= This cell takes a controller button (Esc or Cancel to stop).
+Questa casella accetta un pulsante del controller (Esc o Annulla per interrompere).
+
+= The game cannot read this mouse button.
+Il gioco non può leggere questo pulsante del mouse.
+
+= The PS / Xbox / Home button belongs to the system.
+Il tasto PS / Xbox / Home è riservato al sistema.
+
+= Closes by itself in {0} s.
+Si chiude da solo tra {0} s.
+
+= Nothing pressed: the binding is unchanged
+Nessun tasto premuto: il comando resta invariato
+
+= Clear
+Cancella
+
+= Cancel
+Annulla
+
+= Already in use
+Già in uso
+
+= {0} is already used by {1}.
+{0} è già usato da {1}.
+
+= Swap: {0} gets {1} instead.
+Scambia: {0} riceve invece {1}.
+
+= Swap: {0} goes to {1}, and {2} is left without it.
+Scambia: {0} passa a {1}, e {2} resta senza.
+
+= (The other controls just lose it.)
+(Gli altri comandi lo perdono e basta.)
+
+= Swap
+Scambia
+
+= Reset the controls?
+Reimpostare i comandi?
+
+= Every key, mouse button and controller button back to the defaults?
+Riportare ai valori predefiniti tutti i tasti e i pulsanti di mouse e controller?
+
+= input.toml keeps its comments and its other settings (mouse, sticks).
+input.toml mantiene i commenti e le altre impostazioni (mouse, levette).
+
+= Cross
+Croce
+
+= Square
+Quadrato
+
+= Triangle
+Triangolo
+
+= D-pad up
+Tasto direzionale su
+
+= D-pad down
+Tasto direzionale giù
+
+= Left stick up
+Levetta sinistra su
+
+= Left stick down
+Levetta sinistra giù
+
+= Left stick left
+Levetta sinistra a sinistra
+
+= Left stick right
+Levetta sinistra a destra
+
+= Right stick up
+Levetta destra su
+
+= Right stick down
+Levetta destra giù
+
+= Right stick left
+Levetta destra a sinistra
+
+= Right stick right
+Levetta destra a destra
+
+= Jump
+Salta
+
+= Dive roll, drop
+Capriola, lasciati cadere
+
+= Melee
+Mischia
+
+= Finisher
+Colpo di grazia
+
+= Aim
+Mira
+
+= Bolt, use
+Saetta, usa
+
+= Drain, radar pulse
+Drenaggio, impulso radar
+
+= Vampire Sense
+Senso di vampiro
+
+= Ping
+Segnale
+
+= Switch shoulder
+Cambia spalla
+
+= Pause
+Pausa
+
+= Map
+Mappa
+
+= Shadow Swarm
+Sciame d'ombra
+
+= Ionic Vortex
+Vortice ionico
+
+= Move forward
+Avanti
+
+= Move back
+Indietro
+
+= Move left
+A sinistra
+
+= Move right
+A destra
+
+= Look up
+Guarda in su
+
+= Look down
+Guarda in giù
+
+= Look left
+Guarda a sinistra
+
+= Look right
+Guarda a destra
+
+= Space
+Spazio
+
+= Enter
+Invio
+
+= Click
+Clic
+
+= Left mouse
+Clic sinistro
+
+= Right mouse
+Clic destro
+
+= Middle mouse
+Clic centrale
+
+= Wheel up
+Rotella su
+
+= Wheel down
+Rotella giù
+
+= Left arrow
+Freccia sinistra
+
+= Right arrow
+Freccia destra
+
+= Up arrow
+Freccia su
+
+= Down arrow
+Freccia giù
+
+# ---- Questions and messages ----
+
+= Quit the game?
+Uscire dal gioco?
+
+= Progress since the last autosave will be lost.
+I progressi dall'ultimo salvataggio automatico andranno persi.
+
+= Quit
+Esci
+
+= Quitting the game...
+Uscita dal gioco...
+
+= Settings saved
+Impostazioni salvate
+
+= Settings kept for this session (PS3_OVERLAY_INI is empty)
+Impostazioni valide per questa sessione (PS3_OVERLAY_INI è vuoto)
+
+= Could not save the settings
+Impossibile salvare le impostazioni
+
+= Performance HUD off (F1 shows it)
+Indicatore prestazioni disattivato (F1 lo mostra)
+
+= Esc is Pause now (it was Enter). F2 opens this port's menu.
+Ora Esc è Pausa (prima era Invio). F2 apre il menu di questa conversione.
+
+= F2 (controller: hold {0}): settings    F1: performance HUD
+F2 (controller: tieni premuto {0}): impostazioni    F1: indicatore prestazioni
+
+= Hold {0} to open this menu
+Tieni premuto {0} per aprire questo menu
+
+= Only F2 opens this menu now
+Ora solo F2 apre questo menu
+
+= F2: settings    F1: performance HUD
+F2: impostazioni    F1: indicatore prestazioni
+
+= This is the European version of the game. It has been tested far less than the American release and may have bugs. If you find any, please include your logs in your report.
+Questa è la versione europea del gioco. È stata provata molto meno di quella americana e potrebbe avere dei bug. Se ne trovi, allega i registri alla tua segnalazione.
+
+= All lighting and effects options are the PS3's -- nothing to compare
+Tutte le opzioni di luci ed effetti sono quelle della PS3: niente da confrontare
+
+= PS3 look: lighting and effects (F3 = your settings)
+Aspetto PS3: luci ed effetti (F3 = le tue impostazioni)
+
+= Your settings (F3 = PS3 look)
+Le tue impostazioni (F3 = aspetto PS3)
+
+= Integrated graphics: {0} (F2 > Quality to change)
+Grafica integrata: {0} (F2 > Qualità per cambiare)
+
+= {0} GB graphics card: {1} (F2 > Quality to change)
+Scheda grafica da {0} GB: {1} (F2 > Qualità per cambiare)
+
+= lighter settings, 720p picture
+impostazioni più leggere, immagine a 720p
+
+= lighter settings
+impostazioni più leggere
+
+= Preparing shaders: {0} of {1}
+Preparazione degli shader: {0} di {1}
+
+= Preparing shaders: translating {0} of {1}
+Preparazione degli shader: traduzione di {0} su {1}
+
+= Preparing shaders: done ({0} in {1} s)
+Preparazione degli shader: completata ({0} in {1} s)
+
+= Your AMD driver is older than 26.6.1, which has a known shader bug on Radeon RX 7000/9000 cards. Update your driver if you see black spots on faces.
+Il tuo driver AMD è precedente al 26.6.1 e ha un difetto noto negli shader sulle schede Radeon RX 7000/9000. Aggiorna il driver se vedi macchie nere sui volti.
+
+# ---- The save list and its keyboard ----
+
+= New Save Data
+Nuovi dati salvati
+
+= Make a new save.
+Crea un nuovo salvataggio.
+
+= Overwrite this save?
+Sovrascrivere questo salvataggio?
+
+= Delete this save?
+Eliminare questo salvataggio?
+
+= The game saved in it will be replaced.
+La partita salvata al suo interno verrà sostituita.
+
+= It cannot be brought back.
+Non potrà essere recuperato.
+
+= Left / Right: choose    Cross / Enter: confirm    Circle / Esc: back
+Sinistra / Destra: scegli    Croce / Invio: conferma    Cerchio / Esc: indietro
+
+= Left / Right: choose    Cross / Enter: confirm
+Sinistra / Destra: scegli    Croce / Invio: conferma
+
+= Cross / Enter: OK    Circle / Esc: back
+Croce / Invio: OK    Cerchio / Esc: indietro
+
+= Cross / Enter: OK
+Croce / Invio: OK
+
+= Save Game
+Salva partita
+
+= Load Game
+Carica partita
+
+= {0} saved game
+{0} partita salvata
+
+= {0} saved games
+{0} partite salvate
+
+= There is no saved data.
+Non ci sono dati salvati.
+
+= Deleting...
+Eliminazione...
+
+= Load
+Carica
+
+= Save
+Salva
+
+= Overwrite
+Sovrascrivi
+
+= Delete
+Elimina
+
+= Yes
+Sì
+
+= No
+No
+
+= Enter text
+Inserisci il testo
+
+= Done
+Fine
+
+= Keyboard: type, then Enter. Esc: cancel.
+Tastiera: scrivi, poi Invio. Esc: annulla.
+
+= Pad: Cross types a key, Square deletes, Triangle = space, L1 = shift, Start = done, Circle = cancel.
+Controller: Croce scrive una lettera, Quadrato cancella, Triangolo = spazio, L1 = maiuscole, Start = fine, Cerchio = annulla.
+
+# ---- Only in the launcher ----
+
+= Controllers
+Controller
+
+# ---- Setup.exe ----
+
+= PC port setup
+Installazione della conversione per PC
+
+= PC port
+Conversione per PC
+
+= Festival of Blood PC port - Setup
+Conversione per PC di Festival of Blood - Installazione
+
+= Builds the game from your copy. Nothing is installed on Windows.
+Crea il gioco dalla tua copia. Non viene installato nulla in Windows.
+
+= Update gets the newest version and builds the game again. Your saves and settings stay.
+Aggiorna scarica la versione più recente e ricrea il gioco. Salvataggi e impostazioni restano.
+
+= Install
+Installa
+
+= Update
+Aggiorna
+
+= Play
+Gioca
+
+= Try again
+Riprova
+
+= Your game
+Il tuo gioco
+
+= Options
+Opzioni
+
+= Drop its folder, its .iso or its .pkg file on this window, or choose it:
+Trascina la cartella, il file .iso o il file .pkg su questa finestra, oppure scegli:
+
+= Choose a folder
+Scegli una cartella
+
+= Choose an .iso or .pkg
+Scegli un .iso o .pkg
+
+= Downloads about 110 MB of the port's tools from GitHub, and your game's update from Sony
+Scarica circa 110 MB di strumenti della conversione da GitHub e l'aggiornamento del gioco da Sony
+
+= Optimised build: always on, nothing plays by itself during Setup
+Versione ottimizzata: sempre attiva, durante l'installazione non parte nulla da solo
+
+= Details
+Dettagli
+
+= Hide details
+Nascondi dettagli
+
+= Copy log
+Copia registro
+
+= Copied: paste it into a bug report
+Copiato: incollalo in una segnalazione
+
+= Ready to play
+Pronto per giocare
+
+= Building your game
+Creazione del gioco
+
+= Built from your own game
+Creato dal tuo gioco
+
+= Later, open "Festival of Blood" in the port's folder to play, or "Festival of Blood Launcher" to change settings first.
+In seguito, apri "Festival of Blood" nella cartella della conversione per giocare, o "Festival of Blood Launcher" per cambiare prima le impostazioni.
+
+= Put a shortcut on the desktop
+Metti un collegamento sul desktop
+
+= Ready to play, optimised.
+Pronto per giocare, ottimizzato.
+
+= Setup is already open.
+L'installazione è già aperta.
+
+= {0}…
+{0}…
+
+= {0}… {1}%
+{0}… {1}%
+
+= Backing up your saves
+Copia di sicurezza dei salvataggi
+
+= Getting the newest version
+Scaricamento della versione più recente
+
+= Downloading the game's build files
+Scaricamento dei file per creare il gioco
+
+= Looking for your game
+Ricerca del gioco
+
+= Checking your PC and your game
+Controllo del PC e del gioco
+
+= Getting ready
+Preparazione
+
+= Downloading the port's tools
+Scaricamento degli strumenti della conversione
+
+= Downloading your game's update from Sony
+Scaricamento dell'aggiornamento del gioco da Sony
+
+= Extracting your disc image
+Estrazione dell'immagine del disco
+
+= Copying your game into the port's folder
+Copia del gioco nella cartella della conversione
+
+= Building… {0} of {1}
+Creazione… {0} di {1}
+
+= Cleaning up
+Pulizia
+
+= A file was in use by another program. Trying again…
+Un file era in uso da un altro programma. Nuovo tentativo…
+
+= Checking the game's files
+Controllo dei file del gioco
+
+= Preparing the port's files
+Preparazione dei file della conversione
+
+= Translating the PS3 system modules
+Traduzione dei moduli di sistema della PS3
+
+= Translating the game's code
+Traduzione del codice del gioco
+
+= Translating the game's helper programs
+Traduzione dei programmi ausiliari del gioco
+
+= Translating the game's job programs
+Traduzione dei programmi di lavoro del gioco
+
+= Compiling the game for your PC
+Compilazione del gioco per il tuo PC
+
+= Compiling the engine
+Compilazione del motore
+
+= less than a minute left
+meno di un minuto rimasto
+
+= about a minute left
+circa un minuto rimasto
+
+= about {0} minutes left
+circa {0} minuti rimasti
+
+= {0} so far
+{0} finora
+
+= {0} of {1} functions
+{0} di {1} funzioni
+
+= all {0} functions translated, now joining them up
+tutte le {0} funzioni tradotte, ora vengono unite
+
+= writing the translated code, file {0}
+scrittura del codice tradotto, file {0}
+
+= {0} of {1} files
+{0} di {1} file
+
+= USA, PSN {0}
+USA, PSN {0}
+
+= Europe, PSN {0}
+Europa, PSN {0}
+
+= the PSN version's folder
+la cartella della versione PSN
+
+= a .pkg package (your license, the .rap file, is asked for if it is not beside it)
+un pacchetto .pkg (la tua licenza, il file .rap, viene chiesta se non è accanto)
+
+= That is {0}, not inFAMOUS: Festival of Blood (the PSN version, NPUA80657 or NPEA00322).
+Questo è {0}, non inFAMOUS: Festival of Blood (la versione PSN, NPUA80657 o NPEA00322).
+
+= That package is {0}, not inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-... or EP9000-NPEA00322_00-...).
+Questo pacchetto è {0}, non inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-... o EP9000-NPEA00322_00-...).
+
+= No game in that folder: {0}.
+Nessun gioco in quella cartella: {0}.
+
+= no PS3_GAME folder in it, and not a PSN game folder (PARAM.SFO + USRDIR\EBOOT.BIN)
+non contiene una cartella PS3_GAME e non è una cartella di gioco PSN (PARAM.SFO + USRDIR\EBOOT.BIN)
+
+= it looks like a PSN game folder (it has USRDIR\EBOOT.BIN) but its PARAM.SFO is missing or not readable: copy the whole folder from RPCS3's dev_hdd0\game again
+sembra una cartella di gioco PSN (contiene USRDIR\EBOOT.BIN), ma PARAM.SFO manca o non è leggibile: copia di nuovo l'intera cartella da dev_hdd0\game di RPCS3
+
+= its PARAM.SFO is for {0}, not for the PSN version of inFAMOUS: Festival of Blood (NPUA80657 or NPEA00322)
+il suo PARAM.SFO è di {0}, non della versione PSN di inFAMOUS: Festival of Blood (NPUA80657 o NPEA00322)
+
+= That file or folder is not there.
+Quel file o quella cartella non esiste.
+
+= That is not a PS3 game disc image (no PS3_GAME\PARAM.SFO in it).
+Non è l'immagine del disco di un gioco PS3 (manca PS3_GAME\PARAM.SFO).
+
+= An encrypted disc image: its disc key (a .dkey or .ird file) is asked for if it is not beside the image
+Un'immagine del disco cifrata: la chiave del disco (un file .dkey o .ird) viene chiesta se non è accanto all'immagine
+
+= Setup can't read that: {0}
+Impossibile leggerlo: {0}
+
+= Choose your Festival of Blood game folder: the PSN version's NPUA80657 or NPEA00322 folder (it holds PARAM.SFO and USRDIR).
+Scegli la cartella di gioco di Festival of Blood: la cartella NPUA80657 o NPEA00322 della versione PSN (contiene PARAM.SFO e USRDIR).
+
+= Choose your Festival of Blood PSN package (.pkg)
+Scegli il tuo pacchetto PSN di Festival of Blood (.pkg)
+
+= PSN package
+Pacchetto PSN
+
+= All files
+Tutti i file
+
+= Disc key
+Chiave del disco
+
+= License
+Licenza
+
+= Your disc image is encrypted: choose its disc key (.dkey or .ird)
+L'immagine del disco è cifrata: scegli la sua chiave (.dkey o .ird)
+
+= Your PSN copy is unlocked with its license: choose your .rap file
+La tua copia PSN si sblocca con la sua licenza: scegli il file .rap
+
+= Your saves and the game you had are kept.
+I salvataggi e il gioco che avevi vengono conservati.
+
+= Press Copy log (below) and paste it into a GitHub issue.
+Premi Copia registro (in basso) e incollalo in una segnalazione su GitHub.
+
+= Choose your game: its folder, its .iso or its .pkg file (or drop it on this window).
+Scegli il tuo gioco: la cartella, il file .iso o il file .pkg (o trascinalo su questa finestra).
+
+= Choose your game first: its folder, its .iso or its .pkg file (or drop it on this window).
+Scegli prima il tuo gioco: la cartella, il file .iso o il file .pkg (o trascinalo su questa finestra).
+
+= Setup could not back up your saves ({0}), so it changed nothing.
+Impossibile fare la copia di sicurezza dei salvataggi ({0}): non è stato modificato nulla.
+
+= Another program still had the file open, most likely an antivirus reading it.
+Un altro programma teneva ancora aperto il file, molto probabilmente un antivirus.
+
+= Press Try again.
+Premi Riprova.
+
+= The download stopped. Check the internet connection, then press Try again.
+Il download si è interrotto. Controlla la connessione a Internet, poi premi Riprova.
+
+= Setup needs your game: choose its folder, its .iso or its .pkg file (or drop it on this window), then press Try again.
+Serve il tuo gioco: scegli la cartella, il file .iso o il file .pkg (o trascinalo su questa finestra), poi premi Riprova.
+
+= Setup could not run its checks: {0}
+Impossibile eseguire i controlli: {0}
+
+= This PC can't run the game: {0}.
+Questo PC non può eseguire il gioco: {0}.
+
+= An encrypted disc image needs its disc key (a .dkey or .ird file). Press Try again to choose it, or choose your game's decrypted folder instead.
+Un'immagine del disco cifrata richiede la sua chiave (un file .dkey o .ird). Premi Riprova per sceglierla, oppure scegli la cartella decifrata del gioco.
+
+= The PSN version needs your license for it (a .rap file). Press Try again to choose it.
+La versione PSN richiede la tua licenza (un file .rap). Premi Riprova per sceglierla.
+
+= {0}. Choose your game (or drop it on this window), then press Try again.
+{0}. Scegli il tuo gioco (o trascinalo su questa finestra), poi premi Riprova.
+
+= Setup could not start PowerShell: {0}
+Impossibile avviare PowerShell: {0}
+
+= The build stopped: {0}. Press Try again, or Copy log for a bug report.
+La creazione si è interrotta: {0}. Premi Riprova, o Copia registro per una segnalazione.
+
+= it ended without finishing
+è terminata senza finire
+
+= exit code {0}
+codice di uscita {0}
+
+= The game was built, but a part of it is gone ({0}): most likely your antivirus removed it. Add the port's folder as an exclusion in Windows Security, restore the file from Protection history if it is there, then press Try again.
+Il gioco è stato creato, ma ne manca una parte ({0}): molto probabilmente l'ha rimossa l'antivirus. Aggiungi la cartella della conversione alle esclusioni in Sicurezza di Windows, ripristina il file dalla Cronologia protezione se è lì, poi premi Riprova.
+
+= The game was built, but a part of it is gone ({0}) from work\port\build in\n{1}\n\nMost likely your antivirus removed it right after Setup made it: a program built on your own PC is new to it.\n\nTo fix it:\n1. Windows Security > Virus & threat protection > Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and choose the port's folder:\n   {2}\n2. If it was quarantined: Windows Security > Virus & threat protection > Protection history, pick it and choose Restore (or Allow on device).\n3. Run Setup again (Try again): it builds the game again.\n\nAnother antivirus (Avast, AVG, Norton, Bitdefender...) has the same kind of exclusion list and quarantine in its own settings.
+Il gioco è stato creato, ma ne manca una parte ({0}) da work\port\build in\n{1}\n\nMolto probabilmente l'antivirus l'ha rimossa subito dopo la creazione: un programma creato sul tuo PC gli è sconosciuto.\n\nPer risolvere:\n1. Sicurezza di Windows > Protezione da virus e minacce > Gestisci impostazioni > Esclusioni > Aggiungi o rimuovi esclusioni > Aggiungi un'esclusione > Cartella, e scegli la cartella della conversione:\n   {2}\n2. Se è in quarantena: Sicurezza di Windows > Protezione da virus e minacce > Cronologia protezione, selezionala e scegli Ripristina (o Consenti nel dispositivo).\n3. Avvia di nuovo l'installazione (Riprova): crea di nuovo il gioco.\n\nGli altri antivirus (Avast, AVG, Norton, Bitdefender...) hanno esclusioni e quarantena simili nelle loro impostazioni.
+
+= the game is still open from this folder (FestivalOfBlood.exe): close it, then press Try again
+il gioco è ancora aperto da questa cartella (FestivalOfBlood.exe): chiudilo, poi premi Riprova
+
+= your game could not be put into the port's folder: {0}
+impossibile mettere il gioco nella cartella della conversione: {0}
+
+= the PSN version's code is unlocked with your license for it: Setup needs your {0}.rap file
+il codice della versione PSN si sblocca con la tua licenza: serve il tuo file {0}.rap
+
+= the build failed: see work\logs\ (python -I tools\build_errors.py work\logs\module.log)
+la creazione non è riuscita: vedi work\logs\ (python -I tools\build_errors.py work\logs\module.log)
+
+= getting the game's {0} from Sony's servers failed: {1}. Check your internet connection and run Setup again: it goes on where it stopped.
+download dai server Sony non riuscito ({0}): {1}. Controlla la connessione a Internet e avvia di nuovo l'installazione: riprende da dove si era fermata.
+
+= your PSN copy's EBOOT could not be unlocked: it needs your license for this game, {0}.
+impossibile sbloccare l'EBOOT della tua copia PSN: serve la tua licenza per questo gioco, {0}.
+
+= not enough free space for your game's files: they need {0} (and about 3 GB more for the build), the drive has {1} free. Free some space, or put the port's folder on another drive
+spazio libero insufficiente per i file del gioco: servono {0} (e circa 3 GB in più per la creazione), l'unità ha {1} liberi. Libera spazio o sposta la cartella della conversione su un'altra unità
+
+= could not reach GitHub ({0}). Check the internet connection.
+impossibile raggiungere GitHub ({0}). Controlla la connessione a Internet.
+
+= GitHub is limiting questions from this network right now. Wait a few minutes, then press Try again.
+GitHub sta limitando le richieste da questa rete. Aspetta qualche minuto, poi premi Riprova.
+
+= tools\play_fob.ps1 is missing in {0}.
+tools\play_fob.ps1 manca in {0}.
+
+= Could not start the game: {0}
+Impossibile avviare il gioco: {0}
+
+= Could not copy the log: {0}
+Impossibile copiare il registro: {0}
+
+= Setup could not copy the log: {0}.\n\nIt opens the log as a file instead. Drag that file into the bug report, or copy its text.\n\n{1}
+Impossibile copiare il registro: {0}.\n\nViene aperto come file. Trascina quel file nella segnalazione, o copiane il testo.\n\n{1}
+
+= Setup is still working.\n\nStop it and close Setup?
+L'installazione è ancora in corso.\n\nInterromperla e chiudere?
+
+= update your graphics driver (NVIDIA, AMD or Intel)
+aggiorna il driver della scheda grafica (NVIDIA, AMD o Intel)
+
+= this PSN copy is version {0}; the port is made from version {1}
+questa copia PSN è alla versione {0}; la conversione è basata sulla versione {1}
+
+= Built from your own game and ready to play.
+Creato dal tuo gioco e pronto per giocare.
+
+= Point at a setting to see what it does. Click changes it; right click goes back.
+Passa su un'impostazione per vedere cosa fa. Un clic la cambia, il clic destro torna indietro.
+
+= The game did not start: its start script ended (its log is in work\logs). Press PLAY to try again, or Repair / update.
+Il gioco non è partito: il suo script di avvio si è chiuso (il registro è in work\logs). Premi Gioca per riprovare, o Ripara / aggiorna.
+
+= tools\play_fob.ps1 is missing here: use Repair / update.
+tools\play_fob.ps1 manca qui: usa Ripara / aggiorna.
+
+= Here we go! Starting the game...
+Si parte! Avvio del gioco...
+
+= Could not open Setup: {0}
+Impossibile aprire l'installazione: {0}
+
+= Saved: {0}. The game uses it when it starts.
+Salvato: {0}. Il gioco lo usa all'avvio.
+
+= Click again to put every setting on this page back to its default: {0}.
+Fai di nuovo clic per riportare ai valori predefiniti tutte le impostazioni di questa pagina: {0}.
+
+= {0}: every setting is back to its default.
+{0}: tutte le impostazioni sono tornate ai valori predefiniti.
+
+= Could not write settings.ini (is it read-only?).
+Impossibile scrivere settings.ini (è di sola lettura?).
+
+= Repair / update
+Ripara / aggiorna
+
+= Starting...
+Avvio...
+
+= Your settings
+Le tue impostazioni
+
+= Click again to reset
+Fai di nuovo clic per reimpostare
+
+= Reset page to defaults
+Ripristina la pagina
+
+= Click: next value   Right click: back   Wheel: both
+Clic: valore successivo   Clic destro: indietro   Rotella: entrambi
+
+= In the game's own menu
+Nel menu del gioco
+
+= These need the running game: press F2 there.
+Queste richiedono il gioco avviato: premi F2 nel gioco.
+
+= IN GAME (F2)
+NEL GIOCO (F2)
+
+= (Only while the game runs: F2 there.)
+(Solo a gioco avviato: F2 nel gioco.)
+
+= Now: {0}.
+Ora: {0}.
+
+= High sets: {0}.
+Alto imposta: {0}.
+
+= {0}: done. The game uses it when it starts.
+{0}: fatto. Il gioco lo usa all'avvio.
+
+= RESET
+REIMPOSTA

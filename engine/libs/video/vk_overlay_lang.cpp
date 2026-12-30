@@ -22,8 +22,14 @@
 static const struct { const char* code; const char* native; } kMenuLang[] = {
     { "en",     "English" },
     { "fr",     "Fran\u00e7ais" },
+    { "de",     "Deutsch" },
+    { "it",     "Italiano" },
+    { "es-es",  "Espa\u00f1ol (Espa\u00f1a)" },
     { "es-419", "Espa\u00f1ol (Latinoam\u00e9rica)" },
+    { "pt-pt",  "Portugu\u00eas (Portugal)" },
     { "pt-br",  "Portugu\u00eas (Brasil)" },
+    { "nl",     "Nederlands" },
+    { "pl",     "Polski" },
     { "ru",     "\u0420\u0443\u0441\u0441\u043a\u0438\u0439" },
     { "ko",     "\ud55c\uad6d\uc5b4" },
     { "ja",     "\u65e5\u672c\u8a9e" },
@@ -71,7 +77,7 @@ int ov_lang_for_host(const char* code)
     const int i = ov_lang_find(code);
     if (i >= 0) return i;
     if (!strncmp(code, "es", 2)) return ov_lang_find("es-419");
-    if (!strncmp(code, "pt", 2)) return ov_lang_find("pt-br");
+    if (!strncmp(code, "pt", 2)) return ov_lang_find("pt-pt");   /* Brazil's own code is pt-br */
     return 0;
 }
 

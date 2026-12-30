@@ -36,10 +36,12 @@ import sys
 import tempfile
 import time
 
-# (fob) inFAMOUS: Festival of Blood, the USA PSN version (01.00) -- the only one the port is made from so far
+# (fob) inFAMOUS: Festival of Blood, PSN, 01.00: the USA version and Europe's, which is the same program with another
+# title ID (it picks its languages and the intro by the title ID in PARAM.SFO)
 GAME = "inFAMOUS: Festival of Blood"
 KNOWN = {
     "NPUA80657": ("USA", "psn"),
+    "NPEA00322": ("Europe", "psn"),
 }
 SECTOR = 2048
 # (said wherever an encrypted image is refused: tools/setup_common.ps1 and setup_build.ps1 have the same words)
@@ -305,7 +307,7 @@ def describe(sfo, out):
     if lay:
         out["layout"] = lay
     if t not in KNOWN:
-        out["problem"] = f"this is {out['name'] or 'another game'} [{t}], not {GAME} (the USA PSN version, NPUA80657)"
+        out["problem"] = f"this is {out['name'] or 'another game'} [{t}], not {GAME} (the PSN version, NPUA80657 or NPEA00322)"
 
 
 def info(path):
@@ -316,7 +318,7 @@ def info(path):
         root, lay = game_root(path)
         if not root:
             out["problem"] = ("no game in this folder: choose the folder that holds PS3_GAME (a disc), the PSN version's "
-                              "NPUA80657 folder, or its .pkg file")
+                              "NPUA80657 or NPEA00322 folder, or its .pkg file")
             return out
         out["game_root"] = root
         out["source"] = os.path.dirname(root) if lay == "disc" else root
@@ -368,7 +370,7 @@ def info(path):
         reg, lay = KNOWN.get(t, ("", ""))
         out["region"], out["layout"] = reg, lay or "psn"
         if t not in KNOWN:
-            out["problem"] = f"this package is {cid}, not {GAME} (the USA PSN version, NPUA80657)"
+            out["problem"] = f"this package is {cid}, not {GAME} (the PSN version, NPUA80657 or NPEA00322)"
         elif lay == "disc":
             # (an update and a DLC package of a disc title carry the same content-id title: not told apart here)
             out["problem"] = ("this is an update or DLC package of the disc version, not the game: choose your game (the "

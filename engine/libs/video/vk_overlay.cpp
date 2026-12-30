@@ -100,7 +100,9 @@ void  ps3_host_quit(const char* why);           /* libs/system/cellSysutil.c */
 void  ps3_host_restart(const char* why);        /* [modsui] "Restart to apply" (cellSysutil.c) */
 int   ps3_host_can_restart(void);
 void  ps3_host_set_relauncher(int (*fn)(void));
+const char* cellGame_get_title_id(void);                 /* cellGame.c: from PARAM.SFO, read before the window opens */
 void  ps3_sysutil_host_language(char* out, size_t n);   /* cellSysutil.c: "Automatic"'s PS3_LANG code */
+int   ps3_sysutil_host_is_spain(void);                  /* (fob) its "es" is Spain's, not Latin America's */
 int   ps3_sysutil_language_in_use(void);                /* CELL_SYSUTIL_LANG_* the game was told, -1 */
 void  ps3_lang_in_use(int kind, char* asked, char* given, size_t n);   /* runtime/ppu/ppu_fs_lang.h */
 int   ps3_lang_available(int kind, char (*out)[24], int max);
@@ -653,7 +655,7 @@ enum { SC_MAX = 8 };
 static struct { VkImage img; VkImageView view; VkFramebuffer fb; VkExtent2D ext; } s_fb[SC_MAX];
 
 /* Notices (any thread). */
-struct Notice { char text[160]; double until; };
+struct Notice { char text[256]; double until; };
 static Notice s_notice[3];
 static std::mutex s_notice_lock;
 static volatile double s_notice_until;
@@ -1435,7 +1437,8 @@ static ImFont* add_menu_font(ImGuiIO& io, const char* dir, const char* file, con
  * assets/fonts/NotoSansCJK/<file> merged in (the characters assets/lang uses: tools/lang_fonts.py). Each language has its
  * own file, as the same character is drawn differently in Japanese and Chinese. */
 struct MenuFaces { ImFont* reg; ImFont* bold; ImFont* semi; };
-static MenuFaces s_faces[8];
+enum { N_FACES = 24 };   /* room for vk_overlay_lang.cpp's kMenuLang */
+static MenuFaces s_faces[N_FACES];
 static ImFont* add_cjk(ImGuiIO& io, const char* dir, const char* latin, const char* cjk, const char* const* sys)
 {
     char p[1200];
@@ -1461,7 +1464,7 @@ static void add_names(ImGuiIO& io, const char* dir, const char* file)
 static void faces_use(int lang)
 {
     MenuFaces f = s_faces[0];
-    if (lang > 0 && lang < 8) {
+    if (lang > 0 && lang < N_FACES) {
         if (s_faces[lang].reg) f.reg = s_faces[lang].reg;
         if (s_faces[lang].bold) f.bold = s_faces[lang].bold;
         if (s_faces[lang].semi) f.semi = s_faces[lang].semi;
@@ -1478,6 +1481,7 @@ static int menu_lang_start(void)
     if (i >= 0) return i;
     char host[16] = "";
     ps3_sysutil_host_language(host, sizeof host);
+    if (!strcmp(host, "es") && ps3_sysutil_host_is_spain()) return ov_lang_find("es-es");
     return ov_lang_for_host(host);
 }
 
@@ -1521,7 +1525,7 @@ static bool imgui_setup(void)
 #endif
       s_faces[0].bold = add_menu_font(io, fdir, "NotoSans-Bold.ttf", sysBold);
       if (s_faces[0].bold) add_names(io, fdir, "names-Bold.ttf");
-      for (int i = 1; i < ov_lang_count() && i < 8; i++) {   /* (fob) */
+      for (int i = 1; i < ov_lang_count() && i < N_FACES; i++) {   /* (fob) */
           char f[64]; snprintf(f, sizeof f, "%s-Bold.ttf", ov_lang_code(i));
           s_faces[i].bold = add_cjk(io, fdir, "NotoSans-Bold.ttf", f, sysBold); } }
     /* [menu-e] the semibold face for the menu's values and chips (Noto Sans SemiBold / Segoe UI Semibold; else the
@@ -1535,11 +1539,11 @@ static bool imgui_setup(void)
 #endif
       s_faces[0].semi = add_menu_font(io, fdir, "NotoSans-SemiBold.ttf", sysSemi, true);
       if (s_faces[0].semi) add_names(io, fdir, "names-SemiBold.ttf");
-      for (int i = 1; i < ov_lang_count() && i < 8; i++) {   /* (fob) */
+      for (int i = 1; i < ov_lang_count() && i < N_FACES; i++) {   /* (fob) */
           char f[64]; snprintf(f, sizeof f, "%s-SemiBold.ttf", ov_lang_code(i));
           s_faces[i].semi = add_cjk(io, fdir, "NotoSans-SemiBold.ttf", f, sysSemi); } }
     s_faces[0].reg = font;
-    for (int i = 1; i < ov_lang_count() && i < 8; i++) {   /* (fob) */
+    for (int i = 1; i < ov_lang_count() && i < N_FACES; i++) {   /* (fob) */
         char f[64]; snprintf(f, sizeof f, "%s-Regular.ttf", ov_lang_code(i));
         s_faces[i].reg = add_cjk(io, fdir, "NotoSans-Regular.ttf", f, sysRegular); }
     { const char* e = getenv("PS3_MENU_LANG_DIR");
@@ -2454,7 +2458,10 @@ static void draw_notices(double now)
         if (ImGui::Begin(id, NULL, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
                                    ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoNav |
                                    ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing)) {
+            /* (fob) a long one breaks into lines instead of running out of the picture */
+            ImGui::PushTextWrapPos((std::min)(S(720.0f), io.DisplaySize.x - S(40.0f)));
             ImGui::TextUnformatted(ov_tr(n[i].text));
+            ImGui::PopTextWrapPos();
             y -= ImGui::GetWindowHeight() + S(6.0f);
         }
         ImGui::End();
@@ -2615,6 +2622,11 @@ extern "C" void vk_overlay_attach(const vk_overlay_attach_info* info)
     vk_overlay_saves_attach();       /* [saves] the save-data list dialog for cellSaveData */
     update_attach();                 /* [update] the launcher's answer about a newer version (F2 > Update) */
     about_attach();                  /* [about] the supporters list (F2 > About) */
+    /* (fob) the European version, every session. Last, so that the others cannot push it out (three show at once) */
+    if (!strcmp(cellGame_get_title_id(), "NPEA00322")) {
+        notice_for("This is the European version of the game. It has been tested far less than the American release and may have bugs. If you find any, please include your logs in your report.", 15.0);
+        fprintf(stderr, "[overlay] European version: the notice is up\n");
+    }
     menu_census();                   /* [menu-e] every setting has a row (else a loud warning), the startup line */
     update_active();
     fprintf(stderr, "[overlay] in-game menu: F2 (controller, held: %s); HUD %s (F1); fullscreen Alt+Enter / F11; settings %s\n",

@@ -1690,6 +1690,9 @@ F2 (컨트롤러: {0} 누르고 있기): 설정    F1: 성능 HUD
 = F2: settings    F1: performance HUD
 F2: 설정    F1: 성능 HUD
 
+= This is the European version of the game. It has been tested far less than the American release and may have bugs. If you find any, please include your logs in your report.
+게임의 유럽 버전입니다. 미국 버전보다 테스트가 훨씬 적어 버그가 있을 수 있습니다. 버그를 발견하면 보고할 때 로그를 함께 보내 주세요.
+
 = All lighting and effects options are the PS3's -- nothing to compare
 모든 조명과 효과 옵션이 PS3와 같아 비교할 것이 없습니다
 
@@ -1987,17 +1990,20 @@ PS3 시스템 모듈 변환 중
 = USA, PSN {0}
 미국, PSN {0}
 
+= Europe, PSN {0}
+Europe, PSN {0}
+
 = the PSN version's folder
 PSN 버전 폴더
 
 = a .pkg package (your license, the .rap file, is asked for if it is not beside it)
 .pkg 패키지 (라이선스인 .rap 파일이 옆에 없으면 물어봅니다)
 
-= That is {0}, not inFAMOUS: Festival of Blood (the USA PSN version, NPUA80657).
-이것은 {0}이며, inFAMOUS: Festival of Blood(미국 PSN 버전, NPUA80657)가 아닙니다.
+= That is {0}, not inFAMOUS: Festival of Blood (the PSN version, NPUA80657 or NPEA00322).
+이것은 {0}이며, inFAMOUS: Festival of Blood(PSN 버전, NPUA80657 / NPEA00322)가 아닙니다.
 
-= That package is {0}, not inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-...).
-이 패키지는 {0}이며, inFAMOUS: Festival of Blood(UP9000-NPUA80657_00-...)가 아닙니다.
+= That package is {0}, not inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-... or EP9000-NPEA00322_00-...).
+이 패키지는 {0}이며, inFAMOUS: Festival of Blood(UP9000-NPUA80657_00-... / EP9000-NPEA00322_00-...)가 아닙니다.
 
 = No game in that folder: {0}.
 이 폴더에는 게임이 없습니다: {0}.
@@ -2008,8 +2014,8 @@ PS3_GAME 폴더가 없고, PSN 게임 폴더(PARAM.SFO + USRDIR\EBOOT.BIN)도 �
 = it looks like a PSN game folder (it has USRDIR\EBOOT.BIN) but its PARAM.SFO is missing or not readable: copy the whole folder from RPCS3's dev_hdd0\game again
 PSN 게임 폴더로 보이지만(USRDIR\EBOOT.BIN이 있음) PARAM.SFO가 없거나 읽을 수 없습니다. RPCS3의 dev_hdd0\game에서 폴더 전체를 다시 복사하세요
 
-= its PARAM.SFO is for {0}, not for the PSN version of inFAMOUS: Festival of Blood (NPUA80657)
-PARAM.SFO가 {0}의 것이며, inFAMOUS: Festival of Blood PSN 버전(NPUA80657)의 것이 아닙니다
+= its PARAM.SFO is for {0}, not for the PSN version of inFAMOUS: Festival of Blood (NPUA80657 or NPEA00322)
+PARAM.SFO가 {0}의 것이며, inFAMOUS: Festival of Blood PSN 버전(NPUA80657 / NPEA00322)의 것이 아닙니다
 
 = That file or folder is not there.
 그 파일이나 폴더가 없습니다.
@@ -2023,8 +2029,8 @@ PS3 게임 디스크 이미지가 아닙니다(PS3_GAME\PARAM.SFO가 없음).
 = Setup can't read that: {0}
 읽을 수 없습니다: {0}
 
-= Choose your Festival of Blood game folder: the PSN version's NPUA80657 folder (it holds PARAM.SFO and USRDIR).
-Festival of Blood 게임 폴더를 고르세요: PSN 버전의 NPUA80657 폴더(PARAM.SFO와 USRDIR이 들어 있음).
+= Choose your Festival of Blood game folder: the PSN version's NPUA80657 or NPEA00322 folder (it holds PARAM.SFO and USRDIR).
+Festival of Blood 게임 폴더를 고르세요: PSN 버전의 NPUA80657 / NPEA00322 폴더(PARAM.SFO와 USRDIR이 들어 있음).
 
 = Choose your Festival of Blood PSN package (.pkg)
 Festival of Blood PSN 패키지(.pkg)를 고르세요

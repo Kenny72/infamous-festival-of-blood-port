@@ -55,10 +55,10 @@ function Test-CpuFeature([uint32]$Feature) {
     $script:CpuApi::IsProcessorFeaturePresent($Feature)
 }
 
-# (fob) The game's title IDs whose 01.00 code is the one this port translates (same PPU hash): Festival of Blood's
-# USA PSN version. Other versions (Europe's PSN copy, the collections' discs) are not supported yet.
-$script:KnownTitles = @{ "NPUA80657" = "USA PSN (digital)" }
-$script:TestedTitles = @("NPUA80657")
+# (fob) The game's title IDs whose 01.00 code is the one this port translates: Festival of Blood's PSN versions of the USA
+# and Europe (the same program, tools\fob_eboot_compare.py). Other versions (Asia's, the collections' discs) are not supported.
+$script:KnownTitles = @{ "NPUA80657" = "USA PSN (digital)"; "NPEA00322" = "Europe PSN (digital)" }
+$script:TestedTitles = @("NPUA80657", "NPEA00322")
 # The version the port is made from: the PSN copy is its own last version, there is no update package to fetch.
 $script:GameVersion = "01.00"
 $script:GameName = "inFAMOUS: Festival of Blood"
@@ -474,7 +474,7 @@ function Get-GameSource([string]$Path, [string]$Rpcs3 = "") {
         if (-not $gr) {
             $iso = Get-ChildItem -LiteralPath $Path -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in ".iso", ".pkg" } | Select-Object -First 1 -ExpandProperty FullName
             $o.Problem = if ($iso) { "no game folder there, but a game file: choose $iso itself" }
-                         else { "no game in ${Path}: choose the folder that has PS3_GAME in it (a disc), the PSN version's NPUA80657 folder, or its .pkg file" }
+                         else { "no game in ${Path}: choose the folder that has PS3_GAME in it (a disc), the PSN version's NPUA80657 or NPEA00322 folder, or its .pkg file" }
             return $o
         }
         $o.Layout = if (Test-DigitalFolder $f) { "psn" } else { "disc" }
@@ -595,7 +595,7 @@ function Get-SetupChecks([string]$Disc, [string]$Rpcs3, [string]$DiscKey = "", [
         $name = if ($sfo) { $sfo["TITLE"] } else { $script:GameName }
         $ver = if ($sfo) { " $($sfo['APP_VER'])" } else { "" }
         Add $(if ($tested) { $true } elseif ($known) { $null } else { $false }) $what `
-            "$name [$title]$ver $(if ($known) { $known } else { "-- not $($script:GameName) (the USA PSN version, NPUA80657)" })$(if ($tested) { ' (tested)' } elseif ($known) { ' -- untested: please report how it goes' })"
+            "$name [$title]$ver $(if ($known) { $known } else { "-- not $($script:GameName) (the PSN version, NPUA80657 or NPEA00322)" })$(if ($tested) { ' (tested)' } elseif ($known) { ' -- untested: please report how it goes' })"
     }
     if ($known -and $src.Kind -eq "folder" -and -not $src.Problem) {
         if ($digital -and -not (Get-DigitalGameDir $Disc $Rpcs3 $title)) {

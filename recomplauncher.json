@@ -6,14 +6,14 @@
   "inputs": [
     {
       "id": "game",
-      "label": "Your inFAMOUS: Festival of Blood (the USA PSN version): its package (.pkg), or its game folder NPUA80657 (the one that holds PARAM.SFO and USRDIR)",
-      "help": "The USA PSN version, NPUA80657 01.00 (content ID UP9000-NPUA80657_00-BLOODSHP10041043). No RPCS3 is needed. Setup copies the game into the port's folder, so it plays without your copy afterwards.",
+      "label": "Your inFAMOUS: Festival of Blood (the PSN version, USA or Europe): its package (.pkg), or its game folder, NPUA80657 or NPEA00322 (the one that holds PARAM.SFO and USRDIR)",
+      "help": "The PSN version 01.00: USA, NPUA80657 (content ID UP9000-NPUA80657_00-BLOODSHP10041043), or Europe, NPEA00322 (EP9000-NPEA00322_00-BLOODSHP10121433). No RPCS3 is needed. Setup copies the game into the port's folder, so it plays without your copy afterwards.",
       "formats": [{"type": "folder"}, {"type": "file", "extensions": ["pkg"]}],
-      "check": {"ids": ["NPUA80657"]}
+      "check": {"ids": ["NPUA80657", "NPEA00322"]}
     },
     {
       "id": "rap",
-      "label": "Your license for the game (UP9000-NPUA80657_00-BLOODSHP10041043.rap)",
+      "label": "Your license for the game (UP9000-NPUA80657_00-BLOODSHP10041043.rap or EP9000-NPEA00322_00-BLOODSHP10121433.rap)",
       "help": "Needed when the .rap file is neither next to the game nor in RPCS3 (dev_hdd0/home/00000001/exdata).",
       "role": "other",
       "optional": true,
@@ -89,8 +89,8 @@
     "5": "The game couldn't start Vulkan on this PC's graphics card. Update the graphics driver; on a PC with two graphics chips, play on the graphics card. Open Logs and attach launcher.log to a report on the port's page if it keeps happening.",
     "69": "Setup is already running for this game (in its own window, or another setup). Let it finish, then try again.",
     "70": "The port's files are missing from the game's folder. Install it again from the launcher.",
-    "71": "That folder isn't the game's folder. Pick the NPUA80657 folder (the one that holds PARAM.SFO and USRDIR), or the game's .pkg.",
-    "72": "That copy isn't one this port supports: inFAMOUS: Festival of Blood, the USA PSN version (NPUA80657) 01.00, is the only one so far.",
+    "71": "That folder isn't the game's folder. Pick the NPUA80657 or NPEA00322 folder (the one that holds PARAM.SFO and USRDIR), or the game's .pkg.",
+    "72": "That copy isn't one this port supports: inFAMOUS: Festival of Blood, the PSN version 01.00 of the USA (NPUA80657) or Europe (NPEA00322).",
     "73": "The digital version's license could not be found. Put your <CONTENT_ID>.rap file next to the game's folder, then pick your copy again.",
     "74": "The PS3 firmware files could not be downloaded from Sony's servers. Check the internet connection, then pick your copy again.",
     "75": "The PS3 firmware files are missing: setup could not get them from Sony's servers. Check the internet connection, then pick your copy again.",
@@ -730,8 +730,14 @@
         {"label": "Automatic", "set": {"PS3_MENU_LANG": ""}},
         {"label": "English", "set": {"PS3_MENU_LANG": "en"}},
         {"label": "Français", "set": {"PS3_MENU_LANG": "fr"}},
+        {"label": "Deutsch", "set": {"PS3_MENU_LANG": "de"}},
+        {"label": "Italiano", "set": {"PS3_MENU_LANG": "it"}},
+        {"label": "Español (España)", "set": {"PS3_MENU_LANG": "es-es"}},
         {"label": "Español (Latinoamérica)", "set": {"PS3_MENU_LANG": "es-419"}},
+        {"label": "Português (Portugal)", "set": {"PS3_MENU_LANG": "pt-pt"}},
         {"label": "Português (Brasil)", "set": {"PS3_MENU_LANG": "pt-br"}},
+        {"label": "Nederlands", "set": {"PS3_MENU_LANG": "nl"}},
+        {"label": "Polski", "set": {"PS3_MENU_LANG": "pl"}},
         {"label": "Русский", "set": {"PS3_MENU_LANG": "ru"}},
         {"label": "한국어", "set": {"PS3_MENU_LANG": "ko"}},
         {"label": "日本語", "set": {"PS3_MENU_LANG": "ja"}},
@@ -749,7 +755,15 @@
         {"label": "English", "set": {"PS3_LANG": "en"}},
         {"label": "French", "set": {"PS3_LANG": "fr"}},
         {"label": "Latin-American Spanish", "set": {"PS3_LANG": "es-419"}},
-        {"label": "Brazilian Portuguese", "set": {"PS3_LANG": "pt-br"}}
+        {"label": "Brazilian Portuguese", "set": {"PS3_LANG": "pt-br"}},
+        {"label": "UK English (European version)", "set": {"PS3_LANG": "en-gb"}},
+        {"label": "German (European version)", "set": {"PS3_LANG": "de"}},
+        {"label": "Italian (European version)", "set": {"PS3_LANG": "it"}},
+        {"label": "Spanish (European version)", "set": {"PS3_LANG": "es-es"}},
+        {"label": "Dutch (European version)", "set": {"PS3_LANG": "nl"}},
+        {"label": "Polish (European version)", "set": {"PS3_LANG": "pl"}},
+        {"label": "Portuguese (European version)", "set": {"PS3_LANG": "pt-pt"}},
+        {"label": "Russian (European version)", "set": {"PS3_LANG": "ru"}}
       ],
       "defaults": {"PS3_LANG": "auto"}
     },
@@ -763,7 +777,15 @@
         {"label": "English", "set": {"PS3_VOICE_LANG": "english"}},
         {"label": "French", "set": {"PS3_VOICE_LANG": "french"}},
         {"label": "Latin-American Spanish", "set": {"PS3_VOICE_LANG": "latino"}},
-        {"label": "Brazilian Portuguese", "set": {"PS3_VOICE_LANG": "brazilian"}}
+        {"label": "Brazilian Portuguese", "set": {"PS3_VOICE_LANG": "brazilian"}},
+        {"label": "UK English (European version)", "set": {"PS3_VOICE_LANG": "british"}},
+        {"label": "German (European version)", "set": {"PS3_VOICE_LANG": "german"}},
+        {"label": "Italian (European version)", "set": {"PS3_VOICE_LANG": "italian"}},
+        {"label": "Spanish (European version)", "set": {"PS3_VOICE_LANG": "spanish"}},
+        {"label": "Dutch (European version)", "set": {"PS3_VOICE_LANG": "dutch"}},
+        {"label": "Polish (European version)", "set": {"PS3_VOICE_LANG": "polish"}},
+        {"label": "Portuguese (European version)", "set": {"PS3_VOICE_LANG": "portuguese"}},
+        {"label": "Russian (European version)", "set": {"PS3_VOICE_LANG": "russian"}}
       ],
       "defaults": {"PS3_VOICE_LANG": "same"}
     },
@@ -777,7 +799,15 @@
         {"label": "English", "set": {"PS3_TEXT_LANG": "english"}},
         {"label": "French", "set": {"PS3_TEXT_LANG": "french"}},
         {"label": "Latin-American Spanish", "set": {"PS3_TEXT_LANG": "latino"}},
-        {"label": "Brazilian Portuguese", "set": {"PS3_TEXT_LANG": "brazilian"}}
+        {"label": "Brazilian Portuguese", "set": {"PS3_TEXT_LANG": "brazilian"}},
+        {"label": "UK English (European version)", "set": {"PS3_TEXT_LANG": "british"}},
+        {"label": "German (European version)", "set": {"PS3_TEXT_LANG": "german"}},
+        {"label": "Italian (European version)", "set": {"PS3_TEXT_LANG": "italian"}},
+        {"label": "Spanish (European version)", "set": {"PS3_TEXT_LANG": "spanish"}},
+        {"label": "Dutch (European version)", "set": {"PS3_TEXT_LANG": "dutch"}},
+        {"label": "Polish (European version)", "set": {"PS3_TEXT_LANG": "polish"}},
+        {"label": "Portuguese (European version)", "set": {"PS3_TEXT_LANG": "portuguese"}},
+        {"label": "Russian (European version)", "set": {"PS3_TEXT_LANG": "russian"}}
       ],
       "defaults": {"PS3_TEXT_LANG": "same"}
     },

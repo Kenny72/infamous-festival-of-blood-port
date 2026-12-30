@@ -7,14 +7,14 @@ No emulator needed, native resolutions up to 4K, Ultrawide support, controller s
 
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)](#what-you-need)
 [![Linux](https://img.shields.io/badge/Linux-x86--64-FCC624?logo=linux&logoColor=black)](#linux-and-the-steam-deck)
-[![Version 1.5](https://img.shields.io/badge/version-1.5-8b0000)](../../releases/latest)
+[![Version 1.6](https://img.shields.io/badge/version-1.6-8b0000)](../../releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1baf7a)](LICENSE)
 
 <a href="https://recomplauncher.com/game/infamous-festival-of-blood-port"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
 </div>
 
-Version 1.5. Based on the [inFAMOUS 2 PC port](https://github.com/SamiEnazi/infamous2-port) by Sami Enazi (MIT
+Version 1.6. Based on the [inFAMOUS 2 PC port](https://github.com/SamiEnazi/infamous2-port) by Sami Enazi (MIT
 License).
 
 > **AI disclosure:** this entire port was created with Claude: I've personally tested every setting in the menu and have played a full playthrough of the game.
@@ -24,15 +24,16 @@ License).
 
 The port is built from **your own PSN copy** of the game, so disc images (`.iso`) are not used. You need:
 
-- **The game, USA PSN version** (NPUA80657, version 01.00), as either:
+- **The game, PSN version 01.00**, USA (NPUA80657) or Europe (NPEA00322; tested far less than the USA version), as either:
   - its **package** (`.pkg`), or
-  - its **game folder**, `NPUA80657` (the folder that holds `PARAM.SFO` and `USRDIR`; for example the one in RPCS3's
-    `dev_hdd0\game\`).
-- **Your license for it**, the file **`UP9000-NPUA80657_00-BLOODSHP10041043.rap`**. Put it next to the game or the
+  - its **game folder**, `NPUA80657` or `NPEA00322` (the folder that holds `PARAM.SFO` and `USRDIR`; for example the one
+    in RPCS3's `dev_hdd0\game\`).
+- **Your license for it**, the file **`UP9000-NPUA80657_00-BLOODSHP10041043.rap`** (USA) or
+  **`EP9000-NPEA00322_00-BLOODSHP10121433.rap`** (Europe). Put it next to the game or the
   `.pkg` and it is found by itself; it is also found in RPCS3 (`dev_hdd0\home\00000001\exdata`). Otherwise the
   installer asks for it. No license is shipped with the port.
 - **A PC with:** Windows 10 or 11 (64-bit), a 64-bit CPU (AVX2 recommended), a graphics card with Vulkan, 16 GB RAM,
-  and about 10 GB free on a local drive (the installed port takes about 4.5 GB).
+  and about 10 GB free on a local drive (the installed port takes about 5 GB).
 - **Internet during the install:** about 200 MB from Sony's own servers (the PS3 system software; three of its modules
   are used) and about 175 MB of the port's tools from this repository's releases.
 
@@ -42,7 +43,7 @@ Other regions and versions of the game are not supported yet. RPCS3 is **not** n
 
 1. Get [RecompLauncher](https://recomplauncher.com) and open it.
 2. Find **inFAMOUS: Festival of Blood** in its catalog and choose **Install**.
-3. When it asks for your game, pick the **`.pkg`** or the **`NPUA80657` folder**. If it asks for your license,
+3. When it asks for your game, pick the **`.pkg`** or the **game folder**. If it asks for your license,
    pick the **`.rap`** file.
 4. Wait while it builds the game from your copy. Nothing is installed into Windows.
 5. Press **Play**.
@@ -50,22 +51,22 @@ Other regions and versions of the game are not supported yet. RPCS3 is **not** n
 RecompLauncher also keeps the port up to date. To start the game from Steam or Playnite, add
 `Play Festival of Blood.cmd` from its folder.
 
-## Install
+## Install without RecompLauncher
 
 1. Download **`FestivalOfBlood-Installer.exe`** from the [latest release](../../releases/latest) and put it in a new,
-   empty folder of its own, for example `C:\Games\FestivalOfBlood`. Don't use Program Files or a network drive.
+   empty folder of its own, for example `C:\Games\FestivalOfBlood`. Don't use Program Files or a network drive. It is
+   the only file you need: the release's `.zip` files are for RecompLauncher and for the installer itself.
 2. Run it. Windows may say it doesn't know this program: it is new and not code-signed. If you got it from this page,
    click *More info*, then *Run anyway*.
-3. Pick **your game** (the `.pkg` or the `NPUA80657` folder) and, if Setup asks, your **`.rap`**. Press **Install**.
+3. Pick **your game** (the `.pkg` or the `NPUA80657` / `NPEA00322` folder) and, if Setup asks, your **`.rap`**. Press **Install**.
 4. Setup downloads the port and its tools, gets the PS3 system software from Sony, copies your game into the port's
    folder and builds it once. The window shows about how long is left.
 5. Press **Play**.
 
-Afterwards, the port's folder has three programs:
+The installer is the only program you download. When it is done, the port's folder also has:
 
-- **Festival of Blood** starts the game.
-- **Festival of Blood Launcher** opens the settings first, with a Play button.
-- **Festival of Blood Installer** updates or repairs the port.
+- **Festival of Blood**, which starts the game.
+- **Festival of Blood Launcher**, which opens the settings first, with a Play button and **Repair / update**.
 
 For a shortcut to the launcher on your desktop, tick **Put a shortcut on the desktop** in Setup. If you move the
 folder, start the game once from there and that shortcut works again.
@@ -93,6 +94,7 @@ Not on Linux: DLSS, FSR 3.1 and XeSS (FSR 1 works), and the Windows launcher and
 ## What you get
 
 - **Higher Resolutions:** 720p up to 4K, with SMAA, FXAA or MSAA anti-aliasing and sharpening.
+- **A quality preset picked for your PC:** measured when you first play; F2 → Quality → *Match this PC* does it again.
 - **Upscaling:** DLSS (NVIDIA RTX), FSR or XeSS, also at full resolution as anti-aliasing.
 - **Widescreen Support:** 21:9, 32:9 and 16:10 without stretching, and a field of view slider.
 - **Any controller, with proper button glyphs:** Xbox, DualShock 4, Switch Pro and more (every pad in the community
@@ -100,11 +102,12 @@ Not on Linux: DLSS, FSR 3.1 and XeSS (FSR 1 works), and the Windows launcher and
   F2 → Controls.
 - **Mouse Aiming:** the mouse turns the camera directly.
 - **A frame rate cap and an fps counter (F1 Menu).**
-- **The game in four languages:** English, French, Spanish (Latin America) and Portuguese (Brazil), for both voices and
-  text. These are the only languages on the USA copy, and the port doesn't add any to the game itself.
-- **The port's own menus in eight languages:** Setup, the launcher and the F2 menu also come in Russian, Korean, Japanese
-  and Simplified Chinese. Choosing one of those translates **only these menus**: the game's voices, subtitles and menus
-  stay in one of the four languages above. The menu translations are made by a machine, and corrections are welcome
+- **The game in the languages of your copy**, for both voices and text. USA: English, French, Spanish (Latin America) and
+  Portuguese (Brazil). Europe: English, French, German, Italian, Spanish, Dutch, Polish, Portuguese and Russian. The port
+  doesn't add any to the game itself.
+- **The port's own menus in 14 languages:** Setup, the launcher and the F2 menu come in all of the languages above, and in
+  Korean, Japanese and Simplified Chinese. Choosing one translates **only these menus**: the game's voices, subtitles and
+  menus stay in the languages of your copy. The menu translations are made by a machine, and corrections are welcome
   ([how](assets/lang/README.md)).
 
 ## Playing
@@ -121,12 +124,13 @@ Keyboard and mouse: WASD to move, mouse for the camera, right button to aim, lef
 Shift = ○, F = □, Q = △, Esc = pause. A click in the game holds the mouse; F2 or Alt+Tab frees it. Remap anything in
 F2 → Controls → *Buttons and keys*.
 
-For Steam, Playnite and other launchers, add `Festival of Blood.exe` from the port's folder.
+For Steam, Playnite and other launchers, add `Festival of Blood.exe` from the port's folder (installed by RecompLauncher:
+`Play Festival of Blood.cmd`).
 
 **Rewards from user-made missions:** on the PS3, Sticky Rockets, Cluster Grenades, and the Full Vampire
 costume were rewards for playing user-generated (UGC) missions. Those servers are gone, so the port lets you unlock
 them as cheats instead: **F2 → Cheats → Unlock UGC Powers** and **Unlock the Full Vampire skin**. Both are saved with
-your game.
+your game. The trophy for playing 20 of those missions can't be earned any more, so the port doesn't list it.
 
 ## Updates
 
@@ -168,11 +172,13 @@ Some antivirus programs block the game's sound output until they trust it. Add `
 language: the master volume and the output device.
 
 **Where are my saves and settings?**
-All in the port's folder. Saves: `game\gamedata\dev_hdd0\home\00000001\savedata`. Settings: `settings.ini`, and your
-controls in `input.toml`.
+All in the port's folder (RecompLauncher opens them for you from the game's page). Saves:
+`game\gamedata\dev_hdd0\home\00000001\savedata`. Settings: `settings.ini`, and your controls in `input.toml`. Saves of
+the USA and the European version are separate: neither game shows the other's.
 
 **How do I uninstall?**
-Delete the port's folder, and the desktop shortcut if you made one (copy your saves out first). Nothing was installed
+With RecompLauncher, uninstall it there. Otherwise delete the port's folder, and the desktop shortcut if you made one.
+Copy your saves out first. Nothing was installed
 into Windows, and your original game is never touched.
 
 ## Bug Reports
@@ -183,8 +189,9 @@ Found a bug, a freeze, a visual glitch or a stutter? Please [open an issue](../.
   long frame with what the game was doing. Press **F9** in the game the moment something goes wrong: the mark shows
   up in that log.
 - **What happened and where:** the mission or the place in the city, and what you were doing.
+- **Your version of the game:** USA or Europe.
 - **Your PC:** Windows version, CPU and graphics card.
-- **If the install failed:** Setup's log (in Setup: *Details* → *Copy log*).
+- **If the install failed:** Setup's log (in Setup: *Details* → *Copy log*; in RecompLauncher: *Logs*, the file `setup.log`).
 
 ## Thanks and credits
 

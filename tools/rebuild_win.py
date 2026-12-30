@@ -92,6 +92,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import port_paths   # RPCS3 / Visual Studio / LLVM / Ninja on this PC (config.local.json, Setup.cmd)
 
 PPU_HASH = "PPU-4f5ef92b0175310104dc0c1dd7f9d0f387c818ea"   # (fob) NPUA80657 01.00
+# (fob) the programs the port's addresses hold for. Europe's has the same layout, with one constant in the code changed
+# (tools/fob_eboot_compare.py). Both are also named in patches/port 0021 and 0022
+PPU_HASHES = {PPU_HASH: "NPUA80657 01.00 (USA)",
+              "PPU-b2fd916ddb6214c6eb840ad64e6eccb3e5b50694": "NPEA00322 01.00 (Europe)"}
 IF2_PPU_HASH = "PPU-41a7d047c573c78c0307506c9d1b52d15a66e4f5"   # inFAMOUS 2 v1.04 == NPUA80638 1.03 (upstream)
 # (fob) Festival of Blood's layout (PHASE1_FINDINGS.md): the end of .text, and the Wws_Job policy module the title
 # hands to _cellSpursWorkloadAttributeInitialize (its getters 0x581C38 / 0x581C40 read TOC-0x7768 / -0x7764).
@@ -606,10 +610,11 @@ def toolset_check(build):
 
 def step_inputs():
     os.makedirs(WORK, exist_ok=True)
-    if ppu_hash(ELF_SRC) != PPU_HASH:
-        raise StepError(f"{ELF_SRC} is not Festival of Blood NPUA80657 01.00 ({ppu_hash(ELF_SRC)})")
+    have = ppu_hash(ELF_SRC)
+    if have not in PPU_HASHES:
+        raise StepError(f"{ELF_SRC} is not Festival of Blood 01.00, USA or Europe ({have})")
     shutil.copy2(ELF_SRC, ELF)
-    print(f"  EBOOT.elf  {PPU_HASH}  ok")
+    print(f"  EBOOT.elf  {have}  {PPU_HASHES[have]}  ok")
     os.makedirs(FW, exist_ok=True)
     own_flash = os.path.join(ROOT, "game", "dev_flash")   # Setup's copy of the player's firmware files (step 3)
     for m in FIRMWARE:

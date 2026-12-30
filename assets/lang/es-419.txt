@@ -1690,6 +1690,9 @@ Ahora solo F2 abre este menú
 = F2: settings    F1: performance HUD
 F2: ajustes    F1: rendimiento
 
+= This is the European version of the game. It has been tested far less than the American release and may have bugs. If you find any, please include your logs in your report.
+Esta es la versión europea del juego. Se ha probado mucho menos que la versión estadounidense y puede tener errores. Si encuentra alguno, incluya los registros en su informe.
+
 = All lighting and effects options are the PS3's -- nothing to compare
 Todas las opciones de iluminación y efectos son las de PS3: no hay nada que comparar
 
@@ -1987,17 +1990,20 @@ escribiendo el código traducido, archivo {0}
 = USA, PSN {0}
 EE. UU., PSN {0}
 
+= Europe, PSN {0}
+Europa, PSN {0}
+
 = the PSN version's folder
 la carpeta de la versión de PSN
 
 = a .pkg package (your license, the .rap file, is asked for if it is not beside it)
 un paquete .pkg (tu licencia, el archivo .rap, se pide si no está junto a él)
 
-= That is {0}, not inFAMOUS: Festival of Blood (the USA PSN version, NPUA80657).
-Eso es {0}, no inFAMOUS: Festival of Blood (la versión de PSN de EE. UU., NPUA80657).
+= That is {0}, not inFAMOUS: Festival of Blood (the PSN version, NPUA80657 or NPEA00322).
+Eso es {0}, no inFAMOUS: Festival of Blood (la versión de PSN, NPUA80657 / NPEA00322).
 
-= That package is {0}, not inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-...).
-Ese paquete es {0}, no inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-...).
+= That package is {0}, not inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-... or EP9000-NPEA00322_00-...).
+Ese paquete es {0}, no inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-... / EP9000-NPEA00322_00-...).
 
 = No game in that folder: {0}.
 No hay un juego en esa carpeta: {0}.
@@ -2008,8 +2014,8 @@ no tiene una carpeta PS3_GAME ni es una carpeta de juego de PSN (PARAM.SFO + USR
 = it looks like a PSN game folder (it has USRDIR\EBOOT.BIN) but its PARAM.SFO is missing or not readable: copy the whole folder from RPCS3's dev_hdd0\game again
 parece una carpeta de juego de PSN (tiene USRDIR\EBOOT.BIN), pero su PARAM.SFO falta o no se puede leer: copia otra vez la carpeta completa desde dev_hdd0\game de RPCS3
 
-= its PARAM.SFO is for {0}, not for the PSN version of inFAMOUS: Festival of Blood (NPUA80657)
-su PARAM.SFO es de {0}, no de la versión de PSN de inFAMOUS: Festival of Blood (NPUA80657)
+= its PARAM.SFO is for {0}, not for the PSN version of inFAMOUS: Festival of Blood (NPUA80657 or NPEA00322)
+su PARAM.SFO es de {0}, no de la versión de PSN de inFAMOUS: Festival of Blood (NPUA80657 / NPEA00322)
 
 = That file or folder is not there.
 Ese archivo o carpeta no existe.
@@ -2023,8 +2029,8 @@ Una imagen de disco cifrada: su clave de disco (un archivo .dkey o .ird) se pide
 = Setup can't read that: {0}
 No se puede leer eso: {0}
 
-= Choose your Festival of Blood game folder: the PSN version's NPUA80657 folder (it holds PARAM.SFO and USRDIR).
-Elige la carpeta de tu juego Festival of Blood: la carpeta NPUA80657 de la versión de PSN (contiene PARAM.SFO y USRDIR).
+= Choose your Festival of Blood game folder: the PSN version's NPUA80657 or NPEA00322 folder (it holds PARAM.SFO and USRDIR).
+Elige la carpeta de tu juego Festival of Blood: la carpeta NPUA80657 / NPEA00322 de la versión de PSN (contiene PARAM.SFO y USRDIR).
 
 = Choose your Festival of Blood PSN package (.pkg)
 Elige tu paquete de PSN de Festival of Blood (.pkg)

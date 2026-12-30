@@ -1,5 +1,5 @@
 // SetupWizard.cs -- Setup.exe of the inFAMOUS: Festival of Blood Windows port (adapted from the inFAMOUS 2 port's slim
-// Setup, MIT): one pick, one Install button. (fob) The game: the USA PSN version, NPUA80657 01.00, as its .pkg or its
+// Setup, MIT): one pick, one Install button. (fob) The game: the PSN version 01.00, NPUA80657 or NPEA00322, as its .pkg or its
 // folder, with the player's license (.rap).
 //
 // The first screen asks for ONE thing: the player's game, as its folder, a disc image (.iso) or a PSN package (.pkg),
@@ -58,9 +58,9 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("inFAMOUS: Festival of Blood PC Port (unofficial fan project)")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Sami Enazi and the Festival of Blood PC port's contributors. MIT license.")]
 [assembly: AssemblyTrademark("inFAMOUS is a trademark of Sony Interactive Entertainment LLC. Not affiliated with Sony or Sucker Punch.")]
-[assembly: AssemblyVersion("1.5.0.0")]
-[assembly: AssemblyFileVersion("1.5.0.0")]
-[assembly: AssemblyInformationalVersion("1.5.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyFileVersion("1.6.0.0")]
+[assembly: AssemblyInformationalVersion("1.6.0")]
 
 namespace Inf2Setup
 {
@@ -509,8 +509,8 @@ namespace Inf2Setup
 
     static class Util
     {
-        // (fob) Festival of Blood's USA PSN version: the one the port is made from
-        public static readonly string[] Titles = { "NPUA80657" };
+        // (fob) Festival of Blood's PSN versions, USA and Europe: the same program
+        public static readonly string[] Titles = { "NPUA80657", "NPEA00322" };
         // (fob) the port's GitHub repository ("owner/name"; private until 1.0: until then nothing can be downloaded from
         // it, and Setup.exe works from the port's folder with setup-files, as before).
         public const string Repo = "Kenny72/infamous-festival-of-blood-port";
@@ -1253,7 +1253,7 @@ namespace Inf2Setup
                 if (string.IsNullOrEmpty(d) || !File.Exists(Path.Combine(d, "USRDIR\\EBOOT.BIN"))) return gen;
                 string id = SfoTitleId(Path.Combine(d, "PARAM.SFO"));
                 if (id == null) return "it looks like a PSN game folder (it has USRDIR\\EBOOT.BIN) but its PARAM.SFO is missing or not readable: copy the whole folder from RPCS3's dev_hdd0\\game again";
-                return "its PARAM.SFO is for " + id + ", not for the PSN version of inFAMOUS: Festival of Blood (NPUA80657)";
+                return "its PARAM.SFO is for " + id + ", not for the PSN version of inFAMOUS: Festival of Blood (NPUA80657 or NPEA00322)";
             }
             catch (Exception) { return gen; }
         }
@@ -1686,7 +1686,8 @@ namespace Inf2Setup
         {
             switch (id)
             {
-                case "NPUA80657": return "USA, PSN";   // (fob) the only version so far
+                case "NPUA80657": return "USA, PSN";
+                case "NPEA00322": return "Europe, PSN";
             }
             return null;
         }
@@ -1778,7 +1779,7 @@ namespace Inf2Setup
         {
             p.Title = Sfo(sfo, "TITLE_ID") ?? "";
             string where = Where(p.Title), name = Sfo(sfo, "TITLE") ?? "", ver = Sfo(sfo, "APP_VER") ?? "";
-            if (where == null) { p.Text = "That is " + (name.Length > 0 ? name : "another game") + " [" + p.Title + "], not inFAMOUS: Festival of Blood (the USA PSN version, NPUA80657)."; return p; }
+            if (where == null) { p.Text = "That is " + (name.Length > 0 ? name : "another game") + " [" + p.Title + "], not inFAMOUS: Festival of Blood (the PSN version, NPUA80657 or NPEA00322)."; return p; }
             p.Ok = true;
             p.Text = (name.Length > 0 ? name : "inFAMOUS: Festival of Blood") + " \u00b7 " + where + " " + p.Title + (ver.Length > 0 ? " " + ver : "") + " \u00b7 " + kind;
             return p;
@@ -1824,7 +1825,7 @@ namespace Inf2Setup
                     string cid = Encoding.ASCII.GetString(h, 0x30, 0x24).TrimEnd('\0');
                     p.Title = cid.Length >= 16 ? cid.Substring(7, 9) : "";
                     string where = Where(p.Title);
-                    if (where == null) { p.Text = "That package is " + cid + ", not inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-...)."; return p; }
+                    if (where == null) { p.Text = "That package is " + cid + ", not inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-... or EP9000-NPEA00322_00-...)."; return p; }
                     if (p.Title.StartsWith("BC", StringComparison.Ordinal)) { p.Text = "That is an update or DLC package of the disc version, not the game. Choose your game instead: Setup gets the updates by itself, and takes DLC from RPCS3 (install the package there) or from the port's dlc folder."; return p; }
                     p.Ok = true;
                     p.Text = "Festival of Blood \u00b7 " + where + " " + p.Title + " \u00b7 a .pkg package (your license, the .rap file, is asked for if it is not beside it)";
@@ -3336,7 +3337,7 @@ namespace Inf2Setup
             {
                 using (FolderBrowserDialog d = new FolderBrowserDialog())
                 {
-                    d.Description = Lang.T("Choose your Festival of Blood game folder: the PSN version's NPUA80657 folder (it holds PARAM.SFO and USRDIR).");
+                    d.Description = Lang.T("Choose your Festival of Blood game folder: the PSN version's NPUA80657 or NPEA00322 folder (it holds PARAM.SFO and USRDIR).");
                     d.ShowNewFolderButton = false;
                     if (d.ShowDialog(this) == DialogResult.OK) pick = Util.NormalizeDisc(d.SelectedPath);
                 }
@@ -3723,7 +3724,7 @@ namespace Inf2Setup
                 return;
             }
             if (opt.Page == "failed") { Fail("The download stopped. Check the internet connection, then press Try again."); return; }
-            if (opt.Page == "ask") { Ask(false, "Show Setup your Festival of Blood game folder: the NPUA80657 folder (PARAM.SFO and USRDIR)."); return; }
+            if (opt.Page == "ask") { Ask(false, "Show Setup your Festival of Blood game folder: the NPUA80657 or NPEA00322 folder (PARAM.SFO and USRDIR)."); return; }
             // the pick: given (--disc), an install's own game (game\\disc), else RPCS3's game list when it finds one
             string pre = opt.Disc;
             if (pre == null && repo != null && Util.IsDisc(Path.Combine(repo, "game\\disc"))) pre = Path.Combine(repo, "game\\disc");
@@ -3808,7 +3809,7 @@ namespace Inf2Setup
         {
             using (FolderBrowserDialog d = new FolderBrowserDialog())
             {
-                d.Description = Lang.T("Choose your Festival of Blood game folder: the PSN version's NPUA80657 folder (it holds PARAM.SFO and USRDIR).");
+                d.Description = Lang.T("Choose your Festival of Blood game folder: the PSN version's NPUA80657 or NPEA00322 folder (it holds PARAM.SFO and USRDIR).");
                 d.ShowNewFolderButton = false;
                 if (d.ShowDialog(this) == DialogResult.OK) SetPick(d.SelectedPath);
             }

@@ -44,7 +44,8 @@
  * name is swapped. The USA version picks en, fr, es-419 and pt-br itself
  * (pt-br: cellSysutil.c tells it Portuguese), so PS3_LANG implies nothing for
  * those four: a swap would also undo the game's own "always play English
- * audio" option. PS3_VOICE_LANG / PS3_TEXT_LANG still swap.
+ * audio" option. PS3_VOICE_LANG / PS3_TEXT_LANG still swap. The European version picks all of its own the same way
+ * (en-gb, fr, de, it, es, nl, pl, pt, ru), so PS3_LANG implies nothing for those either.
  *
  * How each kind is redirected:
  *  - Files: a guest open/stat of ".../<A>.psarc" or ".../<A>_text.psarc" is
@@ -174,8 +175,12 @@ static void lang_norm(const char* in, char* out, const char* var)
     if (!strcmp(out, "same") || !strcmp(out, "auto") || !strcmp(out, "default")) out[0] = 0;
 }
 
+/* (fob) the European version, NPEA00322, by the title ID in its PARAM.SFO (read before the game starts) */
+extern "C" const char* cellGame_get_title_id(void);    /* libs/system/cellGame.c */
+static bool lang_europe(void) { return !strcmp(cellGame_get_title_id(), "NPEA00322"); }
+
 /* The one language a PS3_LANG value names, as the files spell it; "" for
- * the ones the game picks itself (pt, es, en; fr, pt-br, es-419). Codes and numbers
+ * the ones the game picks itself (pt, es, en; fr, pt-br, es-419; Europe's own). Codes and numbers
  * as libs/system/cellSysutil.c reads them. */
 static const char* lang_implied(const char* code)
 {
@@ -192,8 +197,11 @@ static const char* lang_implied(const char* code)
     const bool num = end && end != code && *end == '\0';
     for (const auto& e : k) {
         if (num ? (e.num >= 0 && n == e.num)
-                : (strlen(code) == strlen(e.code) && lang_ieq_n(code, e.code, strlen(e.code))))
+                : (strlen(code) == strlen(e.code) && lang_ieq_n(code, e.code, strlen(e.code)))) {
+            static const char* const eu[] = { "british", "german", "italian", "spanish", "dutch", "polish", "portuguese", "russian" };
+            if (lang_europe()) for (const char* n : eu) if (!strcmp(n, e.name)) return "";
             return e.name;
+        }
     }
     return "";
 }
@@ -271,7 +279,17 @@ extern "C" int ps3_sysutil_language_in_use(void);      /* libs/system/cellSysuti
 static const char* lang_own_dub(const char* stem)
 {
     if (strcmp(stem, "english") || !fob_english_audio_dropped()) return NULL;
-    switch (ps3_sysutil_language_in_use()) { case 2: return "french"; case 3: return "latino"; case 7: return "brazilian"; }
+    const bool eu = lang_europe();
+    switch (ps3_sysutil_language_in_use()) {
+    case 2: return "french";
+    case 3: return eu ? "spanish" : "latino";
+    case 7: return eu ? "portuguese" : "brazilian";
+    case 4: return eu ? "german" : NULL;
+    case 5: return eu ? "italian" : NULL;
+    case 6: return eu ? "dutch" : NULL;
+    case 8: return eu ? "russian" : NULL;
+    case 16: return eu ? "polish" : NULL;
+    }
     return NULL;
 }
 

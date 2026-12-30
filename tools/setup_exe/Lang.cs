@@ -21,8 +21,9 @@ namespace Inf2Setup
     static class Lang
     {
         public const string Key = "PS3_MENU_LANG";
-        public static readonly string[] Codes = { "en", "fr", "es-419", "pt-br", "ru", "ko", "ja", "zh-s" };
-        public static readonly string[] Native = { "English", "Fran\u00e7ais", "Espa\u00f1ol (Latinoam\u00e9rica)", "Portugu\u00eas (Brasil)",
+        public static readonly string[] Codes = { "en", "fr", "de", "it", "es-es", "es-419", "pt-pt", "pt-br", "nl", "pl", "ru", "ko", "ja", "zh-s" };
+        public static readonly string[] Native = { "English", "Fran\u00e7ais", "Deutsch", "Italiano", "Espa\u00f1ol (Espa\u00f1a)",
+            "Espa\u00f1ol (Latinoam\u00e9rica)", "Portugu\u00eas (Portugal)", "Portugu\u00eas (Brasil)", "Nederlands", "Polski",
             "\u0420\u0443\u0441\u0441\u043a\u0438\u0439", "\ud55c\uad6d\uc5b4", "\u65e5\u672c\u8a9e", "\u7b80\u4f53\u4e2d\u6587" };
 
         public static int Cur;               // which of Codes
@@ -36,7 +37,7 @@ namespace Inf2Setup
         static readonly List<Tpl> tpls = new List<Tpl>();
 
         public static string Code { get { return Codes[Cur]; } }
-        public static bool Cjk { get { return Cur >= 5; } }
+        public static bool Cjk { get { return Code == "ko" || Code == "ja" || Code == "zh-s"; } }
 
         public static int Find(string code)
         {
@@ -51,8 +52,9 @@ namespace Inf2Setup
             {
                 string n = CultureInfo.CurrentUICulture.Name.ToLowerInvariant();
                 if (n.StartsWith("fr")) return Find("fr");
-                if (n.StartsWith("es")) return Find("es-419");
-                if (n.StartsWith("pt")) return Find("pt-br");
+                foreach (string c in new string[] { "de", "it", "nl", "pl" }) if (n.StartsWith(c + "-") || n == c) return Find(c);
+                if (n.StartsWith("es")) return Find(n == "es-es" || n == "es-es_tradnl" ? "es-es" : "es-419");
+                if (n.StartsWith("pt")) return Find(n == "pt-br" || n == "pt" ? "pt-br" : "pt-pt");
                 if (n.StartsWith("ru")) return Find("ru");
                 if (n.StartsWith("ko")) return Find("ko");
                 if (n.StartsWith("ja")) return Find("ja");
@@ -394,7 +396,8 @@ namespace Inf2Setup
         // a font that has the language's letters, whatever is chosen now
         static FontFamily FaceOf(int lang)
         {
-            return lang == 5 ? Look.Family("Malgun Gothic") : lang == 6 ? Look.Family("Yu Gothic UI") : lang == 7 ? Look.Family("Microsoft YaHei UI") : Fonts.Latin;
+            string c = Lang.Codes[lang];
+            return c == "ko" ? Look.Family("Malgun Gothic") : c == "ja" ? Look.Family("Yu Gothic UI") : c == "zh-s" ? Look.Family("Microsoft YaHei UI") : Fonts.Latin;
         }
 
         public void LangChanged()

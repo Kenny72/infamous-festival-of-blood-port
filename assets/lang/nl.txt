@@ -1,0 +1,2234 @@
+# Dutch (Nederlands). How these files work: README.md.
+# Made by a machine. "checked: yes" once a person who speaks the language has gone over every line: the menu then
+# stops saying it is a machine translation.
+checked: no
+
+# ---- The menu itself ----
+
+= Machine translation. Found a mistake? Tell us on GitHub.
+Automatische vertaling. Fout gevonden? Meld het op GitHub.
+
+= Settings
+Instellingen
+
+= Display
+Beeld
+
+= Quality
+Kwaliteit
+
+= World
+Wereld
+
+= Lighting and effects
+Licht en effecten
+
+= Controls
+Besturing
+
+= Audio and language
+Audio en taal
+
+= Interface
+Interface
+
+= Cheats
+Cheats
+
+= Trophies
+Trofeeën
+
+= Updates and About
+Updates en info
+
+= Advanced
+Geavanceerd
+
+= Performance HUD
+Prestatiemeter
+
+= About
+Info
+
+= Back
+Terug
+
+= Close
+Sluiten
+
+= Groups
+Groepen
+
+= Resume
+Doorgaan
+
+= Quit game
+Spel afsluiten
+
+= PS3 look
+PS3-uiterlijk
+
+= Right or Cross: its settings. Circle: back to the game.
+Rechts of Kruisje: de instellingen ervan. Rondje: terug naar het spel.
+
+= {0} was set at launch: it wins at the next start.
+{0} is bij het starten ingesteld: dat geldt ook bij de volgende start.
+
+= Back to {0} ({1}).
+Terug naar {0} ({1}).
+
+= Back to the game (Circle or Esc). Changes are saved.
+Terug naar het spel (Rondje of Esc). Wijzigingen worden opgeslagen.
+
+= Ends the game. Progress since your last save is lost.
+Sluit het spel af. De voortgang sinds de laatste keer opslaan gaat verloren.
+
+= Settings are saved as you change them.
+Instellingen worden meteen opgeslagen als je ze wijzigt.
+
+= Not saved: PS3_OVERLAY_INI is empty.
+Niet opgeslagen: PS3_OVERLAY_INI is leeg.
+
+= Circle
+Rondje
+
+= Instant
+Direct
+
+= Instant.
+Direct.
+
+= Instant · env
+Direct · env
+
+= Restart needed
+Herstart nodig
+
+= Restart needed · env
+Herstart nodig · env
+
+= After restart
+Na herstart
+
+= After restart · env
+Na herstart · env
+
+= GPU cost
+GPU-belasting
+
+= Drag to compare with the PS3 look (L2 / R2)
+Sleep om te vergelijken met het PS3-uiterlijk (L2 / R2)
+
+= Hold F3 to compare with the PS3 look
+Houd F3 ingedrukt om te vergelijken met het PS3-uiterlijk
+
+= YOURS
+JOUW
+
+= PS3
+PS3
+
+= SAVE
+SAVE
+
+# ---- Values several settings share ----
+
+= On
+Aan
+
+= Off
+Uit
+
+= Auto
+Auto
+
+= Low
+Laag
+
+= Medium
+Gemiddeld
+
+= High
+Hoog
+
+= Ultra
+Ultra
+
+= Custom
+Aangepast
+
+= {0} (custom)
+{0} (aangepast)
+
+# ---- Display ----
+
+= Frame rate cap
+Framelimiet
+
+= 60 is the target. Higher caps suit 120 Hz+ screens.
+60 is het doel. Hogere limieten zijn voor schermen van 120 Hz en hoger.
+
+= This display: {0} Hz.
+Dit scherm: {0} Hz.
+
+= Unlimited
+Onbeperkt
+
+= Fast: low input lag, no tearing. Off may tear.
+Snel: weinig vertraging, geen tearing. Uit kan tearing geven.
+
+= Fast (Mailbox)
+Snel (Mailbox)
+
+= Off (Immediate)
+Uit (Immediate)
+
+= Fullscreen
+Volledig scherm
+
+= Borderless. Also Alt+Enter or F11.
+Zonder rand. Ook met Alt+Enter of F11.
+
+= Window size at start
+Venstergrootte bij het starten
+
+= Automatic: 1920 x 1080, or as large as your screen allows. Takes effect the next time the game starts. The window can still be resized while playing.
+Automatisch: 1920 x 1080, of zo groot als het scherm toelaat. Geldt vanaf de volgende keer dat je het spel start. Tijdens het spelen kun je het venster nog steeds van grootte veranderen.
+
+= Maximized
+Gemaximaliseerd
+
+= Aspect ratio
+Beeldverhouding
+
+= Auto follows your screen. 4:3 narrows the view; ultrawide shows more of the city.
+Auto volgt je scherm. 4:3 maakt het beeld smaller; ultrawide toont meer van de stad.
+
+= Now {0}: window {1} x {2}, game image {3} x {4}.
+Nu {0}: venster {1} x {2}, spelbeeld {3} x {4}.
+
+= Field of view
+Gezichtsveld
+
+= 100% is the game's own camera.
+100% is de camera van het spel.
+
+= The free camera now sees {0}° across, {1}° up and down.
+De vrije camera ziet nu {0}° horizontaal en {1}° verticaal.
+
+= Not in this build (its lift has no camera hooks).
+Niet in deze versie (gemaakt zonder toegang tot de camera).
+
+= Capture-friendly window
+Venster geschikt voor opname
+
+= Lets Lossless Scaling and OBS grab the game.
+Hiermee kunnen Lossless Scaling en OBS het spel opnemen.
+
+# ---- Quality ----
+
+= Quality preset
+Kwaliteitsniveau
+
+= Sets resolution, anti-aliasing, texture filtering, detail, crowd, shadows, AO and effects together. Change one of them: Custom.
+Stelt resolutie, anti-aliasing, textuurfiltering, detail, drukte, schaduwen, AO en effecten samen in. Wijzig je er een: Aangepast.
+
+= Low: 720p, FXAA, 4x filtering, 70% detail, 50% crowd, reduced far shadows, the PS3's shadows, AO and effects. For 4-core PCs and GTX 1050-class cards.
+Laag: 720p, FXAA, 4x filtering, 70% detail, 50% drukte, minder verre schaduwen; schaduwen, AO en effecten van de PS3. Voor pc's met 4 kernen en kaarten uit de GTX 1050-klasse.
+
+= Medium: 1080p, SMAA, 8x filtering, 100% detail, 75% crowd, High shadows, Full AO, High effects.
+Gemiddeld: 1080p, SMAA, 8x filtering, 100% detail, 75% drukte, hoge schaduwen, volledige AO, hoge effecten.
+
+= High: 1080p, SMAA, 16x filtering, 100% detail and crowd, High shadows, Full high AO, Full effects.
+Hoog: 1080p, SMAA, 16x filtering, 100% detail en drukte, hoge schaduwen, volledige hoge AO, volledige effecten.
+
+= Ultra: 1440p, SMAA + MSAA 2x, 16x filtering, 150% detail, Ultra shadows, Full high AO, Full effects. For strong PCs.
+Ultra: 1440p, SMAA + MSAA 2x, 16x filtering, 150% detail, ultraschaduwen, volledige hoge AO, volledige effecten. Voor krachtige pc's.
+
+= Custom: your own mix. Pick a level to set them all.
+Aangepast: je eigen mix. Kies een niveau om alles in te stellen.
+
+= Quality preset for this PC: Low. Change it in F2 > Quality.
+Kwaliteitsniveau voor deze pc: Laag. Wijzig dit in F2 > Kwaliteit.
+
+= Quality preset for this PC: Medium. Change it in F2 > Quality.
+Kwaliteitsniveau voor deze pc: Gemiddeld. Wijzig dit in F2 > Kwaliteit.
+
+= Quality preset for this PC: High. Change it in F2 > Quality.
+Kwaliteitsniveau voor deze pc: Hoog. Wijzig dit in F2 > Kwaliteit.
+
+= Quality for this PC: your settings stay as they are.
+Kwaliteit voor deze pc: je instellingen blijven zoals ze zijn.
+
+= Quality for this PC: the standard settings. Change them in F2 > Quality.
+Kwaliteit voor deze pc: de standaardinstellingen. Wijzig dit in F2 > Kwaliteit.
+
+= Quality for this PC: smaller crowds and less distant detail, for its processor. Change them in F2 > World.
+Kwaliteit voor deze pc: minder drukte en minder detail in de verte, vanwege de processor. Wijzig dit in F2 > Wereld.
+
+= Close this menu and play for a few seconds.
+Sluit dit menu en speel een paar seconden.
+
+= Trying the High preset. Keep playing for a few seconds.
+Het niveau Hoog wordt getest. Speel nog een paar seconden door.
+
+= Trying the Medium preset. Keep playing for a few seconds.
+Het niveau Gemiddeld wordt getest. Speel nog een paar seconden door.
+
+= Match this PC
+Aanpassen aan deze pc
+
+= Measure
+Meten
+
+= Measures the frame rate during a few seconds of play and picks Low, Medium or High, and whether the graphics card draws the city. Run it again after changing your PC.
+Meet de framesnelheid tijdens een paar seconden spelen en kiest Laag, Gemiddeld of Hoog, en of de videokaart de stad tekent. Doe dit opnieuw als je iets aan de pc verandert.
+
+= After a restart, the graphics card also draws the city (F2 > World).
+Na een herstart tekent de videokaart ook de stad (F2 > Wereld).
+
+= This PC: {0}
+Deze pc: {0}
+
+= {0} GB (shared)
+{0} GB (gedeeld)
+
+= {0} of {1} GB in use
+{0} van {1} GB in gebruik
+
+= {0} of {1} GB in use.
+{0} van {1} GB in gebruik.
+
+= Showing the PS3 look: press F3 for yours.
+PS3-uiterlijk actief: druk op F3 voor dat van jou.
+
+= Quality: {0}
+Kwaliteit: {0}
+
+= Quality: {0} (some changes apply at the next start)
+Kwaliteit: {0} (sommige wijzigingen gelden vanaf de volgende start)
+
+= Internal resolution
+Interne resolutie
+
+= The game's resolution: what it is drawn at. Lower = faster, higher = sharper.
+De resolutie waarin het spel wordt getekend. Lager = sneller, hoger = scherper.
+
+= Instant (a short reload). Now {0} x {1}.
+Direct (kort opnieuw laden). Nu {0} x {1}.
+
+= Now {0} x {1}. A restart is needed to see a change.
+Nu {0} x {1}. De wijziging is pas na een herstart te zien.
+
+= Upscaler
+Upscaler
+
+= How the smaller picture is enlarged. Off: the game is drawn at the Internal resolution. Auto: DLSS on NVIDIA RTX cards, else FSR. FSR 1: steady, any graphics card. FSR, DLSS (NVIDIA RTX) and XeSS (needs a restart, slow on older cards): sharper, but people and effects can look rougher or trail a little while they move. At DLAA / native (100%) these three only smooth edges and FSR 1 does nothing.
+Hoe het kleinere beeld wordt vergroot. Uit: het spel wordt in de interne resolutie getekend. Auto: DLSS op NVIDIA RTX-kaarten, anders FSR. FSR 1: rustig, voor elke videokaart. FSR, DLSS (NVIDIA RTX) en XeSS (herstart nodig, traag op oudere kaarten): scherper, maar mensen en effecten kunnen in beweging ruwer lijken of een licht spoor achterlaten. Bij DLAA / native (100%) maken die drie alleen de randen glad en doet FSR 1 niets.
+
+= DLAA / native (100%)
+DLAA / native (100%)
+
+= On: the game and the HUD at {0} x {1}, anti-aliased by the Upscaler.
+Aan: het spel en de HUD op {0} x {1}, randen glad gemaakt door de upscaler.
+
+= Auto picked {0}.
+Auto koos {0}.
+
+= Auto picked {0} (no DLSS on this graphics card).
+Auto koos {0} (geen DLSS op deze videokaart).
+
+= {0} at 100% (native anti-aliasing)
+{0} op 100% (native anti-aliasing)
+
+= FSR 1 does nothing at 100%: pick FSR, DLSS or XeSS to smooth edges.
+FSR 1 doet niets op 100%: kies FSR, DLSS of XeSS voor gladde randen.
+
+= Restart the game to use XeSS.
+Start het spel opnieuw om XeSS te gebruiken.
+
+= XeSS is not in this build.
+XeSS zit niet in deze versie.
+
+= XeSS can't run on this graphics card or driver.
+XeSS werkt niet met deze videokaart of dit stuurprogramma.
+
+= {0} needs Microsoft's Visual C++ Redistributable (x64).
+{0} heeft Microsoft Visual C++ Redistributable (x64) nodig.
+
+= DLSS is not in this build.
+DLSS zit niet in deze versie.
+
+= DLSS needs an NVIDIA RTX graphics card and a recent driver.
+DLSS heeft een NVIDIA RTX-videokaart en een recent stuurprogramma nodig.
+
+= Temporal SMAA (like MSAA)
+Temporele SMAA (lijkt op MSAA)
+
+= Not in use now (upscaling, MSAA or this PC): plain SMAA instead.
+Nu niet in gebruik (upscaling, MSAA of deze pc): in plaats daarvan gewone SMAA.
+
+= Uses NVIDIA DLSS
+Gebruikt NVIDIA DLSS
+
+= DLSS and DLAA on NVIDIA RTX cards
+DLSS en DLAA op NVIDIA RTX-kaarten
+
+= Uses AMD FidelityFX FSR
+Gebruikt AMD FidelityFX FSR
+
+= FSR 3.1 / 4 upscaling on any graphics card
+FSR 3.1 / 4-upscaling op elke videokaart
+
+= Uses Intel XeSS
+Gebruikt Intel XeSS
+
+= Upscaling on recent graphics cards
+Upscaling op recente videokaarten
+
+= Upscaler quality
+Upscalerkwaliteit
+
+= Draws the game smaller than the window and enlarges it with the Upscaler above. The HUD stays sharp. Saves graphics card work only (no fps when the CPU is the limit). Ultra Quality = 77% of the window, Quality 67%, Balanced 59%, Performance 50%. DLAA / native (100%) = the window's size, with smoother edges only.
+Tekent het spel kleiner dan het venster en vergroot het met de upscaler hierboven. De HUD blijft scherp. Ontlast alleen de videokaart (geen extra fps als de CPU de grens is). Ultrakwaliteit = 77% van het venster, Kwaliteit 67%, Gebalanceerd 59%, Prestaties 50%. DLAA / native (100%) = de grootte van het venster, alleen met gladdere randen.
+
+= Ultra Quality
+Ultrakwaliteit
+
+= Balanced
+Gebalanceerd
+
+= Performance
+Prestaties
+
+= Instant (a short reload).
+Direct (kort opnieuw laden).
+
+= On: the game at {0} x {1}, the HUD at the window's size.
+Aan: het spel op {0} x {1}, de HUD op venstergrootte.
+
+= Off now.
+Nu uit.
+
+= Not running now.
+Werkt nu niet.
+
+= A restart is needed to see a change.
+De wijziging is pas na een herstart te zien.
+
+= Your PC is CPU-limited now (busiest thread {0}%): a smaller render size will not add fps here.
+Je pc wordt nu begrensd door de CPU (drukste thread: {0}%): kleiner tekenen geeft hier geen hogere fps.
+
+= Fps can rise only if the graphics card is the limit.
+De fps stijgt alleen als de videokaart de grens is.
+
+= It saves graphics card work only: no fps gain when the CPU is the limit.
+Ontlast alleen de videokaart: geen extra fps als de CPU de grens is.
+
+= Anti-aliasing
+Anti-aliasing
+
+= SMAA: sharper edges than FXAA for a little more GPU time. Temporal SMAA: close to MSAA 4x at a small cost, a little softer in motion. MSAA costs much more GPU time and needs a restart.
+SMAA: scherpere randen dan FXAA voor iets meer GPU-tijd. Temporele SMAA: dicht bij MSAA 4x voor weinig GPU-tijd, iets zachter in beweging. MSAA kost veel meer GPU-tijd en vraagt een herstart.
+
+= FXAA (fast)
+FXAA (snel)
+
+= SMAA (sharper)
+SMAA (scherper)
+
+= Texture filtering
+Textuurfiltering
+
+= Keeps floors and streets sharp into the distance.
+Houdt vloeren en straten scherp in de verte.
+
+= Sharpening
+Verscherpen
+
+= Crisper textures after scaling.
+Duidelijkere texturen na het schalen.
+
+= Window scaling
+Schalen in het venster
+
+= Used when the window is bigger than the game image.
+Wordt gebruikt als het venster groter is dan het spelbeeld.
+
+= In use now: the window is bigger than the game image.
+Nu in gebruik: het venster is groter dan het spelbeeld.
+
+= Not in use now: the window is not bigger than the game image.
+Nu niet in gebruik: het venster is niet groter dan het spelbeeld.
+
+= Bilinear
+Bilineair
+
+= Thin lines
+Dunne lijnen
+
+= Keeps ropes, wires and fences whole at a distance (restart).
+Houdt touwen, kabels en hekken in de verte heel (herstart).
+
+# ---- World ----
+
+= Detail distance
+Detailafstand
+
+= How far detailed models reach. 100% = Normal; 70% ~ Low; 150% ~ High; 250% ~ Ultra. Drag for your compromise.
+Tot hoe ver gedetailleerde modellen reiken. 100% = Normaal; 70% ~ Laag; 150% ~ Hoog; 250% ~ Ultra. Sleep naar jouw balans.
+
+= Higher = sharper far objects, more cost. Lower = fewer draws, more FPS.
+Hoger = scherpere objecten in de verte, zwaarder. Lager = minder tekenopdrachten, meer FPS.
+
+= The far skyline does not change.
+De skyline in de verte verandert niet.
+
+= Far shadow detail
+Detail van verre schaduwen
+
+= Reduced: small far objects cast no distant shadow (graphics thread ~12% lighter).
+Minder: kleine objecten in de verte geven geen verre schaduw (grafische thread ~12% lichter).
+
+= (Experimental) Render city on GPU
+(Experimenteel) Stad op de GPU tekenen
+
+= The PS3 usually left this job to its CPU. Faster when the CPU is the limit; costs the GPU a little.
+De PS3 liet dit werk meestal aan de CPU over. Sneller als de CPU de grens is; kost de GPU een beetje.
+
+= Not used while MSAA is on.
+Niet in gebruik zolang MSAA aan staat.
+
+= Full
+Volledig
+
+= Reduced
+Minder
+
+= Crowd density
+Drukte op straat
+
+= How many people walk the streets. Fewer = lighter on the CPU (more FPS on 4-6 core CPUs).
+Hoeveel mensen er op straat lopen. Minder = lichter voor de CPU (meer FPS op CPU's met 4-6 kernen).
+
+= Missions and story characters stay as they are. People already out walk off over time.
+Missies en verhaalpersonages blijven zoals ze zijn. Mensen die er al zijn, vertrekken geleidelijk.
+
+= Not in this build (its lift has no population hook).
+Niet in deze versie (gemaakt zonder toegang tot de bevolking).
+
+= Mesh trimming
+Driehoeken overslaan
+
+= Skips triangles too small to see. Off keeps faces whole.
+Slaat driehoeken over die te klein zijn om te zien. Uit houdt gezichten heel.
+
+= Not in this build (no tools/spu_patches.txt in its lift).
+Niet in deze versie (gemaakt zonder tools/spu_patches.txt).
+
+= Leaves holes above 720p.
+Laat gaten achter boven 720p.
+
+= Render res
+Renderres.
+
+# ---- Lighting and effects ----
+
+= Shadow quality
+Schaduwkwaliteit
+
+= Sharper sun shadows from a larger shadow map. Small GPU cost.
+Scherpere zonneschaduwen door een grotere schaduwkaart. Weinig GPU-belasting.
+
+= High (2048)
+Hoog (2048)
+
+= Ultra (4096)
+Ultra (4096)
+
+= Shadow softness
+Zachtheid van schaduwen
+
+= Softer shadow edges.
+Zachtere schaduwranden.
+
+= Soft
+Zacht
+
+= Softer
+Zachter
+
+= Softest
+Zachtst
+
+= Ambient occlusion
+Omgevingsocclusie
+
+= Soft darkening in corners and under objects.
+Lichte verdonkering in hoeken en onder objecten.
+
+= Full, high
+Volledig, hoog
+
+= Glow and blur
+Gloed en vervaging
+
+= Bloom around lights and powers.
+Gloed rond lampen en krachten.
+
+= PS3 smooth
+PS3, glad
+
+= Depth of field
+Scherptediepte
+
+= The game's background blur.
+De achtergrondvervaging van het spel.
+
+= No game camera yet: off everywhere until you play.
+Nog geen spelcamera: overal uit tot je speelt.
+
+= Cutscenes
+Tussenfilmpjes
+
+= Effects resolution
+Effectresolutie
+
+= Fire, smoke and particles.
+Vuur, rook en deeltjes.
+
+= As game
+Zoals het spel
+
+= Depth of field resolution
+Resolutie van de scherptediepte
+
+= The background blur's own pictures. Render res: smooth, not blocky.
+De eigen beelden van de achtergrondvervaging. Renderresolutie: vloeiend, niet blokkerig.
+
+= Edge blur
+Randvervaging
+
+= The game's soft screen edges.
+De zachte schermranden van het spel.
+
+= Smooth light gradients
+Vloeiende lichtovergangen
+
+= Removes banding in skies and light.
+Verwijdert strepen in de lucht en het licht.
+
+= AO strength
+AO-sterkte
+
+= 100% is the game's.
+100% is de waarde van het spel.
+
+= Shadows
+Schaduwen
+
+= Lift or lower the darks.
+Donkere delen lichter of donkerder maken.
+
+= Midtones
+Middentonen
+
+= Lift or lower the middle.
+Middentonen lichter of donkerder maken.
+
+= Highlights
+Hooglichten
+
+= Lift or lower the brights.
+Lichte delen lichter of donkerder maken.
+
+= Clarity
+Helderheid
+
+= Local contrast, more depth.
+Lokaal contrast, meer diepte.
+
+= PS3 look (F3)
+PS3-uiterlijk (F3)
+
+= Flips lighting and effects to the PS3 look. Hold F3 to peek.
+Zet licht en effecten op het PS3-uiterlijk. Houd F3 ingedrukt om even te kijken.
+
+= Show
+Tonen
+
+= Yours
+Jouw
+
+= Reset to the PS3 look
+Terug naar het PS3-uiterlijk
+
+= Every lighting option back to the game's own.
+Alle lichtopties terug naar die van het spel.
+
+= Reset
+Herstellen
+
+= Lighting: every option back to the PS3 look
+Licht: alle opties terug op het PS3-uiterlijk
+
+= Needs the GPU lighting path (the launcher's -SpuLighting turns it off).
+Heeft de belichting via de GPU nodig (-SpuLighting van de launcher zet die uit).
+
+# ---- Controls ----
+
+= Input
+Invoer
+
+= Play with a controller, keyboard and mouse, or both.
+Speel met een controller, met toetsenbord en muis, of met beide.
+
+= No controller connected (one switched on is picked up).
+Geen controller aangesloten (zet er een aan en hij wordt gevonden).
+
+= Controllers: {0}
+Controller: {0}
+
+= Controller input is off for this run (PS3_PAD_SDL=0).
+De controller staat uit voor deze sessie (PS3_PAD_SDL=0).
+
+= Both
+Beide
+
+= Controller
+Controller
+
+= Keyboard
+Toetsenbord
+
+= Button icons
+Knopsymbolen
+
+= Which button pictures the game shows.
+Welke afbeeldingen van knoppen het spel toont.
+
+= Showing now: {0}.
+Nu getoond: {0}.
+
+= keyboard and mouse
+toetsenbord en muis
+
+= Vibration
+Trillen
+
+= Controller rumble.
+Trillen van de controller.
+
+= Vibration strength
+Trilsterkte
+
+= Mouse camera
+Muiscamera
+
+= Direct turns the camera by how far the mouse moves.
+Direct draait de camera zo ver als de muis beweegt.
+
+= Like a stick
+Als een joystick
+
+= Direct
+Direct
+
+= The mouse camera is off (PS3_MOUSE=0 or input.toml).
+De muiscamera staat uit (PS3_MOUSE=0 of input.toml).
+
+= Direct needs this build's camera hook: like a stick until then.
+Direct heeft de cameratoegang van deze versie nodig: tot die tijd als een joystick.
+
+= Mouse sensitivity
+Muisgevoeligheid
+
+= Camera speed.
+Camerasnelheid.
+
+= Invert camera left / right
+Camera links / rechts omkeren
+
+= The game's own option (also in its Controls menu, kept in your save). Mouse and sticks.
+De optie van het spel zelf (ook in het menu Besturing, opgeslagen in je spel). Muis en joysticks.
+
+= Invert camera up / down
+Camera omhoog / omlaag omkeren
+
+= Invert mouse left / right
+Muis links / rechts omkeren
+
+= Moving the mouse right looks left.
+Muis naar rechts bewegen kijkt naar links.
+
+= Invert mouse up / down
+Muis omhoog / omlaag omkeren
+
+= Moving the mouse up looks down.
+Muis omhoog bewegen kijkt omlaag.
+
+= The port's own mouse invert ({0}) is also on: it goes off when you change this.
+De eigen muisomkering van de port ({0}) staat ook aan: die gaat uit als je dit wijzigt.
+
+= Aiming sensitivity
+Gevoeligheid bij richten
+
+= Camera speed while aiming (Direct).
+Camerasnelheid bij het richten (Direct).
+
+= Menu Controller Shortcut
+Controllersnelkoppeling voor het menu
+
+= Hold these buttons for a second to open or close this menu. Press to pick others.
+Houd deze knoppen een seconde ingedrukt om het menu te openen of te sluiten. Druk om andere te kiezen.
+
+= F2 on the keyboard always works too.
+F2 op het toetsenbord werkt altijd.
+
+= Only F2 on the keyboard opens this menu now.
+Alleen F2 op het toetsenbord opent dit menu nu.
+
+= Hold two or three buttons together, then let go.
+Houd twee of drie knoppen tegelijk ingedrukt en laat dan los.
+
+= Three buttons at most.
+Hoogstens drie knoppen.
+
+= The game uses this button: hold another one with it.
+Het spel gebruikt die knop: houd er nog een bij ingedrukt.
+
+= Buttons and keys
+Toetsen en knoppen
+
+= Change any button or key.
+Wijzig elke toets of knop.
+
+= Saved to {0}.
+Opgeslagen in {0}.
+
+= For this session only (PS3_INPUT_MAP is empty).
+Alleen voor deze sessie (PS3_INPUT_MAP is leeg).
+
+= Remap
+Wijzigen
+
+# ---- Audio and language ----
+
+= Master volume
+Hoofdvolume
+
+= All game sound.
+Al het geluid van het spel.
+
+= Music volume
+Muziekvolume
+
+= Adjust the in-game score.
+Regelt de muziek van het spel.
+
+= Menu language
+Menutaal
+
+= The language of this menu and of the launcher. The game's own language is set below.
+De taal van dit menu en de launcher. De taal van het spel stel je hieronder in.
+
+= Game language
+Taal van het spel
+
+= Menus, subtitles and dub follow it.
+Menu's, ondertitels en stemmen volgen deze taal.
+
+= Now: told {0}, voice {1}, text {2}.
+Nu: taal {0}, stemmen {1}, tekst {2}.
+
+= Auto ({0})
+Auto ({0})
+
+= Automatic
+Automatisch
+
+= This disc has no {0}: the game runs in {1}.
+{0} staat niet op deze disc: het spel draait in het {1}.
+
+= No {0} dub on this disc: the voices stay {1}.
+Geen stemmen in het {0} op deze disc: die blijven {1}.
+
+= {0} (not on disc)
+{0} (niet op de disc)
+
+= Voice
+Stemmen
+
+= Dialogue and movie voices. Only dubs on your disc.
+Stemmen in gesprekken en filmpjes. Alleen de talen op je disc.
+
+= The game's own "Always play English audio" option is on. Choosing a voice here turns it off.
+De speloptie "Altijd Engelstalige audio afspelen" staat aan. Als je hier stemmen kiest, gaat die uit.
+
+= This disc has one dub: {0}.
+Deze disc heeft maar één gesproken taal: {0}.
+
+= Text
+Tekst
+
+= Menus, HUD and subtitles.
+Menu's, HUD en ondertitels.
+
+= No language files found on this disc.
+Geen taalbestanden gevonden op deze disc.
+
+= English
+Engels
+
+= English (US)
+Engels (VS)
+
+= UK English
+Engels (VK)
+
+= French
+Frans
+
+= German
+Duits
+
+= Italian
+Italiaans
+
+= Spanish
+Spaans
+
+= Spanish (Spain)
+Spaans (Spanje)
+
+= Latin-American Spanish
+Spaans (Latijns-Amerika)
+
+= Portuguese
+Portugees
+
+= Portuguese (Portugal)
+Portugees (Portugal)
+
+= Brazilian Portuguese
+Portugees (Brazilië)
+
+= Dutch
+Nederlands
+
+= Polish
+Pools
+
+= Russian
+Russisch
+
+= Turkish
+Turks
+
+= Finnish
+Fins
+
+= Swedish
+Zweeds
+
+= Danish
+Deens
+
+= Norwegian
+Noors
+
+= Japanese
+Japans
+
+= Korean
+Koreaans
+
+= Chinese (traditional)
+Chinees (traditioneel)
+
+= Chinese (simplified)
+Chinees (vereenvoudigd)
+
+# ---- Interface ----
+
+= Menu theme
+Menuthema
+
+= The menu's colours: blue, ember red, or blood red.
+De kleuren van het menu: blauw, gloeiend rood of bloedrood.
+
+= Hero
+Held
+
+= Infamous
+Berucht
+
+= Bloodstained
+Bebloed
+
+= HUD scale
+HUD-grootte
+
+= The game's meters, minimap and prompts. 100% is the game's own size.
+Meters, minikaart en meldingen van het spel. 100% is de oorspronkelijke grootte.
+
+= HUD at the screen edges (ultrawide)
+HUD aan de schermranden (ultrawide)
+
+= With a wide aspect ratio, moves the meters and corner pieces out to the screen's sides. Centred text stays.
+Bij een brede beeldverhouding gaan de meters en hoekonderdelen naar de zijkanten van het scherm. Gecentreerde tekst blijft waar die is.
+
+= Opening scenes
+Openingsscènes
+
+= Fast-forwards the opening cutscenes at the very start of a new save (the bar scene and the Pyre Night scene, up to the catacomb door). The game has no skip for them. The bar scene's dialogue keeps it to about 27 seconds at any speed.
+Versnelt de tussenfilmpjes aan het begin van een nieuw spel (de barscène en de Pyre Night-scène, tot aan de deur van de catacomben). Het spel kan ze niet overslaan. Door de gesprekken duurt de barscène bij elke snelheid zo'n 27 seconden.
+
+= Off: the game's own pace.
+Uit: het tempo van het spel.
+
+= Now: x{0} while they play; dialogue may overlap.
+Nu: x{0} tijdens deze scènes; gesprekken kunnen door elkaar lopen.
+
+= Normal speed
+Normale snelheid
+
+= Fast (x4)
+Snel (x4)
+
+= Fastest (x8)
+Snelst (x8)
+
+= Performance HUD (F1)
+Prestatiemeter (F1)
+
+= FPS and frame times while you play.
+FPS en frametijden terwijl je speelt.
+
+= Now: {0} fps · {1} ms · 1% low {2} · max {3} ms
+Nu: {0} fps · {1} ms · 1% low {2} · max {3} ms
+
+= Now: {0} fps · {1} ms
+Nu: {0} fps · {1} ms
+
+= Measuring...
+Bezig met meten...
+
+= measuring...
+bezig met meten...
+
+= GPU: {0} (Vulkan).
+GPU: {0} (Vulkan).
+
+= Corner
+Hoek
+
+= Where the HUD sits.
+Waar de meter staat.
+
+= Top left
+Linksboven
+
+= Top right
+Rechtsboven
+
+= Bottom left
+Linksonder
+
+= Bottom right
+Rechtsonder
+
+= Background opacity
+Dekking van de achtergrond
+
+= How solid the HUD panel is.
+Hoe dekkend het vlak van de meter is.
+
+= Frame time graph
+Frametijdgrafiek
+
+= A line that shows hitches.
+Een lijn die haperingen laat zien.
+
+= CPU use
+CPU-gebruik
+
+= Per-thread load.
+Belasting per thread.
+
+= Now: CPU {0}%, RSX {1}%, busiest other thread {2}%.
+Nu: CPU {0}%, RSX {1}%, drukste andere thread {2}%.
+
+= Now: CPU {0} cores.
+Nu: CPU {0} kernen.
+
+= 1% low {0}   max {1} ms
+1% low {0}   max {1} ms
+
+= max {0} ms
+max {0} ms
+
+= CPU {0}%  RSX {1}%  top {2}% {3}
+CPU {0}%  RSX {1}%  max {2}% {3}
+
+= CPU {0} cores
+CPU {0} kernen
+
+# ---- Cheats ----
+
+= Remember cheats
+Cheats onthouden
+
+= Keep cheats on after a restart.
+Houdt cheats aan na een herstart.
+
+= All cheats are off at every start.
+Bij elke start staan alle cheats uit.
+
+= One-time actions (Add ...) are never repeated.
+Eenmalige acties (Toevoegen ...) worden nooit herhaald.
+
+= Cole
+Cole
+
+= Enemies
+Vijanden
+
+= Powers
+Krachten
+
+= Invincibility
+Onkwetsbaar
+
+= Cole's health never drops. Switch it off if you get stuck in deep water.
+De gezondheid van Cole daalt nooit. Zet dit uit als je vastzit in diep water.
+
+= Infinite blood
+Oneindig bloed
+
+= Cole's blood never runs low (the meter that drains over time and that his powers spend).
+Cole heeft altijd genoeg bloed (de meter die met de tijd en door zijn krachten daalt).
+
+= Unlock UGC Powers
+MVG-krachten ontgrendelen
+
+= Unlock
+Ontgrendelen
+
+= Sticky Rockets and Cluster Grenades, which the game gave for playing 5 and 10 user-made missions (their servers are gone). Saved with your game.
+Kleefraketten en Clustergranaten, die het spel gaf voor het spelen van 5 en 10 missies van andere spelers (hun servers bestaan niet meer). Blijft bewaard in je opgeslagen spel.
+
+= The game writes it into your save the next time it saves.
+Het spel zet dit in je opgeslagen spel zodra het weer opslaat.
+
+= Unlock the Full Vampire skin
+Volledige vampierskin ontgrendelen
+
+= The skin the game gave for playing user-made missions (their servers are gone). Pick it in the game's Options > Skin (switching reloads your last save). Keep this on while you wear it.
+De skin die het spel gaf voor het spelen van missies van andere spelers (hun servers bestaan niet meer). Kies hem in het spel bij Opties > Skin (bij het wisselen wordt je laatst opgeslagen spel geladen). Laat dit aan zolang je hem draagt.
+
+= Super jump
+Supersprong
+
+= How high Cole jumps.
+Hoe hoog Cole springt.
+
+= Normal
+Normaal
+
+= {0}x higher
+{0}x hoger
+
+= One-hit kills
+Dood in één klap
+
+= Anyone Cole hurts dies from that hit.
+Iedereen die Cole verwondt, sterft door die klap.
+
+= Enemy speed
+Snelheid van vijanden
+
+= How fast enemies and other people move. Reaches those who start moving after you change it (people already running keep their pace for a moment).
+Hoe snel vijanden en andere mensen bewegen. Geldt voor iedereen die na de wijziging begint te bewegen (wie al rent, houdt nog even hetzelfde tempo).
+
+= Frozen
+Bevroren
+
+= Quarter speed
+Kwart snelheid
+
+= Half speed
+Halve snelheid
+
+= Double speed
+Dubbele snelheid
+
+= Enemies hold fire
+Vijanden vallen niet aan
+
+= Most enemies never attack (some mission ones still do). Reaches enemies that start an attack after you switch it on.
+De meeste vijanden vallen nooit aan (in missies sommige nog wel). Geldt voor vijanden die een aanval beginnen nadat dit is aangezet.
+
+= Bolt
+Bliksemstraal
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the bolt for good. Pick any bolt this save has earned. Magnum Bolt: 10 Firstborn.
+Festival of Blood heeft geen krachtenmenu: een verdiende verbetering vervangt de bliksemstraal voorgoed. Kies een bliksemstraal die in dit opgeslagen spel is verdiend. Megabliksem: 10 Nieuwelingen.
+
+= Alpha Bolt
+Alfabliksem
+
+= Magnum Bolt
+Megabliksem
+
+= Scythe Bolt
+Zeisschicht
+
+= Blast
+Schot
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the blast for good. Pick any blast this save has earned. Punch Blast: 20 stakes.
+Festival of Blood heeft geen krachtenmenu: een verdiende verbetering vervangt het schot voorgoed. Kies een schot dat in dit opgeslagen spel is verdiend. Stootschot: 20 keer gestoken.
+
+= Alpha Blast
+Alfastoot
+
+= Punch Blast
+Stootschot
+
+= Grenade
+Granaat
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the grenade for good. Pick any grenade this save has earned. Double Grenade: 60 stakes; Cluster Grenade: the UGC unlock above.
+Festival of Blood heeft geen krachtenmenu: een verdiende verbetering vervangt de granaat voorgoed. Kies een granaat die in dit opgeslagen spel is verdiend. Dubbele granaat: 60 keer gestoken; Clustergranaat: de MVG-ontgrendeling hierboven.
+
+= Alpha Grenade
+Alfagranaat
+
+= Double Grenade
+Dubbele granaat
+
+= Cluster Grenade
+Clustergranaat
+
+= Rocket
+Raket
+
+= Festival of Blood has no powers menu: an earned upgrade replaces the rocket for good. Pick any rocket this save has earned. Tripwire Rocket: 80 stakes; Sticky Rocket: the UGC unlock above.
+Festival of Blood heeft geen krachtenmenu: een verdiende verbetering vervangt de raket voorgoed. Kies een raket die in dit opgeslagen spel is verdiend. Draadraket: 80 keer gestoken; Kleefraket: de MVG-ontgrendeling hierboven.
+
+= Alpha Rocket
+Alfaraket
+
+= Tripwire Rocket
+Draadraket
+
+= Sticky Rocket
+Kleefraket
+
+= None yet
+Nog geen
+
+= Unavailable: {0}.
+Niet beschikbaar: {0}.
+
+= Not applied: the game refused it just now.
+Niet toegepast: het spel weigerde het zojuist.
+
+= {0}: not earned in this save
+{0}: niet verdiend in dit opgeslagen spel
+
+= Now using {0}
+Nu in gebruik: {0}
+
+= {0}: the game refused it
+{0}: geweigerd door het spel
+
+= Could not unlock the UGC powers (see the log)
+De MVG-krachten konden niet worden ontgrendeld (zie het logboek)
+
+= Sticky Rocket and Cluster Grenade unlocked and in use (the Grenade / Rocket rows switch back)
+Kleefraket en Clustergranaat ontgrendeld en in gebruik (met de regels Granaat / Raket wissel je terug)
+
+= Cheats on: {0}
+Cheats aan: {0}
+
+# ---- Trophies ----
+
+= No trophies yet
+Nog geen trofeeën
+
+= The trophy list shows once the game has started.
+De trofeeënlijst verschijnt zodra het spel is gestart.
+
+= It is read from the game's own files (TROPHY.TRP).
+Hij wordt uit de bestanden van het spel gelezen (TROPHY.TRP).
+
+= You have {0} of the game's {1} trophies.
+Je hebt {0} van de {1} trofeeën van het spel.
+
+= The percentage counts trophy points, as the PS3 did: Bronze 15, Silver 30, Gold 90, Platinum 180.
+Het percentage telt trofeepunten, net als op de PS3: Brons 15, Zilver 30, Goud 90, Platina 180.
+
+= {0} of {1}  ·  {2}%
+{0} van {1}  ·  {2}%
+
+= Unlocked of each grade.
+Ontgrendeld per soort.
+
+= The Platinum comes with every other trophy.
+Platina krijg je met alle andere trofeeën.
+
+= Which trophies the list shows.
+Welke trofeeën de lijst toont.
+
+= All
+Alle
+
+= Unlocked
+Ontgrendeld
+
+= Locked
+Vergrendeld
+
+= Show secret trophies
+Geheime trofeeën tonen
+
+= Secret trophies can spoil the story.
+Geheime trofeeën kunnen het verhaal verklappen.
+
+= {0} still locked: off keeps them hidden until you earn them.
+Nog {0} vergrendeld: met Uit blijven ze verborgen tot je ze verdient.
+
+= Secret trophy
+Geheime trofee
+
+= Earn it to see what it is.
+Verdien hem om te zien wat het is.
+
+= Secret
+Geheim
+
+= Unlocked {0}
+Ontgrendeld: {0}
+
+= Unlocked  {0}
+Ontgrendeld  {0}
+
+= Your trophies show here as you earn them.
+Je trofeeën verschijnen hier zodra je ze verdient.
+
+= Locked  {0}
+Vergrendeld  {0}
+
+= Every trophy is yours
+Je hebt alle trofeeën
+
+= Well done.
+Goed gedaan.
+
+= Platinum
+Platina
+
+= Gold
+Goud
+
+= Silver
+Zilver
+
+= Bronze
+Brons
+
+= TROPHY UNLOCKED
+TROFEE ONTGRENDELD
+
+# ---- Updates and About ----
+
+= New versions
+Nieuwe versies
+
+= To update, quit the game, open Festival of Blood Launcher in the port folder and choose Repair / update. If that does not work, get the newest installer with the GitHub repository button below and open it in the port folder. Your saves and settings stay.
+Sluit om bij te werken het spel af, open Festival of Blood Launcher in de map van de port en kies Herstellen / bijwerken. Lukt dat niet, download dan het nieuwste installatieprogramma met de knop GitHub-repository hieronder en open het in de map van de port. Je opgeslagen spellen en instellingen blijven bewaard.
+
+= This copy was installed with RecompLauncher, which updates it. The GitHub repository button below shows what is new.
+Deze kopie is geïnstalleerd met RecompLauncher, dat hem bijwerkt. De knop GitHub-repository hieronder toont wat er nieuw is.
+
+= In RecompLauncher
+In RecompLauncher
+
+= On the GitHub page
+Op de GitHub-pagina
+
+= inFAMOUS: Festival of Blood PC port by RedKenny
+Pc-port van inFAMOUS: Festival of Blood door RedKenny
+
+= Based on the inFAMOUS 2 PC port by Sami Enazi (MIT License)
+Gebaseerd op de pc-port van inFAMOUS 2 door Sami Enazi (MIT-licentie)
+
+= GitHub repository
+GitHub-repository
+
+= This port's page: downloads, updates and issue reports. Opens in your browser.
+De pagina van deze port: downloads, updates en foutmeldingen. Opent in je browser.
+
+= Open
+Openen
+
+= Original project (inFAMOUS 2 port)
+Oorspronkelijk project (port van inFAMOUS 2)
+
+= Opens in your browser.
+Opent in je browser.
+
+# ---- Buttons and keys ----
+
+= Key
+Toets
+
+= Other key
+Andere toets
+
+= Mouse
+Muis
+
+= Other pad
+Andere knop
+
+= Reset to defaults
+Standaardwaarden herstellen
+
+= Every key, mouse button and controller button back to the defaults.
+Alle toetsen, muisknoppen en controllerknoppen terug naar standaard.
+
+= Esc is Pause (START) and Enter is free. Esc cancels a key change, so only this Reset brings it back. F1-F3, F7, F9, F11 and the Windows key stay the window's. Alt binds; Alt+Enter, Alt+Tab and Alt+F4 still work.
+Esc is Pauze (START) en Enter is vrij. Esc annuleert het wijzigen van een toets, dus alleen deze herstelknop zet het terug. F1-F3, F7, F9, F11 en de Windows-toets blijven van het venster. Alt kan worden toegewezen; Alt+Enter, Alt+Tab en Alt+F4 blijven werken.
+
+= {0}. Cross or click, then press the new input. Square or right-click clears.
+{0}. Kruisje of klik, druk dan op de nieuwe toets. Vierkantje of rechtermuisknop wist hem.
+
+= {0}: {1} cleared
+{0}: {1} gewist
+
+= {0}: no mouse input
+{0}: geen muisknop
+
+= {0}. Saved to {1}
+{0}. Opgeslagen in {1}
+
+= {0}. For this session only: PS3_INPUT_MAP is empty, nothing is saved.
+{0}. Alleen voor deze sessie: PS3_INPUT_MAP is leeg, er wordt niets opgeslagen.
+
+= {0}, but {1} could not be written: it applies until the game closes.
+{0}, maar {1} kon niet worden geschreven: geldt tot het spel sluit.
+
+= Controls changed, but input.toml could not be written
+Besturing gewijzigd, maar input.toml kon niet worden geschreven
+
+= Bindings reset to the defaults
+Standaardbesturing hersteld
+
+= {0}: {1} (taken from {2})
+{0}: {1} (overgenomen van {2})
+
+= {0}: {1} (taken from {2}, which gets {3})
+{0}: {1} (overgenomen van {2}, dat {3} krijgt)
+
+= {0} and {1}
+{0} en {1}
+
+= {0} is already on {1}
+{0} staat al op {1}
+
+= Change a binding
+Besturing wijzigen
+
+= Press a button on the controller.
+Druk op een knop van de controller.
+
+= Press a key or a mouse button (or turn the wheel).
+Druk op een toets of muisknop (of draai aan het muiswiel).
+
+= Esc cancels.
+Esc annuleert.
+
+= Esc cancels (Circle on a controller too).
+Esc annuleert (Rondje op een controller ook).
+
+= No controller is connected.
+Geen controller aangesloten.
+
+= This cell takes a controller button (Esc cancels).
+Dit vak wacht op een controllerknop (Esc annuleert).
+
+= This cell takes a controller button (Esc or Cancel to stop).
+Dit vak wacht op een controllerknop (Esc of Annuleren om te stoppen).
+
+= The game cannot read this mouse button.
+Het spel kan die muisknop niet lezen.
+
+= The PS / Xbox / Home button belongs to the system.
+De PS- / Xbox- / Home-knop is van het systeem.
+
+= Closes by itself in {0} s.
+Sluit vanzelf over {0} s.
+
+= Nothing pressed: the binding is unchanged
+Niets ingedrukt: de besturing blijft zoals die was
+
+= Clear
+Wissen
+
+= Cancel
+Annuleren
+
+= Already in use
+Al in gebruik
+
+= {0} is already used by {1}.
+{0} wordt al gebruikt door {1}.
+
+= Swap: {0} gets {1} instead.
+Ruilen: {0} krijgt in plaats daarvan {1}.
+
+= Swap: {0} goes to {1}, and {2} is left without it.
+Ruilen: {0} gaat naar {1}, en {2} heeft er dan geen.
+
+= (The other controls just lose it.)
+(De andere acties raken hem gewoon kwijt.)
+
+= Swap
+Ruilen
+
+= Reset the controls?
+Besturing herstellen?
+
+= Every key, mouse button and controller button back to the defaults?
+Alle toetsen, muisknoppen en controllerknoppen terugzetten naar standaard?
+
+= input.toml keeps its comments and its other settings (mouse, sticks).
+input.toml behoudt zijn opmerkingen en zijn andere instellingen (muis, joysticks).
+
+= Cross
+Kruisje
+
+= Square
+Vierkantje
+
+= Triangle
+Driehoekje
+
+= D-pad up
+Richtingsknop omhoog
+
+= D-pad down
+Richtingsknop omlaag
+
+= Left stick up
+Linkerjoystick omhoog
+
+= Left stick down
+Linkerjoystick omlaag
+
+= Left stick left
+Linkerjoystick naar links
+
+= Left stick right
+Linkerjoystick naar rechts
+
+= Right stick up
+Rechterjoystick omhoog
+
+= Right stick down
+Rechterjoystick omlaag
+
+= Right stick left
+Rechterjoystick naar links
+
+= Right stick right
+Rechterjoystick naar rechts
+
+= Jump
+Springen
+
+= Dive roll, drop
+Rollen, loslaten
+
+= Melee
+Schoppen en slaan
+
+= Finisher
+Genadeklap
+
+= Aim
+Richten
+
+= Bolt, use
+Bliksemstraal, gebruiken
+
+= Drain, radar pulse
+Energie opzuigen, Puls-radar
+
+= Vampire Sense
+Vampiergevoel
+
+= Ping
+Energiepuls
+
+= Switch shoulder
+Van schouder wisselen
+
+= Pause
+Pauze
+
+= Map
+Kaart
+
+= Shadow Swarm
+Schaduwzwerm
+
+= Ionic Vortex
+Ionenkolk
+
+= Move forward
+Vooruit lopen
+
+= Move back
+Achteruit lopen
+
+= Move left
+Naar links lopen
+
+= Move right
+Naar rechts lopen
+
+= Look up
+Omhoog kijken
+
+= Look down
+Omlaag kijken
+
+= Look left
+Naar links kijken
+
+= Look right
+Naar rechts kijken
+
+= Space
+Spatiebalk
+
+= Enter
+Enter
+
+= Click
+Klik
+
+= Left mouse
+Linksklik
+
+= Right mouse
+Rechtsklik
+
+= Middle mouse
+Middenklik
+
+= Wheel up
+Wiel omhoog
+
+= Wheel down
+Wiel omlaag
+
+= Left arrow
+Pijl links
+
+= Right arrow
+Pijl rechts
+
+= Up arrow
+Pijl omhoog
+
+= Down arrow
+Pijl omlaag
+
+# ---- Questions and messages ----
+
+= Quit the game?
+Spel afsluiten?
+
+= Progress since the last autosave will be lost.
+De voortgang sinds de laatste automatische opslag gaat verloren.
+
+= Quit
+Afsluiten
+
+= Quitting the game...
+Het spel wordt afgesloten...
+
+= Settings saved
+Instellingen opgeslagen
+
+= Settings kept for this session (PS3_OVERLAY_INI is empty)
+Instellingen gelden voor deze sessie (PS3_OVERLAY_INI is leeg)
+
+= Could not save the settings
+De instellingen konden niet worden opgeslagen
+
+= Performance HUD off (F1 shows it)
+Prestatiemeter uit (F1 toont hem)
+
+= Esc is Pause now (it was Enter). F2 opens this port's menu.
+Esc is nu Pauze (eerst Enter). F2 opent het menu van deze port.
+
+= F2 (controller: hold {0}): settings    F1: performance HUD
+F2 (controller: houd {0} ingedrukt): instellingen    F1: prestatiemeter
+
+= Hold {0} to open this menu
+Houd {0} ingedrukt om dit menu te openen
+
+= Only F2 opens this menu now
+Alleen F2 opent dit menu nu
+
+= F2: settings    F1: performance HUD
+F2: instellingen    F1: prestatiemeter
+
+= This is the European version of the game. It has been tested far less than the American release and may have bugs. If you find any, please include your logs in your report.
+Dit is de Europese versie van het spel. Die is veel minder getest dan de Amerikaanse en kan fouten bevatten. Vind je er een, voeg dan je logboeken bij je melding.
+
+= All lighting and effects options are the PS3's -- nothing to compare
+Alle opties voor licht en effecten staan zoals op de PS3: niets te vergelijken
+
+= PS3 look: lighting and effects (F3 = your settings)
+PS3-uiterlijk: licht en effecten (F3 = jouw instellingen)
+
+= Your settings (F3 = PS3 look)
+Jouw instellingen (F3 = PS3-uiterlijk)
+
+= Integrated graphics: {0} (F2 > Quality to change)
+Geïntegreerde grafische kaart: {0} (F2 > Kwaliteit om te wijzigen)
+
+= {0} GB graphics card: {1} (F2 > Quality to change)
+Videokaart met {0} GB: {1} (F2 > Kwaliteit om te wijzigen)
+
+= lighter settings, 720p picture
+lichtere instellingen, beeld op 720p
+
+= lighter settings
+lichtere instellingen
+
+= Preparing shaders: {0} of {1}
+Shaders voorbereiden: {0} van {1}
+
+= Preparing shaders: translating {0} of {1}
+Shaders voorbereiden: {0} van {1} vertaald
+
+= Preparing shaders: done ({0} in {1} s)
+Shaders voorbereiden: klaar ({0} in {1} s)
+
+= Your AMD driver is older than 26.6.1, which has a known shader bug on Radeon RX 7000/9000 cards. Update your driver if you see black spots on faces.
+Je AMD-stuurprogramma is ouder dan 26.6.1 en heeft een bekende shaderfout op Radeon RX 7000/9000-kaarten. Werk het stuurprogramma bij als je zwarte vlekken op gezichten ziet.
+
+# ---- The save list and its keyboard ----
+
+= New Save Data
+Nieuwe opgeslagen gegevens
+
+= Make a new save.
+Maak een nieuw opgeslagen spel.
+
+= Overwrite this save?
+Dit opgeslagen spel overschrijven?
+
+= Delete this save?
+Dit opgeslagen spel verwijderen?
+
+= The game saved in it will be replaced.
+Het spel dat erin staat wordt vervangen.
+
+= It cannot be brought back.
+Het kan niet worden teruggehaald.
+
+= Left / Right: choose    Cross / Enter: confirm    Circle / Esc: back
+Links / Rechts: kiezen    Kruisje / Enter: bevestigen    Rondje / Esc: terug
+
+= Left / Right: choose    Cross / Enter: confirm
+Links / Rechts: kiezen    Kruisje / Enter: bevestigen
+
+= Cross / Enter: OK    Circle / Esc: back
+Kruisje / Enter: OK    Rondje / Esc: terug
+
+= Cross / Enter: OK
+Kruisje / Enter: OK
+
+= Save Game
+Spel opslaan
+
+= Load Game
+Spel laden
+
+= {0} saved game
+{0} opgeslagen spel
+
+= {0} saved games
+{0} opgeslagen spellen
+
+= There is no saved data.
+Er zijn geen opgeslagen gegevens.
+
+= Deleting...
+Bezig met verwijderen...
+
+= Load
+Laden
+
+= Save
+Opslaan
+
+= Overwrite
+Overschrijven
+
+= Delete
+Verwijderen
+
+= Yes
+Ja
+
+= No
+Nee
+
+= Enter text
+Tekst invoeren
+
+= Done
+Klaar
+
+= Keyboard: type, then Enter. Esc: cancel.
+Toetsenbord: typ en druk op Enter. Esc: annuleren.
+
+= Pad: Cross types a key, Square deletes, Triangle = space, L1 = shift, Start = done, Circle = cancel.
+Controller: Kruisje typt een letter, Vierkantje wist, Driehoekje = spatie, L1 = shift, Start = klaar, Rondje = annuleren.
+
+# ---- Only in the launcher ----
+
+= Controllers
+Controller
+
+# ---- Setup.exe ----
+
+= PC port setup
+Installatie van de pc-port
+
+= PC port
+Pc-port
+
+= Festival of Blood PC port - Setup
+Pc-port van Festival of Blood - Installatie
+
+= Builds the game from your copy. Nothing is installed on Windows.
+Bouwt het spel uit je eigen kopie. Er wordt niets in Windows geïnstalleerd.
+
+= Update gets the newest version and builds the game again. Your saves and settings stay.
+Bijwerken haalt de nieuwste versie op en bouwt het spel opnieuw. Je opgeslagen spellen en instellingen blijven bewaard.
+
+= Install
+Installeren
+
+= Update
+Bijwerken
+
+= Play
+Spelen
+
+= Try again
+Opnieuw proberen
+
+= Your game
+Je spel
+
+= Options
+Opties
+
+= Drop its folder, its .iso or its .pkg file on this window, or choose it:
+Sleep de map, het .iso-bestand of het .pkg-bestand naar dit venster, of kies het:
+
+= Choose a folder
+Kies een map
+
+= Choose an .iso or .pkg
+Kies een .iso of .pkg
+
+= Downloads about 110 MB of the port's tools from GitHub, and your game's update from Sony
+Downloadt zo'n 110 MB aan hulpmiddelen van de port van GitHub en de update van je spel van Sony
+
+= Optimised build: always on, nothing plays by itself during Setup
+Geoptimaliseerde versie: altijd aan, tijdens de installatie start er niets vanzelf
+
+= Details
+Details
+
+= Hide details
+Details verbergen
+
+= Copy log
+Logboek kopiëren
+
+= Copied: paste it into a bug report
+Gekopieerd: plak het in een foutmelding
+
+= Ready to play
+Klaar om te spelen
+
+= Building your game
+Je spel wordt gebouwd
+
+= Built from your own game
+Gebouwd uit je eigen spel
+
+= Later, open "Festival of Blood" in the port's folder to play, or "Festival of Blood Launcher" to change settings first.
+Open later "Festival of Blood" in de map van de port om te spelen, of "Festival of Blood Launcher" om eerst instellingen te wijzigen.
+
+= Put a shortcut on the desktop
+Een snelkoppeling op het bureaublad zetten
+
+= Ready to play, optimised.
+Klaar om te spelen, geoptimaliseerd.
+
+= Setup is already open.
+De installatie is al geopend.
+
+= {0}…
+{0}…
+
+= {0}… {1}%
+{0}… {1}%
+
+= Backing up your saves
+Back-up van je opgeslagen spellen maken
+
+= Getting the newest version
+Nieuwste versie ophalen
+
+= Downloading the game's build files
+Bestanden downloaden om het spel te bouwen
+
+= Looking for your game
+Je spel zoeken
+
+= Checking your PC and your game
+Je pc en je spel controleren
+
+= Getting ready
+Voorbereiden
+
+= Downloading the port's tools
+Hulpmiddelen van de port downloaden
+
+= Downloading your game's update from Sony
+Update van je spel downloaden van Sony
+
+= Extracting your disc image
+Je schijfkopie uitpakken
+
+= Copying your game into the port's folder
+Je spel naar de map van de port kopiëren
+
+= Building… {0} of {1}
+Bouwen… {0} van {1}
+
+= Cleaning up
+Opruimen
+
+= A file was in use by another program. Trying again…
+Een ander programma gebruikte een bestand. Nieuwe poging…
+
+= Checking the game's files
+Spelbestanden controleren
+
+= Preparing the port's files
+Bestanden van de port voorbereiden
+
+= Translating the PS3 system modules
+Systeemmodules van de PS3 vertalen
+
+= Translating the game's code
+Code van het spel vertalen
+
+= Translating the game's helper programs
+Hulpprogramma's van het spel vertalen
+
+= Translating the game's job programs
+Taakprogramma's van het spel vertalen
+
+= Compiling the game for your PC
+Het spel voor je pc compileren
+
+= Compiling the engine
+De engine compileren
+
+= less than a minute left
+minder dan een minuut te gaan
+
+= about a minute left
+ongeveer een minuut te gaan
+
+= about {0} minutes left
+ongeveer {0} minuten te gaan
+
+= {0} so far
+{0} tot nu toe
+
+= {0} of {1} functions
+{0} van {1} functies
+
+= all {0} functions translated, now joining them up
+alle {0} functies vertaald, worden nu samengevoegd
+
+= writing the translated code, file {0}
+vertaalde code schrijven, bestand {0}
+
+= {0} of {1} files
+{0} van {1} bestanden
+
+= USA, PSN {0}
+VS, PSN {0}
+
+= Europe, PSN {0}
+Europa, PSN {0}
+
+= the PSN version's folder
+de map van de PSN-versie
+
+= a .pkg package (your license, the .rap file, is asked for if it is not beside it)
+een .pkg-pakket (je licentie, het .rap-bestand, wordt gevraagd als die er niet naast staat)
+
+= That is {0}, not inFAMOUS: Festival of Blood (the PSN version, NPUA80657 or NPEA00322).
+Dit is {0}, niet inFAMOUS: Festival of Blood (de PSN-versie, NPUA80657 of NPEA00322).
+
+= That package is {0}, not inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-... or EP9000-NPEA00322_00-...).
+Dit pakket is {0}, niet inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-... of EP9000-NPEA00322_00-...).
+
+= No game in that folder: {0}.
+Geen spel in die map: {0}.
+
+= no PS3_GAME folder in it, and not a PSN game folder (PARAM.SFO + USRDIR\EBOOT.BIN)
+er staat geen map PS3_GAME in en het is geen PSN-spelmap (PARAM.SFO + USRDIR\EBOOT.BIN)
+
+= it looks like a PSN game folder (it has USRDIR\EBOOT.BIN) but its PARAM.SFO is missing or not readable: copy the whole folder from RPCS3's dev_hdd0\game again
+het lijkt een PSN-spelmap (USRDIR\EBOOT.BIN staat erin), maar PARAM.SFO ontbreekt of is niet leesbaar: kopieer de hele map opnieuw uit dev_hdd0\game van RPCS3
+
+= its PARAM.SFO is for {0}, not for the PSN version of inFAMOUS: Festival of Blood (NPUA80657 or NPEA00322)
+de PARAM.SFO is van {0}, niet van de PSN-versie van inFAMOUS: Festival of Blood (NPUA80657 of NPEA00322)
+
+= That file or folder is not there.
+Dat bestand of die map bestaat niet.
+
+= That is not a PS3 game disc image (no PS3_GAME\PARAM.SFO in it).
+Dat is geen schijfkopie van een PS3-spel (PS3_GAME\PARAM.SFO staat er niet in).
+
+= An encrypted disc image: its disc key (a .dkey or .ird file) is asked for if it is not beside the image
+Een versleutelde schijfkopie: de schijfsleutel (een .dkey- of .ird-bestand) wordt gevraagd als die niet naast de kopie staat
+
+= Setup can't read that: {0}
+Dat kan niet worden gelezen: {0}
+
+= Choose your Festival of Blood game folder: the PSN version's NPUA80657 or NPEA00322 folder (it holds PARAM.SFO and USRDIR).
+Kies je spelmap van Festival of Blood: de map NPUA80657 of NPEA00322 van de PSN-versie (met PARAM.SFO en USRDIR erin).
+
+= Choose your Festival of Blood PSN package (.pkg)
+Kies je PSN-pakket van Festival of Blood (.pkg)
+
+= PSN package
+PSN-pakket
+
+= All files
+Alle bestanden
+
+= Disc key
+Schijfsleutel
+
+= License
+Licentie
+
+= Your disc image is encrypted: choose its disc key (.dkey or .ird)
+Je schijfkopie is versleuteld: kies de schijfsleutel (.dkey of .ird)
+
+= Your PSN copy is unlocked with its license: choose your .rap file
+Je PSN-kopie wordt ontgrendeld met de licentie: kies je .rap-bestand
+
+= Your saves and the game you had are kept.
+Je opgeslagen spellen en het spel dat je had blijven bewaard.
+
+= Press Copy log (below) and paste it into a GitHub issue.
+Klik op Logboek kopiëren (onderaan) en plak het in een GitHub-issue.
+
+= Choose your game: its folder, its .iso or its .pkg file (or drop it on this window).
+Kies je spel: de map, het .iso-bestand of het .pkg-bestand (of sleep het naar dit venster).
+
+= Choose your game first: its folder, its .iso or its .pkg file (or drop it on this window).
+Kies eerst je spel: de map, het .iso-bestand of het .pkg-bestand (of sleep het naar dit venster).
+
+= Setup could not back up your saves ({0}), so it changed nothing.
+Er kon geen back-up van je opgeslagen spellen worden gemaakt ({0}), dus er is niets gewijzigd.
+
+= Another program still had the file open, most likely an antivirus reading it.
+Een ander programma had het bestand nog open, waarschijnlijk een virusscanner.
+
+= Press Try again.
+Klik op Opnieuw proberen.
+
+= The download stopped. Check the internet connection, then press Try again.
+De download is gestopt. Controleer de internetverbinding en klik op Opnieuw proberen.
+
+= Setup needs your game: choose its folder, its .iso or its .pkg file (or drop it on this window), then press Try again.
+Je spel is nodig: kies de map, het .iso-bestand of het .pkg-bestand (of sleep het naar dit venster) en klik op Opnieuw proberen.
+
+= Setup could not run its checks: {0}
+De controles konden niet worden uitgevoerd: {0}
+
+= This PC can't run the game: {0}.
+Deze pc kan het spel niet draaien: {0}.
+
+= An encrypted disc image needs its disc key (a .dkey or .ird file). Press Try again to choose it, or choose your game's decrypted folder instead.
+Een versleutelde schijfkopie heeft de schijfsleutel nodig (een .dkey- of .ird-bestand). Klik op Opnieuw proberen om die te kiezen, of kies de ontsleutelde map van je spel.
+
+= The PSN version needs your license for it (a .rap file). Press Try again to choose it.
+De PSN-versie heeft je licentie nodig (een .rap-bestand). Klik op Opnieuw proberen om die te kiezen.
+
+= {0}. Choose your game (or drop it on this window), then press Try again.
+{0}. Kies je spel (of sleep het naar dit venster) en klik op Opnieuw proberen.
+
+= Setup could not start PowerShell: {0}
+PowerShell kon niet worden gestart: {0}
+
+= The build stopped: {0}. Press Try again, or Copy log for a bug report.
+Het bouwen is gestopt: {0}. Klik op Opnieuw proberen, of op Logboek kopiëren voor een foutmelding.
+
+= it ended without finishing
+het stopte zonder klaar te zijn
+
+= exit code {0}
+afsluitcode {0}
+
+= The game was built, but a part of it is gone ({0}): most likely your antivirus removed it. Add the port's folder as an exclusion in Windows Security, restore the file from Protection history if it is there, then press Try again.
+Het spel is gebouwd, maar er ontbreekt een deel ({0}): waarschijnlijk heeft je virusscanner het verwijderd. Voeg de map van de port toe aan de uitsluitingen in Windows-beveiliging, herstel het bestand uit de Beveiligingsgeschiedenis als het daar staat en klik op Opnieuw proberen.
+
+= The game was built, but a part of it is gone ({0}) from work\port\build in\n{1}\n\nMost likely your antivirus removed it right after Setup made it: a program built on your own PC is new to it.\n\nTo fix it:\n1. Windows Security > Virus & threat protection > Manage settings > Exclusions > Add or remove exclusions > Add an exclusion > Folder, and choose the port's folder:\n   {2}\n2. If it was quarantined: Windows Security > Virus & threat protection > Protection history, pick it and choose Restore (or Allow on device).\n3. Run Setup again (Try again): it builds the game again.\n\nAnother antivirus (Avast, AVG, Norton, Bitdefender...) has the same kind of exclusion list and quarantine in its own settings.
+Het spel is gebouwd, maar er ontbreekt een deel ({0}) in work\port\build in\n{1}\n\nWaarschijnlijk heeft je virusscanner het meteen na het bouwen verwijderd: een programma dat op je eigen pc is gebouwd, kent hij niet.\n\nZo los je het op:\n1. Windows-beveiliging > Virus- en bedreigingsbeveiliging > Instellingen beheren > Uitsluitingen > Uitsluitingen toevoegen of verwijderen > Een uitsluiting toevoegen > Map, en kies de map van de port:\n   {2}\n2. Staat het in quarantaine: Windows-beveiliging > Virus- en bedreigingsbeveiliging > Beveiligingsgeschiedenis, selecteer het en kies Herstellen (of Toestaan op apparaat).\n3. Voer de installatie opnieuw uit (Opnieuw proberen): die bouwt het spel nog een keer.\n\nAndere virusscanners (Avast, AVG, Norton, Bitdefender...) hebben in hun instellingen een vergelijkbare lijst met uitsluitingen en quarantaine.
+
+= the game is still open from this folder (FestivalOfBlood.exe): close it, then press Try again
+het spel is nog open vanuit deze map (FestivalOfBlood.exe): sluit het en klik op Opnieuw proberen
+
+= your game could not be put into the port's folder: {0}
+je spel kon niet in de map van de port worden gezet: {0}
+
+= the PSN version's code is unlocked with your license for it: Setup needs your {0}.rap file
+de code van de PSN-versie wordt ontgrendeld met je licentie: je bestand {0}.rap is nodig
+
+= the build failed: see work\logs\ (python -I tools\build_errors.py work\logs\module.log)
+het bouwen is mislukt: zie work\logs\ (python -I tools\build_errors.py work\logs\module.log)
+
+= getting the game's {0} from Sony's servers failed: {1}. Check your internet connection and run Setup again: it goes on where it stopped.
+downloaden van de servers van Sony is mislukt ({0}): {1}. Controleer de internetverbinding en voer de installatie opnieuw uit: die gaat verder waar die was gebleven.
+
+= your PSN copy's EBOOT could not be unlocked: it needs your license for this game, {0}.
+de EBOOT van je PSN-kopie kon niet worden ontgrendeld: je licentie voor dit spel is nodig, {0}.
+
+= not enough free space for your game's files: they need {0} (and about 3 GB more for the build), the drive has {1} free. Free some space, or put the port's folder on another drive
+niet genoeg vrije ruimte voor de bestanden van je spel: nodig is {0} (en zo'n 3 GB extra om te bouwen), op het station is {1} vrij. Maak ruimte vrij of zet de map van de port op een ander station
+
+= could not reach GitHub ({0}). Check the internet connection.
+GitHub is niet bereikbaar ({0}). Controleer de internetverbinding.
+
+= GitHub is limiting questions from this network right now. Wait a few minutes, then press Try again.
+GitHub beperkt nu de aanvragen vanaf dit netwerk. Wacht een paar minuten en klik op Opnieuw proberen.
+
+= tools\play_fob.ps1 is missing in {0}.
+tools\play_fob.ps1 ontbreekt in {0}.
+
+= Could not start the game: {0}
+Het spel kon niet worden gestart: {0}
+
+= Could not copy the log: {0}
+Het logboek kon niet worden gekopieerd: {0}
+
+= Setup could not copy the log: {0}.\n\nIt opens the log as a file instead. Drag that file into the bug report, or copy its text.\n\n{1}
+Het logboek kon niet worden gekopieerd: {0}.\n\nHet wordt in plaats daarvan als bestand geopend. Sleep dat bestand naar de foutmelding of kopieer de tekst.\n\n{1}
+
+= Setup is still working.\n\nStop it and close Setup?
+De installatie is nog bezig.\n\nStoppen en sluiten?
+
+= update your graphics driver (NVIDIA, AMD or Intel)
+werk het stuurprogramma van je videokaart bij (NVIDIA, AMD of Intel)
+
+= this PSN copy is version {0}; the port is made from version {1}
+deze PSN-kopie is versie {0}; de port is gemaakt op basis van versie {1}
+
+= Built from your own game and ready to play.
+Gebouwd uit je eigen spel en klaar om te spelen.
+
+= Point at a setting to see what it does. Click changes it; right click goes back.
+Wijs een instelling aan om te zien wat die doet. Klikken wijzigt hem; rechtsklikken gaat terug.
+
+= The game did not start: its start script ended (its log is in work\logs). Press PLAY to try again, or Repair / update.
+Het spel is niet gestart: het startscript is gestopt (het logboek staat in work\logs). Klik op Spelen om het opnieuw te proberen, of op Herstellen / bijwerken.
+
+= tools\play_fob.ps1 is missing here: use Repair / update.
+tools\play_fob.ps1 ontbreekt hier: gebruik Herstellen / bijwerken.
+
+= Here we go! Starting the game...
+Daar gaan we! Het spel wordt gestart...
+
+= Could not open Setup: {0}
+De installatie kon niet worden geopend: {0}
+
+= Saved: {0}. The game uses it when it starts.
+Opgeslagen: {0}. Het spel gebruikt dit bij het starten.
+
+= Click again to put every setting on this page back to its default: {0}.
+Klik nog een keer om alle instellingen op deze pagina terug te zetten naar standaard: {0}.
+
+= {0}: every setting is back to its default.
+{0}: alle instellingen staan weer op standaard.
+
+= Could not write settings.ini (is it read-only?).
+settings.ini kon niet worden geschreven (alleen-lezen?).
+
+= Repair / update
+Herstellen / bijwerken
+
+= Starting...
+Bezig met starten...
+
+= Your settings
+Jouw instellingen
+
+= Click again to reset
+Klik nog eens om te herstellen
+
+= Reset page to defaults
+Pagina op standaard zetten
+
+= Click: next value   Right click: back   Wheel: both
+Klik: volgende   Rechtsklik: terug   Wiel: beide
+
+= In the game's own menu
+In het menu van het spel
+
+= These need the running game: press F2 there.
+Hiervoor moet het spel draaien: druk in het spel op F2.
+
+= IN GAME (F2)
+IN HET SPEL (F2)
+
+= (Only while the game runs: F2 there.)
+(Alleen als het spel draait: F2 in het spel.)
+
+= Now: {0}.
+Nu: {0}.
+
+= High sets: {0}.
+Hoog stelt in: {0}.
+
+= {0}: done. The game uses it when it starts.
+{0}: klaar. Het spel gebruikt dit bij het starten.
+
+= RESET
+HERSTELLEN

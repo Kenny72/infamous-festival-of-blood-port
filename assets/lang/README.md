@@ -6,8 +6,14 @@ The words of the game's F2 menu, of Setup and of the launcher, in the languages 
 | File | Language |
 |---|---|
 | `fr.txt` | French |
+| `de.txt` | German |
+| `it.txt` | Italian |
+| `es-es.txt` | Spanish (Spain) |
 | `es-419.txt` | Spanish (Latin America) |
+| `pt-pt.txt` | Portuguese (Portugal) |
 | `pt-br.txt` | Portuguese (Brazil) |
+| `nl.txt` | Dutch |
+| `pl.txt` | Polish |
 | `ru.txt` | Russian |
 | `ko.txt` | Korean |
 | `ja.txt` | Japanese |

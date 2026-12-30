@@ -430,7 +430,7 @@ static s32 sysutil_language(void)
     /* (fob) the USA Festival of Blood answers Portuguese with its Brazilian files, and does not know
      * Brazilian Portuguese (added to the PS3 later): it would play in English. */
     if (lang == CELL_SYSUTIL_LANG_PORTUGUESE_BR) {
-        printf("[cellSysutil] Brazilian Portuguese: the game is told Portuguese (its files are the Brazilian ones)\n");
+        printf("[cellSysutil] Brazilian Portuguese: the game is told Portuguese (the USA copy's files are the Brazilian ones, Europe's the European)\n");
         lang = CELL_SYSUTIL_LANG_PORTUGUESE_PT;
     }
     printf("[cellSysutil] system language %d (%s)\n", (int)lang, from);
@@ -442,6 +442,22 @@ static s32 sysutil_language(void)
  * "Automatic" gives the title ("" = the host's language is none of the PS3's:
  * English), and the CELL_SYSUTIL_LANG_* the title was told (-1 until it asked). */
 void ps3_sysutil_host_language(char* out, size_t n) { if (out && n) sysutil_host_language(out, n); }
+/* (fob) the menu has both Spanishes: the host's is Spain's */
+int ps3_sysutil_host_is_spain(void)
+{
+#ifdef _WIN32
+    const LANGID id = GetUserDefaultUILanguage();
+    const unsigned sub = (unsigned)id >> 10;
+    return (id & 0x3FFu) == 0x0A && (sub == 0x01 || sub == 0x03);
+#else
+    const char* vars[] = { "LC_ALL", "LC_MESSAGES", "LANG" };
+    for (unsigned i = 0; i < 3; i++) {
+        const char* e = getenv(vars[i]);
+        if (e && *e) return !strncmp(e, "es_ES", 5);
+    }
+    return 0;
+#endif
+}
 s32 ps3_sysutil_language_in_use(void) { return s_sysutil_lang; }
 
 s32 cellSysutilGetSystemParamInt(s32 id, u32 value_ea)

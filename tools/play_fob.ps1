@@ -54,11 +54,20 @@ $game = Join-Path $root "game"
 $portable = Test-Path -LiteralPath (Join-Path $root "bin\FestivalOfBlood.exe")
 if (-not $Exe) { $Exe = $(if ($portable) { Join-Path $root "bin\FestivalOfBlood.exe" } else { Join-Path $root "work\port\build\FestivalOfBlood.exe" }) }
 $elf = $(if ($portable) { Join-Path $root "bin\EBOOT.elf" } else { Join-Path $root "work\EBOOT.elf" })
-# The game looks for its files in two places (game\disc\PS3_GAME, game\dev_hdd0\game\NPUA80657): the same files.
+# The game looks for its files in two places (game\disc\PS3_GAME, game\dev_hdd0\game\<title ID>): the same files.
 # When only one is there (the portable folder keeps them once), the other is made a link to it for this session and
 # taken away when the game ends (so copying the folder never copies the game twice).
 $madeLink = $null
-$discDir = Join-Path $game "disc\PS3_GAME"; $hddDir = Join-Path $game "dev_hdd0\game\NPUA80657"
+$discDir = Join-Path $game "disc\PS3_GAME"
+# which version it is: the title ID in the copy's PARAM.SFO (the game asks for it too: its languages and folders follow it)
+$titleId = "NPUA80657"
+foreach ($t in "NPUA80657", "NPEA00322") {
+    foreach ($d in $discDir, (Join-Path $game "dev_hdd0\game\$t")) {
+        $sfo = Join-Path $d "PARAM.SFO"
+        if ((Test-Path -LiteralPath $sfo) -and [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($sfo)).Contains($t)) { $titleId = $t }
+    }
+}
+$hddDir = Join-Path $game "dev_hdd0\game\$titleId"
 foreach ($pair in @(@($hddDir, $discDir), @($discDir, $hddDir))) {
     $link, $real = $pair
     if (-not (Test-Path -LiteralPath $link) -and (Test-Path -LiteralPath (Join-Path $real "USRDIR"))) {
@@ -68,7 +77,7 @@ foreach ($pair in @(@($hddDir, $discDir), @($discDir, $hddDir))) {
         break
     }
 }
-foreach ($p in $Exe, $elf, (Join-Path $game "dev_hdd0\game\NPUA80657\USRDIR\EBOOT.BIN")) {
+foreach ($p in $Exe, $elf, (Join-Path $game "dev_hdd0\game\$titleId\USRDIR\EBOOT.BIN")) {
     if (-not (Test-Path -LiteralPath $p)) { throw "missing: $p (build first: tools\rebuild_win.py)" }
 }
 # a folder Setup made: the desktop shortcut again when the folder was moved (tools\shortcut.ps1, work\shortcut.txt)

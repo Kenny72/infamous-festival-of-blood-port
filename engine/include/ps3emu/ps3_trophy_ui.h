@@ -36,7 +36,7 @@ typedef struct ps3_trophy_info {
 
 /* The trophies in the pack (0: not registered yet, or no pack). `title`: the game's name. */
 int ps3_trophy_ui_count(char* title, size_t title_n);
-/* The i-th trophy in the pack's order. 1 = filled. */
+/* The i-th trophy in the pack's order. 1 = filled; 0 also for one the port leaves out (nobody can earn it any more). */
 int ps3_trophy_ui_at(int i, ps3_trophy_info* out);
 /* Trophy `id`. 1 = filled. */
 int ps3_trophy_ui_get(int id, ps3_trophy_info* out);
