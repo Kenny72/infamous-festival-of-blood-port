@@ -62,7 +62,7 @@ static std::string trophy_when(uint64_t unix_secs, bool clock);
 enum { RK_CHOICE, RK_TOGGLE, RK_SLIDER, RK_ACTION, RK_HEAD, RK_INFO };   /* RK_INFO: a line to read (About), vtext at its right */
 enum { WH_NONE, WH_INSTANT, WH_RESTART, WH_PENDING };
 /* (fob) the port's version, shown in the menu's footer: raise it for every release (tools/make_release_zip.ps1 checks it) */
-#define FOB_PORT_VERSION "1.5"
+#define FOB_PORT_VERSION "1.6"
 enum { CMP_NONE, CMP_SPLIT, CMP_F3 };
 /* (fob) AMD's and Intel's upscaler DLLs need Microsoft's Visual C++ runtime, which the port itself does not: a PC without it
  * gets the port's own FSR 2.2, and the menu says why. PS3RECOMP_TEST_NO_VCRT=1 = as if missing (tests of the text) */
@@ -334,7 +334,12 @@ static std::string upper(const char* t)
         const unsigned char a = (unsigned char)c[0], b = n > 1 ? (unsigned char)c[1] : 0;
         if (n == 1) o += (char)toupper(a);
         else if (a == 0xC3 && b >= 0xA0 && b != 0xB7 && b <= 0xBE) { o += (char)a; o += (char)(b - 0x20); }
-        else if (a == 0xC5 && b == 0x93) { o += (char)a; o += (char)0x92; }                                    /* oe */
+        else if ((a == 0xC4 || a == 0xC5) && b >= 0x80) {                                                       /* U+0100..017F (Polish, oe) */
+            unsigned u = (a & 0x1Fu) << 6 | (b & 0x3Fu);
+            const bool evenIsSmall = (u >= 0x139 && u <= 0x148) || (u >= 0x179 && u <= 0x17E);
+            if (u != 0x131 && u != 0x138 && u != 0x149 && u != 0x178 && u != 0x17F && ((u & 1u) != 0) != evenIsSmall) u--;
+            o += (char)(0xC0u | u >> 6); o += (char)(0x80u | (u & 0x3Fu));
+        }
         else if (a == 0xD0 && b >= 0xB0 && b <= 0xBF) { o += (char)a; o += (char)(b - 0x20); }                  /* Cyrillic a..p */
         else if (a == 0xD1 && b >= 0x80 && b <= 0x8F) { o += (char)0xD0; o += (char)(b + 0x20); }               /* r..ya */
         else if (a == 0xD1 && b >= 0x90 && b <= 0x9F) { o += (char)0xD0; o += (char)(b - 0x10); }               /* yo.. */

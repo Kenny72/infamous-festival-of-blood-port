@@ -100,7 +100,7 @@ function Get-NotGameWhy([string]$Dir) {
     if ($Dir -and (Test-Path -LiteralPath (Join-Path $Dir "USRDIR\EBOOT.BIN") -PathType Leaf)) {
         $id = try { [string](Read-Sfo (Join-Path $Dir "PARAM.SFO"))["TITLE_ID"] } catch { "" }
         if (-not $id) { return "it looks like a PSN game folder (it has USRDIR\EBOOT.BIN) but its PARAM.SFO is missing or not readable: copy the whole folder from RPCS3's dev_hdd0\game again" }
-        return "its PARAM.SFO is for $id, not for the PSN version of inFAMOUS: Festival of Blood (NPUA80657)"
+        return "its PARAM.SFO is for $id, not for the PSN version of inFAMOUS: Festival of Blood (NPUA80657 or NPEA00322)"
     }
     "no PS3_GAME folder in it, and not a PSN game folder (PARAM.SFO + USRDIR\EBOOT.BIN)"
 }

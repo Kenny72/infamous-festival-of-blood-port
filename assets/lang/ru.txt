@@ -1690,6 +1690,9 @@ F2 (геймпад: удерживать {0}): настройки    F1: про�
 = F2: settings    F1: performance HUD
 F2: настройки    F1: производительность
 
+= This is the European version of the game. It has been tested far less than the American release and may have bugs. If you find any, please include your logs in your report.
+Это европейская версия игры. Она проверена гораздо меньше, чем американская, и в ней могут быть ошибки. Если вы найдёте ошибку, приложите к отчёту журналы.
+
 = All lighting and effects options are the PS3's -- nothing to compare
 Все настройки освещения и эффектов — как на PS3: сравнивать нечего
 
@@ -1987,17 +1990,20 @@ F2: настройки    F1: производительность
 = USA, PSN {0}
 США, PSN {0}
 
+= Europe, PSN {0}
+Европа, PSN {0}
+
 = the PSN version's folder
 папка версии из PSN
 
 = a .pkg package (your license, the .rap file, is asked for if it is not beside it)
 пакет .pkg (ваша лицензия, файл .rap, будет запрошена, если её нет рядом)
 
-= That is {0}, not inFAMOUS: Festival of Blood (the USA PSN version, NPUA80657).
-Это {0}, а не inFAMOUS: Festival of Blood (версия PSN для США, NPUA80657).
+= That is {0}, not inFAMOUS: Festival of Blood (the PSN version, NPUA80657 or NPEA00322).
+Это {0}, а не inFAMOUS: Festival of Blood (версия PSN, NPUA80657 / NPEA00322).
 
-= That package is {0}, not inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-...).
-Этот пакет — {0}, а не inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-...).
+= That package is {0}, not inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-... or EP9000-NPEA00322_00-...).
+Этот пакет — {0}, а не inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-... / EP9000-NPEA00322_00-...).
 
 = No game in that folder: {0}.
 В этой папке нет игры: {0}.
@@ -2008,8 +2014,8 @@ F2: настройки    F1: производительность
 = it looks like a PSN game folder (it has USRDIR\EBOOT.BIN) but its PARAM.SFO is missing or not readable: copy the whole folder from RPCS3's dev_hdd0\game again
 похоже на папку игры из PSN (в ней есть USRDIR\EBOOT.BIN), но PARAM.SFO отсутствует или не читается: скопируйте всю папку из dev_hdd0\game RPCS3 ещё раз
 
-= its PARAM.SFO is for {0}, not for the PSN version of inFAMOUS: Festival of Blood (NPUA80657)
-её PARAM.SFO — от {0}, а не от версии PSN inFAMOUS: Festival of Blood (NPUA80657)
+= its PARAM.SFO is for {0}, not for the PSN version of inFAMOUS: Festival of Blood (NPUA80657 or NPEA00322)
+её PARAM.SFO — от {0}, а не от версии PSN inFAMOUS: Festival of Blood (NPUA80657 / NPEA00322)
 
 = That file or folder is not there.
 Такого файла или папки нет.
@@ -2023,8 +2029,8 @@ F2: настройки    F1: производительность
 = Setup can't read that: {0}
 Не удалось прочитать: {0}
 
-= Choose your Festival of Blood game folder: the PSN version's NPUA80657 folder (it holds PARAM.SFO and USRDIR).
-Выберите папку вашей игры Festival of Blood: папку NPUA80657 версии из PSN (в ней PARAM.SFO и USRDIR).
+= Choose your Festival of Blood game folder: the PSN version's NPUA80657 or NPEA00322 folder (it holds PARAM.SFO and USRDIR).
+Выберите папку вашей игры Festival of Blood: папку NPUA80657 / NPEA00322 версии из PSN (в ней PARAM.SFO и USRDIR).
 
 = Choose your Festival of Blood PSN package (.pkg)
 Выберите пакет PSN с Festival of Blood (.pkg)

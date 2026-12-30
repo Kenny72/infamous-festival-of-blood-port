@@ -305,6 +305,11 @@ static int trophy_is_platinum(int id)
     return d && d->grade == 'P';
 }
 
+/* (fob) A trophy nobody can earn any more: Festival of Blood's 13 wants 20 user-made missions, whose servers are gone.
+ * The Trophies page and RecompLauncher do not get it. Only the trophy folder for trackers (RPCS3's layout) keeps it: it has to
+ * match the game's own list. */
+static int trophy_left_out(int id) { return id == 13 && !strcmp(s_folder, "NPWR02654_00"); }
+
 /* The platinum unlocks with the last trophy linked to it (pid), as on a PS3.
  * `when` = its time (0: the latest of the linked ones). Returns its id when it
  * unlocked now, -1 otherwise. */
@@ -370,7 +375,7 @@ int ps3_trophy_ui_count(char* title, size_t title_n)
 }
 int ps3_trophy_ui_at(int i, ps3_trophy_info* out)
 {
-    if (!ps3_trophy_ui_count(NULL, 0) || i < 0 || i >= s_set.n) return 0;
+    if (!ps3_trophy_ui_count(NULL, 0) || i < 0 || i >= s_set.n || trophy_left_out(s_set.t[i].id)) return 0;
     return trophy_ui_fill(&s_set.t[i], out);
 }
 int ps3_trophy_ui_get(int id, ps3_trophy_info* out)
@@ -526,7 +531,7 @@ static void trophy_report_start(const TrophyContext* ctx)
         int n = 0;
         for (int i = 0; i < s_set_en.n && n < TROPHY_FILES_MAX; i++) {
             const trophy_def* d = &s_set_en.t[i];
-            if (d->grade == 'P' || d->id < 0) continue;      /* RecompLauncher leaves the platinum out */
+            if (d->grade == 'P' || d->id < 0 || trophy_left_out(d->id)) continue;   /* RecompLauncher leaves the platinum out */
             /* gamerscore: the Xbox-style weight its points come from (10 -> 5, 30 -> 10, 75 -> 25) */
             s_ach_defs[n].id = (uint32_t)d->id;
             s_ach_defs[n].title = d->name;
@@ -537,7 +542,7 @@ static void trophy_report_start(const TrophyContext* ctx)
         if (n) ps3_ach_publish_defs(s_ach_defs, n);
     }
     for (int id = 0; id < SCE_NP_TROPHY_MAX_NUM_TROPHIES; id++)
-        if (ctx->unlocked[id] && !trophy_is_platinum(id)) ps3_ach_post(PS3_ACH_EV_EARLIER, (uint32_t)id);
+        if (ctx->unlocked[id] && !trophy_is_platinum(id) && !trophy_left_out(id)) ps3_ach_post(PS3_ACH_EV_EARLIER, (uint32_t)id);
 }
 
 static void trophy_notice(int id)
@@ -915,7 +920,7 @@ s32 sceNpTrophyUnlockTrophy(SceNpTrophyContext context,
     trophy_save(&s_contexts[context]);
     trophy_ui_sync(&s_contexts[context]);
     trophy_files_update(&s_contexts[context], 0);
-    if (!trophy_is_platinum(trophyId)) ps3_ach_post(PS3_ACH_EV_NATIVE, (uint32_t)trophyId);
+    if (!trophy_is_platinum(trophyId) && !trophy_left_out(trophyId)) ps3_ach_post(PS3_ACH_EV_NATIVE, (uint32_t)trophyId);
     trophy_notice(trophyId);
     if (plat >= 0) trophy_notice(plat);
 

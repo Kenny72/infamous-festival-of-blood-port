@@ -6,14 +6,15 @@ engine's libs/misc/ps3_recomp_achievements.c), and the list says what each id is
 and is worth. The names and descriptions are the game's, so this repository does not carry
 them: this tool reads them from your copy's TROPHY.TRP and writes the list.
 
-    python -I tools/make_rl_achievements.py <game folder with PS3_GAME, or TROPHY.TRP> [-o list.json]
-        [--game <RecompLauncher id>] [--versions ">=0.5.0"] [--lang TROP_01.SFM]
+    python -I tools/make_rl_achievements.py <game folder (NPUA80657 / NPEA00322), or TROPHY.TRP> [-o list.json]
+        [--game <RecompLauncher id>] [--versions ">=1.3.0"] [--lang TROP_01.SFM]
 
-What is decided here (ours, not the game's): the points by grade (bronze 5, silver 10,
-gold 25; the platinum is left out, as the format asks: finishing the list is Mastered),
-the trophies left out because they need the game's online service (gone: the
-user-generated missions), the "win" ones (Beaten: either ending), and the "missable" ones
-(one side of a karma choice per playthrough).
+What is decided here (ours, not the game's): the points by grade (bronze 5, silver 10, gold 25),
+the trophy left out because it needs the game's online service (gone: 20 user-made missions; the
+engine leaves it out too, sceNpTrophy.c trophy_left_out), and the "win" one (Beaten: the last boss).
+Festival of Blood has no platinum: its trophy 0 is an ordinary one, the gold for the end of the story.
+RecompLauncher's site drops ID 0 (elsewhere the platinum), so the list calls it 14 and gives the
+game's own ID in "native", which the launcher looks up when the port reports trophy 0.
 """
 import argparse
 import json
@@ -22,13 +23,20 @@ import re
 import struct
 import sys
 
-GAME_ID = "infamous2-port"           # RecompLauncher's id for this recomp: check with them
-COPIES = ["BCES01143", "BCES01144", "BCES01229", "BCUS98125", "BCAS20181", "NPUA80638", "NPEA00318"]   # one 1.04 code
+GAME_ID = "infamous-festival-of-blood-port"   # RecompLauncher's id for this recomp
+COPIES = ["NPUA80657", "NPEA00322"]   # USA and Europe, both 01.00: the same trophies
 POINTS = {"B": 5, "S": 10, "G": 25}  # their 5/10/25/50 scale by grade
-ONLINE_ONLY = {48, 49, 50, 51}       # the UGC trophies: the mission service is gone (README, offline UGC)
-WIN = {5, 6}                         # the good and the evil ending: either one is Beaten
-MISSABLE = {15, 16, 17, 18, 19, 20}  # one side of a karma choice per playthrough (Kuo / Nix)
-COMM_ID = "NPWR01730_00"
+ONLINE_ONLY = {13}                   # 20 user-made missions: the servers are gone
+WIN = {0}                            # the last boss: Beaten
+LIST_ID = {0: 14}                    # game ID -> the list's own (the game uses 0-13)
+# The trophy pictures, uploaded to RecompLauncher's site (List Builder, "Upload Your Own"): game ID -> its path.
+# A list can only point to a picture uploaded there; the same picture gets the same path.
+ICON_DIR = "/media/ach/" + GAME_ID + "/"
+ICONS = {0: "969dbdf78f55c506", 1: "807343c867f1269f", 2: "34363177d08b871f", 3: "73f394cea0dea430", 4: "610e6be3d3b84675",
+         5: "610e6be3d3b84675", 6: "73f394cea0dea430", 7: "aa2085810c734ad2", 8: "b4d6dd7119d59be5",
+         9: "3a62ce608f56814b", 10: "28e82caf30d9cefa", 11: "7174bd672a7dda53", 12: "610e6be3d3b84675"}
+MISSABLE = set()
+COMM_ID = "NPWR02654_00"
 
 
 def trp_entries(path):
@@ -70,15 +78,15 @@ def trophies(sfm):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("source", help="the game folder (the one with PS3_GAME) or its TROPHY.TRP")
+    ap.add_argument("source", help="the game folder (the one with TROPDIR) or its TROPHY.TRP")
     ap.add_argument("-o", "--out", help="the list to write (default: print it)")
     ap.add_argument("--game", default=GAME_ID)
-    ap.add_argument("--versions", default=">=0.5.0")
+    ap.add_argument("--versions", default=">=1.3.0")
     ap.add_argument("--lang", default="TROP_01.SFM", help="the text file to take names from (English)")
     a = ap.parse_args()
     trp = a.source
     if os.path.isdir(trp):
-        trp = os.path.join(trp, "PS3_GAME", "TROPDIR", COMM_ID, "TROPHY.TRP")
+        trp = os.path.join(trp, "TROPDIR", COMM_ID, "TROPHY.TRP")
     files = trp_entries(trp)
     text = files.get(a.lang) or files.get("TROP.SFM")
     if not text:
@@ -91,8 +99,12 @@ def main():
         if t["id"] in ONLINE_ONLY:
             left_out.append(t)
             continue
-        e = {"id": t["id"], "title": t["name"], "description": t["detail"],
-             "points": POINTS.get(t["grade"], 5)}
+        e = {"id": LIST_ID.get(t["id"], t["id"])}
+        if t["id"] in LIST_ID:
+            e["native"] = t["id"]
+        e.update({"title": t["name"], "description": t["detail"], "points": POINTS.get(t["grade"], 5)})
+        if t["id"] in ICONS and a.game == GAME_ID:
+            e["icon"] = ICON_DIR + ICONS[t["id"]] + ".png"
         if t["id"] in WIN:
             e["type"] = "win"
         elif t["id"] in MISSABLE:
@@ -107,7 +119,7 @@ def main():
     else:
         sys.stdout.write(s)
     total = sum(e["points"] for e in achievements)
-    print("%s: %d achievements, %d points (left out: the platinum, and online only: %s)"
+    print("%s: %d achievements, %d points (left out, online only: %s)"
           % (title, len(achievements), total, ", ".join("%03d %s" % (t["id"], t["name"]) for t in left_out)),
           file=sys.stderr)
 

@@ -1657,6 +1657,9 @@ F2（手柄：按住 {0}）：设置    F1：性能面板
 = F2: settings    F1: performance HUD
 F2：设置    F1：性能面板
 
+= This is the European version of the game. It has been tested far less than the American release and may have bugs. If you find any, please include your logs in your report.
+这是游戏的 EU 版。它的测试远少于美国版，可能有错误。如果发现错误，请在报告中加入日志。
+
 = All lighting and effects options are the PS3's -- nothing to compare
 所有光照和特效选项都与 PS3 相同：没有可对比的内容
 
@@ -1954,17 +1957,20 @@ Festival of Blood PC 移植版 - 安装程序
 = USA, PSN {0}
 美版，PSN {0}
 
+= Europe, PSN {0}
+Europe, PSN {0}
+
 = the PSN version's folder
 PSN 版文件夹
 
 = a .pkg package (your license, the .rap file, is asked for if it is not beside it)
 .pkg 安装包（如果旁边没有许可证 .rap 文件，会向你询问）
 
-= That is {0}, not inFAMOUS: Festival of Blood (the USA PSN version, NPUA80657).
-这是 {0}，不是 inFAMOUS: Festival of Blood（美版 PSN，NPUA80657）。
+= That is {0}, not inFAMOUS: Festival of Blood (the PSN version, NPUA80657 or NPEA00322).
+这是 {0}，不是 inFAMOUS: Festival of Blood（PSN 版，NPUA80657 / NPEA00322）。
 
-= That package is {0}, not inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-...).
-此安装包是 {0}，不是 inFAMOUS: Festival of Blood（UP9000-NPUA80657_00-...）。
+= That package is {0}, not inFAMOUS: Festival of Blood (UP9000-NPUA80657_00-... or EP9000-NPEA00322_00-...).
+此安装包是 {0}，不是 inFAMOUS: Festival of Blood（UP9000-NPUA80657_00-... / EP9000-NPEA00322_00-...）。
 
 = No game in that folder: {0}.
 该文件夹中没有游戏：{0}。
@@ -1975,8 +1981,8 @@ PSN 版文件夹
 = it looks like a PSN game folder (it has USRDIR\EBOOT.BIN) but its PARAM.SFO is missing or not readable: copy the whole folder from RPCS3's dev_hdd0\game again
 看起来是 PSN 游戏文件夹（有 USRDIR\EBOOT.BIN），但缺少 PARAM.SFO 或无法读取：请从 RPCS3 的 dev_hdd0\game 重新复制整个文件夹
 
-= its PARAM.SFO is for {0}, not for the PSN version of inFAMOUS: Festival of Blood (NPUA80657)
-其 PARAM.SFO 属于 {0}，不是 inFAMOUS: Festival of Blood 的 PSN 版（NPUA80657）
+= its PARAM.SFO is for {0}, not for the PSN version of inFAMOUS: Festival of Blood (NPUA80657 or NPEA00322)
+其 PARAM.SFO 属于 {0}，不是 inFAMOUS: Festival of Blood 的 PSN 版（NPUA80657 / NPEA00322）
 
 = That file or folder is not there.
 该文件或文件夹不存在。
@@ -1990,8 +1996,8 @@ PSN 版文件夹
 = Setup can't read that: {0}
 无法读取：{0}
 
-= Choose your Festival of Blood game folder: the PSN version's NPUA80657 folder (it holds PARAM.SFO and USRDIR).
-选择你的 Festival of Blood 游戏文件夹：PSN 版的 NPUA80657 文件夹（内有 PARAM.SFO 和 USRDIR）。
+= Choose your Festival of Blood game folder: the PSN version's NPUA80657 or NPEA00322 folder (it holds PARAM.SFO and USRDIR).
+选择你的 Festival of Blood 游戏文件夹：PSN 版的 NPUA80657 / NPEA00322 文件夹（内有 PARAM.SFO 和 USRDIR）。
 
 = Choose your Festival of Blood PSN package (.pkg)
 选择你的 Festival of Blood PSN 安装包（.pkg）

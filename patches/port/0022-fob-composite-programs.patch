@@ -17,7 +17,7 @@ In Vampire Vision the last one is 6ddf66800dc8b12f.
 +     * picture like it, so they are composites too and only the draws after them keep 16:9. Not 5f740845528b0e62
 +     * (a multiply pass earlier in the frame: the hair and glass after it were pinned). 6ddf66800dc8b12f: Vampire Vision's last. */
 +    char hud_hash[41] = {0};
-+    const char* kHud = (ppu_hash(elf_path, hud_hash) && !strcmp(hud_hash, "4f5ef92b0175310104dc0c1dd7f9d0f387c818ea"))
++    const char* kHud = (ppu_hash(elf_path, hud_hash) && (!strcmp(hud_hash, "4f5ef92b0175310104dc0c1dd7f9d0f387c818ea") || !strcmp(hud_hash, "b2fd916ddb6214c6eb840ad64e6eccb3e5b50694")))
 +        ? "136d0d1989147bd8,556a3ac362967762,1fee50e6424f17f9,49e3754ee5f98516,5645f413bc50e132,6ddf66800dc8b12f"
 +        : "136d0d1989147bd8";
      if (!getenv("PS3_ASPECT_HUD_AFTER")) {

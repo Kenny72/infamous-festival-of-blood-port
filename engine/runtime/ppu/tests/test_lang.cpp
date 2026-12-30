@@ -1,7 +1,7 @@
 /* The language archives' rules (runtime/ppu/ppu_fs_lang.h), without the game: Festival of Blood's two archives per
  * language ("english.psarc" and "english(fob).psarc"), what a chosen language swaps, and what it leaves alone.
  * The choice is read once a process, so each run checks one case:
- *   test_lang.exe <empty work folder> <case 0..5> [<a story movie of the game, read only>]
+ *   test_lang.exe <empty work folder> <case 0..5; 6..9 the European version> [<a story movie of the game, read only>]
  * Windows, in engine\: clang-cl /EHsc /std:c++20 /O1 /FIruntime/platform/win32_posix_min.h -Iinclude -Iruntime/ppu
  *   runtime/ppu/tests/test_lang.cpp /Fe:test_lang.exe
  */
@@ -19,7 +19,9 @@
 #include "../../../libs/codec/stb_image.h"
 extern "C" const char* ppu_vfs_root = ".";
 extern "C" int fob_english_audio_dropped(void) { return getenv("PS3_ENGLISH_AUDIO_OFF") != NULL; }
-extern "C" int ps3_sysutil_language_in_use(void) { return 7; }   /* told Portuguese */
+static bool s_eu;
+extern "C" int ps3_sysutil_language_in_use(void) { return s_eu ? 4 : 7; }   /* told German / Portuguese */
+extern "C" const char* cellGame_get_title_id(void) { return s_eu ? "NPEA00322" : "NPUA80657"; }
 #include "../ppu_fs_lang.h"
 
 static int s_bad;
@@ -71,14 +73,20 @@ int main(int argc, char** argv)
     if (argc < 3) return 2;
     s_dir = std::string(argv[1]) + "/";
     const int c = atoi(argv[2]);
-    for (const char* l : { "english", "french", "latino", "brazilian" }) {   /* the USA version's folder */
+    s_eu = c >= 6;
+    static const std::vector<const char*> us = { "english", "french", "latino", "brazilian" },
+        eu = { "english", "french", "german", "italian", "spanish", "dutch", "polish", "portuguese", "russian" };
+    if (s_eu) touch("british(fob)_text.psarc");   /* UK English: text only, the voices are english.psarc */
+    for (const char* l : s_eu ? eu : us) {
         const std::string s = l;
         touch((s + ".psarc").c_str()); touch((s + "(fob).psarc").c_str()); touch((s + "(fob)_text.psarc").c_str());
     }
     touch("core.psarc"); touch("music.psarc");
     static const char* const env[][3] = {   /* PS3_LANG, PS3_VOICE_LANG, PS3_TEXT_LANG */
         { "pt-br", "same", "same" }, { "en", "brazilian", "brazilian" }, { "pt-br", "english", "same" },
-        { "fr", "", "" }, { "en", "german", "german" }, { "en", "same", "latino" } };
+        { "fr", "", "" }, { "en", "german", "german" }, { "en", "same", "latino" },
+        { "de", "same", "same" }, { "de", "italian", "russian" }, { "en-gb", "same", "same" }, { "de", "same", "same" } };
+    if (c == 9) _putenv_s("PS3_ENGLISH_AUDIO_OFF", "1");
     _putenv_s("PS3_LANG", env[c][0]); _putenv_s("PS3_VOICE_LANG", env[c][1]); _putenv_s("PS3_TEXT_LANG", env[c][2]);
     printf("-- case %d: PS3_LANG=%s voice=%s text=%s\n", c, env[c][0], env[c][1], env[c][2]);
     ask("core.psarc", "core.psarc");
@@ -112,8 +120,22 @@ int main(int argc, char** argv)
     case 5:
         ask("english(fob).psarc", "english(fob).psarc"); ask("english(fob)_text.psarc", "latino(fob)_text.psarc");
         break;
+    case 6:   /* Europe: the game picks; its own "always play English audio" stays */
+        ask("german.psarc", "german.psarc"); ask("german(fob).psarc", "german(fob).psarc");
+        ask("english(fob).psarc", "english(fob).psarc"); ask("german(fob)_text.psarc", "german(fob)_text.psarc");
+        break;
+    case 7:
+        ask("german(fob).psarc", "italian(fob).psarc"); ask("german(fob)_text.psarc", "russian(fob)_text.psarc");
+        in_use(0, "german", "italian"); in_use(1, "german", "russian");
+        break;
+    case 8:   /* no UK dub in the copy */
+        ask("british(fob).psarc", "english(fob).psarc"); ask("british(fob)_text.psarc", "british(fob)_text.psarc");
+        break;
+    case 9:   /* the English audio option of the save, and a language chosen since */
+        ask("english.psarc", "german.psarc"); ask("english(fob).psarc", "german(fob).psarc");
+        break;
     }
-    if (argc > 3 && c <= 3) movie(argv[3]);
+    if (argc > 3 && (c <= 3 || c == 7)) movie(argv[3]);
     printf(s_bad ? "%d FAILED\n" : "all ok\n", s_bad);
     return s_bad ? 1 : 0;
 }

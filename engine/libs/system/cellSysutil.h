@@ -155,6 +155,7 @@ void ps3_host_update_now(const char* why);
  * PS3_LANG=auto gives the title (the host's UI language; "" = none of the
  * PS3's, so English), and the CELL_SYSUTIL_LANG_* it was told (-1 until it asked). */
 void ps3_sysutil_host_language(char* out, size_t n);
+int ps3_sysutil_host_is_spain(void);   /* (fob) */
 s32  ps3_sysutil_language_in_use(void);
 
 /* value_ea / buf_ea are GUEST addresses, not host pointers: both write into

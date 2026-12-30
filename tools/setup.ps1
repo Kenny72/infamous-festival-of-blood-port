@@ -84,7 +84,7 @@ $r = New-Row $(if ($Update) { 62 } else { 78 })
 $h = Add-Label $r $(if ($Update) { "Updating Festival of Blood$(if ($To) { " to $To" })" } else { "inFAMOUS: Festival of Blood on your PC" }) 0 0 $W 28
 $h.Font = New-Object System.Drawing.Font("Segoe UI Semibold", 14)
 [void](Add-Label $r $(if ($Update) { "Your saves, settings, controls and mods stay. A copy of your saves is made first. This takes a few minutes; the window shows how far it is." }
-                      else { "You need your own copy of inFAMOUS: Festival of Blood (the USA PSN version, NPUA80657). This makes the PC version from it, in this folder ($root). Your copy is not changed, and nothing is installed in Windows. Setup still downloads one small file from the port's GitHub page (ps3tool.py, which unpacks your game's files), and Sony's update and firmware from Sony." }) 0 28 $W 50)
+                      else { "You need your own copy of inFAMOUS: Festival of Blood (the PSN version, NPUA80657 or NPEA00322). This makes the PC version from it, in this folder ($root). Your copy is not changed, and nothing is installed in Windows. Setup still downloads Sony's system software (the PS3 firmware) from Sony." }) 0 28 $W 50)
 
 if ($Note) { $noteRow = New-Row 36; $nl = Add-Label $noteRow $Note 0 0 $W 36; $nl.ForeColor = [System.Drawing.Color]::DarkGoldenrod }
 
@@ -304,7 +304,7 @@ $timer.Add_Tick({
     if ($script:proc.ExitCode -eq 0 -and (Test-Built)) {
         $bar.Value = 1000
         Update-Buttons
-        $status.Text = "Done. Press Play$(if (-not $Update) { ", or open Festival of Blood in this folder" })."
+        $status.Text = "Done. Press Play$(if (-not $Update) { ", or open Play Festival of Blood in this folder" })."
         $status.ForeColor = [System.Drawing.Color]::DarkGreen
         $bPlay.Focus() | Out-Null
         return

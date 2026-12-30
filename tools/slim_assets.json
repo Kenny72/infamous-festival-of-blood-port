@@ -1,8 +1,8 @@
 {
  "format": 1,
- "made": "2026-12-29 00:23:51",
- "release": "v1.5",
- "engine_kit": "023dbaaf550a+",
+ "made": "2026-12-29 12:47:00",
+ "release": "v1.6",
+ "engine_kit": "9c32d493a9eb+",
  "module": {
   "abi": 4,
   "layout": [
@@ -25,7 +25,7 @@
   "built_by": "tools/rebuild_win.py with PORT_ENGINE_EXE=<engine exe> PORT_LLVM=<toolchain> (steps inputs..compile; compile = tools/build_module.py)",
   "sample_build": "clang 22.1.8 (https://github.com/llvm/llvm-project ca7933e47d3a3451d81e72ac174dcb5aa28b59d1), PGO-optimised"
  },
- "total_download_bytes": 175275159,
+ "total_download_bytes": 175270988,
  "assets": [
   {
    "role": "engine",
@@ -46,7 +46,7 @@
     "FestivalOfBloodGame.proftext"
    ],
    "files_sha256": {
-    "FestivalOfBlood.exe": "931305744B43F52341A552B775DF4579989146260A78FF8D9148F7D31E5110A9",
+    "FestivalOfBlood.exe": "C8AA69EE9FF94319DD3567C71E0BDFEC4B76C358712AC452ED999ADA8DBE905E",
     "SDL3.dll": "6CFFCF8ABEA2D0368AC7685E1E9BDF02A4F8D02BC33F623801F5898DE70C9AA1",
     "nvngx_dlss.dll": "D00B5B0AB29C3CA101B70C3A5ECB3A01B7EF33766A3383A28A18623083E6123E",
     "amd_fidelityfx_loader_vk.dll": "38A56A01FB3565C0757D9F5C1E4E69DE4B65E5F2E5769B323B200DC1F142BAB9",
@@ -56,11 +56,11 @@
     "amd_fidelityfx_LICENSE.md": "410F9C138E766E846ACF2DC93DB768198DEF0293A017D7E3296815B451688DBE",
     "libxess_LICENSE.txt": "784BE42C39A4A4D03CF85D88E15E59D75828FCA773CE45B8DBFFFBD7EAF208DF",
     "libxess_third-party-programs.txt": "E8D8899DBFC4DE0E8CA25560BE9358E03C1405D7C956D20A1838C3C709B9B51C",
-    "FestivalOfBloodGame.proftext": "DB9D362AA21645685DAC150F1115E5FC6F673833A059FC72C9B332DBD0A369E0"
+    "FestivalOfBloodGame.proftext": "85CC130F3E882DD94D001053D8AFF40BF14021CED871D9412EAA7D0D6B4853E4"
    },
-   "release": "v1.5",
-   "size": 130120148,
-   "sha256": "B2A95B303D00F263A78AAF4CAE8592FBA36F7F15424EEC1A763975CAFAB3D4BF"
+   "release": "v1.6",
+   "size": 130115977,
+   "sha256": "E9BAEFBF09389A74DC6D07CD2C6EAD38E2EC972258789EB2C93770241040E90A"
   },
   {
    "role": "toolchain",
@@ -104,10 +104,10 @@
  },
  "setup": {
   "name": "FestivalOfBlood-Installer.exe",
-  "version": "1.5.0.0",
-  "release": "v1.5",
-  "size": 2022912,
-  "sha256": "C761FB03A7FD3E1B1835B45F20A702140A776245F4A61BCDF7C874B6A7A0D624",
+  "version": "1.6.0.0",
+  "release": "v1.6",
+  "size": 2387456,
+  "sha256": "A9B5A533AC7E99541FC2C6E0F3C4EF37D244693C89B21939E712A4B8A7A2D190",
   "use": "tools/slim_tools.ps1 Update-SetupExe: a newer installer for an updated install"
  }
 }

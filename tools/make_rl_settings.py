@@ -28,13 +28,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # engine/libs/video/vk_overlay.cpp kLang (as Setup.exe's LauncherSettings.cs Langs): the archive name
 # (PS3_VOICE_LANG / PS3_TEXT_LANG), PS3_LANG's code, the menu's word
-LANGS = [   # (fob) the USA version's four
+LANGS = [   # (fob) the USA version's four, then the European version's own (English and French are in both)
     ("english", "en", "English"), ("french", "fr", "French"), ("latino", "es-419", "Latin-American Spanish"),
     ("brazilian", "pt-br", "Brazilian Portuguese"),
+    ("british", "en-gb", "UK English (European version)"), ("german", "de", "German (European version)"),
+    ("italian", "it", "Italian (European version)"), ("spanish", "es-es", "Spanish (European version)"),
+    ("dutch", "nl", "Dutch (European version)"), ("polish", "pl", "Polish (European version)"),
+    ("portuguese", "pt-pt", "Portuguese (European version)"), ("russian", "ru", "Russian (European version)"),
 ]
 # engine/libs/video/vk_overlay_lang.cpp kMenuLang: the F2 menu's own languages
-MENU_LANGS = [("en", "English"), ("fr", "Fran\u00e7ais"), ("es-419", "Espa\u00f1ol (Latinoam\u00e9rica)"),
-              ("pt-br", "Portugu\u00eas (Brasil)"), ("ru", "\u0420\u0443\u0441\u0441\u043a\u0438\u0439"),
+MENU_LANGS = [("en", "English"), ("fr", "Fran\u00e7ais"), ("de", "Deutsch"), ("it", "Italiano"),
+              ("es-es", "Espa\u00f1ol (Espa\u00f1a)"), ("es-419", "Espa\u00f1ol (Latinoam\u00e9rica)"),
+              ("pt-pt", "Portugu\u00eas (Portugal)"), ("pt-br", "Portugu\u00eas (Brasil)"),
+              ("nl", "Nederlands"), ("pl", "Polski"), ("ru", "\u0420\u0443\u0441\u0441\u043a\u0438\u0439"),
               ("ko", "\ud55c\uad6d\uc5b4"), ("ja", "\u65e5\u672c\u8a9e"), ("zh-s", "\u7b80\u4f53\u4e2d\u6587")]
 HELP = {
     "PS3_MENU_LANG": "The language of the port's own F2 menu. Automatic follows Windows. The game's own language is set below.",
