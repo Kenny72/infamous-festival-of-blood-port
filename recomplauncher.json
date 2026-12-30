@@ -29,17 +29,18 @@
     }
   ],
   "prepare": {
-    "program": ["RecompLauncher.cmd"],
+    "program": ["RecompLauncher.cmd", "setup.sh"],
     "args": ["--prepare", "--game={input:game}", "--rap={input:rap}", "--firmware={input:firmware}"],
     "label": "Building the game from your copy, with about 200 MB of PS3 system software downloaded from Sony's servers. Nothing is installed",
     "done": ["{install}/work/launcher-built-with.txt"],
     "keeps_copy": true
   },
-  "start": {"program": ["RecompLauncher.cmd"], "args": ["--play"], "opens": "game"},
+  "start": {"program": ["RecompLauncher.cmd", "setup.sh"], "args": ["--play"], "opens": "game"},
   "system": {
     "windows": {"version": "10", "graphics": {"vulkan": "1.0"}},
+    "linux": {"glibc": "2.35", "graphics": {"vulkan": "1.0"}},
     "minimum": {
-      "os": "Windows 10 or 11, 64-bit",
+      "os": "Windows 10 or 11 (or Linux), 64-bit",
       "cpu": "A 64-bit CPU (AVX2 recommended)",
       "gpu": "A Vulkan graphics card",
       "ram": "16 GB",

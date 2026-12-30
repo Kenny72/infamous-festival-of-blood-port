@@ -16,7 +16,7 @@ errf="$dir/replay_stderr_$(date +%Y%m%d_%H%M%S).log"
 t0=$(date +%s)
 cd "$dir"
 env PS3_VFS_ROOT="$root/game/disc" PS3_HDD0_ROOT="$root/game/dev_hdd0" PS3_DEV_FLASH="$flash" \
-    PS3_GAMEDATA_ROOT="$root/game/gamedata" PS3_TITLE="inFAMOUS 2" PS3_LANG=en PS3_AUDIO_VOLUME=0 \
+    PS3_GAMEDATA_ROOT="$root/game/gamedata" PS3_TITLE="inFAMOUS: Festival of Blood" PS3_LANG=en PS3_AUDIO_VOLUME=0 \
     PS3_PAD_SDL=0 PS3_VERBOSE=0 \
     PS3RECOMP_ENG_GPU_LIGHT=07000B80:07384B80 PS3RECOMP_ENG_GPU_SSAO=0F800000 \
     PS3_JOBREPLAY="$dir" PS3_JOBREPLAY_THREADS="$threads" PS3_JOBREPLAY_REPEAT="${PS3_JOBREPLAY_REPEAT:-1}" \

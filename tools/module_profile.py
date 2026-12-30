@@ -183,11 +183,8 @@ def asset():
     e = m.get("module_profile") or {}
     rel = e.get("release") or m.get("release")
     if e.get("name") and e.get("sha256") and rel:
-        # (fob) no repository of the port yet: PORT_SETUP_RELEASES, or PORT_REPO ("owner/name"), else nothing to fetch
-        repo = os.environ.get("PORT_REPO", "")
-        base = (os.environ.get("PORT_SETUP_RELEASES") or (f"https://github.com/{repo}/releases/download" if repo else "")).rstrip("/")
-        if not base:
-            return
+        repo = os.environ.get("PORT_REPO") or "Kenny72/infamous-festival-of-blood-port"
+        base = (os.environ.get("PORT_SETUP_RELEASES") or f"https://github.com/{repo}/releases/download").rstrip("/")
         print(f"{base}/{rel}/{e['name']}", e["sha256"].lower(), e["name"])
 
 

@@ -364,7 +364,7 @@ class Run:
         flash = os.environ.get("PORT_DEV_FLASH") or os.path.join(GAME, "dev_flash")
         env = {
             "PS3_VFS_ROOT": os.path.join(GAME, "disc"), "PS3_HDD0_ROOT": os.path.join(GAME, "dev_hdd0"),
-            "PS3_DEV_FLASH": flash, "PS3_GAMEDATA_ROOT": gd, "PS3_TITLE": "inFAMOUS 2", "PS3_LANG": "en",
+            "PS3_DEV_FLASH": flash, "PS3_GAMEDATA_ROOT": gd, "PS3_TITLE": "inFAMOUS: Festival of Blood", "PS3_LANG": "en",
             "PS3_AUDIO_VOLUME": "15", "PS3_PAD_SDL": "0", "PS3_VERBOSE": "0",
             "GCM_SEMA_ACQUIRE": "1", "GCM_SEMA_ACQUIRE_MS": "200", "GCM_PARK_GRACE_MS": "1000",
             "PS3RECOMP_ENG_GPU_LIGHT": "07000B80:07384B80", "PS3RECOMP_ENG_GPU_SSAO": "0F800000",

@@ -6,6 +6,7 @@
 No emulator needed, native resolutions up to 4K, Ultrawide support, controller support, mouse aiming and optional cheats.
 
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)](#what-you-need)
+[![Linux](https://img.shields.io/badge/Linux-x86--64-FCC624?logo=linux&logoColor=black)](#linux-and-the-steam-deck)
 [![Version 1.5](https://img.shields.io/badge/version-1.5-8b0000)](../../releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1baf7a)](LICENSE)
 
@@ -71,6 +72,23 @@ folder, start the game once from there and that shortcut works again.
 
 Your game is only read, never changed, and the port's folder holds everything afterwards: your copy of the game,
 the build, your saves and settings. You can move the folder to another drive or PC.
+
+## Linux and the Steam Deck
+
+The same port, built natively on Linux: no Wine or Proton. It needs a 64-bit Linux with glibc 2.35 or newer (SteamOS,
+Bazzite, Ubuntu 22.04, Fedora 36 and later), a Vulkan driver, a CPU with SSE4.2 (AVX2 recommended) and about 20 GB free
+while it builds. Your game and your license are the same as on Windows.
+
+1. Download the port's source (**Code → Download ZIP**, or `git clone`) into a folder of your own.
+2. In that folder, run `bash setup.sh`. It finds the game in RPCS3 or asks for it; or name it:
+   `bash setup.sh --disc <NPUA80657 folder or .pkg> --rap <your .rap>`.
+3. It downloads its build tools into the folder (nothing is installed, no password), compiles the port and your game once
+   (15 to 60 minutes) and starts it. After that, `bash setup.sh` plays, and so does the entry in the application menu.
+
+`bash tools/install_gui.sh` does the same with windows, and can add the game to Steam for Game Mode.
+Settings, saves (`game/gamedata`), backups (`saves-backup`) and each session's logs (`play`) are in the port's folder.
+
+Not on Linux: DLSS, FSR 3.1 and XeSS (FSR 1 works), and the Windows launcher and installer.
 
 ## What you get
 

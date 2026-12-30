@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
-# The double-click installer (Linux, Steam Deck Desktop Mode): the program "Install inFAMOUS 2" in the port's folder
+# The double-click installer (Linux, Steam Deck Desktop Mode): the program "Install Festival of Blood" in the port's folder
 # (tools/launcher/launcher.c: GNOME's file manager runs programs, not .desktop files from a folder) runs this, and so
-# does "Play inFAMOUS 2" before the game is built; so does `bash tools/install_gui.sh`. The same build as ./setup.sh (tools/setup.sh), in dialogs: zenity, else kdialog; in a terminal without them.
+# does "Play Festival of Blood" before the game is built; so does `bash tools/install_gui.sh`. The same build as ./setup.sh (tools/setup.sh), in dialogs: zenity, else kdialog; in a terminal without them.
 #   1. what it does (the game module is always compiled with the release's PGO profile; nothing plays by itself)
-#   2. your game folder: the one an earlier setup used or RPCS3's game list has (asked to confirm), else a folder picker;
-#      then how to use it: from where it is (the default: no copy, the folder has to stay there) or copied into this folder.
-#      (GitHub #124) The PSN version's folder (NPUA80638 / NPEA00318), the folder with its .pkg, or an .iso is taken too
-#      (always copied into this folder); when setup says it needs the PSN version's license (.rap) or a disc image's key,
-#      a file picker asks for it and setup goes on.
+#   2. your game: the one an earlier setup used or RPCS3 has installed (asked to confirm), else a folder picker: the
+#      NPUA80657 folder, or the folder with its .pkg. It is copied into this folder. When setup says it needs your
+#      license (.rap), a file picker asks for it and setup goes on.
 #   3. a progress window with setup's steps (Cancel stops it; everything it says is in work/logs/install.log)
-#   4. the end: Play now (later: the program "Play inFAMOUS 2" in this folder starts tools/play.sh)
+#   4. the end: Play now (later: the program "Play Festival of Blood" in this folder starts tools/play.sh)
 # Started again once the game is built: Play / Rebuild / Add to Steam.
 # Add to Steam (tools/steam_shortcut.py): a non-Steam shortcut that starts tools/play.sh (Game Mode), with artwork from the
 # game's own ICON0/PIC1; it only ever ADDS an entry, writes only while Steam is closed (it asks to close it), backs the
@@ -20,14 +18,11 @@
 set -u
 here="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 cd "$here" || exit 1
-# v0.6.3-deck2/deck3 kept .desktop files in this folder next to the programs of the same name: the programs replace
-# them (only ours are removed: the name and the "sh %k" start line); the programs stay executable
-for n in "Install inFAMOUS 2" "Play inFAMOUS 2"; do
-    f="$here/$n.desktop"
-    [ -f "$f" ] && grep -qxF "Name=$n" "$f" && grep -qF "sh %k" "$f" && rm -f "$f"
+# the programs at the top of the release's folder stay executable (a file manager's unzip may drop the bit)
+for n in "Install Festival of Blood" "Play Festival of Blood"; do
     [ -f "$here/$n" ] && [ ! -x "$here/$n" ] && chmod +x "$here/$n" 2>/dev/null
 done
-title="inFAMOUS 2 Setup"
+title="Festival of Blood Setup"
 exe="$here/work/port/build/FestivalOfBlood"
 log="$here/work/logs/install.log"
 gb() { echo $(( ($1 + 536870912) / 1073741824 )); }   # bytes -> GB, rounded
@@ -84,14 +79,13 @@ menu() {   # menu <text> <tag> <label> [<tag> <label> ...]: prints the chosen ta
     esac
 }
 first_screen() {   # the intro with the checkbox: prints the ticked ones ("steam"), one a line; 1 = cancelled
-    local text="This builds inFAMOUS 2 from your own copy of the game, in this folder:
+    local text="This builds inFAMOUS: Festival of Blood from your own copy of the game, in this folder:
 $here
 
-It takes 15-60 minutes (about 25 on a Steam Deck) and about 10 GB of free space (25 GB if you let
-it copy your game into this folder: you choose after picking your game folder). It gets the game's
-1.04 update and the PS3 firmware files (from RPCS3 when it has them, else from Sony's servers) and
-its own build tools (about 2 GB, into this folder). Nothing is installed on the system, it works the
-same on every Linux, and your game folder is never changed.
+It takes 15-60 minutes and about 12 GB of free space (your game is copied into this folder, so it
+plays without your copy afterwards). It gets the PS3 firmware files (from RPCS3 when it has them,
+else from Sony's servers) and its own build tools (about 2 GB, into this folder). Nothing is
+installed on the system, it works the same on every Linux, and your game folder is never changed.
 
 The game is compiled optimised, with what the port learned once on its own PC: nothing plays by
 itself here." r
@@ -120,7 +114,7 @@ pick_folder() {   # prints the folder the player picked; 1 = cancelled
     for d in "$HOME/Emulation/roms/ps3" /run/media/*/Emulation/roms/ps3 /run/media/*/*/Emulation/roms/ps3; do
         [ -d "$d" ] && { start="$d"; break; }
     done
-    local text="Choose your inFAMOUS 2 game folder: the one that holds PS3_GAME, the PSN version's NPUA80638 / NPEA00318 folder, or the folder with its .pkg"
+    local text="Choose your Festival of Blood game (USA PSN version): its NPUA80657 folder, or the folder with its .pkg"
     case $ui in
         zenity) zenity --file-selection --directory --title="$text" --filename="$start/" 2>/dev/null | tail -n 1 ;;
         kdialog) kdialog --title "$text" --getexistingdirectory "$start" 2>/dev/null | tail -n 1 ;;
@@ -130,8 +124,8 @@ pick_folder() {   # prints the folder the player picked; 1 = cancelled
            [ -n "$d" ] && printf '%s\n' "$d" ;;
     esac
 }
-game_folder() {   # game_folder <picked folder>: the game in it, as setup takes it (setup.sh --check-game: the folder holding
-    # PS3_GAME, the PSN version's title folder, the one game folder inside it, else the one .pkg or .iso in it)
+game_folder() {   # game_folder <picked folder>: the game in it, as setup takes it (setup.sh --check-game: the title
+    # folder NPUA80657, the one game folder inside it, else the one .pkg in it)
     bash "$here/setup.sh" --check-game "$1" 2>/dev/null
 }
 pick_file() {   # pick_file <text> <name> <patterns>: prints the file the player picked; 1 = cancelled
@@ -296,16 +290,16 @@ steam_pick_user() {   # the Steam account to add it to: the only one, else ask (
     while IFS=$'\t' read -r id rec acc f; do
         [ "$rec" = 1 ] && args=("$id" "${acc:-account $id} (last logged in)" "${args[@]}") || args+=("$id" "${acc:-account $id}")
     done <<< "$steam_users"
-    steam_user="$(menu "This PC has $n Steam accounts. Add inFAMOUS 2 to which one?" "${args[@]}")" || return 1
+    steam_user="$(menu "This PC has $n Steam accounts. Add Festival of Blood to which one?" "${args[@]}")" || return 1
     [ -n "$steam_user" ]
 }
 steam_ask_name() {   # the name in Steam, checked against the shortcuts already there (none is ever changed); 1 = skip
-    local name="${1:-inFAMOUS 2 (PC port)}" note="" c
+    local name="${1:-Festival of Blood (PC port)}" note="" c
     steam_pick_user || return 1
     while :; do
-        name="$(entry_dialog "${note}The name inFAMOUS 2 gets in your Steam library:" "$name")" || return 1
+        name="$(entry_dialog "${note}The name Festival of Blood gets in your Steam library:" "$name")" || return 1
         name="$(printf '%s' "$name" | tr -d '\n\r\t' | sed 's/^ *//; s/ *$//')"
-        [ -z "$name" ] && { name="inFAMOUS 2 (PC port)"; continue; }
+        [ -z "$name" ] && { name="Festival of Blood (PC port)"; continue; }
         c="$(steam_py check --user "$steam_user" --name "$name" --exe "$steam_exe" 2>/dev/null)" \
             || c="$(steam_py check --user "$steam_user" --name "$name" --exe "$steam_exe" 2>&1 >/dev/null | tail -n 1)"
         case "$c" in
@@ -327,7 +321,7 @@ steam_add() {   # adds the shortcut (Steam closed first); says what happened
 can only be added while Steam is closed. Nothing else in your Steam library is changed.
 
 Close Steam now? (Downloads pause and Steam's windows close; start Steam again afterwards.)" \
-                  close "Close Steam now, then add the shortcut" retry "I closed Steam myself: add it now" skip "Not now (add it later: run Install inFAMOUS 2 again)")" || r=skip
+                  close "Close Steam now, then add the shortcut" retry "I closed Steam myself: add it now" skip "Not now (add it later: run Install Festival of Blood again)")" || r=skip
         case "$r" in
             close) "${PORT_STEAM_CMD:-steam}" -shutdown >/dev/null 2>&1 &
                    for i in $(seq 1 60); do sleep 1; steam_running || break; done
@@ -359,7 +353,7 @@ if [ $built = 1 ]; then
     [ "$(cat "$here/work/setup-built-from" 2>/dev/null)" != "$current" ] && upd="A new version of the port is in this folder: Rebuild builds it (your saves and settings stay).
 "
     st=(); [ -n "$steam_users" ] && st=(steam "Add to Steam (a shortcut to play it in Game Mode)")
-    choice="$(menu "inFAMOUS 2 is installed in this folder.
+    choice="$(menu "Festival of Blood is installed in this folder.
 $now
 ${upd}What now?" \
               play "Play" rebuild "Rebuild (after an update, or to repair it)" ${st[@]+"${st[@]}"})" || exit 0
@@ -375,70 +369,25 @@ else
     if printf '%s\n' "$sel" | grep -qx steam; then steam_ask_name || true; fi
 fi
 
-# setup's menu entry (~/.local/share/applications/infamous2-port.desktop) is kept when it starts another folder's game
-entry="${XDG_DATA_HOME:-$HOME/.local/share}/applications/infamous2-port.desktop"
-menu_too=", or find inFAMOUS 2 in the application menu"
-play_how="double-click \"Play inFAMOUS 2\" in this folder ($here)"
-[ -f "$here/Play inFAMOUS 2" ] || play_how="./setup.sh --play in this folder ($here)"
+# setup's menu entry (~/.local/share/applications/festival-of-blood-port.desktop) is kept when it starts another folder's game
+entry="${XDG_DATA_HOME:-$HOME/.local/share}/applications/festival-of-blood-port.desktop"
+menu_too=", or find Festival of Blood in the application menu"
+play_how="double-click \"Play Festival of Blood\" in this folder ($here)"
+[ -f "$here/Play Festival of Blood" ] || play_how="./setup.sh --play in this folder ($here)"
 if [ -f "$entry" ] && ! grep -qxF "Path=$here" "$entry"; then args+=(--no-desktop); menu_too=""; fi
 
-# The game folder an earlier setup linked (game/disc -> your folder) and it is not there: an SD card or drive that is not
-# in (or not mounted yet), or a folder that was moved or deleted
-missing_disc() {
-    local where="$1" r
-    while [ -L "$here/game/disc" ] && [ ! -f "$here/game/disc/PS3_GAME/PARAM.SFO" ]; do
-        r="$(menu "Your game folder is not there:
-$where
-
-The game is used from that folder (it was not copied). If it is on an SD card or another drive,
-put it in and wait until the desktop shows it, then choose Try again. If you moved the folder,
-choose it at its new place." \
-                  retry "Try again" pick "Choose the game folder" quit "Cancel")" || return 1
-        case "$r" in retry) ;; pick) return 1 ;; *) exit 0 ;; esac
-    done
-    return 0
-}
-disc=""
-if [ -L "$here/game/disc" ] && [ ! -f "$here/game/disc/PS3_GAME/PARAM.SFO" ]; then
-    missing_disc "$(readlink "$here/game/disc")" && disc="$(readlink -f "$here/game/disc")"
-fi
-[ -z "$disc" ] && disc="$(bash "$here/setup.sh" --find-disc 2>/dev/null)"
+disc="$(bash "$here/setup.sh" --find-disc 2>/dev/null)"
 if [ -n "$disc" ] && [ $built = 0 ] && ! ask "Your game: $disc
 
 Use this folder?" "Use it" "Choose another"; then disc=""; fi
 while [ -z "$disc" ]; do
     picked="$(pick_folder)" || exit 0
     [ -z "$picked" ] && exit 0
-    disc="$(game_folder "$picked")" || { msg error "There is no game in $picked. Choose the folder that holds PS3_GAME (your disc's files), the PSN version's NPUA80638 / NPEA00318 folder, or the folder with its .pkg file."; disc=""; }
+    disc="$(game_folder "$picked")" || { msg error "There is no game in $picked. Choose the game's NPUA80657 folder (the one that holds PARAM.SFO and USRDIR), or the folder with its .pkg file."; disc=""; }
 done
 
-# How to use it (a first install, or a game folder that was never set up here): from where it is (no copy: the default)
-# or copied into this folder. Later runs keep the choice (work/setup-game).
-# (a PSN copy, a .pkg or an .iso is always put into this folder: no question)
-if { [ ! -f "$here/work/setup-game" ] || [ $built = 0 ]; } && [ -f "$disc/PS3_GAME/PARAM.SFO" ] \
-   && ! grep -qaE "NPUA80638|NPEA00318" "$disc/PS3_GAME/PARAM.SFO" 2>/dev/null; then
-    size=$(du -sb "$disc" 2>/dev/null | cut -f1); size=${size:-0}
-    free=$(df -P -B1 "$here" | awk 'NR==2{print $4}')
-    keep="keep the folder where it is"; keep2="it has to stay where it is"
-    case "$disc" in /run/media/*|/media/*) keep="keep the SD card in"; keep2="keep the SD card (or drive) in whenever you play" ;; esac
-    if [ "$(stat -c %d "$disc" 2>/dev/null)" = "$(stat -c %d "$here" 2>/dev/null)" ]; then same=" (it is on the same drive as this folder, so a copy only takes room)"; else same=""; fi
-    copy_label="Copy the game into this folder ($(gb "$size") GB more; then the port needs nothing outside it)"
-    [ "$free" -gt $(( size + 3221225472 + 10737418240 )) ] || copy_label="Copy the game into this folder ($(gb "$size") GB more: there is not enough free space, $(gb "$free") GB)"
-    gmode="$(menu "Your game: $disc ($(gb "$size") GB)
-
-Use the game from its folder: nothing is copied$same. The game only reads that folder (it is never
-changed): $keep2.
-Copy the game into this folder: $(gb "$size") GB more and a few minutes longer; afterwards the SD card
-can go and this folder can be moved anywhere.
-
-Your saves, settings and the game's update are kept in this folder either way." \
-               link "Use the game from its folder (saves $(gb "$size") GB; $keep)" copy "$copy_label")" || exit 0
-    case "$gmode" in link) args+=(--link-game) ;; copy) args+=(--copy-game) ;; *) exit 0 ;; esac
-fi
-
-# (GitHub #124) setup stops with "  needs: rap <content id>" (the PSN version's license) or "  needs: disc-key" (an
-# encrypted disc image's key) when it found none: the file is asked for here, and setup runs again (it goes on where
-# it stopped)
+# setup stops with "  needs: rap <content id>" when it found no license: the file is asked for here, and setup runs again
+# (it goes on where it stopped)
 extra=(); built_ok=0
 while :; do
     if run_setup --disc "$disc" "${args[@]}" ${extra[@]+"${extra[@]}"}; then built_ok=1; break; fi
@@ -446,12 +395,9 @@ while :; do
     f=""
     case "$need" in
         rap*) cid="${need#rap}"; cid="${cid# }"
-              msg info "The PSN version of inFAMOUS 2 is unlocked with your license for it: the file ${cid:-<content id>}.rap (the one RPCS3 or your PS3 uses for this game; RPCS3 keeps it in its dev_hdd0/home/00000001/exdata folder). Choose it in the next window."
+              msg info "Festival of Blood is unlocked with your license for it: the file ${cid:-<content id>}.rap (the one RPCS3 or your PS3 uses for this game; RPCS3 keeps it in its dev_hdd0/home/00000001/exdata folder). Choose it in the next window."
               f="$(pick_file "Choose your license file${cid:+ ($cid.rap)}" "License (.rap)" "*.rap *.RAP")" || f=""
               [ -n "$f" ] && extra=(--rap "$f") ;;
-        disc-key) msg info "Your disc image is encrypted: it needs its disc key, a .dkey or .ird file. Choose it in the next window."
-                  f="$(pick_file "Choose the disc key (.dkey or .ird)" "Disc key" "*.dkey *.ird *.key *.DKEY *.IRD")" || f=""
-                  [ -n "$f" ] && extra=(--disc-key "$f") ;;
     esac
     [ -n "$f" ] || break
 done
@@ -464,13 +410,10 @@ if [ $built_ok = 1 ]; then
         "not used: "*) how="Ready to play. The optimised build didn't work this time (${pgo_line#not used: }), so the game was built the normal way." ;;
         *) how="Ready to play." ;;
     esac
-    linked=""
-    [ -L "$here/game/disc" ] && linked="
-Your game is used from $(readlink "$here/game/disc"): it has to be there when you play."
     if ask "$how${mins:+ (setup took $mins min)}
 
 To play later: ${play_how}${menu_too}.
-In the game: F1 = FPS counter, F2 = settings.$linked" "Play now" "Close"; then play; fi
+In the game: F1 = FPS counter, F2 = settings." "Play now" "Close"; then play; fi
 else
     why="$(sed -n 's/^== FAILED: //p' "$log" | tail -n 1)"
     miss="$(sed -n 's/^  MISS  //p' "$log")"   # step 1's checks that failed

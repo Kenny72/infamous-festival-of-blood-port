@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Play the native Linux build of inFAMOUS 2 (tools/play.ps1's Linux counterpart).
+# Play the native Linux build of inFAMOUS: Festival of Blood (tools/play_fob.ps1's Linux counterpart).
 #   tools/play.sh [--fullscreen] [--volume 0-100] [--fps N] [--spu-lighting] [--no-log] [--no-hud]
 #                 [--no-kbm] [--trace] [--exe <path>] [--wayland]
 # In the game: F1 FPS counter, F2 (or hold L3+R3) the PC settings menu, Alt+Enter / F11 fullscreen,
-# F9 marks a slow moment in the session log. The menu saves to settings.ini in the port's folder (v0.6.0: with
-# mods.ini, spots.ini and the shader cache in work/shader_cache, so the folder can be moved or copied and plays the
-# same; the files of ~/.config/infamous2-port are copied in once); --fps / --volume / --fullscreen given here win
-# over it for this session.
+# F9 marks a slow moment in the session log. The menu saves to settings.ini in the port's folder (or settings-fob.ini,
+# where there is one), and the shader cache is in work/shader_cache, so the folder can be moved or copied and plays the
+# same; --fps / --volume / --fullscreen given here win over it for this session.
 # Controls: any controller SDL knows (buttons by position, as on a PlayStation pad); keyboard + mouse
 # (WASD, mouse = camera after a click in the window, right button = aim, left = R1, Space = Cross,
 # Shift = Circle, F = Square, Q = Triangle, Esc = START / pause; F2 or Alt+Tab frees the mouse). Remapping: input.toml in
@@ -43,90 +42,25 @@ tell() {
     [ -t 1 ] && return 0
     [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || return 0
     if command -v zenity >/dev/null 2>&1; then
-        zenity --error --title="inFAMOUS 2" --width=560 --text="$(printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')" 2>/dev/null
-    elif command -v kdialog >/dev/null 2>&1; then kdialog --title "inFAMOUS 2" --error "$1" 2>/dev/null; fi
+        zenity --error --title="inFAMOUS: Festival of Blood" --width=560 --text="$(printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')" 2>/dev/null
+    elif command -v kdialog >/dev/null 2>&1; then kdialog --title "inFAMOUS: Festival of Blood" --error "$1" 2>/dev/null; fi
     return 0
 }
-[ -x "$exe" ] || { tell "inFAMOUS 2 isn't built yet: double-click Install inFAMOUS 2 in this folder, or run ./setup.sh.
+[ -x "$exe" ] || { tell "Festival of Blood isn't built yet: double-click \"Install Festival of Blood\" in this folder, or run ./setup.sh.
 (Missing: $exe)"; exit 1; }
-# Your game folder (GitHub issue #13): game/disc is a link to it with its full path (setup --link-game, or a setup
-# before v0.6.0; else game/disc is a copy). A game folder kept inside the port's folder (or beside it) keeps the OLD
-# path in the link when the port's folder is renamed or moved: the game then shows its intro logos and a black screen.
-# Find it at the new place and link it again; else the same game (the title the port was built for) in RPCS3's game
-# list or an Emulation/roms/ps3 folder (EmuDeck: the Deck's own storage or any SD card); else say why.
-if [ -L "$game/disc" ] && [ ! -f "$game/disc/PS3_GAME/PARAM.SFO" ]; then
-    old="$(readlink "$game/disc")"; old="${old%/}"; found=""
-    for base in "$root" "$(dirname "$root")"; do
-        tail="${old#/}"
-        while [ -z "$found" ] && [[ "$tail" == */* ]]; do
-            tail="${tail#*/}"
-            if [ "$base/$tail" != "$old" ] && [ -f "$base/$tail/PS3_GAME/PARAM.SFO" ]; then found="$base/$tail"; fi
-        done
-        [ -n "$found" ] && break
-    done
-    # the drive it is on: /run/media/<user>/<card> (SteamOS, KDE, GNOME), /media/..., /mnt/<drive>
-    drive=""
-    case "$old" in
-        /run/media/*/*) drive="$(printf '%s' "$old" | cut -d/ -f1-5)" ;;
-        /media/*/*) drive="$(printf '%s' "$old" | cut -d/ -f1-4)" ;;
-        /mnt/*) drive="$(printf '%s' "$old" | cut -d/ -f1-3)" ;;
-    esac
-    gone_drive=0
-    if [ -n "$drive" ]; then
-        if command -v mountpoint >/dev/null 2>&1; then mountpoint -q "$drive" 2>/dev/null || gone_drive=1
-        elif [ ! -d "$drive" ]; then gone_drive=1; fi
-    fi
-    if [ -z "$found" ] && [ $gone_drive = 0 ]; then
-        title=""   # the game the port was built for: its update folder in game/dev_hdd0/game
-        for t in "$game"/dev_hdd0/game/*/USRDIR/EBOOT.BIN; do
-            t="${t%/USRDIR/EBOOT.BIN}"; t="${t##*/}"; case "$t" in *_INSTALL|"*") ;; *) title="$t" ;; esac
-        done
-        if [ -n "$title" ]; then
-            for c in $(for y in "$HOME/.config/rpcs3/games.yml" "$HOME/.var/app/net.rpcs3.RPCS3/config/rpcs3/games.yml"; do
-                           [ -f "$y" ] && sed -n "s/^$title:[[:space:]]*//p" "$y" | tr -d "\"'" | sed 's#/*$##' | tr ' ' '\001'
-                       done) "$HOME"/Emulation/roms/ps3/* /run/media/*/Emulation/roms/ps3/* /run/media/*/*/Emulation/roms/ps3/*; do
-                c="$(printf '%s' "$c" | tr '\001' ' ')"
-                if [ -f "$c/PS3_GAME/PARAM.SFO" ] && grep -qa "$title" "$c/PS3_GAME/PARAM.SFO" 2>/dev/null; then found="$(readlink -f "$c")"; break; fi
-            done
-        fi
-    fi
-    if [ -n "$found" ]; then
-        rm -f "$game/disc" && ln -s "$found" "$game/disc"      # the link only, never your game
-        echo "Your game folder moved (it was $old): game/disc links to $found now."
-    elif [ $gone_drive = 1 ]; then
-        tell "Your game folder is on a drive that is not there now (an SD card or USB drive?):
-$old
+# The game's files, as tools/game_source.py lays them out: the PSN copy's folder, and the same files again (hard links)
+# as the boot volume. When only one of the two is there (a folder copied by hand), the other is made a link to it.
+hdd="$game/dev_hdd0/game/NPUA80657"; boot="$game/disc/PS3_GAME"
+for pair in "$hdd|$boot" "$boot|$hdd"; do
+    link="${pair%%|*}"; real="${pair##*|}"
+    if [ ! -e "$link" ] && [ -d "$real/USRDIR" ]; then rm -f "$link"; mkdir -p "$(dirname "$link")" && ln -s "$(realpath --relative-to="$(dirname "$link")" "$real")" "$link"; fi
+done
+for f in "$root/work/EBOOT.elf" "$hdd/USRDIR/EBOOT.BIN" "$boot/PARAM.SFO"; do
+    [ -f "$f" ] || { tell "Some of the game's files are missing from the port's folder:
+$f
 
-The game is used from that folder (it was not copied into the port's folder). Put the card or drive in, wait until it shows up in the file manager, then start the game again.
-
-(To keep a copy of the game in the port's folder instead: ./setup.sh --copy-game.)"
-        exit 1
-    else
-        tell "Your game folder is not where it was: game/disc points to $old, and that folder is gone.
-Move it back there, or run Install inFAMOUS 2 again (or ./setup.sh --disc <your game folder>) and choose it."
-        exit 1
-    fi
-fi
-# The game's files (GitHub #9/#13): the main archives must be there and start with "PSAR" (a copy still
-# encrypted, or one missing core/music.psarc, ended in a black screen after the intro).
-psarc="$game/disc/PS3_GAME/USRDIR/cache/psarc"
-if [ -d "$game/disc/PS3_GAME" ]; then
-    for f in core.psarc music.psarc; do
-        if [ ! -f "$psarc/$f" ]; then
-            tell "Your game folder is missing some of the game's files: $f (in PS3_GAME/USRDIR/cache/psarc).
-Copy the complete game folder again (the one with PS3_GAME), then start the game again."
-            exit 1
-        fi
-    done
-    for f in core.psarc music.psarc install1/infamous1.psarc_s install2/infamous2.psarc_s; do
-        if [ -f "$psarc/$f" ] && [ "$(head -c 4 "$psarc/$f")" != "PSAR" ]; then
-            tell "Your game's files can't be read: $f doesn't start like a game archive.
-The copy is still encrypted or damaged. The port needs a decrypted copy of the game folder,
-the same kind RPCS3 uses for a disc game."
-            exit 1
-        fi
-    done
-fi
+Run \"Install Festival of Blood\" again (or ./setup.sh --disc <your game>) to put them back. Your saves and settings stay."; exit 1; }
+done
 out="$root/play/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$out" "$game/gamedata"
 
@@ -148,19 +82,6 @@ toml="$root/input.toml"
 if [ ! -f "$toml" ] && [ -f "$root/engine/docs/input.example.toml" ]; then
     cp "$root/engine/docs/input.example.toml" "$toml" && echo "Made input.toml (your controls) from the example."
 fi
-mods="$root/mods"
-mkdir -p "$mods"
-[ -f "$mods/README.txt" ] || cat > "$mods/README.txt" <<'EOF'
-inFAMOUS 2 mods go here: one folder per mod, the folder with the mod's mod.json in it.
-
-Mods made for the inFAMOUS Mod Manager work as they are: unzip the mod into this folder
-(e.g. mods/Red Jacket/mod.json) and start the game. Your game files are never changed: the port
-hands the game the mod's files in their place.
-
-In the game, F2 > Mods lists them: turn each one on or off and pick its options there. Changes apply
-the next time the game starts ("Restart to apply" does that at once).
-EOF
-
 # DLC (GitHub #48, #56): the "dlc" folder. The game's unlock files (*.edat) put there, in it or in subfolders, are
 # copied to where the game opens them (game/dev_hdd0/game/<ID>/USRDIR/dlc/ulf, lower-case names: the game opens
 # lower-case), only when missing or different. tools/setup.sh copies RPCS3's the same way. Never stops the game.
@@ -190,44 +111,24 @@ for td in "$game"/dev_hdd0/game/*/; do
     [ $nnew -gt 0 ] && line="$line ($nnew new from the dlc folder)"
     [ $lic -gt 0 ] && line="$line ($lic bound to a license (.rap): they unlock as they are, no need to decrypt them)"
     echo "$line"
-    # (GitHub #183) the skins' models are in the update's archives (tools/port_paths.ps1, Get-BadUpdateArchives):
-    # without a readable patch1.psarc_s a picked skin is invisible
-    bad=""
-    for n in patch1 patch3 patch4; do
-        [ "$(head -c 4 "$td/USRDIR/patch/psarc/$n.psarc_s" 2>/dev/null)" = PSAR ] || bad="${bad:+$bad, }$n.psarc_s"
-    done
-    if [ $have -gt 0 ] && [ -n "$bad" ]; then
-        echo "DLC: game/dev_hdd0/game/$(basename "$td")/USRDIR/patch/psarc lacks a readable $bad: the game's update is incomplete." \
-             "Most DLC skins (Kevin Butler, Reaper, the amps) are in patch1.psarc_s; picked without it, Cole is invisible." \
-             "Install the game's last update (RPCS3: File > Install Packages) and run setup again."
-    fi
 done
 
 flash="$game/dev_flash"
 [ -d "$flash/sys" ] || flash="${PORT_DEV_FLASH:-${XDG_CONFIG_HOME:-$HOME/.config}/rpcs3/dev_flash}"
-defaults="PS3RECOMP_FPS_CAP=60;PS3_AUDIO_VOLUME=100;PS3RECOMP_RENDER_SCALE=1.5;PS3RECOMP_SOFT_SHADOWS=2;PS3RECOMP_SSAO=2;"
-defaults+="PS3RECOMP_SSAO_STRENGTH=125;PS3RECOMP_LIGHT_DITHER=1;PS3RECOMP_FX_RES=full;PS3RECOMP_SHARPEN=0.1"
-# Steam Deck (confirmed by a player, #24): its 1280x800 screen and small GPU -- the PS3's 720p, fullscreen (the menu's
-# settings.ini still wins over these defaults)
-if [ "$(cat /sys/devices/virtual/dmi/id/board_vendor 2>/dev/null)" = Valve ]; then
-    defaults="${defaults/PS3RECOMP_RENDER_SCALE=1.5/PS3RECOMP_RENDER_SCALE=1.0};PS3RECOMP_VK_FULLSCREEN=1"
+# the port's own defaults, below the settings file (play_fob.ps1's PS3_OVERLAY_DEFAULTS): 1080p. The engine still starts
+# small graphics cards at 720p by itself (vk_overlay_lowend.inc), and the automatic preset picks the rest (below).
+defaults="PS3RECOMP_RENDER_SCALE=1.5"
+deck=0; [ "$(cat /sys/devices/virtual/dmi/id/board_vendor 2>/dev/null)" = Valve ] && deck=1
+[ $deck = 1 ] && defaults="PS3RECOMP_RENDER_SCALE=1.0"      # the Steam Deck's 1280x800 screen and small GPU: 720p
+# fullscreen where there is no desktop around the game: the Steam Deck, and Steam's Game Mode on any other handheld or PC
+if [ $deck = 1 ] || [ "${XDG_CURRENT_DESKTOP:-}" = gamescope ] || [ -n "${GAMESCOPE_WAYLAND_DISPLAY:-}" ]; then
+    defaults="$defaults;PS3RECOMP_VK_FULLSCREEN=1"
 fi
-# everything in the port's folder (v0.6.0); an older version's files copied in once (they stay where they were)
-if [ ! -f "$root/work/settings-moved-in.txt" ]; then
-    oldcfg="${XDG_CONFIG_HOME:-$HOME/.config}/infamous2-port"; took=""
-    for f in settings.ini mods.ini spots.ini; do
-        if [ -f "$oldcfg/$f" ] && [ ! -f "$root/$f" ]; then cp -p "$oldcfg/$f" "$root/$f" && took="$took $f"; fi
-    done
-    oldsc="${XDG_CACHE_HOME:-$HOME/.cache}/ps3recomp/shader_cache"
-    if [ ! -d "$root/work/shader_cache" ]; then
-        for d in "$oldsc"/inFAMOUS*; do [ -d "$d" ] && cp -a "$d" "$root/work/shader_cache" && took="$took shader-cache" && break; done
-    fi
-    [ -n "$took" ] && echo "Your settings are kept in this folder now: copied in$took (those files stay where they were)."
-    mkdir -p "$root/work" && echo "$(date '+%F %T')$took" > "$root/work/settings-moved-in.txt"
-fi
+ini="$root/settings.ini"; [ -f "$root/settings-fob.ini" ] && ini="$root/settings-fob.ini"
 # (update-clean) the after-update settings rules (tools/after_update.py: test lines a later version made pointless), when
 # work/after-update.txt says they have not run for this settings.ini yet (one that came in after setup: a launcher's
-# copy of the player's files, or the ~/.config one just above). Two small file reads otherwise.
+# copy of the player's files). Two small file reads otherwise.
+py="$root/tools-cache/python/bin/python3"; [ -x "$py" ] || py="$(command -v python3 || true)"   # setup's own, else the system's
 if [ -z "${PS3_OVERLAY_INI+x}" ] && [ -f "$root/settings.ini" ] && [ -f "$root/tools/after_update.py" ]; then
     au_have=$(sed -n 's/^settings_level=\([0-9]*\).*/\1/p' "$root/work/after-update.txt" 2>/dev/null | head -n 1)
     au_want=$(sed -n 's/^LEVEL = \([0-9]*\).*/\1/p' "$root/tools/after_update.py" | head -n 1)
@@ -236,20 +137,30 @@ if [ -z "${PS3_OVERLAY_INI+x}" ] && [ -f "$root/settings.ini" ] && [ -f "$root/t
         "$au_py" -I "$root/tools/after_update.py" --root "$root" --settings-only || true
     fi
 fi
-[ -n "${PS3_OVERLAY_INI+x}" ] || export PS3_OVERLAY_INI="$root/settings.ini" PS3_CHEATS_SPOTS="$root/spots.ini" PS3_GAME_MODS_STATE="$root/mods.ini"
+[ -n "${PS3_OVERLAY_INI+x}" ] || export PS3_OVERLAY_INI="$ini"
+# the automatic preset (a new install's first play) and the language note, as play_fob.ps1 does (tools/start_settings.py);
+# a test run (a recorded controller) never measures or changes the settings
+langnote="$root/work/language.txt"
+if [ -n "${PS3_PAD_FILE:-}" ]; then : "${PS3_AUTO_PRESET:=0}"; export PS3_AUTO_PRESET
+elif [ -n "$py" ] && [ -n "$PS3_OVERLAY_INI" ]; then
+    "$py" -I "$root/tools/start_settings.py" before --ini "$PS3_OVERLAY_INI" --gamedata "$game/gamedata" --note "$langnote" || true
+fi
 [ -n "${PS3RECOMP_VK_SHADER_CACHE+x}" ] || export PS3RECOMP_VK_SHADER_CACHE="$root/work/shader_cache"
 if ! grep -qw sse4_2 /proc/cpuinfo 2>/dev/null; then   # (cpu-compat) no AVX2 is fine: the v2 build runs there
     tell "This PC's CPU is too old for the game: it needs SSE4.2 (Intel Core from 2009, AMD from 2011 or newer)."; exit 1
 fi
 export PS3_VFS_ROOT="$game/disc" PS3_HDD0_ROOT="$game/dev_hdd0" PS3_DEV_FLASH="$flash" \
-       PS3_GAMEDATA_ROOT="$game/gamedata" PS3_TITLE="inFAMOUS 2" PS3_GAME_MODS_DIR="$mods" \
+       PS3_GAMEDATA_ROOT="$game/gamedata" PS3_TITLE="inFAMOUS: Festival of Blood" \
        PS3_LAUNCHER_RESTART=1 GCM_SEMA_ACQUIRE=1 GCM_SEMA_ACQUIRE_MS=200 GCM_PARK_GRACE_MS=1000 \
        PS3RECOMP_VK_WINDOW=1 PS3RECOMP_VK_GUEST_PROGRAMS=1 PS3_VERBOSE="${PS3_VERBOSE:-0}" \
+       PS3RECOMP_VRAM_LOG="${PS3RECOMP_VRAM_LOG:-60}" \
        PS3_OVERLAY_DEFAULTS="$defaults" \
        SDL_GAMECONTROLLER_USE_BUTTON_LABELS=0 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1
-if [ $spulight = 0 ]; then export PS3RECOMP_ENG_GPU_LIGHT=07000B80:07384B80 PS3RECOMP_ENG_GPU_SSAO=0F800000; fi
+# the game's two heavy lighting jobs on the graphics card (gpu_light.c, gpu_ssao.c); --spu-lighting keeps them on the SPUs
+if [ $spulight = 0 ]; then
+    export PS3RECOMP_ENG_GPU_LIGHT="${PS3RECOMP_ENG_GPU_LIGHT-07000B80:07384B80}" PS3RECOMP_ENG_GPU_SSAO="${PS3RECOMP_ENG_GPU_SSAO-0F800000}"
+fi
 [ -f "$toml" ] && export PS3_INPUT_MAP="$toml"
-[ -f "$root/supporters.json" ] && export PS3_SUPPORTERS_FILE="$root/supporters.json"   # F2 > About: the list that came with this copy (nothing is fetched here)
 [ $fullscreen = 1 ] && export PS3RECOMP_VK_FULLSCREEN=1
 [ -n "$fps" ] && export PS3RECOMP_FPS_CAP="$fps"
 [ -n "$volume" ] && export PS3_AUDIO_VOLUME="$volume"
@@ -257,9 +168,9 @@ if [ $spulight = 0 ]; then export PS3RECOMP_ENG_GPU_LIGHT=07000B80:07384B80 PS3R
 [ $nokbm = 1 ] && export PS3_KBM=0
 [ $trace = 1 ] && export PS3_PAD_TRACE=1
 [ $nolog = 0 ] && export PS3RECOMP_PLAYLOG="$out/playlog.tsv"
-# The Steam Deck (board vendor Valve): the fix and the tunings below were measured there only; every other Linux
+# The Steam Deck (board vendor Valve): the fix and the tunings below were measured there only, with inFAMOUS 2 (the same
+# engine); every other Linux
 # PC keeps the engine's own defaults (each variable can still be set from outside).
-deck=0; [ "$(cat /sys/devices/virtual/dmi/id/board_vendor 2>/dev/null)" = Valve ] && deck=1
 # Local fix (Steam Deck, KDE Plasma 6 Wayland): the Wayland surface reports more than 64 formats, the
 # engine asks for 64, gets VK_INCOMPLETE and runs without a window (sound only). XWayland works.
 # (Elsewhere the no-window retry below starts it again with SDL_VIDEODRIVER=x11 when that happens.)
@@ -325,7 +236,7 @@ if [ -f "$root/work/built-in-container" ] && [ ! -f /run/.containerenv ] && [ ! 
     echo "Note: the game was built inside a container ($box). If it does not start or shows no window here, start it from there:"
     echo "  distrobox enter $box -- \"$root/setup.sh\""
 fi
-echo "Starting inFAMOUS 2... F1 = FPS counter, F2 = settings."
+echo "Starting inFAMOUS: Festival of Blood... F1 = FPS counter, F2 = settings."
 [ $nolog = 0 ] && echo "Press F9 in the game window whenever something feels slow or stutters. Session folder: $out"
 t0=$(date +%s)
 run=0
@@ -356,14 +267,14 @@ x11_watch() {
         esac
     done
 }
-# F2 > Mods > "Restart to apply" ends the game with status 0x52455354 ("REST"; a Linux exit status
+# A setting's "Restart to apply" (F2) ends the game with status 0x52455354 ("REST"; a Linux exit status
 # keeps its low byte, 0x54) and the line "[restart] exit 0x52455354": started again here, same
 # settings, same session folder; the game comes back at its title screen (Continue goes on).
 while :; do
     run=$((run + 1))
     if [ $run -gt 1 ]; then
-        echo "Restarting inFAMOUS 2 for the new mods (restart $((run - 1))): choose Continue at the title screen."
-        mark="=== $(date +%H:%M:%S) restart $((run - 1)) (F2 > Mods: Restart to apply) ==="
+        echo "Restarting the game to apply a setting (restart $((run - 1))): choose Continue at the title screen."
+        mark="=== $(date +%H:%M:%S) restart $((run - 1)) (F2: Restart to apply) ==="
         echo "$mark" >> "$out/stdout.log"; echo "$mark" >> "$out/stderr.log"
         [ -f "$out/playlog.tsv" ] && mv -f "$out/playlog.tsv" "$out/playlog.$((run - 1)).tsv"
         [ -f "$out/hitches.tsv" ] && mv -f "$out/hitches.tsv" "$out/hitches.$((run - 1)).tsv"
@@ -388,8 +299,8 @@ while :; do
     break
 done
 echo "Exited (code $rc) after $(( ($(date +%s) - t0) / 60 )) min. Logs: $out"
-# the session's summary, with setup's own Python (tools-cache/python), else the system's
-py="$root/tools-cache/python/bin/python3"; [ -x "$py" ] || py="$(command -v python3 || true)"
+[ -n "$py" ] && [ -z "${PS3_PAD_FILE:-}" ] && { "$py" -I "$root/tools/start_settings.py" after --ini "$PS3_OVERLAY_INI" --note "$langnote" || true; }
+# the session's summary
 if [ $nolog = 0 ] && [ -f "$out/playlog.tsv" ] && [ -n "$py" ]; then
     cap=$(grep -oE 'frame cap (off|[0-9.]+)' "$out/stderr.log" | tail -1 | awk '{print $3}')
     [ "$cap" = off ] && cap=0

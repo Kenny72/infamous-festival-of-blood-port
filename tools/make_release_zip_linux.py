@@ -2,10 +2,10 @@
 release's file by "linux" in its name: the port at one commit (git archive: committed files only, LF line ends),
 setup.sh at the top (it does everything: finds the game, builds it once, plays), and port-version.txt. Scripts keep
 their executable bit (Unix modes in the zip). It never holds a game file, firmware or a PGO profile (refused if one is found).
-Also at the top: the double-click programs "Install inFAMOUS 2" and "Play inFAMOUS 2" (tools/launcher/launcher.c, compiled
+Also at the top: the double-click programs "Install Festival of Blood" and "Play Festival of Blood" (tools/launcher/launcher.c, compiled
 here twice: static, no C library, the same files for every x86-64 Linux; their SHA-256 is printed) and "How to install on
-Linux.txt". Left out: the Windows starters at the top (Setup.cmd, Play inFAMOUS 2.cmd), so the folder has one of each.
-    python -I tools/make_release_zip_linux.py --version 0.5.4 --repo <clone of SamiEnazi/infamous2-port>
+Linux.txt". Left out: the Windows starters at the top (Setup.cmd, Play Festival of Blood.cmd), so the folder has one of each.
+    python -I tools/make_release_zip_linux.py --version 0.5.4 --repo <clone of Kenny72/infamous-festival-of-blood-port>
                                               [--commit HEAD] [--out <folder>] [--llvm <LLVM folder>]
 --llvm: the clang to compile the launcher with (default: PORT_LLVM, else tools-cache/llvm of the repo or of this
 script's folder, else clang on PATH); linked with its lld, else with the GNU linker (ld.bfd).
@@ -45,7 +45,7 @@ GAME = re.compile(r"\.(elf|self|sprx|prx|pkg|rap|edat|sdat|pup|iso)$|\.psarc|(^|
 PROFILE = re.compile(r"\.(profdata|profraw)$|^work/", re.I)
 # The decryptor (committed to the public repository on its own): left out of the zip; setup fetches it
 OWN = re.compile(r"^tools/(ps3tool[^/]*|keys/disc_keys\.example\.json)$", re.I)
-# Windows' starters at the top ("Play inFAMOUS 2.cmd" beside the program "Play inFAMOUS 2" was one more thing to choose)
+# Windows' starters at the top ("Play Festival of Blood.cmd" beside the program "Play Festival of Blood" was one more thing to choose)
 WINDOWS = re.compile(r"^[^/]+\.(cmd|bat|exe)$", re.I)
 # every entry dated 26 hours ago (GitHub #21/#22: a ZIP's times have no time zone; a future time stalls the build).
 # These times are older than the objects of an install this zip is unpacked over, so the build must not trust them:
@@ -55,22 +55,22 @@ WINDOWS = re.compile(r"^[^/]+\.(cmd|bat|exe)$", re.I)
 stamp = time.localtime(time.time() - 26 * 3600)[:6]
 
 # the double-click programs: name -> the compiler's extra flags (tools/launcher/launcher.c)
-LAUNCHERS = {"Install inFAMOUS 2": [], "Play inFAMOUS 2": ["-DPLAY"]}
-HOWTO = """inFAMOUS 2 (PC port) for Linux and the Steam Deck: how to install
+LAUNCHERS = {"Install Festival of Blood": [], "Play Festival of Blood": ["-DPLAY"]}
+HOWTO = """inFAMOUS: Festival of Blood (PC port) for Linux and the Steam Deck: how to install
 
 The same on every 64-bit Linux (SteamOS, Bazzite, Ubuntu, Fedora, Arch, ...): nothing to install, no password.
 Everything the build needs is downloaded into this folder (about 2 GB).
 
-1. Unpack this zip where you want the game (about 10 GB of free space; the Deck: Desktop Mode).
-2. Double-click "Install inFAMOUS 2" in this folder. If the desktop asks whether to run it, choose Execute / Run.
+1. Unpack this zip where you want the game (about 20 GB of free space while it builds; the Deck: Desktop Mode).
+2. Double-click "Install Festival of Blood" in this folder. If the desktop asks whether to run it, choose Execute / Run.
    GNOME (Ubuntu, Fedora Workstation): if the file manager opens it as a file or says it cannot open it, right-click
    it and choose "Run as a Program", or open a terminal in this folder and type:  bash tools/install_gui.sh
-3. Follow the windows: pick your game folder (the one holding PS3_GAME; for the PSN version its NPUA80638 /
-   NPEA00318 folder, or the folder with its .pkg). The build takes 15-60 minutes. The PSN version needs your license
-   for it, <CONTENT_ID>.rap: keep it next to the game (or the .pkg), or choose it when the installer asks.
+3. Follow the windows: pick your game (the USA PSN version): its NPUA80657 folder, or the folder with its .pkg. The build
+   takes 15-60 minutes. It needs your license, UP9000-NPUA80657_00-BLOODSHP10041043.rap: keep it next to the game (or
+   the .pkg), or choose it when the installer asks.
 
-Then play: double-click "Play inFAMOUS 2" in this folder (or start it from the application menu, or from Steam with
-Add to Steam). Before the game is built, "Play inFAMOUS 2" starts the installer.
+Then play: double-click "Play Festival of Blood" in this folder (or start it from the application menu, or from Steam with
+Add to Steam). Before the game is built, "Play Festival of Blood" starts the installer.
 In a terminal, ./setup.sh does the same (./setup.sh --help).
 """
 
@@ -154,7 +154,7 @@ with tarfile.open(fileobj=io.BytesIO(tar_bytes)) as t, zipfile.ZipFile(tmp, "w",
     pv = zipfile.ZipInfo("port-version.txt", date_time=stamp)
     pv.create_system = 3
     pv.external_attr = 0o100644 << 16
-    z.writestr(pv, f"Release v{a.version} ({name}.zip)\nSamiEnazi/infamous2-port {sha}\n")
+    z.writestr(pv, f"Release v{a.version} ({name}.zip)\nKenny72/infamous-festival-of-blood-port {sha}\n")
     files += 1
 if bad:
     os.remove(tmp)

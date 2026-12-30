@@ -1,27 +1,21 @@
 #!/usr/bin/env bash
-# inFAMOUS 2 native port -- Linux: one script for everything (launchers such as Quiver run this).
+# inFAMOUS: Festival of Blood native port -- Linux: one script for everything (launchers such as Quiver run this).
 #   ./setup.sh                    first time: find your game, build it (15-60 min), then play;
 #                                 after that: just play
 #   ./setup.sh --setup            build (or rebuild after an update) without playing
 #   ./setup.sh --play [...]       play only (tools/play.sh and its options)
-#   ./setup.sh --disc <your game> [tools/setup.sh options]   say where your game is: the disc's folder (the one holding
-#                                 PS3_GAME), the PSN version's NPUA80638 / NPEA00318 folder, its .pkg, or an .iso;
-#                                 the PSN version also needs its license: --rap <file>.rap (or the .rap next to the game)
-#   ./setup.sh --link-game        use your game folder where it is (no copy, 15 GB less; it has to be there to play)
-#   ./setup.sh --copy-game        copy it into the port's folder (the default); the choice is remembered
-#   ./setup.sh --pgo              (2026-12-07: ignored; every build is optimised with the release's profile and nothing
-#                                 plays by itself. PORT_TRAIN_PGO=1 ./setup.sh --pgo = the old training on this PC)
-#   ./setup.sh --find-disc        print the game setup would use (an earlier setup's, RPCS3's game list, or the PSN
-#                                 version installed in RPCS3: dev_hdd0/game/NPUA80638 or NPEA00318)
+#   ./setup.sh --disc <your game> [tools/setup.sh options]   say where your game is (--game is the same): the USA PSN
+#                                 version's NPUA80657 folder (the one holding PARAM.SFO and USRDIR) or its .pkg. It also
+#                                 needs your license: --rap <file>.rap (or the .rap next to the game)
+#   ./setup.sh --find-disc        print the game setup would use (an earlier setup's, or the one installed in RPCS3:
+#                                 dev_hdd0/game/NPUA80657)
 #   ./setup.sh --check-game <path>   print the game a picked folder or file is (as --disc takes it); exit 1 if none
-#   ./setup.sh --prepare --disc <folder> [--dry-run]   for launchers (recomplauncher.json, as Setup.exe --prepare):
+#   ./setup.sh --prepare --game <your game> [--dry-run]   for launchers (recomplauncher.json, as Setup.exe --prepare):
 #                                 build only, no message boxes, no desktop entry, Setup.exe's exit codes
-#                                 (71 no PS3_GAME, 79 the build failed: play/setup.log); --game = --disc; --pgo trains
+#                                 (71 no game there, 85 no license found, 79 the build failed: play/setup.log)
 # PORT_SETUP_NO_BOX=1: no message boxes (the caller shows its own: tools/install_gui.sh, the double-click installer).
 # The game is built from YOUR copy, here, once: nothing of the game is in this download. RPCS3 is not needed: the
-# game's update and the PS3 firmware files come from Sony's own servers (or from RPCS3, when it has them).
-# Your game folder is found in RPCS3's game list (games.yml) when you added it there, the PSN version in RPCS3's
-# dev_hdd0/game; otherwise you are asked.
+# PS3 firmware files come from Sony's own servers (or from RPCS3, when it has them).
 set -u -o pipefail
 here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 cd "$here" || exit 1
@@ -37,57 +31,44 @@ gui_msg() {   # a message box when there is no terminal (a launcher started us),
     if [ -t 1 ] || [ $prepare = 1 ] || [ -n "${PORT_SETUP_NO_BOX:-}" ]; then say "$1"; return; fi   # --prepare: the launcher shows the exit code's message
     # (zenity's text is Pango markup: a "&" or "<" in a folder name would hide the whole message)
     local m; m="$(printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')"
-    if command -v zenity >/dev/null 2>&1; then zenity --info --title="inFAMOUS 2" --width=520 --text="$m" 2>/dev/null
-    elif command -v kdialog >/dev/null 2>&1; then kdialog --title "inFAMOUS 2" --msgbox "$1" 2>/dev/null
+    if command -v zenity >/dev/null 2>&1; then zenity --info --title="inFAMOUS: Festival of Blood" --width=520 --text="$m" 2>/dev/null
+    elif command -v kdialog >/dev/null 2>&1; then kdialog --title "inFAMOUS: Festival of Blood" --msgbox "$1" 2>/dev/null
     else say "$1"; fi
 }
 
-# The game folder: RPCS3's games.yml (AppImage/EmuDeck and Flatpak), the disc versions this port knows; else the
-# digital (PSN) version installed in RPCS3 (dev_hdd0/game/<ID>, GitHub #124: its license is found by setup there too)
-psn_folder() {   # psn_folder <folder>: the PSN version's title folder (PARAM.SFO of NPUA80638 / NPEA00318 + its EBOOT)
-    [ -f "$1/PARAM.SFO" ] && [ -f "$1/USRDIR/EBOOT.BIN" ] && grep -qaE "NPUA80638|NPEA00318" "$1/PARAM.SFO" 2>/dev/null
+# The game folder: the one RPCS3 has installed (AppImage/EmuDeck, then Flatpak: dev_hdd0/game/NPUA80657)
+psn_folder() {   # psn_folder <folder>: the game's title folder (PARAM.SFO of NPUA80657 + its EBOOT)
+    [ -f "$1/PARAM.SFO" ] && [ -f "$1/USRDIR/EBOOT.BIN" ] && grep -qa NPUA80657 "$1/PARAM.SFO" 2>/dev/null
 }
+# this folder's own copy, from an earlier setup (tools/game_source.py put it there)
+own_game() { psn_folder "$here/game/dev_hdd0/game/NPUA80657" && printf '%s\n' "$here/game/dev_hdd0/game/NPUA80657"; }
 find_disc() {
-    local y line id path h
-    for y in "$HOME/.config/rpcs3/games.yml" "$HOME/.var/app/net.rpcs3.RPCS3/config/rpcs3/games.yml"; do
-        [ -f "$y" ] || continue
-        while IFS= read -r line; do
-            case "$line" in
-                BCES01143:*|BCES01144:*|BCES01229:*|BCUS98125:*|BCAS20181:*)
-                    path="${line#*:}"; path="${path#"${path%%[![:space:]]*}"}"
-                    path="${path%\"}"; path="${path#\"}"; path="${path%\'}"; path="${path#\'}"; path="${path%/}"
-                    if [ -f "$path/PS3_GAME/PARAM.SFO" ]; then printf '%s\n' "$path"; return 0; fi ;;
-            esac
-        done < "$y"
-    done
-    for h in "$HOME/.config/rpcs3/dev_hdd0" "$HOME/.var/app/net.rpcs3.RPCS3/config/rpcs3/dev_hdd0"; do
-        for id in NPUA80638 NPEA00318; do psn_folder "$h/game/$id" && { printf '%s\n' "$h/game/$id"; return 0; }; done
+    local h
+    for h in "${XDG_CONFIG_HOME:-$HOME/.config}/rpcs3/dev_hdd0" "$HOME/.var/app/net.rpcs3.RPCS3/config/rpcs3/dev_hdd0"; do
+        psn_folder "$h/game/NPUA80657" && { printf '%s\n' "$h/game/NPUA80657"; return 0; }
     done
     return 1
 }
 # game_pick <path>: the game a picked folder or file is, as tools/setup.sh --disc takes it (it checks which game it is):
-# the disc's folder (holding PS3_GAME; PS3_GAME itself picked: the folder above), the PSN version's title folder (also
-# RPCS3's own folder: its dev_hdd0/game/<ID>), a .pkg or .iso file, the one game folder inside the picked one, else the
-# one .pkg or .iso in it (a folder picker can't pick a file). Nothing and 1 when there is none.
+# the title folder NPUA80657 (picked itself, its USRDIR, or a folder above it such as RPCS3's own), a .pkg file, the one
+# game folder inside the picked one, else the one .pkg in it (a folder picker can't pick a file). Nothing and 1 when
+# there is none.
 game_pick() {
     local d="$1" c n=0 one="" f
     [ "$d" = "/" ] || d="${d%/}"
     [ -n "$d" ] || return 1
     if [ -f "$d" ]; then
-        case "$d" in *.iso|*.ISO) printf '%s\n' "$d"; return 0 ;; esac
         [ "$(head -c 4 "$d" 2>/dev/null | od -An -tx1 | tr -d ' \n')" = 7f504b47 ] && { printf '%s\n' "$d"; return 0; }   # \x7fPKG
         return 1
     fi
-    [ -f "$d/PS3_GAME/PARAM.SFO" ] && { printf '%s\n' "$d"; return 0; }
-    [ "$(basename "$d")" = PS3_GAME ] && [ -f "$d/PARAM.SFO" ] && { dirname "$d"; return 0; }
-    psn_folder "$d" && { printf '%s\n' "$d"; return 0; }
-    for c in "$d/dev_hdd0/game/NPUA80638" "$d/dev_hdd0/game/NPEA00318" "$d/NPUA80638" "$d/NPEA00318"; do
+    for c in "$d" "$d/PS3_GAME" "$d/NPUA80657" "$d/game/NPUA80657" "$d/dev_hdd0/game/NPUA80657"; do
         psn_folder "$c" && { printf '%s\n' "$c"; return 0; }
     done
-    for c in "$d"/*/; do c="${c%/}"; { [ -f "$c/PS3_GAME/PARAM.SFO" ] || psn_folder "$c"; } && { n=$((n + 1)); one="$c"; }; done
+    [ "$(basename "$d")" = USRDIR ] && psn_folder "$(dirname "$d")" && { dirname "$d"; return 0; }
+    for c in "$d"/*/; do c="${c%/}"; psn_folder "$c" && { n=$((n + 1)); one="$c"; }; done
     [ $n = 1 ] && { printf '%s\n' "$one"; return 0; }
     [ $n = 0 ] || return 1
-    for f in "$d"/*.pkg "$d"/*.PKG "$d"/*.iso "$d"/*.ISO; do [ -f "$f" ] && { n=$((n + 1)); one="$f"; }; done
+    for f in "$d"/*.pkg "$d"/*.PKG; do [ -f "$f" ] && { n=$((n + 1)); one="$f"; }; done
     [ $n = 1 ] && { printf '%s\n' "$one"; return 0; }
     return 1
 }
@@ -95,9 +76,9 @@ game_pick() {
 # every message go to stderr (GitHub #54: the question was printed on stdout, so it became the "folder").
 ask_disc() {
     local d=""
-    local text="Choose your inFAMOUS 2 game: the folder that holds PS3_GAME (your Europe or US disc's files), the PSN version's NPUA80638 / NPEA00318 folder, or the folder with its .pkg."
+    local text="Choose your inFAMOUS: Festival of Blood (USA PSN version): its NPUA80657 folder (the one that holds PARAM.SFO and USRDIR), or the folder with its .pkg."
     if [ -t 0 ]; then
-        say "$text" >&2; read -r -p "Game folder (or .pkg / .iso file): " d
+        say "$text" >&2; read -r -p "Game folder (or .pkg file): " d
         # typed or dragged into the terminal: quotes around it, a trailing space, ~ for the home folder
         d="${d#"${d%%[![:space:]]*}"}"; d="${d%"${d##*[![:space:]]}"}"
         case "$d" in \'*\') d="${d#\'}"; d="${d%\'}" ;; \"*\") d="${d#\"}"; d="${d%\"}" ;; esac
@@ -110,41 +91,32 @@ ask_disc() {
     [ "$d" = "/" ] || d="${d%/}"
     [ -z "$d" ] && return 1
     game_pick "$d" && return 0
-    [ -f "$(dirname "$d")/PS3_GAME/PARAM.SFO" ] && { dirname "$d"; return 0; }   # PS3_GAME itself was picked
-    say "There is no game in: $d (no PS3_GAME folder, no PSN NPUA80638 / NPEA00318 folder, no .pkg or .iso)" >&2
+    say "The game is not in: $d (no NPUA80657 folder with PARAM.SFO and USRDIR/EBOOT.BIN, no .pkg)" >&2
     return 1
 }
 
 build() {
-    local args=("$@") have_disc=0 have_pgo=0 a
-    for a in "${args[@]}"; do
-        [ "$a" = "--disc" ] && have_disc=1
-        case "$a" in --pgo|--no-pgo) have_pgo=1 ;; esac
-    done
-    # "optimised for this PC" chosen before (work/setup-pgo): an update is built that way again
-    [ $have_pgo = 0 ] && [ $prepare = 0 ] && [ -f "$here/work/setup-pgo" ] && args+=(--pgo)
+    local args=("$@") have_disc=0 a
+    for a in "${args[@]}"; do case "$a" in --disc|--game|--disc=*|--game=*) have_disc=1 ;; esac; done
     if [ $have_disc = 0 ]; then
         local disc=""
-        # the folder an earlier setup linked (game/disc) is used again
-        if [ -f "$here/game/disc/PS3_GAME/PARAM.SFO" ]; then disc="$(readlink -f "$here/game/disc")"
-        elif [ -L "$here/game/disc" ]; then
-            say "Your game folder is not there: $(readlink "$here/game/disc") (the game is used from it, not copied: is it on an SD card or drive that is not in?). Put it in and run setup again, or give the folder." >&2
-        fi
+        disc="$(own_game)"   # the copy an earlier setup put here is used again
         [ -z "$disc" ] && disc="$(find_disc)"
         [ -z "$disc" ] && disc="$(ask_disc)"
         if [ -z "$disc" ]; then
-            gui_msg "Setup needs your inFAMOUS 2 game: the folder holding PS3_GAME, the PSN version's NPUA80638 / NPEA00318 folder or its .pkg. Run: ./setup.sh --disc <your game>"
+            gui_msg "Setup needs your inFAMOUS: Festival of Blood: the USA PSN version's NPUA80657 folder or its .pkg. Run: ./setup.sh --disc <your game>"
             exit 2
         fi
-        say "Your game folder: $disc"
+        say "Your game: $disc"
         args=(--disc "$disc" "${args[@]}")
     fi
     mkdir -p "$here/work/logs" "$here/play"
     local failcode=1; [ $prepare = 1 ] && { failcode=79; args+=(--no-desktop); }
     rm -f "$stamp" "$withf"   # a build cut short never looks finished (--prepare's "Already built")
-    say "Building inFAMOUS 2 from your copy (once; 15-60 minutes). The log: work/logs/setup.log"
+    say "Building Festival of Blood from your copy (once; 15-60 minutes). The log: work/logs/setup.log"
     if ! bash "$here/tools/setup.sh" "${args[@]}" 2>&1 | tee "$here/work/logs/setup.log"; then
         cp -f "$here/work/logs/setup.log" "$here/play/setup.log" 2>/dev/null   # a launcher's Logs button opens play/
+        [ $prepare = 1 ] && grep -q '^  needs: rap' "$here/work/logs/setup.log" && failcode=85   # the license is missing
         gui_msg "Setup stopped. The reason is at the end of $here/work/logs/setup.log"
         exit $failcode
     fi
@@ -155,47 +127,49 @@ build() {
 }
 
 # Launchers start us the way they start Setup.exe on Windows (GitHub #44: "unknown option --prepare"):
-# --prepare anywhere on the line, --game for --disc (also --game=<folder>, one argument: RecompLauncher's form for a copy
-# it may leave out), --dry-run, --pgo (as Setup.exe --prepare --pgo: the training opens the game's window, so only when
-# asked). --rap=/--disc-key= (Setup.exe's PSN license and disc key; GitHub #124) are handed to tools/setup.sh too.
-# No game given: the one this folder keeps (game/disc). Built already from this version, this copy and these options:
+# --prepare anywhere on the line, --game for --disc (also --game=<path>, one argument: RecompLauncher's form for a copy
+# it may leave out), --dry-run. --rap= (your license) is handed to tools/setup.sh too, and --firmware= (Sony's system
+# software, PS3UPDAT.PUP, already downloaded) to tools/sony_files.py.
+# No game given: the one this folder keeps. Built already from this version, this copy and these options:
 # "progress 1 Already built" (a launcher runs this step again after every update and when an option changes).
 for a in "$@"; do [ "$a" = "--prepare" ] && prepare=1; done
 if [ $prepare = 1 ]; then
-    rest=(); pgo=0
+    rest=(); pup=""
     while [ $# -gt 0 ]; do
         case "$1" in
-            --prepare) ;;
+            --prepare|--pgo|--no-pgo|--rap=|--firmware=|--game=|--disc=) ;;   # (an input the launcher left empty)
             --dry-run) dry=1 ;;
             --game) rest+=(--disc) ;;
             --game=*|--disc=*) rest+=(--disc "${1#*=}") ;;
-            --rap=*|--disc-key=*) rest+=("${1%%=*}" "${1#*=}") ;;
-            --pgo) pgo=1; rest+=("$1") ;;
+            --rap=*) rest+=(--rap "${1#*=}") ;;
+            --firmware=*) pup="${1#*=}" ;;
+            --firmware) pup="${2:-}"; [ $# -gt 1 ] && shift ;;
             *) rest+=("$1") ;;
         esac
         shift
     done
     set -- ${rest[@]+"${rest[@]}"}
+    [ -n "$pup" ] && export PORT_PS3_FIRMWARE="$pup"   # tools/sony_files.py checks it, else downloads Sony's
     disc=""; prev=""; own=0
     for a in "$@"; do [ "$prev" = "--disc" ] && disc="${a%/}"; prev="$a"; done
-    if [ -z "$disc" ] && [ -f "$here/game/disc/PS3_GAME/PARAM.SFO" ]; then disc="$(readlink -f "$here/game/disc")"; own=1; set -- --disc "$disc" "$@"; fi
+    if [ -z "$disc" ]; then disc="$(own_game)" && { own=1; set -- --disc "$disc" "$@"; }; fi
     if [ -n "$disc" ] && [ $own = 0 ] && g="$(game_pick "$disc")"; then
         # (the picked folder made into the game, as tools/setup.sh --disc takes it)
         rest=(); prev=""; for a in "$@"; do if [ "$prev" = "--disc" ]; then rest+=("$g"); else rest+=("$a"); fi; prev="$a"; done
         set -- "${rest[@]}"; disc="$g"
     fi
     if [ -z "$disc" ] || ! game_pick "$disc" >/dev/null; then
-        why="No game in: ${disc:-(none given)}. Pick the folder that holds PS3_GAME, the PSN version's NPUA80638 / NPEA00318 folder, or its .pkg."
+        why="No game in: ${disc:-(none given)}. Pick the NPUA80657 folder (the one that holds PARAM.SFO and USRDIR), or the game's .pkg."
         say "wrong-input game $why"   # RecompLauncher's Easy Setup goes back to the game's row
         say "$why"
         exit 71
     fi
-    if [ $dry = 1 ]; then say "Dry run: the game folder is $disc. Nothing was built."; exit 0; fi
+    if [ $dry = 1 ]; then say "Dry run: the game is $disc. Nothing was built."; exit 0; fi
     src="$(readlink -f "$disc")"; [ $own = 1 ] && src=""
-    built_with="pgo=$pgo source=$src"
+    built_with="source=$src"
     if [ -x "$exe" ] && [ "$(cat "$stamp" 2>/dev/null)" = "$current" ] && [ -f "$withf" ]; then
         had="$(cat "$withf")"
-        if [ "${had%% source=*}" = "pgo=$pgo" ] && { [ -z "$src" ] || [ "$had" = "$built_with" ]; }; then
+        if [ -z "$src" ] || [ "$had" = "$built_with" ]; then
             say "progress 1 Already built"
             exit 0
         fi
@@ -210,10 +184,9 @@ case "${1:-}" in
     --setup) mode="setup"; shift ;;
     --play) mode="play"; shift ;;
     --find-disc)
-        if [ -f "$here/game/disc/PS3_GAME/PARAM.SFO" ]; then readlink -f "$here/game/disc"; exit 0; fi
-        find_disc; exit ;;
+        own_game || find_disc; exit ;;
     --check-game) game_pick "${2:-}"; exit ;;
-    -h|--help) sed -n '2,25p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,/^set -u/p' "$0" | grep '^#'; exit 0 ;;
     "") ;;
     *) mode="setup-then-play" ;;   # tools/setup.sh options, e.g. --disc <folder>
 esac

@@ -450,7 +450,7 @@ for r in plan:
         "PS3_GAMEDATA_ROOT": gd,
         "PS3_OVERLAY_INI": ini, "PS3_CHEATS_SPOTS": os.path.join(rd, "spots.ini"), "PS3_GAME_MODS_STATE": os.path.join(rd, "mods.ini"),
         # the training's own
-        "PS3_TITLE": "inFAMOUS 2 - Setup is optimising the game for this PC: it plays by itself for a few minutes, sound off. Please don't close this window.",
+        "PS3_TITLE": "Festival of Blood - Setup is optimising the game for this PC: it plays by itself for a few minutes, sound off. Please don't close this window.",
         "PS3_LANG": "en", "PS3_VOICE_LANG": "same", "PS3_TEXT_LANG": "same",   # the same movies and timings on every copy
         "PS3_AUDIO_VOLUME": "0", "PS3RECOMP_VK_FULLSCREEN": "0", "PS3RECOMP_FPS_CAP": "0",   # muted, a window, uncapped
         "PS3_KBM": "0", "PS3_PAD_SDL": "0",   # the player's keyboard, mouse and controllers do nothing in it

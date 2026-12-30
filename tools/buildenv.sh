@@ -292,7 +292,7 @@ be_sdl3_build() {
                -DCMAKE_C_FLAGS="$cflags" -DCMAKE_SHARED_LINKER_FLAGS="$ldflags" -DCMAKE_BUILD_TYPE=Release \
                -DCMAKE_INSTALL_PREFIX="$d.tmp" -DCMAKE_INSTALL_LIBDIR=lib \
                -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_TEST_LIBRARY=OFF -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF \
-               -DSDL_DEPS_SHARED=ON -DSDL_RPATH=OFF -DSDL_VENDOR_INFO="inFAMOUS 2 port setup" "${devargs[@]}" $off > "$log" 2>&1; do
+               -DSDL_DEPS_SHARED=ON -DSDL_RPATH=OFF -DSDL_VENDOR_INFO="Festival of Blood port setup" "${devargs[@]}" $off > "$log" 2>&1; do
         opt="$(sed -n '/CMake Error/,$p' "$log" | grep -o -- '-DSDL_[A-Z0-9_]*=OFF' | head -n 1)"
         n=$((n + 1))
         case " $off " in *" $opt "*) opt="" ;; esac
