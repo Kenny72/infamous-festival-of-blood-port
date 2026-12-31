@@ -80,9 +80,8 @@ The same port, built natively on Linux: no Wine or Proton. It needs a 64-bit Lin
 Bazzite, Ubuntu 22.04, Fedora 36 and later), a Vulkan driver, a CPU with SSE4.2 (AVX2 recommended) and about 20 GB free
 while it builds. Your game and your license are the same as on Windows.
 
-1. Download **`FestivalOfBlood-port-v<version>-Linux-x64.zip`** from the newest release that has it on the
-   [releases page](../../releases) (the Linux version has a release of its own, not the one marked Latest) and unpack it
-   into a folder of your own (on the Steam Deck, in Desktop Mode).
+1. Download **`FestivalOfBlood-port-v<version>-Linux-x64.zip`** from the [latest release](../../releases/latest) and
+   unpack it into a folder of your own (on the Steam Deck, in Desktop Mode).
 2. Double-click **Install Festival of Blood** and pick **your game** (the `.pkg` or the `NPUA80657` / `NPEA00322` folder)
    and, if it asks, your **`.rap`**. It finds a copy installed in RPCS3 by itself.
 3. It sets up its build tools in the folder (they come with the download; nothing is installed, no password), compiles
